@@ -66,7 +66,7 @@
 
 ## The scale
 
-<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2" aria-current="true">Step 2: A member with a direct link took or could have taken part in discussion or decision. <strong class="step-2">Current result</strong></li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
+<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2" aria-current="true">Step 2: A member with a direct link took or could have taken part in discussion or decision. <strong class="step-2">Current result</strong></li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
 
 ## Who the result rests on
 
@@ -99,7 +99,7 @@
 <li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
 <li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li>
 <li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
-<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></p><p>2 members: personal fees from related-product companies (Janssen Pharmaceuticals, Inc, Janssen Scientific Affairs, LLC, and Pfizer). Dates: 12 June 2018 to 30 April 2019. Source: Open Payments.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></p><p>2 members: personal payments or benefits, including meals or drinks and travel and lodging (Janssen Pharmaceuticals, Inc, Janssen Scientific Affairs, LLC, and Pfizer). Dates: 12 June 2018 to 30 April 2019. Source: Open Payments.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
@@ -114,7 +114,7 @@
 <li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></p><p>3 members: personal fees from related-product companies (Sanofi, Pfizer, and BMS-Pfizer). Dates: Dec. 2019; 10/29/2018; April 31, 2020 (as printed; April has 30 days). Source: Individual interest form.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></p><p>3 members: personal payments or benefits (Sanofi, Pfizer, and BMS-Pfizer). Dates: Dec. 2019; 10/29/2018; April 31, 2020 (as printed; April has 30 days). Source: Individual interest form.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
 <li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
@@ -717,7 +717,7 @@
 <li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li>
 <li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li></ul></details></p>
-<p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><div class="guideline-table-scroll"><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>7</td><td>workplace funding</td><td>Form<ul><li>ongoing</li><li>Current</li><li>06/30/20</li><li>Dec 2019</li><li>Reported 19 March 2021</li><li>10.03.202 0</li><li>Last payment 12/31/19</li><li>Last payment 7/14/19</li></ul></td><td>10 companies, unrelated links; 3 payers, product unknown</td><td>Indirect: the workplace received funding; it does not set this step.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<p>Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><div class="guideline-table-scroll"><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>7</td><td>workplace funding</td><td>Form<ul><li>ongoing</li><li>Current</li><li>06/30/20</li><li>Dec 2019</li><li>Reported 19 March 2021</li><li>10.03.202 0</li><li>Last payment 12/31/19</li><li>Last payment 7/14/19</li></ul></td><td>10 companies, unrelated links; 3 payers, product unknown</td><td>Indirect: the workplace received funding; it does not set this step.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
 <li><a href="#src-form-21-7-1">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-form-21-7-2">ASH participant declaration, PDF p. 7</a></li>
 <li><a href="#src-form-21-37-1">ASH participant declaration, PDF p. 37</a></li>
@@ -736,7 +736,7 @@
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
-<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>3</td><td>payments</td><td>Form<ul><li>2023</li><li>July 2021</li><li>October 2022</li><li>April 2023</li><li>September 2023</li></ul></td><td>Fresenius Kabi; Pfizer Pharmaceuticals; 2 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></td></tr><tr id="link-C"><th scope="row">C</th><td>3</td><td>personal payments or benefits</td><td>Form<ul><li>2023</li><li>July 2021</li><li>October 2022</li><li>April 2023</li><li>September 2023</li></ul></td><td>Fresenius Kabi; Pfizer Pharmaceuticals; 2 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-16-36-3">ASH participant declaration, PDF p. 36</a></li>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li>
 <li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li>
@@ -744,13 +744,13 @@
 <li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-2">ASH participant declaration, PDF p. 307</a></li>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li>
-<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>4</td><td>payments</td><td>Open Payments<ul><li>15 March 2019 USD 12.75 (record 672338599)</li><li>23 September 2020 USD 55.00 (record 728969749)</li><li>6 January 2021 USD 49.95 (record 835884889), 6 January 2021 USD 49.95 (record 835884891), 6 January 2021 USD 49.95 (record 835884893)</li><li>17 June 2019 USD 274.85 (record 681190987), 17 June 2019 USD 660.65 (record 681294431)</li><li>17 June 2019 USD 3,100.00 (record 681165982)</li><li>17 June 2019 USD 83.49 (record 681231645), 18 June 2019 USD 233.88 (record 681158801)</li><li>9 May 2019 USD 83.50 (record 692220821)</li><li>23 July 2019 USD 33.82 (record 701569509)</li><li>14 January 2019 USD 32.25 (record 708444635), 14 January 2019 USD 32.25 (record 708445097), 14 January 2019 USD 70.50 (record 708444631)</li><li>14 January 2019 USD 164.18 (record 708444999), 14 January 2019 USD 203.18 (record 708444971), 14 January 2019 USD 566.98 (record 708444939)</li></ul></td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>4</td><td>personal payments or benefits, travel and lodging, consulting fee, and meals or drinks</td><td>Open Payments<ul><li>15 March 2019 USD 12.75 (record 672338599)</li><li>23 September 2020 USD 55.00 (record 728969749)</li><li>6 January 2021 USD 49.95 (record 835884889), 6 January 2021 USD 49.95 (record 835884891), 6 January 2021 USD 49.95 (record 835884893)</li><li>17 June 2019 USD 274.85 (record 681190987), 17 June 2019 USD 660.65 (record 681294431)</li><li>17 June 2019 USD 3,100.00 (record 681165982)</li><li>17 June 2019 USD 83.49 (record 681231645), 18 June 2019 USD 233.88 (record 681158801)</li><li>9 May 2019 USD 83.50 (record 692220821)</li><li>23 July 2019 USD 33.82 (record 701569509)</li><li>14 January 2019 USD 32.25 (record 708444635), 14 January 2019 USD 32.25 (record 708445097), 14 January 2019 USD 70.50 (record 708444631)</li><li>14 January 2019 USD 164.18 (record 708444999), 14 January 2019 USD 203.18 (record 708444971), 14 January 2019 USD 566.98 (record 708444939)</li></ul></td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
-<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>7</td><td>payments</td><td>Open Payments<ul><li>27 January 2020 USD 500.81 (record 744802679)</li><li>12 June 2020 USD 111.28 (record 725667767)</li><li>16 December 2020 USD 4,809.32 (record 748311219)</li><li>6 February 2019 USD 16.24 (record 665699645), 25 May 2019 USD 17.01 (record 665704915)</li><li>9 July 2020 USD 2,000.00 (record 735922643)</li><li>8 August 2018 USD 13.54 (record 583188785)</li><li>9 May 2019 USD 130.45 (record 692563761)</li><li>5 September 2019 USD 33.04 (record 637812583)</li><li>11 May 2020 USD 5,393.00 (record 744142389)</li><li>9 August 2018 USD 24.36 (record 595356085)</li><li>23 October 2019 USD 18.55 (record 681521815)</li><li>26 July 2018 USD 119.75 (record 569325809)</li><li>18 March 2021 USD 18.18 (record 853260791)</li><li>19 February 2019 USD 5.01 (record 662611297), 7 June 2019 USD 26.03 (record 662611299)</li><li>21 August 2019 USD 78.66 (record 662611305)</li><li>20 August 2019 USD 35.58 (record 662611301)</li><li>8 October 2019 USD 8.81 (record 662611303)</li><li>10 November 2018 USD 109.97 (record 559717355)</li><li>9 November 2018 USD 686.10 (record 560543199)</li><li>8 December 2018 USD 61.75 (record 560885840)</li><li>8 December 2018 USD 20.00 (record 560886710)</li><li>8 December 2018 USD 48.32 (record 560885941)</li><li>8 December 2018 USD 21.48 (record 560885291)</li><li>8 December 2018 USD 5,000.00 (record 560887335)</li><li>26 November 2018 USD 514.40 (record 560885343)</li><li>8 December 2018 USD 240.90 (record 560887107)</li><li>8 December 2018 USD 77.85 (record 560887691)</li><li>7 December 2018 USD 122.50 (record 560888491)</li><li>8 December 2018 USD 17.42 (record 560887229)</li><li>7 December 2018 USD 110.07 (record 560888763)</li><li>10 November 2018 USD 29.07 (record 561168143)</li><li>9 November 2018 USD 179.67 (record 561325917)</li><li>10 November 2018 USD 37.71 (record 562223549)</li><li>10 November 2018 USD 101.01 (record 562358767)</li><li>9 November 2018 USD 109.96 (record 562487235)</li><li>6 August 2018 USD 13.86 (record 618245407)</li><li>22 August 2018 USD 14.12 (record 618245409)</li></ul></td><td>15 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>7</td><td>personal payments or benefits, meals or drinks, honoraria, consulting fee, and travel and lodging</td><td>Open Payments<ul><li>27 January 2020 USD 500.81 (record 744802679)</li><li>12 June 2020 USD 111.28 (record 725667767)</li><li>16 December 2020 USD 4,809.32 (record 748311219)</li><li>6 February 2019 USD 16.24 (record 665699645), 25 May 2019 USD 17.01 (record 665704915)</li><li>9 July 2020 USD 2,000.00 (record 735922643)</li><li>8 August 2018 USD 13.54 (record 583188785)</li><li>9 May 2019 USD 130.45 (record 692563761)</li><li>5 September 2019 USD 33.04 (record 637812583)</li><li>11 May 2020 USD 5,393.00 (record 744142389)</li><li>9 August 2018 USD 24.36 (record 595356085)</li><li>23 October 2019 USD 18.55 (record 681521815)</li><li>26 July 2018 USD 119.75 (record 569325809)</li><li>18 March 2021 USD 18.18 (record 853260791)</li><li>19 February 2019 USD 5.01 (record 662611297), 7 June 2019 USD 26.03 (record 662611299)</li><li>21 August 2019 USD 78.66 (record 662611305)</li><li>20 August 2019 USD 35.58 (record 662611301)</li><li>8 October 2019 USD 8.81 (record 662611303)</li><li>10 November 2018 USD 109.97 (record 559717355)</li><li>9 November 2018 USD 686.10 (record 560543199)</li><li>8 December 2018 USD 61.75 (record 560885840)</li><li>8 December 2018 USD 20.00 (record 560886710)</li><li>8 December 2018 USD 48.32 (record 560885941)</li><li>8 December 2018 USD 21.48 (record 560885291)</li><li>8 December 2018 USD 5,000.00 (record 560887335)</li><li>26 November 2018 USD 514.40 (record 560885343)</li><li>8 December 2018 USD 240.90 (record 560887107)</li><li>8 December 2018 USD 77.85 (record 560887691)</li><li>7 December 2018 USD 122.50 (record 560888491)</li><li>8 December 2018 USD 17.42 (record 560887229)</li><li>7 December 2018 USD 110.07 (record 560888763)</li><li>10 November 2018 USD 29.07 (record 561168143)</li><li>9 November 2018 USD 179.67 (record 561325917)</li><li>10 November 2018 USD 37.71 (record 562223549)</li><li>10 November 2018 USD 101.01 (record 562358767)</li><li>9 November 2018 USD 109.96 (record 562487235)</li><li>6 August 2018 USD 13.86 (record 618245407)</li><li>22 August 2018 USD 14.12 (record 618245409)</li></ul></td><td>15 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
@@ -782,7 +782,7 @@
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
-<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>6</td><td>payments</td><td>Open Payments<ul><li>21 September 2022 USD 50.53 (record 893587603)</li><li>28 July 2023 USD 2,769.00 (record 1050062657)</li><li>7 December 2023 USD 210.12 (record 1000086157)</li><li>7 December 2023 USD 291.89 (record 1000087227), 7 December 2023 USD 514.17 (record 1000086335)</li><li>17 January 2024 USD 42.50 (record 1141415400)</li><li>5 March 2024 USD 2,000.00 (record 1131628694)</li><li>10 March 2024 USD 13,235.00 (record 1134642983)</li><li>11 November 2021 USD 306.44 (record 835925233)</li><li>11 November 2021 USD 138.46 (record 835925236), 12 November 2021 USD 436.79 (record 835925239)</li><li>12 July 2021 USD 1,000.00 (record 812973797)</li><li>19 May 2021 USD 40.14 (record 820257717)</li><li>11 November 2021 USD 4,675.00 (record 835925231)</li><li>19 May 2021 USD 1,370.00 (record 820257711)</li><li>18 August 2022 USD 60.61 (record 929757567)</li><li>3 November 2022 USD 150.00 (record 950644747), 4 November 2022 USD 150.00 (record 950644707), 10 December 2022 USD 117.79 (record 950718461)</li><li>8 September 2022 USD 3,000.00 (record 937550997)</li><li>8 September 2022 USD 78.52 (record 937551015), 8 September 2022 USD 130.68 (record 937551009), 8 September 2022 USD 216.64 (record 937551019), 8 September 2022 USD 354.50 (record 937551001), 8 September 2022 USD 419.50 (record 937551005)</li><li>8 September 2022 USD 18.95 (record 937551027), 8 September 2022 USD 21.28 (record 937551023), 8 September 2022 USD 188.93 (record 937551031)</li><li>30 August 2022 USD 172.30 (record 937420893)</li><li>26 October 2022 USD 1,024.00 (record 929858305)</li><li>3 November 2022 USD 34.00 (record 950644655), 3 November 2022 USD 42.50 (record 950644621), 3 November 2022 USD 371.85 (record 950644777)</li><li>18 January 2022 USD 2,550.00 (record 887582763)</li><li>3 November 2022 USD 4,685.00 (record 950644817)</li><li>22 April 2023 USD 228.93 (record 1049643181), 22 April 2023 USD 301.61 (record 1049643229), 22 April 2023 USD 807.80 (record 1049643225)</li><li>22 April 2023 USD 9,230.00 (record 1049643217)</li><li>16 November 2023 USD 205.13 (record 1040395947), 16 November 2023 USD 242.65 (record 1040395971), 16 November 2023 USD 345.73 (record 1040395955)</li><li>23 May 2023 USD 17.69 (record 1042720675), 23 May 2023 USD 19.30 (record 1042720683)</li><li>22 April 2023 USD 48.59 (record 1049643207), 22 April 2023 USD 49.04 (record 1049643199), 22 April 2023 USD 50.00 (record 1049643193), 22 April 2023 USD 69.99 (record 1049643211), 22 April 2023 USD 126.85 (record 1049643187)</li><li>11 March 2023 USD 120.04 (record 1040395937)</li><li>23 May 2023 USD 92.31 (record 1042720669), 23 May 2023 USD 246.44 (record 1042720661)</li><li>23 May 2023 USD 3,000.00 (record 1042720657)</li><li>16 November 2023 USD 5,310.00 (record 1040395965)</li><li>7 September 2024 USD 91.67 (record 1127059519), 7 September 2024 USD 268.95 (record 1127059543), 7 September 2024 USD 303.97 (record 1127059557), 17 September 2024 USD 1,207.88 (record 1127057523)</li><li>28 September 2024 USD 256.14 (record 1142313658), 28 September 2024 USD 7,712.00 (record 1142313656)</li><li>18 October 2024 USD 7.00 (record 1142313662), 18 October 2024 USD 17.00 (record 1142313664)</li><li>25 October 2024 USD 86.19 (record 1133030622), 25 October 2024 USD 110.77 (record 1133030627), 25 October 2024 USD 120.00 (record 1133030611), 25 October 2024 USD 148.08 (record 1133030607), 8 December 2024 USD 118.39 (record 1133030631)</li><li>1 June 2024 USD 132.39 (record 1139580254), 1 June 2024 USD 341.33 (record 1139580242), 1 June 2024 USD 380.31 (record 1139580240), 1 June 2024 USD 608.55 (record 1139580238)</li><li>7 September 2024 USD 86.61 (record 1127059607), 7 September 2024 USD 107.23 (record 1127059579), 7 September 2024 USD 124.79 (record 1127059593), 7 September 2024 USD 171.47 (record 1127059565)</li><li>7 September 2024 USD 3,910.00 (record 1127059509), 25 October 2024 USD 3,910.00 (record 1127063062)</li><li>14 September 2024 USD 131.43 (record 1139580264)</li><li>1 June 2024 USD 12,465.00 (record 1139580252)</li><li>1 June 2024 USD 60.84 (record 1139580246), 1 June 2024 USD 70.00 (record 1139580248), 1 June 2024 USD 83.88 (record 1139580250), 1 June 2024 USD 164.01 (record 1139580244)</li><li>18 October 2024 USD 62.62 (record 1142313666)</li><li>18 October 2024 USD 2,400.00 (record 1142313660)</li><li>25 October 2024 USD 577.26 (record 1133030619)</li><li>25 October 2024 USD 5,310.00 (record 1133030614)</li><li>10 December 2022 USD 107.86 (record 929757581)</li><li>16 August 2022 USD 97.71 (record 938822521)</li><li>16 August 2022 USD 99.65 (record 949365303)</li><li>22 September 2023 USD 12,809.05 (record 1046246520)</li><li>9 October 2023 USD 104.99 (record 1046246529)</li><li>11 March 2023 USD 77.26 (record 1040448161)</li><li>10 March 2023 USD 100.00 (record 1049386911)</li><li>30 October 2023 USD 3,750.00 (record 1046246539)</li><li>18 September 2024 USD 8,467.40 (record 1154821241)</li><li>4 December 2024 USD 38.07 (record 1139639593)</li><li>31 October 2024 USD 10,000.00 (record 1154821243)</li><li>21 September 2022 USD 20.09 (record 932707993)</li><li>14 August 2023 USD 24.82 (record 991657587)</li><li>14 March 2024 USD 25.50 (record 1086959421)</li><li>5 August 2024 USD 15.00 (record 1093917516)</li><li>17 September 2024 USD 16.53 (record 1149646732)</li><li>29 June 2021 USD 2,070.00 (record 802945655), 30 November 2021 USD 10,725.00 (record 801617645)</li><li>15 September 2021 USD 22.50 (record 794672935)</li><li>11 May 2021 USD 11.92 (record 845873625)</li><li>5 November 2021 USD 1,875.00 (record 809681101)</li><li>28 July 2021 USD 118.39 (record 843063433)</li><li>24 May 2022 USD 800.00 (record 957797983)</li><li>9 September 2022 USD 1,746.50 (record 927185939)</li><li>28 July 2023 USD 2,960.00 (record 1049942519), 11 September 2023 USD 462.00 (record 1050025687)</li><li>1 April 2024 USD 2,200.00 (record 1154340490)</li><li>13 December 2024 USD 22.66 (record 1140483836)</li><li>11 January 2024 USD 370.00 (record 1131311307), 12 March 2024 USD 7,030.00 (record 1131311217), 31 December 2024 USD 1,912.50 (record 1131233413)</li><li>8 October 2024 USD 16.24 (record 1089557886)</li><li>4 May 2021 USD 18.00 (record 853260789)</li><li>20 March 2023 USD 59.63 (record 1042994311), 20 March 2023 USD 59.63 (record 1042994447)</li></ul></td><td>11 companies, unrelated products; 15 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>6</td><td>meals or drinks, personal payments or benefits, travel and lodging, consulting fee, and honoraria</td><td>Open Payments<ul><li>21 September 2022 USD 50.53 (record 893587603)</li><li>28 July 2023 USD 2,769.00 (record 1050062657)</li><li>7 December 2023 USD 210.12 (record 1000086157)</li><li>7 December 2023 USD 291.89 (record 1000087227), 7 December 2023 USD 514.17 (record 1000086335)</li><li>17 January 2024 USD 42.50 (record 1141415400)</li><li>5 March 2024 USD 2,000.00 (record 1131628694)</li><li>10 March 2024 USD 13,235.00 (record 1134642983)</li><li>11 November 2021 USD 306.44 (record 835925233)</li><li>11 November 2021 USD 138.46 (record 835925236), 12 November 2021 USD 436.79 (record 835925239)</li><li>12 July 2021 USD 1,000.00 (record 812973797)</li><li>19 May 2021 USD 40.14 (record 820257717)</li><li>11 November 2021 USD 4,675.00 (record 835925231)</li><li>19 May 2021 USD 1,370.00 (record 820257711)</li><li>18 August 2022 USD 60.61 (record 929757567)</li><li>3 November 2022 USD 150.00 (record 950644747), 4 November 2022 USD 150.00 (record 950644707), 10 December 2022 USD 117.79 (record 950718461)</li><li>8 September 2022 USD 3,000.00 (record 937550997)</li><li>8 September 2022 USD 78.52 (record 937551015), 8 September 2022 USD 130.68 (record 937551009), 8 September 2022 USD 216.64 (record 937551019), 8 September 2022 USD 354.50 (record 937551001), 8 September 2022 USD 419.50 (record 937551005)</li><li>8 September 2022 USD 18.95 (record 937551027), 8 September 2022 USD 21.28 (record 937551023), 8 September 2022 USD 188.93 (record 937551031)</li><li>30 August 2022 USD 172.30 (record 937420893)</li><li>26 October 2022 USD 1,024.00 (record 929858305)</li><li>3 November 2022 USD 34.00 (record 950644655), 3 November 2022 USD 42.50 (record 950644621), 3 November 2022 USD 371.85 (record 950644777)</li><li>18 January 2022 USD 2,550.00 (record 887582763)</li><li>3 November 2022 USD 4,685.00 (record 950644817)</li><li>22 April 2023 USD 228.93 (record 1049643181), 22 April 2023 USD 301.61 (record 1049643229), 22 April 2023 USD 807.80 (record 1049643225)</li><li>22 April 2023 USD 9,230.00 (record 1049643217)</li><li>16 November 2023 USD 205.13 (record 1040395947), 16 November 2023 USD 242.65 (record 1040395971), 16 November 2023 USD 345.73 (record 1040395955)</li><li>23 May 2023 USD 17.69 (record 1042720675), 23 May 2023 USD 19.30 (record 1042720683)</li><li>22 April 2023 USD 48.59 (record 1049643207), 22 April 2023 USD 49.04 (record 1049643199), 22 April 2023 USD 50.00 (record 1049643193), 22 April 2023 USD 69.99 (record 1049643211), 22 April 2023 USD 126.85 (record 1049643187)</li><li>11 March 2023 USD 120.04 (record 1040395937)</li><li>23 May 2023 USD 92.31 (record 1042720669), 23 May 2023 USD 246.44 (record 1042720661)</li><li>23 May 2023 USD 3,000.00 (record 1042720657)</li><li>16 November 2023 USD 5,310.00 (record 1040395965)</li><li>7 September 2024 USD 91.67 (record 1127059519), 7 September 2024 USD 268.95 (record 1127059543), 7 September 2024 USD 303.97 (record 1127059557), 17 September 2024 USD 1,207.88 (record 1127057523)</li><li>28 September 2024 USD 256.14 (record 1142313658), 28 September 2024 USD 7,712.00 (record 1142313656)</li><li>18 October 2024 USD 7.00 (record 1142313662), 18 October 2024 USD 17.00 (record 1142313664)</li><li>25 October 2024 USD 86.19 (record 1133030622), 25 October 2024 USD 110.77 (record 1133030627), 25 October 2024 USD 120.00 (record 1133030611), 25 October 2024 USD 148.08 (record 1133030607), 8 December 2024 USD 118.39 (record 1133030631)</li><li>1 June 2024 USD 132.39 (record 1139580254), 1 June 2024 USD 341.33 (record 1139580242), 1 June 2024 USD 380.31 (record 1139580240), 1 June 2024 USD 608.55 (record 1139580238)</li><li>7 September 2024 USD 86.61 (record 1127059607), 7 September 2024 USD 107.23 (record 1127059579), 7 September 2024 USD 124.79 (record 1127059593), 7 September 2024 USD 171.47 (record 1127059565)</li><li>7 September 2024 USD 3,910.00 (record 1127059509), 25 October 2024 USD 3,910.00 (record 1127063062)</li><li>14 September 2024 USD 131.43 (record 1139580264)</li><li>1 June 2024 USD 12,465.00 (record 1139580252)</li><li>1 June 2024 USD 60.84 (record 1139580246), 1 June 2024 USD 70.00 (record 1139580248), 1 June 2024 USD 83.88 (record 1139580250), 1 June 2024 USD 164.01 (record 1139580244)</li><li>18 October 2024 USD 62.62 (record 1142313666)</li><li>18 October 2024 USD 2,400.00 (record 1142313660)</li><li>25 October 2024 USD 577.26 (record 1133030619)</li><li>25 October 2024 USD 5,310.00 (record 1133030614)</li><li>10 December 2022 USD 107.86 (record 929757581)</li><li>16 August 2022 USD 97.71 (record 938822521)</li><li>16 August 2022 USD 99.65 (record 949365303)</li><li>22 September 2023 USD 12,809.05 (record 1046246520)</li><li>9 October 2023 USD 104.99 (record 1046246529)</li><li>11 March 2023 USD 77.26 (record 1040448161)</li><li>10 March 2023 USD 100.00 (record 1049386911)</li><li>30 October 2023 USD 3,750.00 (record 1046246539)</li><li>18 September 2024 USD 8,467.40 (record 1154821241)</li><li>4 December 2024 USD 38.07 (record 1139639593)</li><li>31 October 2024 USD 10,000.00 (record 1154821243)</li><li>21 September 2022 USD 20.09 (record 932707993)</li><li>14 August 2023 USD 24.82 (record 991657587)</li><li>14 March 2024 USD 25.50 (record 1086959421)</li><li>5 August 2024 USD 15.00 (record 1093917516)</li><li>17 September 2024 USD 16.53 (record 1149646732)</li><li>29 June 2021 USD 2,070.00 (record 802945655), 30 November 2021 USD 10,725.00 (record 801617645)</li><li>15 September 2021 USD 22.50 (record 794672935)</li><li>11 May 2021 USD 11.92 (record 845873625)</li><li>5 November 2021 USD 1,875.00 (record 809681101)</li><li>28 July 2021 USD 118.39 (record 843063433)</li><li>24 May 2022 USD 800.00 (record 957797983)</li><li>9 September 2022 USD 1,746.50 (record 927185939)</li><li>28 July 2023 USD 2,960.00 (record 1049942519), 11 September 2023 USD 462.00 (record 1050025687)</li><li>1 April 2024 USD 2,200.00 (record 1154340490)</li><li>13 December 2024 USD 22.66 (record 1140483836)</li><li>11 January 2024 USD 370.00 (record 1131311307), 12 March 2024 USD 7,030.00 (record 1131311217), 31 December 2024 USD 1,912.50 (record 1131233413)</li><li>8 October 2024 USD 16.24 (record 1089557886)</li><li>4 May 2021 USD 18.00 (record 853260789)</li><li>20 March 2023 USD 59.63 (record 1042994311), 20 March 2023 USD 59.63 (record 1042994447)</li></ul></td><td>11 companies, unrelated products; 15 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
@@ -808,14 +808,14 @@
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
-<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>5</td><td>payments</td><td>Open Payments<ul><li>8 February 2018 USD 226.52 (record 602495079)</li><li>8 February 2018 USD 1,560.00 (record 602495083)</li><li>19 March 2018 USD 13.89 (record 583167705)</li><li>30 January 2018 USD 38.20 (record 549089299)</li><li>9 March 2018 USD 94.28 (record 602513203)</li><li>8 March 2018 USD 77.52 (record 615394953)</li></ul></td><td>Janssen Pharmaceuticals, Inc; 4 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-H"><th scope="row">H</th><td>5</td><td>travel and lodging, personal payments or benefits, and meals or drinks</td><td>Open Payments<ul><li>8 February 2018 USD 226.52 (record 602495079)</li><li>8 February 2018 USD 1,560.00 (record 602495083)</li><li>19 March 2018 USD 13.89 (record 583167705)</li><li>30 January 2018 USD 38.20 (record 549089299)</li><li>9 March 2018 USD 94.28 (record 602513203)</li><li>8 March 2018 USD 77.52 (record 615394953)</li></ul></td><td>Janssen Pharmaceuticals, Inc; 4 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
-<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>1</td><td>payments</td><td>Form<ul><li>Current in June 2020</li></ul></td><td>1 payer, not a health company</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>1</td><td>personal payments or benefits</td><td>Form<ul><li>Current in June 2020</li></ul></td><td>1 payer, not a health company</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>2</td><td>other relationships</td><td>Form<ul><li>Reported 25 June 2020</li><li>15 October 2019</li><li>29 May 2019</li><li>Reported 31 August 2020</li></ul></td><td>2 organizations, product unknown; 1 non-company organization; 2 records, organization unnamed</td><td>Indirect: this related role falls within reporting years; it does not set this step.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
@@ -838,7 +838,7 @@
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
-<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>4</td><td>payments</td><td>Form<ul><li>March 2019</li><li>June 18, 2020</li><li>31 Dec 2019</li><li>June 16, 2020</li><li>10/08/2019</li><li>2/19/2019</li><li>6/17/2019</li><li>9/26/2018</li><li>May 14, 2020</li><li>October 27, 2019</li></ul></td><td>8 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
+<li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li></ul></details></td></tr><tr id="link-O"><th scope="row">O</th><td>4</td><td>personal payments or benefits</td><td>Form<ul><li>March 2019</li><li>June 18, 2020</li><li>31 Dec 2019</li><li>June 16, 2020</li><li>10/08/2019</li><li>2/19/2019</li><li>6/17/2019</li><li>9/26/2018</li><li>May 14, 2020</li><li>October 27, 2019</li></ul></td><td>8 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (12)</summary><ul>
 <li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-form-21-67-3">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-form-21-67-4">ASH participant declaration, PDF p. 67</a></li>
@@ -850,30 +850,30 @@
 <li><a href="#src-form-21-231-4">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-8">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-264-2">ASH participant declaration, PDF p. 264</a></li>
-<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>payments</td><td>Form<ul><li>ongoing</li><li>Reported 31 August 2020</li></ul></td><td>2 payers, product unknown</td><td>Not placed: the payer’s health-company status is unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-form-21-264-3">ASH participant declaration, PDF p. 264</a></li></ul></details></td></tr><tr id="link-P"><th scope="row">P</th><td>2</td><td>personal payments or benefits</td><td>Form<ul><li>ongoing</li><li>Reported 31 August 2020</li></ul></td><td>2 payers, product unknown</td><td>Not placed: the payer’s health-company status is unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-form-21-67-2">ASH participant declaration, PDF p. 67</a></li>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>1</td><td>other relationships</td><td>Form<ul><li>2017</li></ul></td><td>1 organization, product unknown; 1 non-company organization</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>payments</td><td>Form<ul><li>June 16, 2020</li></ul></td><td>Sanofi Genzyme</td><td>Direct: the member received a related-product company fee; the member stayed out of both discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>1</td><td>personal payments or benefits</td><td>Form<ul><li>June 16, 2020</li></ul></td><td>Sanofi Genzyme</td><td>Direct: the member received a related-product company fee; the member stayed out of both discussion and decision.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-form-21-82-3">ASH participant declaration, PDF p. 82</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>related research roles</td><td>Form<ul><li>19 February 2021</li></ul></td><td>1 record, organization unnamed</td><td>Indirect: this related role falls within reporting years; the member stayed out of both discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
-<li><a href="#src-trials">PDF p. 6</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>payments</td><td>Open Payments<ul><li>29 March 2019 USD 23.21 (record 672765011), 9 May 2019 USD 20.65 (record 672779035)</li></ul></td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; the member stayed out of both discussion and decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>2</td><td>payments</td><td>Open Payments<ul><li>15 January 2019 USD 32.22 (record 658519089), 30 April 2019 USD 18.24 (record 658519093)</li><li>12 June 2018 USD 37.12 (record 549089303)</li><li>24 July 2018 USD 38.00 (record 549450977)</li><li>26 September 2018 USD 111.39 (record 549356217)</li><li>22 September 2018 USD 265.16 (record 610376491)</li></ul></td><td>Janssen Pharmaceuticals, Inc; Janssen Scientific Affairs, LLC; Pfizer</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>1</td><td>meals or drinks</td><td>Open Payments<ul><li>29 March 2019 USD 23.21 (record 672765011), 9 May 2019 USD 20.65 (record 672779035)</li></ul></td><td>1 company, unrelated products</td><td>Indirect: the health-company payment concerns another subject; the member stayed out of both discussion and decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>2</td><td>meals or drinks, personal payments or benefits, and travel and lodging</td><td>Open Payments<ul><li>15 January 2019 USD 32.22 (record 658519089), 30 April 2019 USD 18.24 (record 658519093)</li><li>12 June 2018 USD 37.12 (record 549089303)</li><li>24 July 2018 USD 38.00 (record 549450977)</li><li>26 September 2018 USD 111.39 (record 549356217)</li><li>22 September 2018 USD 265.16 (record 610376491)</li></ul></td><td>Janssen Pharmaceuticals, Inc; Janssen Scientific Affairs, LLC; Pfizer</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
-<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>3</td><td>payments</td><td>Form<ul><li>Dec. 2019</li><li>10/29/2018</li><li>April 31, 2020 (as printed; April has 30 days)</li></ul></td><td>Sanofi; Pfizer; BMS-Pfizer</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>3</td><td>personal payments or benefits</td><td>Form<ul><li>Dec. 2019</li><li>10/29/2018</li><li>April 31, 2020 (as printed; April has 30 days)</li></ul></td><td>Sanofi; Pfizer; BMS-Pfizer</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-21-126-1">ASH participant declaration, PDF p. 126</a></li>
 <li><a href="#src-form-21-127-1">ASH participant declaration, PDF p. 127</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-10">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-264-1">ASH participant declaration, PDF p. 264</a></li>
 <li><a href="#src-form-16-307-6">ASH participant declaration, PDF p. 307</a></li></ul></details></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>earlier role, view on advice unknown</td><td>Form<ul><li>April 2020</li></ul></td><td>1 non-company organization</td><td>Indirect: this related role falls within reporting years; it does not set this step.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></td></tr><tr id="link-X"><th scope="row">X</th><td>3</td><td>payments</td><td>Form<ul><li>8/21/2019</li><li>11/10/2018</li><li>12/08/2018</li><li>9/10/2020</li><li>April 10, 2019</li></ul></td><td>5 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></td></tr><tr id="link-X"><th scope="row">X</th><td>3</td><td>personal payments or benefits</td><td>Form<ul><li>8/21/2019</li><li>11/10/2018</li><li>12/08/2018</li><li>9/10/2020</li><li>April 10, 2019</li></ul></td><td>5 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-231-5">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-form-21-228-4">ASH participant declaration, PDF p. 228</a></li>
@@ -895,7 +895,7 @@
 <li><a href="#src-form-16-273-2">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-3">ASH participant declaration, PDF p. 273</a></li>
 <li><a href="#src-form-16-273-4">ASH participant declaration, PDF p. 273</a></li>
-<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>payments</td><td>Form<ul><li>Reported 27 January 2022</li></ul></td><td>1 company, unrelated products</td><td>Not placed: the reported date leaves the link date within reporting years unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-16-273-5">ASH participant declaration, PDF p. 273</a></li></ul></details></td></tr><tr id="link-AD"><th scope="row">AD</th><td>1</td><td>personal payments or benefits</td><td>Form<ul><li>Reported 27 January 2022</li></ul></td><td>1 company, unrelated products</td><td>Not placed: the reported date leaves the link date within reporting years unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-16-289-5">ASH participant declaration, PDF p. 289</a></li></ul></details></td></tr></tbody></table></div><p>Members may appear in several rows; the tally counts each once.</p>
 </details>
 
@@ -1750,7 +1750,7 @@
 <li><a href="#src-payer">PDF p. 5</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li>For step 1, unresolved: personal payments (Novo Nordisk and Novartis Pharmaceuticals Corporation and 16 more).<details class="guideline-sources"><summary>Source references (81)</summary><ul>
+<li>For step 1, unresolved: personal payments or benefits, meals or drinks, honoraria, travel and lodging, and consulting fee.<details class="guideline-sources"><summary>Source references (81)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
@@ -2519,7 +2519,7 @@
 <li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 5 distinct people with direct links. 4 of those people count for this step: they could have decided or were not recorded as leaving the discussion after withdrawing from the decision.</strong></p><details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -3241,7 +3241,7 @@
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2018: 2 register payment records listed · USD 1,786.52 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — travel and lodging. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3308,7 +3308,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2022: 1 register payment record listed · USD 50.53 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3325,7 +3325,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2023: 3 register payment records listed · USD 1,016.18 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3341,7 +3341,7 @@
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — travel and lodging. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3394,7 +3394,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PFIZER INC. — 2024: 1 register payment record listed · USD 2,000.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — consulting fee. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3411,7 +3411,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></li></ul></details><p>SOBI, INC — 2024: 1 register payment record listed · USD 42.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Adam Cuker — paid to the person (money, travel, meals or gifts). Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Adam Cuker — meals or drinks. Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -3721,7 +3721,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li></ul><p>Bayer HealthCare Pharmaceuticals Inc. — 2022: 2 register payment records listed · USD 1,084.61 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3737,7 +3737,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3754,7 +3754,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Bio Products Laboratory USA, Inc. — 2022: 1 register payment record listed · USD 172.30 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3771,7 +3771,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>BioMarin Pharmaceutical Inc. — 2024: 10 register payment records listed · USD 10,182.57 (US Dollar) total of 10 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (10)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3793,7 +3793,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: BioMarin Pharmaceutical Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3835,7 +3835,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Boehringer Ingelheim Pharmaceuticals, Inc. — 2022: 1 register payment record listed · USD 2,550.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
@@ -3857,7 +3857,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li></ul></details><p>CSL Behring — 2021: 2 register payment records listed · USD 1,410.14 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3873,7 +3873,7 @@
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3890,7 +3890,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2019: 5 register payment records listed · USD 4,352.87 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3908,7 +3908,7 @@
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3924,7 +3924,7 @@
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3943,7 +3943,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2021: 4 register payment records listed · USD 5,556.69 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3959,7 +3959,7 @@
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3977,7 +3977,7 @@
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -3994,7 +3994,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2022: 7 register payment records listed · USD 5,551.14 (US Dollar) total of 7 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (7)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4014,7 +4014,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4034,7 +4034,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4051,7 +4051,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2023: 5 register payment records listed · USD 6,223.55 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4071,7 +4071,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4087,7 +4087,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4104,7 +4104,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2024: 7 register payment records listed · USD 6,470.69 (US Dollar) total of 7 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (7)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4128,7 +4128,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4144,7 +4144,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4161,7 +4161,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2023: 9 register payment records listed · USD 10,912.81 (US Dollar) total of 9 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (9)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4181,7 +4181,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4197,7 +4197,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4222,7 +4222,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2024: 10 register payment records listed · USD 14,437.74 (US Dollar) total of 10 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (10)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4244,7 +4244,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4260,7 +4260,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — consulting fee. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4276,7 +4276,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4299,7 +4299,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2019: 1 register payment record listed · USD 83.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4316,7 +4316,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2020: 1 register payment record listed · USD 2,000.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4333,7 +4333,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2021: 1 register payment record listed · USD 1,000.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4350,7 +4350,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2022: 9 register payment records listed · USD 4,429.00 (US Dollar) total of 9 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (9)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4366,7 +4366,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4390,7 +4390,7 @@
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4411,7 +4411,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2023: 5 register payment records listed · USD 3,375.74 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4429,7 +4429,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4447,7 +4447,7 @@
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4464,7 +4464,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Octapharma USA, Inc. — 2024: 6 register payment records listed · USD 10,454.76 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4482,7 +4482,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4500,7 +4500,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — travel and lodging. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4516,7 +4516,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — honoraria. Company, organisation or study: Octapharma USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4534,7 +4534,7 @@
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Pharmacyclics LLC, An AbbVie Company — 2018: 2 register payment records listed · USD 27.43 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4550,7 +4550,7 @@
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4567,7 +4567,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li></ul></details><p>Pharmacyclics LLC, An AbbVie Company — 2019: 2 register payment records listed · USD 33.25 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jennifer Davila — meals or drinks. Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -4715,7 +4715,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-16-74-4">ASH participant declaration, PDF p. 74</a></li></ul></details></li></ul><p>Bayer HealthCare Pharmaceuticals Inc. — 2022: 1 register payment record listed · USD 107.86 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4732,7 +4732,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Bio Products Laboratory USA, Inc. — 2019: 1 register payment record listed · USD 130.45 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Bio Products Laboratory USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4749,7 +4749,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2018: 1 register payment record listed · USD 24.36 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4766,7 +4766,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2019: 2 register payment records listed · USD 43.86 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4785,7 +4785,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2023: 1 register payment record listed · USD 77.26 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4802,7 +4802,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2020: 1 register payment record listed · USD 5,393.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — consulting fee. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4819,7 +4819,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2022: 1 register payment record listed · USD 97.71 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4836,7 +4836,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2024: 1 register payment record listed · USD 38.07 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4853,7 +4853,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PFIZER INC. — 2022: 1 register payment record listed · USD 99.65 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4870,7 +4870,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PFIZER INC. — 2023: 1 register payment record listed · USD 100.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4887,7 +4887,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Pharmacosmos Therapeutics Inc. — 2023: 3 register payment records listed · USD 16,664.04 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — travel and lodging. Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4903,7 +4903,7 @@
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4919,7 +4919,7 @@
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — consulting fee. Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4936,7 +4936,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Pharmacosmos Therapeutics Inc. — 2024: 2 register payment records listed · USD 18,467.40 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — travel and lodging. Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4952,7 +4952,7 @@
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — honoraria. Company, organisation or study: Pharmacosmos Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -4969,7 +4969,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Shire North American Group Inc — 2019: 1 register payment record listed · USD 33.04 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Shire North American Group Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria DeSancho — meals or drinks. Company, organisation or study: Shire North American Group Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -5071,7 +5071,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Alnylam Pharmaceuticals Inc. — 2019: 1 register payment record listed · USD 33.82 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alnylam Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Alnylam Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -5088,7 +5088,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2022: 1 register payment record listed · USD 20.09 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -5108,7 +5108,7 @@
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -5129,7 +5129,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -5173,7 +5173,7 @@
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><p>Janssen Pharmaceuticals, Inc — 2019: 2 register payment records listed · USD 50.46 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Janssen Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
@@ -5198,7 +5198,7 @@
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2023: 1 register payment record listed · USD 24.82 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -5215,7 +5215,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2024: 1 register payment record listed · USD 25.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>David Diuguid — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>David Diuguid — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -5261,7 +5261,7 @@
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 6 register payment records listed · USD 11,551.40 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul><p>AbbVie Inc. — 2021: 1 register payment record listed · USD 22.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — meals or drinks. Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5278,7 +5278,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Gilead Sciences, Inc. — 2019: 1 register payment record listed · USD 18.55 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — meals or drinks. Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5312,7 +5312,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GlaxoSmithKline, LLC. — 2021: 2 register payment records listed · USD 12,795.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — consulting fee. Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5348,7 +5348,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Melinta Therapeutics, LLC — 2024: 1 register payment record listed · USD 22.66 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Melinta Therapeutics, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — meals or drinks. Company, organisation or study: Melinta Therapeutics, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5442,7 +5442,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Regeneron Healthcare Solutions, Inc. — 2022: 1 register payment record listed · USD 1,746.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Regeneron Healthcare Solutions, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — consulting fee. Company, organisation or study: Regeneron Healthcare Solutions, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5459,7 +5459,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Regeneron Pharmaceuticals, Inc. — 2021: 1 register payment record listed · USD 1,875.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Regeneron Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — consulting fee. Company, organisation or study: Regeneron Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5476,7 +5476,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Sentynl Therapeutics, Inc. — 2022: 1 register payment record listed · USD 800.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Sentynl Therapeutics, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — consulting fee. Company, organisation or study: Sentynl Therapeutics, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5493,7 +5493,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Shionogi Inc — 2024: 1 register payment record listed · USD 2,200.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Shionogi Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — consulting fee. Company, organisation or study: Shionogi Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5510,7 +5510,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Smith+Nephew, Inc. — 2021: 1 register payment record listed · USD 118.39 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Smith+Nephew, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Daniel Griffin — meals or drinks. Company, organisation or study: Smith+Nephew, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -5684,7 +5684,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li></ul><p>Alexion Pharmaceuticals, Inc. — 2018: 1 register payment record listed · USD 119.75 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Alfred Lee — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Alfred Lee — meals or drinks. Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
@@ -5701,7 +5701,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2018: 1 register payment record listed · USD 94.28 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Alfred Lee — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Alfred Lee — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
@@ -5768,7 +5768,7 @@
 <li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
 <li><a href="#src-form-16-160-3">ASH participant declaration, PDF p. 160</a></li></ul></details></li></ul><p>Boehringer Ingelheim International GmbH — 2019: 6 register payment records listed · USD 1,069.34 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Reem Mustafa — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Reem Mustafa — meals or drinks. Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
@@ -5788,7 +5788,7 @@
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
-<li>Reem Mustafa — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Reem Mustafa — travel and lodging. Company, organisation or study: Boehringer Ingelheim International GmbH.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
@@ -5861,7 +5861,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Philips Electronics North America Corporation — 2021: 2 register payment records listed · USD 36.18 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Ashok Pai — paid to the person (money, travel, meals or gifts). Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ashok Pai — meals or drinks. Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
@@ -5877,7 +5877,7 @@
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
-<li>Ashok Pai — paid to the person (money, travel, meals or gifts). Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ashok Pai — meals or drinks. Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
@@ -6334,7 +6334,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li></ul></details></li></ul><p>Amgen Inc. — 2019: 5 register payment records listed · USD 154.09 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6352,7 +6352,7 @@
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6368,7 +6368,7 @@
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6384,7 +6384,7 @@
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6407,7 +6407,7 @@
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (7)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6423,7 +6423,7 @@
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6439,7 +6439,7 @@
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6455,7 +6455,7 @@
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6471,7 +6471,7 @@
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6487,7 +6487,7 @@
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6503,7 +6503,7 @@
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: AstraZeneca AB.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6530,7 +6530,7 @@
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (11)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6546,7 +6546,7 @@
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6562,7 +6562,7 @@
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6578,7 +6578,7 @@
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6594,7 +6594,7 @@
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — consulting fee. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6610,7 +6610,7 @@
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6626,7 +6626,7 @@
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6642,7 +6642,7 @@
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6658,7 +6658,7 @@
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6674,7 +6674,7 @@
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6690,7 +6690,7 @@
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Bayer HealthCare Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6707,7 +6707,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li></ul></details></li></ul></details><p>CSL Behring — 2018: 1 register payment record listed · USD 77.52 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: CSL Behring.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6725,7 +6725,7 @@
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li></ul></details></li></ul></details><p>Janssen Scientific Affairs, LLC — 2018: 1 register payment record listed · USD 111.39 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -6748,7 +6748,7 @@
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2018: 2 register payment records listed · USD 27.98 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6764,7 +6764,7 @@
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kristen Sanfilippo — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -6783,7 +6783,7 @@
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Kristen Sanfilippo — travel and lodging. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -7697,4 +7697,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Blood thinner doses for people critically ill with COVID-19 (coronavirus disease)</h2><p class="guideline-list-maker">American Society of Hematology · 25 March 2025 issue; decision 7 April 2021</p><p class="guideline-list-advice">The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 4 of 22 listed members have direct links (fees) (3 confirmed participants; 1 assumed).</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>3 of 4 members setting the step are recorded as taking part; 1 have unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 2.</p><p><a href="/atlas/guidelines/ash-covid-critical-anticoagulation-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 22 member forms. See the detail page for gaps by owner: Maker: 2; AskRigor: 2.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 4 of 22 listed members have direct links (meals or drinks, personal payments or benefits, and travel and lodging) (3 confirmed participants; 1 assumed).</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>3 of 4 members setting the step are recorded as taking part; 1 have unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 2.</p><p><a href="/atlas/guidelines/ash-covid-critical-anticoagulation-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 22 member forms. See the detail page for gaps by owner: Maker: 2; AskRigor: 2.</p></details></article></details>

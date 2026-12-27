@@ -74,7 +74,7 @@ export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
   });
 }
 
-import { DATE_MARK, OVERLAP_MARK } from "./reader-copy.js";
+import { DATE_MARK, OVERLAP_MARK, specificLinkKind, conciseLinkKind } from "./reader-copy.js";
 export { DATE_MARK, OVERLAP_MARK };
 type Counted=ReaderView["stepCounted"][number];
 export function linkMarks(row:Pick<Counted,"undated"|"vague">) {
@@ -176,16 +176,20 @@ function dateText(rows:EvidenceRow[]) {
   const years=unique(labels.flatMap(d=>[...d.matchAll(/\b(?:19|20)\d{2}\b/gu)].map(m=>m[0]))).sort();
   return [...(years.length?["record-date years "+years[0]+(years.length===1?"":" to "+years.at(-1))]:[]),"exact date labels in the full table"].join("; ");
 }
-function kindWords(t:Tie,level:string) {
-  if(t.kind==="personal")return level==="direct"?"personal fees from related-product companies":level==="indirect"?"personal payments about other products":"personal payments";
-  if(t.kind==="employer")return "funding paid to a member’s workplace";
-  if(t.kind==="study")return "a recorded research role";
-  if(t.kind==="ownership"&&t.readerKind)return t.readerKind.replace(/ \(personal stake unknown\)/u,"");
-  if(t.kind==="ownership")return t.ownership?.personalStake==="unknown"?"company set-up role, stake not established":"company founding or ownership role";
-  if(t.kind==="other"&&t.readerKind)return t.readerKind;
-  if(t.kind==="practice")return "income from providing the treatment";
-  return "other recorded work or relationships";
+function kindWords(rows:EvidenceRow[]) {
+  const t=rows[0]!.t;
+  const specific=unique(rows.map(({t})=>specificLinkKind(t)));
+  if(specific.length===1&&specific[0])return specific[0];
+  if(t.kind==="personal"){
+    const known=specific.filter((x):x is string=>!!x);
+    return "personal payments or benefits"+(known.length?", including "+readerList(known):"");
+  }
+  if(t.kind==="employer")return "workplace funding";
+  if(t.kind==="study")return "a recorded study role";
+  if(t.kind==="ownership")return readerList(rows.map(({t})=>specificLinkKind(t)??"company interest, exact kind not established"));
+  return readerList(rows.map(({t})=>conciseLinkKind(t)));
 }
+
 function reportingNote(t:Tie):Line[] {
   return t.readerReportingNote?[readerLine(t.readerReportingNote.text,t.readerReportingNote.refs)]:[];
 }
@@ -230,11 +234,12 @@ function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOut
   const descriptions=unique(g.rows.flatMap(({t})=>t.kindUnestablished ? [] : t.kind==="study"||t.kind==="ownership"&&!t.readerKind||t.kind==="other"||t.kind==="employer" ? [t.readerDescription??t.purpose]:[]));
   const activity = descriptions.length&&g.rows.length<=3&&(!showOutcome||t.kind==="study"||t.kind==="ownership"||t.kind==="other"&&descriptions.every(d=>d.split(/\s+/u).length<=35))?" "+descriptions.map(d=>capital(d).replace(/[.]+$/u,"")+".").join(" "):"";
   const role=!showOutcome&&p.numerator===1&&g.rows.every(r=>r.p===first.p)&&!/^Named /u.test(first.p.role)&&!e.people.every(m=>m.role===first.p.role)?", "+first.p.role:"";
-  const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(t,g.outcome.level)+" ("+groupNames(e,g.rows,limit)+").";
+  const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(g.rows)+" ("+groupNames(e,g.rows,limit)+").";
   const dates=dateText(g.rows);
   const companies=readerRowCompanies(e,g.rows);
+  const mixedProducts=g.rows.every(({t})=>t.kind==="personal")&&companies.related.length>0&&(companies.unknown.length>0||companies.unrelated.length>0||companies.unnamed>0||companies.additional>0)?" Some payers have related products; the relationship or subject is not established for every listed payer.":"";
   const unrelated=showOutcome&&g.outcome.level==="unknown"&&companies.unrelated.length>0&&!companies.related.length&&!companies.unknown.length&&!companies.unnamed&&!companies.additional&&!companies.nonCompany.length&&!companies.nonHealth.length?" Recorded products unrelated to this advice.":"";
-  return readerLine(phrase+unrelated+activity+(dates?" Dates: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
+  return readerLine(phrase+mixedProducts+unrelated+activity+(dates?" Dates: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
 }
 function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
   const groups=groupsFor(e,v,rows);
@@ -242,8 +247,8 @@ function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
   const kinds=unique(rows.map(r=>r.t.kind));
   return kinds.flatMap(kind=>{
     const same=rows.filter(r=>r.t.kind===kind), sub=groupsFor(e,v,same);
-    const p=peopleIn(same), first=same[0]!;
-    return [readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(first.t,sub[0]!.outcome.level)+" ("+groupNames(e,same,3)+"). Dates: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs)),...compactLinkNotes(e,v,same)];
+    const p=peopleIn(same);
+    return [readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(same)+" ("+groupNames(e,same,3)+"). Dates: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs)),...compactLinkNotes(e,v,same)];
   });
 }
 export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow,allMoves=readerMoves(e,v)) {
@@ -411,7 +416,7 @@ export function firstDocumentCount(e:GuidelineEntry):Line {
   return readerLine(text.length?"Documents read: "+readerList(text)+".":"No documents read.",docs.flatMap(d=>d.refs));
 }
 function describeMoveLinks(e:GuidelineEntry,rows:EvidenceRow[]) {
-  const kinds=unique(rows.map(r=>r.t.readerKind??({personal:"personal payments",employer:"workplace funding",study:"study roles",ownership:"company roles",other:"other recorded roles",practice:"treatment income",position:"earlier roles","earlier stance":"earlier positions"}[r.t.kind])));
+  const kinds=unique(rows.map(r=>conciseLinkKind(r.t)));
   const c=readerRowCompanies(e,rows), names=unique([...c.related,...c.unrelated,...c.unknown,...c.nonCompany,...c.nonHealth]);
   return readerList(kinds)+(names.length&&kinds.length===1?" ("+readerList(names.slice(0,2))+(names.length>2?" and "+(names.length-2)+" more":"")+")":"");
 }
@@ -442,7 +447,7 @@ export function firstListFact(e:GuidelineEntry,v:ReaderView) {
   if(v.step===1)return firstResult(e,v);
   if(setting.length){
     const n=peopleIn(setting).numerator;
-    const kinds=readerList(unique(setting.map(r=>({personal:"fees",employer:"workplace funding",study:"study role",ownership:"company role",other:"professional role",practice:"treatment income",position:"earlier role","earlier stance":"earlier position"}[r.t.kind]))));
+    const kinds=readerList(unique(setting.map(r=>conciseLinkKind(r.t))));
     const members=peopleIn(setting).members;
     const confirmed=members.filter(p=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no");
     const participation=v.step===4?" and stayed out of both discussion and decision":members.every(p=>p.leftDiscussion==="no")?" and discussed it":confirmed.length===members.length?" and took part":confirmed.length?" ("+confirmed.length+" confirmed participants; "+(members.length-confirmed.length)+" assumed)":" and may have participated";

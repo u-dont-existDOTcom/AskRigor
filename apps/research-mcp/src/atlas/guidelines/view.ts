@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { checkGaps, checkGapOwnerSentence, firstCheckUnrelatedSentence, adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY , DATE_MARK, OVERLAP_MARK } from "./reader-copy.js";
+import { checkGaps, checkGapOwnerSentence, firstCheckUnrelatedSentence, adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, DATE_MARK, OVERLAP_MARK, specificLinkKind } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -126,7 +126,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const quote = e.sources[id]?.quote;
   const form = t.checkedAgainst === "The participant’s ASH declaration of interests";
   const register = t.checkedAgainst.startsWith("CMS Open Payments");
-  const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : t.kind === "earlier stance" && !isEarlierStance(t) ? tieKinds.other : tieKinds[t.kind];
+  const kind = specificLinkKind(t) ?? (otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : t.kind === "earlier stance" && !isEarlierStance(t) ? tieKinds.other : tieKinds[t.kind]);
   const refs = [...t.refs, ...p.refs];
   // Transaction dates from the US register are month/day/year. Free-form declarations can use
   // other conventions, so preserve their spelling inside the quotation.

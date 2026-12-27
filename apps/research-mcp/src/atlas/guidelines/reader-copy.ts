@@ -38,7 +38,7 @@ export const SCALE = [
   "No direct or indirect link found — complete records cover the panel and its funders.",
 ] as const;
 // The same complete definitions accompany the scale, list, and link table.
-export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.";
+export const DIRECT_LINK_DEFINITION = "Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit.";
 export const INDIRECT_LINK_DEFINITION = "Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.";
 export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. "+DIRECT_LINK_DEFINITION+" "+INDIRECT_LINK_DEFINITION;
 export const METHOD_NOTE = "Broadcast and social media are not searched.";
@@ -182,3 +182,24 @@ export function checkGapOwnerSentence(gaps: NonNullable<GuidelineEntry["recordGa
 export const firstCheckUnrelatedSentence = (example?: Tie) => example?.inField === "no"
   ? (example.declaredUnrelated ? " The member declared it unrelated to this advice; this check counts any health company." : " This check counts any health company.")
   : "";
+
+// Render narrower recorded kinds where the entry explicitly gives them. These
+// are display labels only; the stored kind and classification stay unchanged.
+export function specificLinkKind(t:Tie):string|undefined {
+  if(t.readerKind)return t.readerKind;
+  if(t.kind==="ownership"){
+    if(t.purpose==="Equity: Stock in basic portfolio")return "shares held in a basic stock portfolio";
+    if(t.purpose.startsWith("Reported stock, stock options or another ownership stake"))return "reported stock, options or other ownership stake";
+    if(t.purpose.startsWith("NICE’s pneumonia register declares ownership of a consultancy"))return "consultancy ownership";
+  }
+  if(t.kind==="personal"&&t.provenance==="register"){
+    if(t.purpose.startsWith("Food and Beverage.")||t.purpose.startsWith("CMS reports food and beverage, "))return "meals or drinks";
+    if(t.purpose.startsWith("Travel and Lodging."))return "travel and lodging";
+    if(t.purpose.startsWith("Consulting Fee."))return "consulting fee";
+    if(t.purpose.startsWith("Honoraria."))return "honoraria";
+  }
+  return undefined;
+}
+export function conciseLinkKind(t:Tie):string {
+  return specificLinkKind(t)??({personal:"personal payments or benefits",employer:"workplace funding",study:"study role",ownership:"company interest",other:"other professional role",practice:"treatment income",position:"earlier role","earlier stance":"earlier position"}[t.kind]);
+}

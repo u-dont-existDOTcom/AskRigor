@@ -185,7 +185,7 @@
 
 ## The scale
 
-<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1" aria-current="true">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links. <strong class="step-1">Current result</strong></li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
+<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1" aria-current="true">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links. <strong class="step-1">Current result</strong></li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
 
 ## Who the result rests on
 
@@ -206,7 +206,7 @@
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li>
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
-<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><p>1 member, Clinical co-chair: personal fees from related-product companies (Celgene, Novartis, ER Squibb, Stemline, Daichi Sankyo, and Bristol Myers Squibb). Dates: 1/23; Updated end date in Section 4 to 12/24; Ongoing; Updated end date in Section 4 to 1/24; 12/22; 5/22; Reported 5/15/25. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><p>1 member, Clinical co-chair: personal payments or benefits (Celgene, Novartis, ER Squibb, Stemline, Daichi Sankyo, and Bristol Myers Squibb). Some payers have related products; the relationship or subject is not established for every listed payer. Dates: 1/23; Updated end date in Section 4 to 12/24; Ongoing; Updated end date in Section 4 to 1/24; 12/22; 5/22; Reported 5/15/25. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -222,7 +222,7 @@
 <li><a href="#src-form-1-105-12">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-236-1">ASH participant declaration, PDF p. 236</a></li>
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
-<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><p>1 member, Clinical co-chair: personal fees from related-product companies (Daiichi Sankyo). Dates: 20 May 2024 to 10 July 2024. Source: Open Payments.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><p>1 member, Clinical co-chair: personal payments or benefits, including travel and lodging and meals or drinks (Daiichi Sankyo). Dates: 20 May 2024 to 10 July 2024. Source: Open Payments.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -353,7 +353,7 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>11 members: personal fees from related-product companies (Bristol Myers Squibb, Celgene, Novartis, ER Squibb, Stemline, Daichi Sankyo, Daichii, AbbVie, Astellas, Pfizer, Servier, Bristol, Genentech, Astella, Stemline Therapeutics, Jazz, Geron, Jazz Pharmaceuticals Canada, and Jazz Pharmaceutical). Dates: record-date years 2021 to 2024; exact date labels in the full table. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (103)</summary><ul>
+<li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></p><p>11 members: personal payments or benefits (Bristol Myers Squibb, Celgene, Novartis, ER Squibb, Stemline, Daichi Sankyo, Daichii, AbbVie, Astellas, Pfizer, Servier, Bristol, Genentech, Astella, Stemline Therapeutics, Jazz, Geron, Jazz Pharmaceuticals Canada, and Jazz Pharmaceutical). Dates: record-date years 2021 to 2024; exact date labels in the full table. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (103)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -456,7 +456,7 @@
 <li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></p><p>6 members: personal fees from related-product companies (Daiichi Sankyo, AbbVie, Servier Pharmaceuticals, Astellas Pharma US Inc, Celgene, Genentech, Astellas Pharma Global Development, and Jazz Pharmaceuticals Inc.). Dates: 9 November 2021 to 6 September 2024. Source: Open Payments.<details class="guideline-sources"><summary>Source references (44)</summary><ul>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></p><p>6 members: personal payments or benefits, including travel and lodging, meals or drinks, and consulting fee (Daiichi Sankyo, AbbVie, Servier Pharmaceuticals, Astellas Pharma US Inc, Celgene, Genentech, Astellas Pharma Global Development, and Jazz Pharmaceuticals Inc.). Dates: 9 November 2021 to 6 September 2024. Source: Open Payments.<details class="guideline-sources"><summary>Source references (44)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -500,7 +500,7 @@
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
 <li><a href="#src-form-date-17">Participant form, PDF p. 400</a></li>
-<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><p>1 member, Patient representative: company founding or ownership role (Johnson &amp; Johnson). Equity: Stock in basic portfolio. Dates: Date not stated on this row. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><p>1 member, Patient representative: shares held in a basic stock portfolio (Johnson &amp; Johnson). Equity: Stock in basic portfolio. Dates: Date not stated on this row. Source: Individual interest form.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
@@ -1226,7 +1226,7 @@
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></p>
-<p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><div class="guideline-table-scroll"><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>payments</td><td>Form<ul><li>1/23; Updated end date in Section 4 to 12/24</li><li>Ongoing; Updated end date in Section 4 to 1/24</li><li>12/22</li><li>5/22</li><li>Reported 5/15/25</li><li>Reported 8/3/24</li><li>Oct 2023</li><li>Reported June 2024</li><li>2022</li><li>01/27/2023</li><li>12/2/2022</li><li>09/30/2023</li><li>Reported 8/26/24</li><li>11/15/2023</li><li>09/21/2023</li><li>12/08/2022</li><li>Ongoing</li><li>02/03/2022</li><li>June 2022</li><li>March 2023</li><li>July 2023</li><li>October 2023</li><li>6/5/2023</li><li>1/5/2022</li><li>12/16/2021</li><li>12/13/2021</li><li>12/11/2021</li><li>12/10/2021</li><li>12/3/2021</li><li>12/1/2021</li><li>11/9/2021</li><li>Reported 4/5/24</li><li>01.11.2023</li><li>30.10.2023</li><li>01.07.2023</li><li>11/22/2023</li><li>11/2022</li><li>6/2022</li><li>3/2023</li></ul></td><td>Bristol Myers Squibb; Celgene; Novartis; ER Squibb; Stemline; 14 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (59)</summary><ul>
+<p>Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><p> Payment rows report personal payments.</p><div class="guideline-table-scroll"><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody><tr id="link-A"><th scope="row">A</th><td>11</td><td>personal payments or benefits</td><td>Form<ul><li>1/23; Updated end date in Section 4 to 12/24</li><li>Ongoing; Updated end date in Section 4 to 1/24</li><li>12/22</li><li>5/22</li><li>Reported 5/15/25</li><li>Reported 8/3/24</li><li>Oct 2023</li><li>Reported June 2024</li><li>2022</li><li>01/27/2023</li><li>12/2/2022</li><li>09/30/2023</li><li>Reported 8/26/24</li><li>11/15/2023</li><li>09/21/2023</li><li>12/08/2022</li><li>Ongoing</li><li>02/03/2022</li><li>June 2022</li><li>March 2023</li><li>July 2023</li><li>October 2023</li><li>6/5/2023</li><li>1/5/2022</li><li>12/16/2021</li><li>12/13/2021</li><li>12/11/2021</li><li>12/10/2021</li><li>12/3/2021</li><li>12/1/2021</li><li>11/9/2021</li><li>Reported 4/5/24</li><li>01.11.2023</li><li>30.10.2023</li><li>01.07.2023</li><li>11/22/2023</li><li>11/2022</li><li>6/2022</li><li>3/2023</li></ul></td><td>Bristol Myers Squibb; Celgene; Novartis; ER Squibb; Stemline; 14 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (59)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
@@ -1285,7 +1285,7 @@
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
 <li><a href="#src-form-1-407-3">ASH participant declaration, PDF p. 407</a></li>
 <li><a href="#src-form-1-407-6">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>payments</td><td>Form<ul><li>Ongoing; Updated end date in Section 4 to 4/24</li><li>6/21</li><li>8/21</li><li>3/21</li><li>2/22</li><li>10/21</li><li>12/22</li><li>07/2023</li><li>28 Aug 2022</li><li>9 Dec 2022</li><li>9 Oct 2023</li><li>Reported 3/29/24</li><li>Sept 2023</li><li>August 2023</li><li>10/3/2023</li><li>4/28/2023</li><li>Ongoing for ad committee; Ended 12/31/2024</li><li>05/09/2023</li><li>11/2/2022</li><li>Reported December 2023</li><li>October 2023</li><li>September 2023</li><li>12/9/2022</li><li>12/13/2021</li><li>Reported 5/23/24</li><li>12/13/2022</li><li>15.12.2023</li><li>6/2022</li><li>5/2022</li></ul></td><td>25 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<li><a href="#src-form-1-407-7">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-B"><th scope="row">B</th><td>11</td><td>personal payments or benefits</td><td>Form<ul><li>Ongoing; Updated end date in Section 4 to 4/24</li><li>6/21</li><li>8/21</li><li>3/21</li><li>2/22</li><li>10/21</li><li>12/22</li><li>07/2023</li><li>28 Aug 2022</li><li>9 Dec 2022</li><li>9 Oct 2023</li><li>Reported 3/29/24</li><li>Sept 2023</li><li>August 2023</li><li>10/3/2023</li><li>4/28/2023</li><li>Ongoing for ad committee; Ended 12/31/2024</li><li>05/09/2023</li><li>11/2/2022</li><li>Reported December 2023</li><li>October 2023</li><li>September 2023</li><li>12/9/2022</li><li>12/13/2021</li><li>Reported 5/23/24</li><li>12/13/2022</li><li>15.12.2023</li><li>6/2022</li><li>5/2022</li></ul></td><td>25 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-form-1-105-3">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-3">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-form-1-105-4">ASH participant declaration, PDF p. 105</a></li>
@@ -1369,7 +1369,7 @@
 <li><a href="#src-form-1-375-3">ASH participant declaration, PDF p. 375</a></li>
 <li><a href="#src-form-1-375-4">ASH participant declaration, PDF pp. 375–376</a></li>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
-<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>10</td><td>payments</td><td>Open Payments<ul><li>27 March 2021 USD 6,000.00 (record 813244161), 8 July 2021 USD 3,750.00 (record 813244149), 3 December 2021 USD 5,250.00 (record 813244165), 13 December 2021 USD 3,000.00 (record 813244153)</li><li>13 October 2021 USD 144.18 (record 845787159), 21 October 2021 USD 14.61 (record 845787161), 22 October 2021 USD 3.00 (record 845787155), 22 October 2021 USD 19.63 (record 845787157)</li><li>17 July 2021 USD 1,800.00 (record 783728235), 21 December 2021 USD 1,500.00 (record 783728239)</li><li>23 June 2021 USD 297.21 (record 820232157), 4 November 2021 USD 1,860.00 (record 820232163), 5 November 2021 USD 1,860.00 (record 820232169)</li><li>1 October 2021 USD 2,275.00 (record 846700841)</li><li>13 December 2021 USD 122.22 (record 813244157)</li><li>21 May 2021 USD 109.83 (record 834864911)</li><li>27 April 2021 USD 3,020.00 (record 845883543)</li><li>24 June 2021 USD 2,187.50 (record 818665709)</li><li>12 October 2021 USD 5,600.00 (record 851660697)</li><li>15 March 2021 USD 5,336.00 (record 848680147)</li><li>1 February 2022 USD 6,750.00 (record 918269713)</li><li>20 January 2022 USD 2,460.00 (record 932704465), 20 December 2022 USD 6,150.00 (record 932704545)</li><li>9 December 2022 USD 50.00 (record 932704559)</li><li>10 December 2022 USD 31.60 (record 943019483)</li><li>18 July 2022 USD 26.60 (record 932704509)</li><li>16 May 2022 USD 166.93 (record 938583227)</li><li>10 May 2023 USD 7,535.00 (record 1015376119)</li><li>7 December 2023 USD 41.55 (record 1056207453), 7 December 2023 USD 106.78 (record 1056204921)</li><li>7 July 2023 USD 150.39 (record 1006605119)</li><li>7 February 2023 USD 8,800.00 (record 1001185889)</li><li>12 January 2023 USD 120.52 (record 1060326253)</li><li>9 March 2023 USD 2,400.00 (record 993423517)</li><li>28 July 2023 USD 125.00 (record 1025505963)</li><li>20 February 2024 USD 2,460.00 (record 1101402125)</li><li>4 March 2024 USD 83.54 (record 1104408577), 4 March 2024 USD 221.64 (record 1105578622), 4 March 2024 USD 374.18 (record 1105459702), 6 March 2024 USD 620.32 (record 1104682243)</li><li>23 April 2024 USD 2,445.00 (record 1145533910)</li><li>4 March 2024 USD 61.38 (record 1105602094)</li><li>3 January 2024 USD 2,220.00 (record 1149644631)</li><li>29 August 2022 USD 2,200.00 (record 890527617)</li><li>2 June 2023 USD 133.38 (record 1016394443)</li><li>24 August 2023 USD 30.25 (record 1006509843)</li><li>28 April 2024 USD 214.51 (record 1111768324)</li><li>29 November 2022 USD 32.98 (record 890336503)</li><li>1 June 2023 USD 33.65 (record 998281523), 12 September 2023 USD 33.16 (record 998281525)</li><li>1 February 2023 USD 34.09 (record 998281521)</li><li>11 December 2022 USD 71.60 (record 930883921)</li><li>9 December 2022 USD 35.84 (record 932630269)</li><li>29 November 2022 USD 16.53 (record 953519321)</li><li>8 December 2023 USD 99.55 (record 1058427711)</li><li>10 August 2022 USD 77.33 (record 939115305), 11 December 2022 USD 31.25 (record 939115383)</li><li>10 December 2022 USD 132.77 (record 932726243)</li><li>8 August 2022 USD 26.42 (record 924042777)</li><li>9 December 2022 USD 149.78 (record 950642105)</li><li>16 March 2022 USD 8.00 (record 887251585), 16 March 2022 USD 8.50 (record 887251571), 16 March 2022 USD 57.60 (record 887251579), 29 June 2022 USD 78.75 (record 887251593)</li><li>24 October 2022 USD 1,404.00 (record 939115375)</li><li>20 October 2022 USD 68.92 (record 887251601)</li><li>11 December 2022 USD 104.27 (record 887251607)</li><li>27 October 2022 USD 101.15 (record 958947323)</li><li>21 March 2023 USD 130.71 (record 1039692935)</li><li>25 September 2023 USD 122.80 (record 1015671625), 8 December 2023 USD 151.81 (record 1015671649)</li><li>16 July 2023 USD 1,000.00 (record 1059314405)</li><li>22 March 2023 USD 49.67 (record 1049125411)</li><li>7 April 2023 USD 4,235.00 (record 1039692939)</li><li>3 October 2023 USD 1,725.00 (record 1039692943)</li><li>25 May 2023 USD 1,090.00 (record 988761055)</li><li>7 January 2023 USD 14.60 (record 988761057), 7 January 2023 USD 97.00 (record 988761059)</li><li>13 June 2023 USD 1,522.50 (record 1000085943)</li><li>16 July 2023 USD 100.00 (record 1059314411)</li><li>15 March 2023 USD 1,212.50 (record 1060328465)</li><li>22 February 2023 USD 103.00 (record 1040441389)</li><li>17 June 2023 USD 500.00 (record 1060328463)</li><li>11 January 2024 USD 27.68 (record 1137310066)</li><li>2 June 2024 USD 76.05 (record 1141421076)</li><li>2 June 2024 USD 46.49 (record 1133056991)</li><li>28 August 2024 USD 150.00 (record 1078857174)</li><li>29 December 2021 USD 97.18 (record 844348645)</li><li>22 February 2022 USD 1,320.00 (record 891004493)</li><li>21 December 2022 USD 2,076.00 (record 932537177)</li><li>8 March 2023 USD 216.40 (record 1040027607)</li><li>21 October 2023 USD 25.00 (record 997315687), 21 October 2023 USD 60.00 (record 997315685), 21 October 2023 USD 70.00 (record 997315689)</li><li>20 October 2023 USD 169.86 (record 997315681), 21 October 2023 USD 419.80 (record 997315683)</li><li>21 March 2024 USD 921.32 (record 1155507745)</li><li>16 January 2024 USD 4,050.00 (record 1103134605), 25 January 2024 USD 1,350.00 (record 1103134607), 11 March 2024 USD 1,350.00 (record 1103134609), 11 March 2024 USD 1,350.00 (record 1103134611)</li><li>16 January 2024 USD 210.01 (record 1104186106), 25 January 2024 USD 30.49 (record 1104186108)</li><li>19 January 2024 USD 178.22 (record 1134594307)</li><li>13 December 2021 USD 40.97 (record 844416821)</li><li>13 December 2021 USD 53.84 (record 834864021)</li><li>10 December 2021 USD 22.63 (record 858711807), 10 December 2021 USD 96.00 (record 858711727)</li><li>3 December 2021 USD 4,585.00 (record 813011017)</li><li>4 January 2022 USD 2,275.00 (record 932897351)</li><li>5 January 2022 USD 1,350.00 (record 893872241)</li><li>4 January 2022 USD 2,275.00 (record 932897423)</li><li>9 December 2022 USD 27.34 (record 946519545)</li><li>21 April 2023 USD 125.00 (record 1025505377)</li><li>4 September 2024 USD 101.09 (record 1147445944)</li><li>22 April 2024 USD 2,076.00 (record 1101713883)</li><li>5 April 2024 USD 21.70 (record 1101176658)</li><li>19 October 2023 USD 127.64 (record 1057996443)</li><li>25 October 2022 USD 266.91 (record 915494051), 28 November 2022 USD 27.38 (record 914731577)</li><li>9 June 2023 USD 47.76 (record 1049346405)</li><li>14 April 2023 USD 200.00 (record 1039618476), 30 June 2023 USD 200.00 (record 1039618481)</li><li>28 April 2024 USD 214.51 (record 1111767231)</li><li>12 April 2024 USD 400.00 (record 1111767233)</li></ul></td><td>35 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
+<li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></td></tr><tr id="link-D"><th scope="row">D</th><td>10</td><td>consulting fee, meals or drinks, travel and lodging, honoraria, and personal payments or benefits</td><td>Open Payments<ul><li>27 March 2021 USD 6,000.00 (record 813244161), 8 July 2021 USD 3,750.00 (record 813244149), 3 December 2021 USD 5,250.00 (record 813244165), 13 December 2021 USD 3,000.00 (record 813244153)</li><li>13 October 2021 USD 144.18 (record 845787159), 21 October 2021 USD 14.61 (record 845787161), 22 October 2021 USD 3.00 (record 845787155), 22 October 2021 USD 19.63 (record 845787157)</li><li>17 July 2021 USD 1,800.00 (record 783728235), 21 December 2021 USD 1,500.00 (record 783728239)</li><li>23 June 2021 USD 297.21 (record 820232157), 4 November 2021 USD 1,860.00 (record 820232163), 5 November 2021 USD 1,860.00 (record 820232169)</li><li>1 October 2021 USD 2,275.00 (record 846700841)</li><li>13 December 2021 USD 122.22 (record 813244157)</li><li>21 May 2021 USD 109.83 (record 834864911)</li><li>27 April 2021 USD 3,020.00 (record 845883543)</li><li>24 June 2021 USD 2,187.50 (record 818665709)</li><li>12 October 2021 USD 5,600.00 (record 851660697)</li><li>15 March 2021 USD 5,336.00 (record 848680147)</li><li>1 February 2022 USD 6,750.00 (record 918269713)</li><li>20 January 2022 USD 2,460.00 (record 932704465), 20 December 2022 USD 6,150.00 (record 932704545)</li><li>9 December 2022 USD 50.00 (record 932704559)</li><li>10 December 2022 USD 31.60 (record 943019483)</li><li>18 July 2022 USD 26.60 (record 932704509)</li><li>16 May 2022 USD 166.93 (record 938583227)</li><li>10 May 2023 USD 7,535.00 (record 1015376119)</li><li>7 December 2023 USD 41.55 (record 1056207453), 7 December 2023 USD 106.78 (record 1056204921)</li><li>7 July 2023 USD 150.39 (record 1006605119)</li><li>7 February 2023 USD 8,800.00 (record 1001185889)</li><li>12 January 2023 USD 120.52 (record 1060326253)</li><li>9 March 2023 USD 2,400.00 (record 993423517)</li><li>28 July 2023 USD 125.00 (record 1025505963)</li><li>20 February 2024 USD 2,460.00 (record 1101402125)</li><li>4 March 2024 USD 83.54 (record 1104408577), 4 March 2024 USD 221.64 (record 1105578622), 4 March 2024 USD 374.18 (record 1105459702), 6 March 2024 USD 620.32 (record 1104682243)</li><li>23 April 2024 USD 2,445.00 (record 1145533910)</li><li>4 March 2024 USD 61.38 (record 1105602094)</li><li>3 January 2024 USD 2,220.00 (record 1149644631)</li><li>29 August 2022 USD 2,200.00 (record 890527617)</li><li>2 June 2023 USD 133.38 (record 1016394443)</li><li>24 August 2023 USD 30.25 (record 1006509843)</li><li>28 April 2024 USD 214.51 (record 1111768324)</li><li>29 November 2022 USD 32.98 (record 890336503)</li><li>1 June 2023 USD 33.65 (record 998281523), 12 September 2023 USD 33.16 (record 998281525)</li><li>1 February 2023 USD 34.09 (record 998281521)</li><li>11 December 2022 USD 71.60 (record 930883921)</li><li>9 December 2022 USD 35.84 (record 932630269)</li><li>29 November 2022 USD 16.53 (record 953519321)</li><li>8 December 2023 USD 99.55 (record 1058427711)</li><li>10 August 2022 USD 77.33 (record 939115305), 11 December 2022 USD 31.25 (record 939115383)</li><li>10 December 2022 USD 132.77 (record 932726243)</li><li>8 August 2022 USD 26.42 (record 924042777)</li><li>9 December 2022 USD 149.78 (record 950642105)</li><li>16 March 2022 USD 8.00 (record 887251585), 16 March 2022 USD 8.50 (record 887251571), 16 March 2022 USD 57.60 (record 887251579), 29 June 2022 USD 78.75 (record 887251593)</li><li>24 October 2022 USD 1,404.00 (record 939115375)</li><li>20 October 2022 USD 68.92 (record 887251601)</li><li>11 December 2022 USD 104.27 (record 887251607)</li><li>27 October 2022 USD 101.15 (record 958947323)</li><li>21 March 2023 USD 130.71 (record 1039692935)</li><li>25 September 2023 USD 122.80 (record 1015671625), 8 December 2023 USD 151.81 (record 1015671649)</li><li>16 July 2023 USD 1,000.00 (record 1059314405)</li><li>22 March 2023 USD 49.67 (record 1049125411)</li><li>7 April 2023 USD 4,235.00 (record 1039692939)</li><li>3 October 2023 USD 1,725.00 (record 1039692943)</li><li>25 May 2023 USD 1,090.00 (record 988761055)</li><li>7 January 2023 USD 14.60 (record 988761057), 7 January 2023 USD 97.00 (record 988761059)</li><li>13 June 2023 USD 1,522.50 (record 1000085943)</li><li>16 July 2023 USD 100.00 (record 1059314411)</li><li>15 March 2023 USD 1,212.50 (record 1060328465)</li><li>22 February 2023 USD 103.00 (record 1040441389)</li><li>17 June 2023 USD 500.00 (record 1060328463)</li><li>11 January 2024 USD 27.68 (record 1137310066)</li><li>2 June 2024 USD 76.05 (record 1141421076)</li><li>2 June 2024 USD 46.49 (record 1133056991)</li><li>28 August 2024 USD 150.00 (record 1078857174)</li><li>29 December 2021 USD 97.18 (record 844348645)</li><li>22 February 2022 USD 1,320.00 (record 891004493)</li><li>21 December 2022 USD 2,076.00 (record 932537177)</li><li>8 March 2023 USD 216.40 (record 1040027607)</li><li>21 October 2023 USD 25.00 (record 997315687), 21 October 2023 USD 60.00 (record 997315685), 21 October 2023 USD 70.00 (record 997315689)</li><li>20 October 2023 USD 169.86 (record 997315681), 21 October 2023 USD 419.80 (record 997315683)</li><li>21 March 2024 USD 921.32 (record 1155507745)</li><li>16 January 2024 USD 4,050.00 (record 1103134605), 25 January 2024 USD 1,350.00 (record 1103134607), 11 March 2024 USD 1,350.00 (record 1103134609), 11 March 2024 USD 1,350.00 (record 1103134611)</li><li>16 January 2024 USD 210.01 (record 1104186106), 25 January 2024 USD 30.49 (record 1104186108)</li><li>19 January 2024 USD 178.22 (record 1134594307)</li><li>13 December 2021 USD 40.97 (record 844416821)</li><li>13 December 2021 USD 53.84 (record 834864021)</li><li>10 December 2021 USD 22.63 (record 858711807), 10 December 2021 USD 96.00 (record 858711727)</li><li>3 December 2021 USD 4,585.00 (record 813011017)</li><li>4 January 2022 USD 2,275.00 (record 932897351)</li><li>5 January 2022 USD 1,350.00 (record 893872241)</li><li>4 January 2022 USD 2,275.00 (record 932897423)</li><li>9 December 2022 USD 27.34 (record 946519545)</li><li>21 April 2023 USD 125.00 (record 1025505377)</li><li>4 September 2024 USD 101.09 (record 1147445944)</li><li>22 April 2024 USD 2,076.00 (record 1101713883)</li><li>5 April 2024 USD 21.70 (record 1101176658)</li><li>19 October 2023 USD 127.64 (record 1057996443)</li><li>25 October 2022 USD 266.91 (record 915494051), 28 November 2022 USD 27.38 (record 914731577)</li><li>9 June 2023 USD 47.76 (record 1049346405)</li><li>14 April 2023 USD 200.00 (record 1039618476), 30 June 2023 USD 200.00 (record 1039618481)</li><li>28 April 2024 USD 214.51 (record 1111767231)</li><li>12 April 2024 USD 400.00 (record 1111767233)</li></ul></td><td>35 payers, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1396,7 +1396,7 @@
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>payments</td><td>Open Payments<ul><li>1 February 2021 USD 4,000.00 (record 848717235), 10 February 2021 USD 2,800.00 (record 848480447)</li><li>6 May 2021 USD 22.33 (record 783129099), 25 August 2021 USD 25.78 (record 783129119)</li><li>20 May 2021 USD 43.36 (record 852922553)</li><li>26 October 2021 USD 11.07 (record 792816453)</li><li>24 February 2021 USD 660.00 (record 819933083), 22 June 2021 USD 3,300.00 (record 819933087), 22 June 2021 USD 3,300.00 (record 819933091)</li><li>20 May 2021 USD 154.86 (record 852923321)</li><li>8 June 2021 USD 1,650.00 (record 794547809), 7 July 2021 USD 2,475.00 (record 794547813), 16 July 2021 USD 825.00 (record 794547817), 9 September 2021 USD 1,650.00 (record 794547821)</li><li>16 February 2021 USD 1,290.00 (record 836240145), 15 June 2021 USD 967.50 (record 836295161)</li><li>15 January 2021 USD 2,310.00 (record 820036849)</li><li>9 July 2021 USD 692.00 (record 783713807), 9 August 2021 USD 2,250.00 (record 783713805)</li><li>19 February 2021 USD 1,965.00 (record 813011013)</li><li>17 April 2021 USD 2,525.00 (record 832710885)</li><li>8 September 2022 USD 70.03 (record 914807229)</li></ul></td><td>Servier Pharmaceuticals; Celgene; Novartis Pharmaceuticals Corporation; 8 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-E"><th scope="row">E</th><td>8</td><td>consulting fee, meals or drinks, personal payments or benefits, and travel and lodging</td><td>Open Payments<ul><li>1 February 2021 USD 4,000.00 (record 848717235), 10 February 2021 USD 2,800.00 (record 848480447)</li><li>6 May 2021 USD 22.33 (record 783129099), 25 August 2021 USD 25.78 (record 783129119)</li><li>20 May 2021 USD 43.36 (record 852922553)</li><li>26 October 2021 USD 11.07 (record 792816453)</li><li>24 February 2021 USD 660.00 (record 819933083), 22 June 2021 USD 3,300.00 (record 819933087), 22 June 2021 USD 3,300.00 (record 819933091)</li><li>20 May 2021 USD 154.86 (record 852923321)</li><li>8 June 2021 USD 1,650.00 (record 794547809), 7 July 2021 USD 2,475.00 (record 794547813), 16 July 2021 USD 825.00 (record 794547817), 9 September 2021 USD 1,650.00 (record 794547821)</li><li>16 February 2021 USD 1,290.00 (record 836240145), 15 June 2021 USD 967.50 (record 836295161)</li><li>15 January 2021 USD 2,310.00 (record 820036849)</li><li>9 July 2021 USD 692.00 (record 783713807), 9 August 2021 USD 2,250.00 (record 783713805)</li><li>19 February 2021 USD 1,965.00 (record 813011013)</li><li>17 April 2021 USD 2,525.00 (record 832710885)</li><li>8 September 2022 USD 70.03 (record 914807229)</li></ul></td><td>Servier Pharmaceuticals; Celgene; Novartis Pharmaceuticals Corporation; 8 payers, product unknown</td><td>Not counted: this link falls outside the reporting years.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -1407,7 +1407,7 @@
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
-<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>payments</td><td>Open Payments<ul><li>6 December 2024 USD 15.00 (record 1101129094), 6 December 2024 USD 50.00 (record 1101129096)</li><li>9 December 2024 USD 45.18 (record 1089480565)</li><li>3 December 2024 USD 21,920.00 (record 1104369651)</li><li>10 December 2024 USD 78.09 (record 1126829846)</li><li>5 December 2024 USD 4.23 (record 1149645418)</li><li>30 May 2025 USD 154.63 (record 1235923228)</li><li>28 August 2025 USD 14.92 (record 1235923221), 8 December 2025 USD 80.95 (record 1235923224)</li><li>31 May 2025 USD 50.73 (record 1238893408)</li><li>29 January 2025 USD 4,775.00 (record 1184631297)</li><li>7 December 2025 USD 78.37 (record 1184631551)</li><li>6 December 2025 USD 39.40 (record 1253244206)</li><li>7 February 2025 USD 1,665.00 (record 1253253879)</li><li>19 March 2025 USD 4,000.00 (record 1197029123), 7 May 2025 USD 4,800.00 (record 1197004587)</li><li>4 April 2025 USD 121.91 (record 1238789765)</li><li>26 February 2025 USD 20.01 (record 1197024541), 26 February 2025 USD 106.96 (record 1197038501), 28 October 2025 USD 26.69 (record 1197007307)</li><li>7 May 2025 USD 52.21 (record 1223943023)</li><li>16 June 2025 USD 2,535.00 (record 1223790765)</li><li>22 May 2025 USD 1,110.00 (record 1222845997)</li><li>15 December 2025 USD 5,888.00 (record 1244803059)</li><li>15 December 2025 USD 5,707.99 (record 1244803061), 15 December 2025 USD 14,659.70 (record 1244803069)</li><li>4 April 2025 USD 121.91 (record 1238791683)</li><li>26 February 2025 USD 2,250.00 (record 1197029359), 26 February 2025 USD 2,250.00 (record 1197030105), 23 December 2025 USD 3,750.00 (record 1197096349)</li><li>15 December 2025 USD 73.20 (record 1244803071)</li><li>4 December 2025 USD 25.23 (record 1197096023), 4 December 2025 USD 51.53 (record 1197095973), 4 December 2025 USD 91.19 (record 1197094095)</li><li>9 April 2025 USD 31.19 (record 1200163671)</li><li>7 May 2025 USD 18.76 (record 1201436231), 24 June 2025 USD 21.74 (record 1201436233)</li><li>29 January 2025 USD 16.15 (record 1197068977)</li><li>7 May 2025 USD 19.11 (record 1206502062)</li><li>18 December 2024 USD 33.07 (record 1139967847)</li><li>21 May 2025 USD 21.52 (record 1228978728)</li><li>10 December 2024 USD 97.19 (record 1086960805)</li><li>20 November 2025 USD 139.40 (record 1200188681)</li><li>9 December 2024 USD 155.56 (record 1139446542)</li><li>5 December 2024 USD 140.00 (record 1228169230)</li><li>6 December 2024 USD 146.25 (record 1155561641)</li><li>6 December 2024 USD 2,362.50 (record 1155561643)</li><li>6 December 2024 USD 15.00 (record 1101428336)</li><li>15 December 2025 USD 2,100.00 (record 1223788243)</li><li>4 December 2025 USD 140.00 (record 1229104242)</li><li>29 April 2025 USD 100.01 (record 1186798947)</li><li>27 June 2025 USD 2,200.00 (record 1200269331)</li><li>6 October 2025 USD 2,172.00 (record 1238563144)</li><li>1 August 2025 USD 78.96 (record 1206458290)</li><li>31 October 2025 USD 271.74 (record 1211407489)</li><li>5 November 2025 USD 65.03 (record 1228598521)</li><li>30 January 2025 USD 237.50 (record 1201863712), 25 March 2025 USD 237.50 (record 1201863714)</li><li>5 December 2025 USD 148.32 (record 1184686174)</li><li>1 August 2025 USD 46.92 (record 1211407493), 15 November 2025 USD 36.44 (record 1211407491)</li><li>3 June 2025 USD 1,042.50 (record 1184686127)</li><li>6 December 2025 USD 80.79 (record 1211538501)</li><li>16 April 2025 USD 2,610.00 (record 1246832307)</li><li>30 December 2025 USD 237.50 (record 1201863716)</li><li>3 December 2025 USD 1,787.50 (record 1200269335)</li><li>12 October 2025 USD 64.60 (record 1184686157)</li><li>21 June 2025 USD 134.99 (record 1184700265)</li><li>7 December 2025 USD 74.16 (record 1211501767)</li><li>12 January 2025 USD 2,450.00 (record 1211413824)</li><li>20 November 2025 USD 146.14 (record 1173801357)</li><li>22 August 2025 USD 2,865.00 (record 1184700251), 11 September 2025 USD 2,865.00 (record 1184700263)</li><li>2 May 2025 USD 2,170.00 (record 1244091240)</li><li>25 October 2025 USD 123.46 (record 1211404074)</li><li>6 December 2024 USD 50.00 (record 1103773576)</li><li>7 December 2024 USD 70.47 (record 1128609323)</li><li>9 December 2024 USD 135.00 (record 1104230497)</li><li>24 December 2024 USD 4,100.00 (record 1104303598)</li><li>21 November 2025 USD 1,600.00 (record 1238888682), 16 December 2025 USD 3,200.00 (record 1238888684)</li><li>5 December 2025 USD 2,800.00 (record 1238991186)</li><li>6 December 2025 USD 1,640.00 (record 1211519729)</li><li>14 August 2025 USD 725.00 (record 1201900387), 14 August 2025 USD 1,450.00 (record 1201900385), 14 August 2025 USD 2,175.00 (record 1201900389), 15 August 2025 USD 725.00 (record 1201900391)</li><li>6 December 2025 USD 100.55 (record 1211519733)</li><li>3 September 2025 USD 42.23 (record 1238888678), 3 September 2025 USD 84.85 (record 1238888676)</li><li>22 October 2025 USD 2,400.00 (record 1238888680)</li><li>6 December 2025 USD 207.32 (record 1211519731)</li><li>14 August 2025 USD 19.02 (record 1173998164)</li><li>5 December 2025 USD 41.56 (record 1238991184)</li><li>5 December 2025 USD 50.00 (record 1238991182)</li><li>2 September 2025 USD 97.40 (record 1244094997)</li><li>4 April 2025 USD 121.90 (record 1238789583)</li><li>28 February 2025 USD 486.37 (record 1184913356)</li><li>6 December 2024 USD 143.43 (record 1150228325)</li><li>1 June 2025 USD 92.18 (record 1211529172)</li><li>10 March 2025 USD 1,100.00 (record 1235960283)</li><li>7 October 2025 USD 2,929.50 (record 1234299626)</li><li>14 February 2025 USD 400.00 (record 1249235383), 23 May 2025 USD 800.00 (record 1249235387), 7 November 2025 USD 400.00 (record 1249235385)</li></ul></td><td>Daiichi Sankyo; Astellas Pharma US Inc; AbbVie; Genentech; Genentech USA, Inc.; 1 more related company; 24 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-F"><th scope="row">F</th><td>11</td><td>meals or drinks, consulting fee, travel and lodging, personal payments or benefits, and honoraria</td><td>Open Payments<ul><li>6 December 2024 USD 15.00 (record 1101129094), 6 December 2024 USD 50.00 (record 1101129096)</li><li>9 December 2024 USD 45.18 (record 1089480565)</li><li>3 December 2024 USD 21,920.00 (record 1104369651)</li><li>10 December 2024 USD 78.09 (record 1126829846)</li><li>5 December 2024 USD 4.23 (record 1149645418)</li><li>30 May 2025 USD 154.63 (record 1235923228)</li><li>28 August 2025 USD 14.92 (record 1235923221), 8 December 2025 USD 80.95 (record 1235923224)</li><li>31 May 2025 USD 50.73 (record 1238893408)</li><li>29 January 2025 USD 4,775.00 (record 1184631297)</li><li>7 December 2025 USD 78.37 (record 1184631551)</li><li>6 December 2025 USD 39.40 (record 1253244206)</li><li>7 February 2025 USD 1,665.00 (record 1253253879)</li><li>19 March 2025 USD 4,000.00 (record 1197029123), 7 May 2025 USD 4,800.00 (record 1197004587)</li><li>4 April 2025 USD 121.91 (record 1238789765)</li><li>26 February 2025 USD 20.01 (record 1197024541), 26 February 2025 USD 106.96 (record 1197038501), 28 October 2025 USD 26.69 (record 1197007307)</li><li>7 May 2025 USD 52.21 (record 1223943023)</li><li>16 June 2025 USD 2,535.00 (record 1223790765)</li><li>22 May 2025 USD 1,110.00 (record 1222845997)</li><li>15 December 2025 USD 5,888.00 (record 1244803059)</li><li>15 December 2025 USD 5,707.99 (record 1244803061), 15 December 2025 USD 14,659.70 (record 1244803069)</li><li>4 April 2025 USD 121.91 (record 1238791683)</li><li>26 February 2025 USD 2,250.00 (record 1197029359), 26 February 2025 USD 2,250.00 (record 1197030105), 23 December 2025 USD 3,750.00 (record 1197096349)</li><li>15 December 2025 USD 73.20 (record 1244803071)</li><li>4 December 2025 USD 25.23 (record 1197096023), 4 December 2025 USD 51.53 (record 1197095973), 4 December 2025 USD 91.19 (record 1197094095)</li><li>9 April 2025 USD 31.19 (record 1200163671)</li><li>7 May 2025 USD 18.76 (record 1201436231), 24 June 2025 USD 21.74 (record 1201436233)</li><li>29 January 2025 USD 16.15 (record 1197068977)</li><li>7 May 2025 USD 19.11 (record 1206502062)</li><li>18 December 2024 USD 33.07 (record 1139967847)</li><li>21 May 2025 USD 21.52 (record 1228978728)</li><li>10 December 2024 USD 97.19 (record 1086960805)</li><li>20 November 2025 USD 139.40 (record 1200188681)</li><li>9 December 2024 USD 155.56 (record 1139446542)</li><li>5 December 2024 USD 140.00 (record 1228169230)</li><li>6 December 2024 USD 146.25 (record 1155561641)</li><li>6 December 2024 USD 2,362.50 (record 1155561643)</li><li>6 December 2024 USD 15.00 (record 1101428336)</li><li>15 December 2025 USD 2,100.00 (record 1223788243)</li><li>4 December 2025 USD 140.00 (record 1229104242)</li><li>29 April 2025 USD 100.01 (record 1186798947)</li><li>27 June 2025 USD 2,200.00 (record 1200269331)</li><li>6 October 2025 USD 2,172.00 (record 1238563144)</li><li>1 August 2025 USD 78.96 (record 1206458290)</li><li>31 October 2025 USD 271.74 (record 1211407489)</li><li>5 November 2025 USD 65.03 (record 1228598521)</li><li>30 January 2025 USD 237.50 (record 1201863712), 25 March 2025 USD 237.50 (record 1201863714)</li><li>5 December 2025 USD 148.32 (record 1184686174)</li><li>1 August 2025 USD 46.92 (record 1211407493), 15 November 2025 USD 36.44 (record 1211407491)</li><li>3 June 2025 USD 1,042.50 (record 1184686127)</li><li>6 December 2025 USD 80.79 (record 1211538501)</li><li>16 April 2025 USD 2,610.00 (record 1246832307)</li><li>30 December 2025 USD 237.50 (record 1201863716)</li><li>3 December 2025 USD 1,787.50 (record 1200269335)</li><li>12 October 2025 USD 64.60 (record 1184686157)</li><li>21 June 2025 USD 134.99 (record 1184700265)</li><li>7 December 2025 USD 74.16 (record 1211501767)</li><li>12 January 2025 USD 2,450.00 (record 1211413824)</li><li>20 November 2025 USD 146.14 (record 1173801357)</li><li>22 August 2025 USD 2,865.00 (record 1184700251), 11 September 2025 USD 2,865.00 (record 1184700263)</li><li>2 May 2025 USD 2,170.00 (record 1244091240)</li><li>25 October 2025 USD 123.46 (record 1211404074)</li><li>6 December 2024 USD 50.00 (record 1103773576)</li><li>7 December 2024 USD 70.47 (record 1128609323)</li><li>9 December 2024 USD 135.00 (record 1104230497)</li><li>24 December 2024 USD 4,100.00 (record 1104303598)</li><li>21 November 2025 USD 1,600.00 (record 1238888682), 16 December 2025 USD 3,200.00 (record 1238888684)</li><li>5 December 2025 USD 2,800.00 (record 1238991186)</li><li>6 December 2025 USD 1,640.00 (record 1211519729)</li><li>14 August 2025 USD 725.00 (record 1201900387), 14 August 2025 USD 1,450.00 (record 1201900385), 14 August 2025 USD 2,175.00 (record 1201900389), 15 August 2025 USD 725.00 (record 1201900391)</li><li>6 December 2025 USD 100.55 (record 1211519733)</li><li>3 September 2025 USD 42.23 (record 1238888678), 3 September 2025 USD 84.85 (record 1238888676)</li><li>22 October 2025 USD 2,400.00 (record 1238888680)</li><li>6 December 2025 USD 207.32 (record 1211519731)</li><li>14 August 2025 USD 19.02 (record 1173998164)</li><li>5 December 2025 USD 41.56 (record 1238991184)</li><li>5 December 2025 USD 50.00 (record 1238991182)</li><li>2 September 2025 USD 97.40 (record 1244094997)</li><li>4 April 2025 USD 121.90 (record 1238789583)</li><li>28 February 2025 USD 486.37 (record 1184913356)</li><li>6 December 2024 USD 143.43 (record 1150228325)</li><li>1 June 2025 USD 92.18 (record 1211529172)</li><li>10 March 2025 USD 1,100.00 (record 1235960283)</li><li>7 October 2025 USD 2,929.50 (record 1234299626)</li><li>14 February 2025 USD 400.00 (record 1249235383), 23 May 2025 USD 800.00 (record 1249235387), 7 November 2025 USD 400.00 (record 1249235385)</li></ul></td><td>Daiichi Sankyo; Astellas Pharma US Inc; AbbVie; Genentech; Genentech USA, Inc.; 1 more related company; 24 payers, product unknown</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
@@ -1428,7 +1428,7 @@
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
-<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>payments</td><td>Open Payments<ul><li>20 May 2024 USD 13,066.00 (record 1089480567), 10 July 2024 USD 162.63 (record 1089480571), 10 July 2024 USD 926.11 (record 1089480569)</li><li>10 July 2024 USD 67.61 (record 1089480573)</li><li>4 June 2022 USD 10.19 (record 890527613)</li><li>9 July 2024 USD 34.88 (record 1089394658)</li><li>22 April 2024 USD 26.79 (record 1103243821)</li><li>10 February 2022 USD 2,720.00 (record 964205261)</li><li>18 May 2022 USD 9.76 (record 964205259)</li><li>18 July 2023 USD 16.50 (record 1034294841)</li><li>8 December 2023 USD 2,240.00 (record 1055090533)</li><li>6 March 2023 USD 1,779.00 (record 1015671430)</li><li>30 September 2023 USD 4,545.00 (record 1040441401)</li><li>30 September 2023 USD 207.80 (record 1040441395)</li><li>8 December 2023 USD 69.95 (record 1055090539)</li><li>6 September 2024 USD 950.00 (record 1103134451)</li><li>11 January 2024 USD 11.19 (record 1139314822)</li><li>10 December 2021 USD 89.60 (record 794547825)</li><li>16 December 2021 USD 550.00 (record 794547829)</li><li>23 February 2022 USD 1,650.00 (record 891004495), 23 November 2022 USD 2,700.00 (record 891004501)</li><li>8 December 2022 USD 8.27 (record 932537207), 8 December 2022 USD 29.99 (record 932537205), 8 December 2022 USD 121.23 (record 932537209)</li><li>8 March 2022 USD 2,300.00 (record 1022062999)</li><li>29 September 2022 USD 64.95 (record 891004499), 29 September 2022 USD 72.22 (record 891004497), 9 December 2022 USD 100.81 (record 891004503)</li><li>25 January 2023 USD 1,350.00 (record 997315677)</li><li>8 December 2023 USD 111.60 (record 997315691)</li><li>14 April 2023 USD 3,740.00 (record 1055088845)</li><li>21 April 2023 USD 550.00 (record 997315679)</li><li>9 November 2021 USD 3,200.00 (record 845631757), 1 December 2021 USD 1,920.00 (record 845631779)</li><li>6 January 2022 USD 675.00 (record 893136729)</li><li>7 July 2023 USD 675.00 (record 997721993)</li><li>4 April 2024 USD 117.50 (record 1139327546)</li><li>24 November 2023 USD 169.83 (record 1059097981), 24 November 2023 USD 174.92 (record 1059097979)</li><li>6 November 2023 USD 20,000.00 (record 1059097977)</li><li>6 September 2023 USD 4,200.00 (record 1059097975)</li></ul></td><td>Daiichi Sankyo; AbbVie; Servier Pharmaceuticals; Astellas Pharma US Inc; Celgene; 3 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-G"><th scope="row">G</th><td>6</td><td>travel and lodging, meals or drinks, consulting fee, and personal payments or benefits</td><td>Open Payments<ul><li>20 May 2024 USD 13,066.00 (record 1089480567), 10 July 2024 USD 162.63 (record 1089480571), 10 July 2024 USD 926.11 (record 1089480569)</li><li>10 July 2024 USD 67.61 (record 1089480573)</li><li>4 June 2022 USD 10.19 (record 890527613)</li><li>9 July 2024 USD 34.88 (record 1089394658)</li><li>22 April 2024 USD 26.79 (record 1103243821)</li><li>10 February 2022 USD 2,720.00 (record 964205261)</li><li>18 May 2022 USD 9.76 (record 964205259)</li><li>18 July 2023 USD 16.50 (record 1034294841)</li><li>8 December 2023 USD 2,240.00 (record 1055090533)</li><li>6 March 2023 USD 1,779.00 (record 1015671430)</li><li>30 September 2023 USD 4,545.00 (record 1040441401)</li><li>30 September 2023 USD 207.80 (record 1040441395)</li><li>8 December 2023 USD 69.95 (record 1055090539)</li><li>6 September 2024 USD 950.00 (record 1103134451)</li><li>11 January 2024 USD 11.19 (record 1139314822)</li><li>10 December 2021 USD 89.60 (record 794547825)</li><li>16 December 2021 USD 550.00 (record 794547829)</li><li>23 February 2022 USD 1,650.00 (record 891004495), 23 November 2022 USD 2,700.00 (record 891004501)</li><li>8 December 2022 USD 8.27 (record 932537207), 8 December 2022 USD 29.99 (record 932537205), 8 December 2022 USD 121.23 (record 932537209)</li><li>8 March 2022 USD 2,300.00 (record 1022062999)</li><li>29 September 2022 USD 64.95 (record 891004499), 29 September 2022 USD 72.22 (record 891004497), 9 December 2022 USD 100.81 (record 891004503)</li><li>25 January 2023 USD 1,350.00 (record 997315677)</li><li>8 December 2023 USD 111.60 (record 997315691)</li><li>14 April 2023 USD 3,740.00 (record 1055088845)</li><li>21 April 2023 USD 550.00 (record 997315679)</li><li>9 November 2021 USD 3,200.00 (record 845631757), 1 December 2021 USD 1,920.00 (record 845631779)</li><li>6 January 2022 USD 675.00 (record 893136729)</li><li>7 July 2023 USD 675.00 (record 997721993)</li><li>4 April 2024 USD 117.50 (record 1139327546)</li><li>24 November 2023 USD 169.83 (record 1059097981), 24 November 2023 USD 174.92 (record 1059097979)</li><li>6 November 2023 USD 20,000.00 (record 1059097977)</li><li>6 September 2023 USD 4,200.00 (record 1059097975)</li></ul></td><td>Daiichi Sankyo; AbbVie; Servier Pharmaceuticals; Astellas Pharma US Inc; Celgene; 3 more related companies</td><td>Direct: the member received a related-product company fee; it sets the step.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
@@ -1458,7 +1458,7 @@
 <li><a href="#src-form-1-243-2">ASH participant declaration, PDF p. 243</a></li>
 <li><a href="#src-form-1-292-1">ASH participant declaration, PDF p. 292</a></li>
 <li><a href="#src-form-1-324-1">ASH participant declaration, PDF p. 324</a></li>
-<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>payments</td><td>Form<ul><li>Reported 2/19/25</li><li>Reported December 2024</li><li>Reported March 2025</li><li>Reported April 2025</li><li>Reported May 2025</li><li>Reported 6/21/25</li><li>Reported 2/7/25</li><li>Reported 6/12/25</li></ul></td><td>Daiichi Sankyo; AbbVie; Pfizer; Bristol Myers Squibb; Servier; 1 more related company; 2 companies, unrelated products; 1 record, payer unnamed</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li><a href="#src-form-1-324-2">ASH participant declaration, PDF p. 324</a></li></ul></details></td></tr><tr id="link-I"><th scope="row">I</th><td>6</td><td>personal payments or benefits</td><td>Form<ul><li>Reported 2/19/25</li><li>Reported December 2024</li><li>Reported March 2025</li><li>Reported April 2025</li><li>Reported May 2025</li><li>Reported 6/21/25</li><li>Reported 2/7/25</li><li>Reported 6/12/25</li></ul></td><td>Daiichi Sankyo; AbbVie; Pfizer; Bristol Myers Squibb; Servier; 1 more related company; 2 companies, unrelated products; 1 record, payer unnamed</td><td>Not counted: the link postdates the decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-form-1-132-2">ASH participant declaration, PDF p. 132</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-form-1-183-5">ASH participant declaration, PDF p. 183</a></li>
@@ -1481,22 +1481,22 @@
 <li><a href="#src-form-1-302-4">ASH participant declaration, PDF p. 302</a></li></ul></details></td></tr><tr id="link-J"><th scope="row">J</th><td>1</td><td>study roles</td><td>Form<ul><li>Published 2022</li></ul></td><td>1 record, organization unnamed</td><td>Direct: the member had a recorded research role in a study used as evidence; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>payments</td><td>Form<ul><li>10 Oct 2022</li><li>12 Oct 2022</li><li>21 Nov 2022</li><li>31 Mar 2023</li><li>3 Oct 2023</li></ul></td><td>Pfizer; Bristol Myers Squibb; AbbVie; 1 payer, product unknown</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></td></tr><tr id="link-K"><th scope="row">K</th><td>1</td><td>personal payments or benefits</td><td>Form<ul><li>10 Oct 2022</li><li>12 Oct 2022</li><li>21 Nov 2022</li><li>31 Mar 2023</li><li>3 Oct 2023</li></ul></td><td>Pfizer; Bristol Myers Squibb; AbbVie; 1 payer, product unknown</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-1-154-3">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-155-2">ASH participant declaration, PDF p. 155</a></li>
 <li><a href="#src-form-1-154-4">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-5">ASH participant declaration, PDF p. 154</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>payments</td><td>Medicines Australia<ul><li>March-2023</li></ul></td><td>AbbVie</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-L"><th scope="row">L</th><td>1</td><td>personal payments or benefits</td><td>Medicines Australia<ul><li>March-2023</li></ul></td><td>AbbVie</td><td>Direct: the member received a related-product company fee; the member neither led nor counted for the decision.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
 <li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
-<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>payments</td><td>Medicines Australia<ul><li>September-2022</li></ul></td><td>1 payer, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li></ul></details></td></tr><tr id="link-M"><th scope="row">M</th><td>1</td><td>personal payments or benefits</td><td>Medicines Australia<ul><li>September-2022</li></ul></td><td>1 payer, product unknown</td><td>This health-company payment is direct or indirect; product relevance is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
-<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>4</td><td>payments</td><td>Form<ul><li>Reported March 2024</li><li>Reported April 2024</li><li>Reported September 2024</li><li>10/23/2023</li><li>03/03/2023</li><li>March 13, 2023</li><li>4/14/23</li><li>7/12/23</li></ul></td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></td></tr><tr id="link-N"><th scope="row">N</th><td>4</td><td>personal payments or benefits</td><td>Form<ul><li>Reported March 2024</li><li>Reported April 2024</li><li>Reported September 2024</li><li>10/23/2023</li><li>03/03/2023</li><li>March 13, 2023</li><li>4/14/23</li><li>7/12/23</li></ul></td><td>7 companies, unrelated products</td><td>Indirect: the health-company payment concerns another subject; it does not set this step.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-183-1">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-2">ASH participant declaration, PDF p. 183</a></li>
 <li><a href="#src-form-1-183-4">ASH participant declaration, PDF p. 183</a></li>
@@ -1511,7 +1511,7 @@
 <li><a href="#src-form-1-201-2">ASH participant declaration, PDF p. 201</a></li></ul></details></td></tr><tr id="link-Q"><th scope="row">Q</th><td>2</td><td>other relationships</td><td>Form<ul><li>Reported 4/25/24</li><li>Reported 1/12/24</li><li>Reported 2/19/24</li></ul></td><td>5 companies, unrelated links</td><td>Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-217-1">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-335-1">ASH participant declaration, PDF p. 335</a></li>
-<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>2</td><td>payments</td><td>Form<ul><li>Reported 5/20/25</li><li>2021</li></ul></td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: the reported date leaves the link date within reporting years unknown.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></td></tr><tr id="link-R"><th scope="row">R</th><td>2</td><td>personal payments or benefits</td><td>Form<ul><li>Reported 5/20/25</li><li>2021</li></ul></td><td>AbbVie; Bristol Myers Squibb; Novartis</td><td>Not placed: the reported date leaves the link date within reporting years unknown.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-form-1-217-3">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
 <li><a href="#src-form-1-217-4">ASH participant declaration, PDF p. 217</a></li>
@@ -1519,19 +1519,19 @@
 <li><a href="#src-form-1-217-5">ASH participant declaration, PDF p. 217</a></li>
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li>
 <li><a href="#src-form-1-407-1">ASH participant declaration, PDF p. 407</a></li>
-<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>payments</td><td>Form<ul><li>October 21, 2023</li></ul></td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>2</td><td>payments</td><td>Form<ul><li>11/11/2023</li><li>10/31/2023</li><li>09/08/2023</li><li>Ongoing; This has ended since the start of this panel.</li></ul></td><td>4 payers, product unknown</td><td>Not placed: the payer’s health-company status is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-form-1-407-2">ASH participant declaration, PDF p. 407</a></li></ul></details></td></tr><tr id="link-S"><th scope="row">S</th><td>1</td><td>personal payments or benefits</td><td>Form<ul><li>October 21, 2023</li></ul></td><td>1 non-company payer</td><td>Not counted: the payer is not a health company.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li></ul></details></td></tr><tr id="link-T"><th scope="row">T</th><td>2</td><td>personal payments or benefits</td><td>Form<ul><li>11/11/2023</li><li>10/31/2023</li><li>09/08/2023</li><li>Ongoing; This has ended since the start of this panel.</li></ul></td><td>4 payers, product unknown</td><td>Not placed: the payer’s health-company status is unknown.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-form-1-241-1">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-2">ASH participant declaration, PDF p. 241</a></li>
 <li><a href="#src-form-1-241-4">ASH participant declaration, PDF p. 241</a></li>
-<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>payments</td><td>Open Payments<ul><li>21 November 2024 USD 2,865.00 (record 1101377080)</li></ul></td><td>1 payer, product unknown</td><td>Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>company roles</td><td>Form<ul><li>Date not stated on this row</li></ul></td><td>1 company, unrelated links</td><td>Indirect: the company works in another health field; AskRigor counts this undated link within reporting years; it does not set this step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-1-373-8">ASH participant declaration, PDF p. 373</a></li></ul></details></td></tr><tr id="link-U"><th scope="row">U</th><td>1</td><td>consulting fee</td><td>Open Payments<ul><li>21 November 2024 USD 2,865.00 (record 1101377080)</li></ul></td><td>1 payer, product unknown</td><td>Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></td></tr><tr id="link-V"><th scope="row">V</th><td>1</td><td>shares held in a basic stock portfolio</td><td>Form<ul><li>Date not stated on this row</li></ul></td><td>1 company, unrelated links</td><td>Indirect: the company works in another health field; AskRigor counts this undated link within reporting years; it does not set this step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details><p>This link: counted within reporting years by rule; dates not confirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></p></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>company roles</td><td>Form<ul><li>Date not stated on this row</li></ul></td><td>Johnson &amp; Johnson</td><td>Direct: the member has a founding or ownership role in a related company; AskRigor counts this undated link within reporting years; it sets the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></p></td></tr><tr id="link-W"><th scope="row">W</th><td>1</td><td>shares held in a basic stock portfolio</td><td>Form<ul><li>Date not stated on this row</li></ul></td><td>Johnson &amp; Johnson</td><td>Direct: the member has a founding or ownership role in a related company; AskRigor counts this undated link within reporting years; it sets the step.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details><p>This link: counted within reporting years by rule; dates not confirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -3161,7 +3161,7 @@
 <li><a href="#src-process-all">PDF p. 7</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. The majority is counted among 19 of the listed panel members and the methodology co-chair. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li></ul></section><section><h3>Could money or research links have influenced the advice?</h3><p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. Direct links can be personal payments (including meals or travel) from related-product companies, shares, ownership or company roles where related business and a personal stake are not ruled out, or running or funding a study used as direct evidence. An assumed company link is not proof of ownership or profit. Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment. Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-1">Step 1 · Direct link involving a leader, a funder or a majority</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links. <strong class="step-1">This recommendation’s step</strong></li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.</li><li>Step 3: Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.</li><li>Step 4: Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.</li><li>Step 5: No direct or indirect link found — complete records cover the panel and its funders.</li></ol><p><strong>One panel leader received a personal payment from a health company linked to this advice. 12 of 20 members counted in the decision had a direct link to a company or study. The majority is counted among 19 of the listed panel members and the methodology co-chair. Known related personal payment records from health companies: 13 people; 12 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 13 distinct people with direct links. Qualifying company founding, set-up or ownership links: 1 person. 12 of those people could have decided; a leader’s direct link can set step 1 whether or not that leader decided.</strong></p><p><strong>Assumptions for this step</strong></p><ul>
 <li>John Treitz — JNJ Inc.: counted within reporting years by rule; dates not confirmed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
@@ -3975,7 +3975,7 @@
 <li><a href="#src-form-1-116-4">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul><p>Agios Pharmaceuticals, Inc. — 2023: 2 register payment records listed · USD 148.33 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -3994,7 +3994,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Agios Pharmaceuticals, Inc. — 2024: 2 register payment records listed · USD 2,224.23 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4010,7 +4010,7 @@
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — honoraria. Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4027,7 +4027,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Agios Pharmaceuticals, Inc. — 2025: 2 register payment records listed · USD 1,704.40 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4043,7 +4043,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Agios Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4061,7 +4061,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2025: 1 register payment record listed · USD 121.91 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4083,7 +4083,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>AstraZeneca Pharmaceuticals LP — 2023: 1 register payment record listed · USD 7,535.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4100,7 +4100,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>AstraZeneca Pharmaceuticals LP — 2024: 6 register payment records listed · USD 23,281.06 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — travel and lodging. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4122,7 +4122,7 @@
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4138,7 +4138,7 @@
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4155,7 +4155,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>BeiGene USA, Inc. — 2021: 1 register payment record listed · USD 2,275.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: BeiGene USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: BeiGene USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4172,7 +4172,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Boehringer Ingelheim Pharmaceuticals, Inc. — 2025: 1 register payment record listed · USD 1,110.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Boehringer Ingelheim Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4189,7 +4189,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2021: 2 register payment records listed · USD 3,300.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4208,7 +4208,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2022: 2 register payment records listed · USD 76.60 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4224,7 +4224,7 @@
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4241,7 +4241,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2024: 2 register payment records listed · USD 65.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4260,7 +4260,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2025: 1 register payment record listed · USD 78.37 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4277,7 +4277,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2023: 1 register payment record listed · USD 150.39 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4295,7 +4295,7 @@
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2024: 5 register payment records listed · USD 14,267.53 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4316,7 +4316,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — travel and lodging. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4343,7 +4343,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4366,7 +4366,7 @@
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2025: 5 register payment records listed · USD 8,953.66 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4390,7 +4390,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
@@ -4418,7 +4418,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2022: 2 register payment records listed · USD 8,610.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4437,7 +4437,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2024: 1 register payment record listed · USD 2,460.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4454,7 +4454,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2025: 1 register payment record listed · USD 4,775.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4471,7 +4471,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Eli Lilly and Company — 2021: 1 register payment record listed · USD 2,187.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4488,7 +4488,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Eli Lilly and Company — 2022: 1 register payment record listed · USD 6,750.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4505,7 +4505,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genmab U.S., Inc. — 2024: 1 register payment record listed · USD 78.09 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4522,7 +4522,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genmab U.S., Inc. — 2025: 3 register payment records listed · USD 250.50 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4538,7 +4538,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Genmab U.S., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4557,7 +4557,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Geron Corporation — 2025: 1 register payment record listed · USD 50.73 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4574,7 +4574,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Gilead Sciences, Inc. — 2021: 1 register payment record listed · USD 3,020.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4591,7 +4591,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Gilead Sciences, Inc. — 2023: 1 register payment record listed · USD 125.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4608,7 +4608,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>GlaxoSmithKline, LLC. — 2023: 1 register payment record listed · USD 8,800.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: GlaxoSmithKline, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4625,7 +4625,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Incyte Corporation — 2022: 1 register payment record listed · USD 31.60 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Incyte Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Incyte Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4642,7 +4642,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Karyopharm Therapeutics Inc. — 2021: 4 register payment records listed · USD 181.42 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4665,7 +4665,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Karyopharm Therapeutics Inc. — 2024: 1 register payment record listed · USD 2,445.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4682,7 +4682,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Merck Sharp &amp; Dohme Corporation — 2021: 3 register payment records listed · USD 12,136.00 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4700,7 +4700,7 @@
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Merck Sharp &amp; Dohme Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4717,7 +4717,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>MorphoSys, US Inc. — 2023: 1 register payment record listed · USD 120.52 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4734,7 +4734,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2021: 5 register payment records listed · USD 18,122.22 (US Dollar) total of 5 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (5)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4756,7 +4756,7 @@
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4773,7 +4773,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>NOVARTIS PHARMACEUTICALS CORPORATION — 2023: 1 register payment record listed · USD 2,400.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: NOVARTIS PHARMACEUTICALS CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: NOVARTIS PHARMACEUTICALS CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4790,7 +4790,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Secura Bio, Inc. — 2021: 1 register payment record listed · USD 5,600.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Secura Bio, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Secura Bio, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4807,7 +4807,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2021: 1 register payment record listed · USD 109.83 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4824,7 +4824,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2022: 1 register payment record listed · USD 166.93 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4841,7 +4841,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Takeda Pharmaceuticals U.S.A., Inc. — 2021: 3 register payment records listed · USD 4,017.21 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4862,7 +4862,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Takeda Pharmaceuticals U.S.A., Inc. — 2025: 2 register payment records listed · USD 2,587.21 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — meals or drinks. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -4878,7 +4878,7 @@
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mikkael A. Sekeres — consulting fee. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -5033,7 +5033,7 @@
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul><p>ABBVIE INC. — 2022: 2 register payment records listed · USD 2,210.19 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5054,7 +5054,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5072,7 +5072,7 @@
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2024: 1 register payment record listed · USD 26.79 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5095,7 +5095,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2025: 2 register payment records listed · USD 40.50 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5120,7 +5120,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>Alexion Pharmaceuticals, Inc. — 2021: 2 register payment records listed · USD 48.11 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Alexion Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5140,7 +5140,7 @@
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2025: 1 register payment record listed · USD 121.91 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5162,7 +5162,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>AstraZeneca Pharmaceuticals LP — 2025: 1 register payment record listed · USD 19.11 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5179,7 +5179,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2023: 1 register payment record listed · USD 133.38 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5196,7 +5196,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2023: 1 register payment record listed · USD 30.25 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5214,7 +5214,7 @@
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2024: 1 register payment record listed · USD 34.88 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5237,7 +5237,7 @@
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2025: 7 register payment records listed · USD 8,434.10 (US Dollar) total of 7 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (7)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — consulting fee. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5264,7 +5264,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5284,7 +5284,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
@@ -5306,7 +5306,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul></details><p>National Marrow Donor Program — 2024: 1 register payment record listed · USD 214.51 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5323,7 +5323,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2025: 1 register payment record listed · USD 31.19 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5340,7 +5340,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Vifor (International) Ltd. — 2025: 4 register payment records listed · USD 26,328.89 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — consulting fee. Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5356,7 +5356,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — travel and lodging. Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5374,7 +5374,7 @@
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
-<li>Andrew Artz — paid to the person (money, travel, meals or gifts). Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Andrew Artz — meals or drinks. Company, organisation or study: Vifor (International) Ltd.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -5540,7 +5540,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-1-139-7">ASH participant declaration, PDF p. 139</a></li></ul></details></li></ul><p>PFIZER INC. — 2025: 1 register payment record listed · USD 21.52 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria R. Baer — meals or drinks. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -5557,7 +5557,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Pharmacyclics LLC, an AbbVie Company — 2022: 1 register payment record listed · USD 32.98 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, an AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria R. Baer — meals or drinks. Company, organisation or study: Pharmacyclics LLC, an AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -5574,7 +5574,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Pharmacyclics LLC, An AbbVie Company — 2023: 3 register payment records listed · USD 100.90 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria R. Baer — meals or drinks. Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -5592,7 +5592,7 @@
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
-<li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria R. Baer — meals or drinks. Company, organisation or study: Pharmacyclics LLC, An AbbVie Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -5609,7 +5609,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><p>SANOFI-AVENTIS U.S. LLC — 2024: 1 register payment record listed · USD 33.07 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Maria R. Baer — paid to the person (money, travel, meals or gifts). Company, organisation or study: SANOFI-AVENTIS U.S. LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Maria R. Baer — meals or drinks. Company, organisation or study: SANOFI-AVENTIS U.S. LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -6443,7 +6443,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2022: 1 register payment record listed · USD 71.60 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Pamela C. Egan — meals or drinks. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -6494,7 +6494,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><p>JAZZ PHARMACEUTICALS INC. — 2023: 1 register payment record listed · USD 99.55 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Pamela C. Egan — meals or drinks. Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -6511,7 +6511,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2024: 1 register payment record listed · USD 97.19 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Pamela C. Egan — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -6528,7 +6528,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2025: 1 register payment record listed · USD 139.40 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Pamela C. Egan — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Pamela C. Egan — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -6872,7 +6872,7 @@
 <li><a href="#src-form-1-156-1">ASH participant declaration, PDF p. 156</a></li></ul></details></li></ul><p>ABBVIE INC. — 2024: 1 register payment record listed · USD 950.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -6895,7 +6895,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2025: 3 register payment records listed · USD 712.50 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -6919,7 +6919,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -6936,7 +6936,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Amgen Inc. — 2025: 1 register payment record listed · USD 65.03 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -6954,7 +6954,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2023: 1 register payment record listed · USD 16.50 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -6977,7 +6977,7 @@
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2024: 2 register payment records listed · USD 166.75 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -6998,7 +6998,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7021,7 +7021,7 @@
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2025: 1 register payment record listed · USD 2,172.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7043,7 +7043,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>AstraZeneca Pharmaceuticals LP — 2025: 1 register payment record listed · USD 78.96 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — travel and lodging. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7060,7 +7060,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Blueprint Medicines Corporation — 2022: 1 register payment record listed · USD 101.15 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7077,7 +7077,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2022: 1 register payment record listed · USD 132.77 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7095,7 +7095,7 @@
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2023: 3 register payment records listed · USD 2,053.61 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7113,7 +7113,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7135,7 +7135,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2025: 1 register payment record listed · USD 64.60 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7152,7 +7152,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>CTI BioPharma Corp. — 2023: 3 register payment records listed · USD 6,090.71 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7168,7 +7168,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: CTI BioPharma Corp.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7201,7 +7201,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2024: 1 register payment record listed · USD 15.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7218,7 +7218,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2025: 2 register payment records listed · USD 1,190.82 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7234,7 +7234,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7251,7 +7251,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Eli Lilly and Company — 2025: 1 register payment record listed · USD 100.01 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Eli Lilly and Company.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7268,7 +7268,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Foundation Medicine, Inc. — 2022: 1 register payment record listed · USD 26.42 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Foundation Medicine, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Foundation Medicine, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7285,7 +7285,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2024: 1 register payment record listed · USD 46.49 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7302,7 +7302,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech, Inc. — 2022: 1 register payment record listed · USD 149.78 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7320,7 +7320,7 @@
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech, Inc. — 2023: 3 register payment records listed · USD 4,855.80 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7341,7 +7341,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — travel and lodging. Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7362,7 +7362,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7380,7 +7380,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech, Inc. — 2025: 1 register payment record listed · USD 80.79 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Genentech, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7402,7 +7402,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>GENZYME CORPORATION — 2022: 3 register payment records listed · USD 1,512.58 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7420,7 +7420,7 @@
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: GENZYME CORPORATION.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7437,7 +7437,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Janssen Scientific Affairs, LLC — 2022: 6 register payment records listed · USD 326.04 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7459,7 +7459,7 @@
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7475,7 +7475,7 @@
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7492,7 +7492,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Janssen Scientific Affairs, LLC — 2023: 3 register payment records listed · USD 1,201.60 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7508,7 +7508,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7527,7 +7527,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Janssen Scientific Affairs, LLC — 2024: 1 register payment record listed · USD 150.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Janssen Scientific Affairs, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7544,7 +7544,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>MorphoSys, US Inc. — 2023: 2 register payment records listed · USD 1,712.50 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7560,7 +7560,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: MorphoSys, US Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7577,7 +7577,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2023: 1 register payment record listed · USD 1,522.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7594,7 +7594,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2024: 2 register payment records listed · USD 2,508.75 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7610,7 +7610,7 @@
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7627,7 +7627,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2025: 2 register payment records listed · USD 3,987.50 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7643,7 +7643,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7660,7 +7660,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PFIZER INC. — 2023: 1 register payment record listed · USD 49.67 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7677,7 +7677,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PharmaEssentia USA Corporation — 2023: 2 register payment records listed · USD 1,100.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — honoraria. Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7693,7 +7693,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7710,7 +7710,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PharmaEssentia USA Corporation — 2024: 1 register payment record listed · USD 27.68 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7727,7 +7727,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PharmaEssentia USA Corporation — 2025: 1 register payment record listed · USD 2,610.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — honoraria. Company, organisation or study: PharmaEssentia USA Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7744,7 +7744,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Servier Pharmaceuticals LLC — 2024: 1 register payment record listed · USD 140.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Servier Pharmaceuticals LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: Servier Pharmaceuticals LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7762,7 +7762,7 @@
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>SERVIER PHARMACEUTICALS LLC — 2022: 2 register payment records listed · USD 2,729.76 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7783,7 +7783,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7806,7 +7806,7 @@
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><p>SERVIER PHARMACEUTICALS LLC — 2023: 2 register payment records listed · USD 2,309.95 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7827,7 +7827,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
@@ -7849,7 +7849,7 @@
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><p>SERVIER PHARMACEUTICALS LLC — 2025: 1 register payment record listed · USD 140.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7866,7 +7866,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>SOBI, INC — 2024: 1 register payment record listed · USD 76.05 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — meals or drinks. Company, organisation or study: SOBI, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7899,7 +7899,7 @@
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — travel and lodging. Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -7918,7 +7918,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Takeda Pharmaceuticals U.S.A., Inc. — 2025: 1 register payment record listed · USD 2,100.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Luke Fletcher — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Luke Fletcher — consulting fee. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -8069,7 +8069,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-1-236-6">ASH participant declaration, PDF p. 236</a></li></ul></details></li></ul><p>Celgene Corporation — 2025: 1 register payment record listed · USD 134.99 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8086,7 +8086,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2025: 2 register payment records listed · USD 5,730.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8105,7 +8105,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2025: 1 register payment record listed · USD 74.16 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8122,7 +8122,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Janssen Research &amp; Development, LLC — 2025: 1 register payment record listed · USD 146.14 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Janssen Research &amp; Development, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — meals or drinks. Company, organisation or study: Janssen Research &amp; Development, LLC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8139,7 +8139,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2025: 1 register payment record listed · USD 2,170.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — consulting fee. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8156,7 +8156,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><p>TAIHO ONCOLOGY, INC. — 2025: 2 register payment records listed · USD 2,573.46 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — consulting fee. Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8172,7 +8172,7 @@
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
-<li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Charles Foucar — meals or drinks. Company, organisation or study: TAIHO ONCOLOGY, INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -8759,7 +8759,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-1-254-4">ASH participant declaration, PDF p. 254</a></li></ul></details></li></ul><p>Abbott Laboratories — 2024: 1 register payment record listed · USD 178.22 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Abbott Laboratories.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Abbott Laboratories.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -8777,7 +8777,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>AbbVie Inc. — 2021: 6 register payment records listed · USD 7,239.60 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8798,7 +8798,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8819,7 +8819,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: AbbVie Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -8843,7 +8843,7 @@
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2022: 6 register payment records listed · USD 5,907.98 (US Dollar) total of 6 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (6)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8867,7 +8867,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -8883,7 +8883,7 @@
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8912,7 +8912,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2023: 8 register payment records listed · USD 2,756.26 (US Dollar) total of 8 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (8)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -8932,7 +8932,7 @@
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8953,7 +8953,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — travel and lodging. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -8971,7 +8971,7 @@
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -8992,7 +8992,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9015,7 +9015,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2024: 7 register payment records listed · USD 8,390.50 (US Dollar) total of 7 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (7)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9037,7 +9037,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — travel and lodging. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9055,7 +9055,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9077,7 +9077,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2025: 4 register payment records listed · USD 5,075.00 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9100,7 +9100,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Adaptive Biotechnologies Corporation — 2021: 1 register payment record listed · USD 97.18 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Adaptive Biotechnologies Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Adaptive Biotechnologies Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9118,7 +9118,7 @@
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Astellas Pharma Global Development — 2022: 1 register payment record listed · USD 2,300.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma Global Development.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: Astellas Pharma Global Development.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9140,7 +9140,7 @@
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>AstraZeneca Pharmaceuticals LP — 2024: 2 register payment records listed · USD 4,235.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9156,7 +9156,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9174,7 +9174,7 @@
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2022: 3 register payment records listed · USD 159.49 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9202,7 +9202,7 @@
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2024: 1 register payment record listed · USD 921.32 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — travel and lodging. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9219,7 +9219,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2022: 1 register payment record listed · USD 2,076.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9237,7 +9237,7 @@
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Genentech USA, Inc. — 2025: 3 register payment records listed · USD 1,947.87 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9258,7 +9258,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — travel and lodging. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9279,7 +9279,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9319,7 +9319,7 @@
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9337,7 +9337,7 @@
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: Geron Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9354,7 +9354,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Johnson &amp; Johnson Vision Care, Inc. — 2025: 1 register payment record listed · USD 19.02 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Johnson &amp; Johnson Vision Care, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Johnson &amp; Johnson Vision Care, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9371,7 +9371,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Kite Pharma, Inc. — 2024: 1 register payment record listed · USD 70.47 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9412,7 +9412,7 @@
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><p>SERVIER PHARMACEUTICALS LLC — 2023: 1 register payment record listed · USD 3,740.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: SERVIER PHARMACEUTICALS LLC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9434,7 +9434,7 @@
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2023: 1 register payment record listed · USD 216.40 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -9452,7 +9452,7 @@
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Syndax Pharmaceuticals, Inc. — 2025: 3 register payment records listed · USD 2,891.56 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9473,7 +9473,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — travel and lodging. Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9494,7 +9494,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jacqueline S. Garcia — meals or drinks. Company, organisation or study: Syndax Pharmaceuticals, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
@@ -9516,7 +9516,7 @@
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li></ul></details></li></ul></details><p>Takeda Pharmaceuticals U.S.A., Inc. — 2021: 3 register payment records listed · USD 7,260.00 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Jacqueline S. Garcia — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jacqueline S. Garcia — consulting fee. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -10168,7 +10168,7 @@
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li></ul><p>ABBVIE INC. — 2022: 1 register payment record listed · USD 675.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10191,7 +10191,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>ABBVIE INC. — 2023: 1 register payment record listed · USD 675.00 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: ABBVIE INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10214,7 +10214,7 @@
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2024: 1 register payment record listed · USD 117.50 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10237,7 +10237,7 @@
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>Astellas Pharma US Inc — 2025: 1 register payment record listed · USD 121.90 (US Dollar).<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Astellas Pharma US Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10259,7 +10259,7 @@
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li></ul></details><p>Blueprint Medicines Corporation — 2024: 1 register payment record listed · USD 101.09 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Blueprint Medicines Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10277,7 +10277,7 @@
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2021: 4 register payment records listed · USD 3,060.63 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10295,7 +10295,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10320,7 +10320,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2022: 1 register payment record listed · USD 2,275.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10337,7 +10337,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Celgene Corporation — 2024: 1 register payment record listed · USD 21.70 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Celgene Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10371,7 +10371,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Daiichi Sankyo Inc. — 2021: 2 register payment records listed · USD 2,257.50 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Daiichi Sankyo Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10390,7 +10390,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2022: 1 register payment record listed · USD 2,275.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10407,7 +10407,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>E.R. Squibb &amp; Sons, L.L.C. — 2024: 1 register payment record listed · USD 2,076.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10424,7 +10424,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Gilead Sciences, Inc. — 2023: 1 register payment record listed · USD 125.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10442,7 +10442,7 @@
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>JAZZ PHARMACEUTICALS INC. — 2021: 2 register payment records listed · USD 5,120.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10467,7 +10467,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li></ul></details><p>Karyopharm Therapeutics Inc. — 2022: 1 register payment record listed · USD 27.34 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Karyopharm Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10484,7 +10484,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Kite Pharma, Inc. — 2021: 1 register payment record listed · USD 40.97 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Kite Pharma, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10502,7 +10502,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2021: 2 register payment records listed · USD 6,550.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10518,7 +10518,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
@@ -10540,7 +10540,7 @@
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li></ul></details><p>Novartis Pharmaceuticals Corporation — 2022: 1 register payment record listed · USD 1,350.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Novartis Pharmaceuticals Corporation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10557,7 +10557,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2021: 1 register payment record listed · USD 53.84 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10574,7 +10574,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Stemline Therapeutics Inc. — 2025: 1 register payment record listed · USD 97.40 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — meals or drinks. Company, organisation or study: Stemline Therapeutics Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10591,7 +10591,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Takeda Pharmaceuticals U.S.A., Inc. — 2021: 1 register payment record listed · USD 2,310.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Jeffrey Lancet — consulting fee. Company, organisation or study: Takeda Pharmaceuticals U.S.A., Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -10635,7 +10635,7 @@
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 register payment record listed · USD 92.18 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul><p>Genentech USA, Inc. — 2025: 1 register payment record listed · USD 92.18 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kah Poh Loh — meals or drinks. Company, organisation or study: Genentech USA, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
@@ -10652,7 +10652,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><p>JAZZ PHARMACEUTICALS INC. — 2024: 1 register payment record listed · USD 143.43 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kah Poh Loh — meals or drinks. Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
@@ -10669,7 +10669,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Mirati Therapeutics, Inc. — 2023: 1 register payment record listed · USD 127.64 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: Mirati Therapeutics, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Kah Poh Loh — meals or drinks. Company, organisation or study: Mirati Therapeutics, Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
@@ -10900,7 +10900,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-1-359-2">ASH participant declaration, PDF p. 359</a></li></ul></details></li></ul><p>AstraZeneca Pharmaceuticals LP — 2022: 3 register payment records listed · USD 364.32 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ryan Mattison — travel and lodging. Company, organisation or study: AstraZeneca Pharmaceuticals LP.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -10935,7 +10935,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Deciphera Pharmaceuticals Inc. — 2025: 1 register payment record listed · USD 1,100.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: Deciphera Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ryan Mattison — honoraria. Company, organisation or study: Deciphera Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -10952,7 +10952,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><p>JAZZ PHARMACEUTICALS INC. — 2025: 1 register payment record listed · USD 2,929.50 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ryan Mattison — consulting fee. Company, organisation or study: JAZZ PHARMACEUTICALS INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -10969,7 +10969,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><p>PFIZER INC. — 2023: 1 register payment record listed · USD 47.76 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Ryan Mattison — meals or drinks. Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -11328,7 +11328,7 @@
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-form-1-392-1">ASH participant declaration, PDF p. 392</a></li></ul></details></li></ul><p>E.R. Squibb &amp; Sons, L.L.C. — 2024: 1 register payment record listed · USD 2,865.00 (US Dollar).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (1)</summary><ul>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mohamed L. Sorror — consulting fee. Company, organisation or study: E.R. Squibb &amp; Sons, L.L.C.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -11346,7 +11346,7 @@
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><p>Jazz Pharmaceuticals Inc. — 2023: 4 register payment records listed · USD 24,544.75 (US Dollar) total of 4 records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></p><details><summary>Individual register records (4)</summary><ul>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mohamed L. Sorror — travel and lodging. Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -11391,7 +11391,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Mohamed L. Sorror — consulting fee. Company, organisation or study: Jazz Pharmaceuticals Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
@@ -11413,7 +11413,7 @@
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li></ul></details><p>National Marrow Donor Program — 2023: 2 register payment records listed · USD 400.00 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mohamed L. Sorror — consulting fee. Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -11432,7 +11432,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><p>National Marrow Donor Program — 2024: 2 register payment records listed · USD 614.51 (US Dollar) total of 2 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (2)</summary><ul>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mohamed L. Sorror — meals or drinks. Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -11448,7 +11448,7 @@
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mohamed L. Sorror — consulting fee. Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -11465,7 +11465,7 @@
 <li>Record origin: register.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><p>National Marrow Donor Program — 2025: 3 register payment records listed · USD 1,600.00 (US Dollar) total of 3 records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></p><details><summary>Individual register records (3)</summary><ul>
-<li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Mohamed L. Sorror — consulting fee. Company, organisation or study: National Marrow Donor Program.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -11638,7 +11638,7 @@
 <li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li></ul></details></li>
-<li>John Treitz — company founding, set-up or ownership link. Company, organisation or study: Humana, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>John Treitz — shares held in a basic stock portfolio. Company, organisation or study: Humana, Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li>
@@ -11671,7 +11671,7 @@
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
-<li>John Treitz — company founding, set-up or ownership link. Company, organisation or study: JNJ Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>John Treitz — shares held in a basic stock portfolio. Company, organisation or study: JNJ Inc.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>

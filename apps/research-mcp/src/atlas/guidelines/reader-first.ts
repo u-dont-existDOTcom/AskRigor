@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, rosterScope, separateMethodologyChair, majorityPopulation, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence, NICE_INTERESTS_REGISTER } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence, NICE_INTERESTS_REGISTER, specificLinkKind, conciseLinkKind } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -51,7 +51,7 @@ export function readerMemberCounts(e:GuidelineEntry,step:number,setting=stepLink
   return {direct:counts("direct"),indirect:counts("indirect"),qualifying:counts("qualifying"),recorded:counts("recorded")};
 }
 const countScope=(c:ReturnType<typeof memberCount>)=>c.numerator+" of "+c.denominator+" "+(c.denominator===1?c.name.replace("members","member"):c.name);
-const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal payments or fees"
+const linkKind = (t: Tie) => specificLinkKind(t) ?? (t.kind === "personal" ? "personal payments or benefits"
   : t.kind === "employer" ? "workplace funding or support"
   : t.kind === "study" ? t.inField === "yes" ? "roles in studies used as evidence" : t.inField === "no" ? "roles in studies not used as evidence" : "study roles whose use as evidence was not established"
   : t.kind === "ownership" ? t.ownership?.personalStake==="unknown" ? "company roles with a personal stake not established" : t.ownership?.personalStake==="no" ? "company roles without a personal stake" : "company founding, ownership or rights"
@@ -120,7 +120,7 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
     const level=v.step===2?"direct":v.step===3?"indirect":"qualifying";
     const c=counts[level].listed;
     const rows=all.filter(r=>c.members.includes(r.p)&&(level==="qualifying"?["direct","indirect"].includes(tieLevel(r.t)):tieLevel(r.t)===level));
-    const kinds=list(rows.map(({t})=>t.kind==="personal"?(t.inField==="no"?"payments about other products":"fees"):t.kind==="ownership"?(t.ownership?.personalStake==="unknown"?"company set-up, stake unknown":"company founding or ownership"):t.kind==="study"?"study roles":t.kind==="employer"?"workplace funding":t.kind==="other"?(t.readerKind??"related roles"):t.kind==="practice"?"treatment income":"related roles"));
+    const kinds=list(rows.map(({t})=>specificLinkKind(t)??(t.kind==="personal"&&t.inField==="no"?"payments about other products":conciseLinkKind(t))));
     const knownDiscussion=memberCount("listed members with these links",c.members,p=>p.leftDiscussion==="no").numerator;
     const assumed=rows.some(({t})=>countedByDate(t)||countedByVagueness(t));
     const selectedCount=memberCount("listed members with these links",c.members,p=>ps.includes(p)).numerator;
@@ -350,7 +350,7 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
       ...(companies.nonHealth.length?[count(companies.nonHealth.length,entity)+", not a health company"]:[]),
       ...(companies.unnamed?[count(companies.unnamed,"record")+(paymentKind?", payer unnamed":", organization unnamed")]:[]),
       ...(companies.additional?["additional payers unnamed"]:[])].filter(Boolean).join("; ")||"No company named";
-    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, view on advice unknown",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
+    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:specificLinkKind(t)??({personal:"personal payments or benefits",employer:"workplace funding",study:"study roles",ownership:"company interests",practice:"treatment income",position:"earlier role, view on advice unknown",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
     const refs=distinct(g.rows.flatMap(({t})=>[...t.refs,...(t.companyProductChecks??[]).flatMap(c=>c.refs)]));
     return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:({ "Individual interest form":"Form","Published summary of interests":"Published summary","Public register":"Register","Other public record":"Other record" } as Record<string,string>)[g.source]??g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};
   });
