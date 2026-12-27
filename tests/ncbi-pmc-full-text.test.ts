@@ -15,6 +15,7 @@ const PAPERS = [
   ["PMC11832326", "10.1097/DBP.0000000000001323"]
 ] as const;
 const fixture = (id: string) => readFile(new URL(`fixtures/ncbi-pmc/${id}.xml`, import.meta.url), "utf8");
+const asEuropeXml = (xml: string) => xml.replace(/<pmc-articleset([^>]*)><article/u, "<article$1").replace("</pmc-articleset>", "");
 const metadata: NonNullable<AcquireOpenFullTextRuntime["searchEuropePmc"]> = async () =>
   okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result", pagination: { exhausted: true },
     returned: 0, accessStatus: "complete", data: [] });
@@ -86,7 +87,7 @@ describe("PMC EFetch fallback", () => {
   it.each(["europe_pmc", "ncbi_pmc"] as const)("after five seconds, %s can win and the other request is aborted", async (winner) => {
     const [pmcid, doi] = PAPERS[0];
     const xml = await fixture(pmcid);
-    const europeXml = xml.replace(/<\/?pmc-articleset>/gu, "");
+    const europeXml = asEuropeXml(xml);
     const article: EuropePmcFullTextArticle = { pmcid, doi, format: "jats_xml", xml: europeXml,
       document_completeness: "full_text_with_body", content_sha256: createHash("sha256").update(europeXml).digest("hex"),
       content_bytes: Buffer.byteLength(europeXml) };
@@ -125,7 +126,7 @@ describe("PMC EFetch fallback", () => {
 
   it("keeps fast Europe PMC alone, preserving the existing bytes", async () => {
     const [pmcid, doi] = PAPERS[0];
-    const xml = (await fixture(pmcid)).replace(/<\/?pmc-articleset>/gu, "");
+    const xml = asEuropeXml(await fixture(pmcid));
     const ncbi = vi.fn();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
     const result = await acquireOpenFullText({ pmcid, doi }, undefined,
