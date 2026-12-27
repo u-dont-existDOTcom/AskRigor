@@ -1,4 +1,4 @@
-name: W187 exact wording inventory
+name: W187 partial wording inventory
 on:
   push:
     branches: [gpt/f21-w187-proof]
@@ -13,14 +13,13 @@ jobs:
         with:
           ref: 2ceadfddf5b490de0c7c93ee367bb31aadfe5fc4
           persist-credentials: false
-      - name: Inventory source, tests and saved texts
+      - name: Inventory partial matches in executable tests and current saved texts
         shell: bash
         run: |
           python3 - <<'PY'
           import subprocess, pathlib, json
-          needles = ["sums and retractions","checks reported sources and how they were read","Only studies from interested parties","Study funding declarations:","with a lesser tie","The search entry at","Documentary relationship declarations","Read receipt","Locator matches the page section","Locator supplied by the researcher","declared written-review reading targets","distinct number reached","The supplied state did not verify","The supplied state has a valid AskRigor signature","This retry supplied no conversation state"]
-          paths = subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
-          for path in paths:
+          needles = ["incomplete or invalid","search entry","source readings","medical efficacy","documentary relationship","intended coverage","distinct number","valid AskRigor signature","supplied state","no conversation state","locator matches","locator supplied","supplements and figure images","retractions and lists","key studies by interested parties","lesser tie.","<summary>Read receipt","only studies from interested parties","with a lesser tie"]
+          for path in subprocess.check_output(["git","ls-files","-z","tests","site","apps","packages","scripts"]).decode().split("\0"):
               if not path: continue
               try: text = pathlib.Path(path).read_text()
               except (UnicodeDecodeError, OSError): continue
