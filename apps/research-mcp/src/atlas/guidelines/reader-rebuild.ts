@@ -44,11 +44,34 @@ export function distinctOpenConditions(conditions:string[]) {
     c==="the funder's potential direct gain is not fully established"&&conditions.includes("the funder is not identified")
   ));
 }
+// These are display translations of the exact activating conditions, not
+// new predicates. Every potential move states the gap before its condition.
+export function openCondition(condition:string):{missing:string;needed:string} {
+  if(condition==="the leader is not identified")return {missing:"the leader is not identified",needed:"a direct link for a leader"};
+  if(condition==="the funder is not identified")return {missing:"the funder is not identified",needed:"direct gain for a funder"};
+  if(condition.includes("leader")&&condition.includes("links"))return {missing:"the leader’s declarations or links are incomplete",needed:"a direct link for a leader"};
+  if(condition.includes("funder")&&condition.includes("direct gain"))return {missing:"whether the funder stands to gain directly is unknown",needed:"direct gain for a funder"};
+  if(condition.includes("direct-link majority")){
+    const members=condition.split(" could form")[0]!;
+    return {missing:condition.includes("could form")?"records are incomplete for "+members:"the recorded links do not establish a direct-link majority",needed:"a majority with direct links among people counted as able to decide"};
+  }
+  if(condition.includes("could have direct links")||condition==="a participating member has a possible direct link"){
+    return {missing:condition.includes("could have")?"records are incomplete for "+condition.split(" could have")[0]:"a possible direct link is not established; a member is counted under the participation rule",needed:"a direct link for a member counted in discussion or decision"};
+  }
+  if(condition.includes("could have indirect links")||condition.includes("possible indirect link")){
+    return {missing:condition.includes("could have")?"records are incomplete for "+condition.split(" could have")[0]:"a possible indirect link is not established; a member is counted under the participation rule",needed:"an indirect link for a member counted in discussion or decision"};
+  }
+  if(condition.includes("funder")&&condition.includes("indirect benefit"))return {missing:"whether the funder could benefit indirectly is unresolved",needed:"an indirect benefit for a funder"};
+  throw new Error("Unmapped possible-step condition: "+condition);
+}
 export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
   if(v.recordsComplete&&!v.openSteps.length||v.step===1)return [];
   const refs=[...(e.recordGaps??[]).flatMap(g=>g.refs),...e.coverage.roster.refs,...e.coverage.funders.refs];
   if(!v.openStepReasons.length)return [readerLine("The recorded gaps leave no worse step open.",refs)];
-  return v.openStepReasons.map(({step,conditions})=>readerLine("This could be step "+step+(v.step?" (worse)":"")+", because "+distinctOpenConditions(conditions).join("; ")+".",refs));
+  return v.openStepReasons.map(({step,conditions})=>{
+    const gaps=distinctOpenConditions(conditions).map(openCondition);
+    return readerLine(capital(readerList(gaps.map(g=>g.missing)))+". If "+new Intl.ListFormat("en",{type:"disjunction"}).format([...new Set(gaps.map(g=>g.needed))])+" were established, the result could be step "+step+".",refs);
+  });
 }
 
 export const DATE_MARK="counted because the dates were not published";

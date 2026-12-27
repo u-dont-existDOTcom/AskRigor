@@ -25,7 +25,7 @@
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>This could be step 1 (worse), because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>The leader’s declarations or links are incomplete and records are incomplete for members with unread declarations. If a direct link for a leader or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -57,7 +57,7 @@
 <li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
 <li><a href="#src-process-burden">Response to public comment</a></li>
 <li><a href="#src-process-balance">USPSTF Assessment</a></li>
-<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>This could be step 2 (worse), because members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>Records are incomplete for members with unread declarations. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -542,7 +542,7 @@
 
 ## What would change the result
 
-<ul>
+<details><summary>Read all conditions that could change the result</summary><ul>
 <li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
@@ -692,7 +692,7 @@
 <li><a href="#src-chelmow-acog-authors">PubMed 34412075, author list</a></li>
 <li><a href="#src-acog-screening-2021">USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul><details><summary>Detailed timing and company-role rules</summary><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p></details>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details><details><summary>Detailed timing and company-role rules</summary><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p></details>
 
 ## The 12 checks
 

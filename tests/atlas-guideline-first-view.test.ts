@@ -18,7 +18,7 @@ describe("first-view rebuild: two distinct results",()=>{
   });
 });
 
-import { firstOpenSteps, distinctOpenConditions } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { firstOpenSteps, distinctOpenConditions, openCondition } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 it("E: every worse step and its precise activating conditions come from the unchanged rule predicates",()=>{
   for(const e of readGuidelines()) {
     const v=guidelineView(e,e.checked), lines=firstOpenSteps(e,v);
@@ -26,9 +26,13 @@ it("E: every worse step and its precise activating conditions come from the unch
     expect(lines.length>0).toBe(!v.recordsComplete&&v.step!==1);
     for(const reason of v.openStepReasons) {
       expect(reason.conditions.length).toBeGreaterThan(0);
-      const line=lines.find(l=>l.text.includes("could be step "+reason.step+(!v.step?",":" (worse),")))!;
+      const line=lines.find(l=>l.text.endsWith("could be step "+reason.step+"."))!;
       expect(line).toBeDefined();
-      for(const condition of distinctOpenConditions(reason.conditions))expect(line.text).toContain(condition);
+      for(const condition of distinctOpenConditions(reason.conditions)){
+        const translated=openCondition(condition);
+        expect(line.text.split(". If ")[0]!.toLowerCase()).toContain(translated.missing.toLowerCase());
+        expect(line.text.split(". If ")[1]).toContain(translated.needed);
+      }
       expect(line.text).not.toContain("at least");
     }
   }

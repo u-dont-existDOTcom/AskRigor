@@ -14,7 +14,7 @@
 
 ## The result
 
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>This could be step 1, because the leader’s declarations or possible direct links are incomplete; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>The leader’s declarations or links are incomplete and records are incomplete for members with unread declarations. If a direct link for a leader or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -31,7 +31,7 @@
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
 <li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
-<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>This could be step 2, because members with unread declarations could have direct links and have taken part.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Records are incomplete for members with unread declarations. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -48,7 +48,7 @@
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
 <li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
-<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>This could be step 3, because members with unread declarations could have indirect links and have taken part; the funder&#39;s possible indirect benefit is unresolved; a member who took part or could have taken part has a possible indirect link.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Records are incomplete for members with unread declarations, whether the funder could benefit indirectly is unresolved, and records are incomplete for a member who took part or. If an indirect link for a member counted in discussion or decision or an indirect benefit for a funder were established, the result could be step 3.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -304,7 +304,7 @@
 
 ## What would change the result
 
-<ul>
+<details><summary>Read all conditions that could change the result</summary><ul>
 <li>Step 1: A direct link for a leader, a funder that stands to gain directly, or a direct-link decision majority.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
@@ -398,7 +398,7 @@
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
 <li><a href="#src-bio-gibson">USPSTF appointment announcement, 16 January 2025</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul><details><summary>Detailed timing and company-role rules</summary><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p></details>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></li></ul></details><details><summary>Detailed timing and company-role rules</summary><p>Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or when it is a health company and the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication. A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision. That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.</p></details>
 
 ## The 12 checks
 
