@@ -50,7 +50,7 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 
 // Plain JavaScript shared verbatim by the page and DOM tests, with no bundle dependencies.
 // The verdict line (owner question 108), followed by folded detail under a passing check or the unfinished steps and a
-// tip for continuing (owner answer 187). All result text stays plain text in the sandboxed panel.
+// tip for continuing (owner answer 187). Note links use the checked-draft link reader; other note markup stays plain text in the sandboxed panel.
 // A research turn calls the check several times, and the app shows this panel under each call: a not-ready call is
 // usually a step on the way to a checked answer, so its line is not a warning (owner, 23 Oct: "on every turn, it says
 // completion check failed"). An answer given before the check passed says so in its own last line. A stopped check is
@@ -143,7 +143,7 @@ function answerFigures(text) {
   for (const match of kept.matchAll(figure)) if (!figures.includes(match[0])) figures.push(match[0]);
   return figures;
 }
-function renderEvidenceExplorer(doc, parent, rows, appendText) {
+function renderEvidenceExplorer(doc, parent, rows, appendText, appendLinkedText) {
   const explorer = doc.createElement("section");
   explorer.className = "evidence-explorer";
   parent.appendChild(explorer);
@@ -157,7 +157,7 @@ function renderEvidenceExplorer(doc, parent, rows, appendText) {
   const items = rows.map((row) => {
     const detail = doc.createElement("details");
     explorer.appendChild(detail);
-    appendText("summary", row.name + " · " + EVIDENCE_FILTERS[row.depth] +
+    appendLinkedText("summary", row.name + " · " + EVIDENCE_FILTERS[row.depth] +
       (row.ambiguous === true ? " · " + EVIDENCE_AMBIGUOUS_PAGE : ""), detail);
     appendText("p", "AskRigor recorded: " + row.recorded, detail);
     appendText("p", "AI reported: " + (row.reported.join(" · ") || EVIDENCE_REPORT_ABSENT), detail);
@@ -215,15 +215,19 @@ function renderFinalCheck(doc, structuredContent) {
   }
   const uncheckedLine = "This check did not pass or finish. No current checked answer is available.";
   if (panelUnchecked && result.status !== "stopped") line = uncheckedLine;
-  const paragraph = create("p");
-  paragraph.textContent = line;
-  root.appendChild(paragraph);
   const appendText = (tag, text, parent = root) => {
     const element = create(tag);
     element.textContent = text;
     parent.appendChild(element);
     return element;
   };
+  const appendLinkedText = (tag, text, parent = root) => {
+    const element = create(tag);
+    renderCheckedDraftMarkdown(doc, element, text, true);
+    parent.appendChild(element);
+    return element;
+  };
+  appendLinkedText("p", line);
   if (panelUnchecked && result.status === "stopped") appendText("p", uncheckedLine);
   const summary = result.reading_summary && typeof result.reading_summary === "object"
     ? result.reading_summary.sentence : undefined;
@@ -257,7 +261,7 @@ function renderFinalCheck(doc, structuredContent) {
       // Required lines are visible directly below the full answer, not behind another tap.
       const disclosures = create("section");
       appendText("h3", "Check disclosures (separate from the checked text)", disclosures);
-      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendText("p", text, disclosures);
+      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendLinkedText("p", text, disclosures);
       root.appendChild(disclosures);
     }
     const raw = fold("Copy exact checked draft");
@@ -282,7 +286,7 @@ function renderFinalCheck(doc, structuredContent) {
     if (noted) {
       const difference = fold("How the checked draft differs from a quick answer");
       appendText("p", DIFFERENCE_LEAD, difference);
-      appendText("p", result.plain_answer_note, difference);
+      appendLinkedText("p", result.plain_answer_note, difference);
     } else {
       const plain = result.plain_answer && typeof result.plain_answer === "object" ? result.plain_answer.status : undefined;
       if (typeof plain === "string" && Object.hasOwn(NO_COMPARISON, plain)) appendText("p", NO_COMPARISON[plain]);
@@ -323,20 +327,20 @@ function renderFinalCheck(doc, structuredContent) {
     const explorerRows = result.evidence_explorer?.rows;
     const hasExplorer = Array.isArray(explorerRows);
     if (hasExplorer) {
-      if (ownAccounts.length > 0) appendText("p", "What the AI says it read: " + ownAccounts.join("; ") + ".", checked);
-      renderEvidenceExplorer(doc, checked, explorerRows, appendText);
+      if (ownAccounts.length > 0) appendLinkedText("p", "What the AI says it read: " + ownAccounts.join("; ") + ".", checked);
+      renderEvidenceExplorer(doc, checked, explorerRows, appendText, appendLinkedText);
     } else {
       const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(ANSWER_READING_LABELS, entry.reading)) : [];
       const shownReadings = readings.filter((entry) => entry.shown !== false);
       const apart = readings.filter((entry) => entry.shown === false);
       if (shownReadings.length > 0) {
-        appendText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
+        appendLinkedText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
           ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
       if (apart.length > 0 || ownAccounts.length > 0) {
         /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
-        appendText("p", "What the AI says it read: " + [...ownAccounts, ...apart.map((entry) =>
+        appendLinkedText("p", "What the AI says it read: " + [...ownAccounts, ...apart.map((entry) =>
           entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
             ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
           (entry.reading === "other_tool" ? "" : ", unseen by AskRigor") +
@@ -346,7 +350,7 @@ function renderFinalCheck(doc, structuredContent) {
       const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
       if (linked.length > 0) {
-        appendText("p", "Other studies the checked draft links, as AskRigor's receipts show them: " + linked.map((entry) =>
+        appendLinkedText("p", "Other studies the checked draft links, as AskRigor's receipts show them: " + linked.map((entry) =>
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
@@ -357,20 +361,20 @@ function renderFinalCheck(doc, structuredContent) {
       const list = create("ul");
       for (const [index, line] of quoted.entries()) {
         const number = hasExplorer ? "Source line " + (index + 1) + " · " : "";
-        appendText("li", number + line.label + ": " + sourceLineOutcome(line), list);
+        appendLinkedText("li", number + line.label + ": " + sourceLineOutcome(line), list);
       }
       checked.appendChild(list);
     }
     if (limits > 0) {
       const list = create("ul");
-      for (const limit of strings(panelLimits)) appendText("li", limit, list);
+      for (const limit of strings(panelLimits)) appendLinkedText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {
       appendText("p", "Areas the AI set aside. These are the AI's own reasons. AskRigor did not check them.", checked);
       for (const study of result.audit_limit_reasons) {
         if (typeof study?.source !== "string" || !Array.isArray(study.areas)) continue;
-        appendText("p", study.source, checked);
+        appendLinkedText("p", study.source, checked);
         const list = create("ul");
         for (const entry of study.areas) {
           if (typeof entry?.area === "string" && typeof entry.reason === "string") {
@@ -394,7 +398,7 @@ function renderFinalCheck(doc, structuredContent) {
         const how = entry.disposition !== "disputed" ? "Not fixed"
           : typeof entry.reason === "string" && entry.reason !== "" ? "Disputed by the AI: " + entry.reason
             : "Disputed by the AI. Its reason isn't available for this check.";
-        appendText("li", how + " (" + entry.id + "). " + entry.text, list);
+        appendLinkedText("li", how + " (" + entry.id + "). " + entry.text, list);
       }
       if (findings.length > 20) appendText("li", "And " + (findings.length - 20) + " more.", list);
       open.appendChild(list);
@@ -422,7 +426,7 @@ function renderFinalCheck(doc, structuredContent) {
       if (texts.length === 0) return;
       appendText("h2", heading);
       const list = create("ul");
-      for (const entry of texts) appendText("li", entry.step, list);
+      for (const entry of texts) appendLinkedText("li", entry.step, list);
       root.appendChild(list);
     };
     appendSteps("Checks AskRigor could not finish this turn:", result.stopped?.could_not);
@@ -434,7 +438,7 @@ function renderFinalCheck(doc, structuredContent) {
     const details = create("details");
     appendText("summary", "Notes for the AI (" + notes.length + ")", details);
     const list = create("ul");
-    for (const note of notes) appendText("li", note, list);
+    for (const note of notes) appendLinkedText("li", note, list);
     details.appendChild(list);
     root.appendChild(details);
   }
