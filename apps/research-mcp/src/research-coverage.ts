@@ -151,7 +151,7 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
         const field = issue.path[0];
         return typeof field === "string" && Object.hasOwn(coverageResultSchema.shape, field) ? field : "entry";
       });
-      notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid: ${[...new Set(fields)].join(", ")}.`);
+      notes.push(`The AI's entry for this search is incomplete or invalid (research_coverage.results[${index}]: ${[...new Set(fields)].join(", ")}).`);
       continue;
     }
     const row = checked.data;

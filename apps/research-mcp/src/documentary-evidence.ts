@@ -53,6 +53,6 @@ export function documentaryEvidenceNotes(
       notes.push(rule`${at}: the answer's declared financial relationship does not match a known source kind and scope; do not call a video sponsored on the basis of an advisory role or a study interest. Revise the wording or give separate evidence of payment for this content.`);
     }
   }
-  notes.push(rule`Documentary relationship declarations check visible wording and declared kind and scope only; the model's source readings are not independently authenticated and do not establish medical efficacy.`);
+  notes.push(rule`For relationships described in documents, this check covers only the words in the answer and the kind and scope the AI declares. It doesn't confirm that the AI read the sources correctly, and it doesn't show that a treatment works.`);
   return notes;
 }
