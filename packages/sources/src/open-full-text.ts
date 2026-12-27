@@ -15,7 +15,7 @@ import { buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type T
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
 import { resolveUnpaywallOpenAccess, type UnpaywallConfig } from "./unpaywall.js";
-import { FullTextBudget, FULL_TEXT_BEFORE_LIBRARY_MS, FULL_TEXT_RETRIEVAL_MS, fullTextSignal } from "./full-text-budget.js";
+import { FullTextBudget, FULL_TEXT_BEFORE_LIBRARY_MS, FULL_TEXT_RETRIEVAL_MS, FULL_TEXT_PAGE_MS, fullTextSignal } from "./full-text-budget.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
@@ -129,8 +129,18 @@ export async function acquireOpenFullText(
   const suppliedTexts = rawInput.candidate_texts === undefined ? [] : candidateTextsSchema.parse(rawInput.candidate_texts);
   const search = rawInput.public_copy_search === undefined ? undefined : publicCopySearchSchema.parse(rawInput.public_copy_search);
   const attempts: OpenFullTextAcquisitionData["discovery_attempts"] = [];
-  const cutoff = doi !== undefined && runtime.ownerLibrary !== undefined ? FULL_TEXT_BEFORE_LIBRARY_MS : FULL_TEXT_RETRIEVAL_MS;
+  const libraryEligible = doi !== undefined && runtime.ownerLibrary !== undefined;
+  const cutoff = libraryEligible ? FULL_TEXT_BEFORE_LIBRARY_MS : FULL_TEXT_RETRIEVAL_MS;
   const earlyCandidates = budget !== undefined && supplied.length + suppliedTexts.length > 0;
+  // Relative caps on metadata and PMC, with reserved downstream time. Saved time flows forward.
+  const shares = earlyCandidates
+    ? libraryEligible ? { lookup: 5, pmc: 9, metadata: 3, identity: 1, supplied: 4, pdf: 3 }
+      : { lookup: 5, pmc: 15, metadata: 4, identity: 2, supplied: 8, pdf: 6 }
+    : libraryEligible ? { lookup: 8, pmc: 9, metadata: 0, identity: 0, supplied: 0, pdf: 8 }
+      : { lookup: 8, pmc: 17, metadata: 0, identity: 0, supplied: 0, pdf: 15 };
+  const remainingPublic = shares.metadata + shares.identity + shares.supplied + shares.pdf;
+  const cap = (seconds: number, reserve: number): number =>
+    Math.min((budget?.elapsed ?? 0) + seconds * 1000, cutoff - reserve * 1000);
   const route = <T>(label: string, work: () => Promise<T>, until = cutoff, cancellation?: AbortSignal, acceptLate?: (value: T) => boolean): Promise<T> =>
     budget === undefined ? work() : budget.run(label, until, work, cancellation, acceptLate);
   const missed = (label: string): boolean => budget?.notStarted(label) === true;
@@ -146,7 +156,7 @@ export async function acquireOpenFullText(
     const query = doi !== undefined ? `DOI:"${doi}"` : pmcid !== undefined
       ? `EXT_ID:"${pmcid}" AND SRC:PMC` : `EXT_ID:"${pmid}" AND SRC:MED`;
     const result = await route("Europe PMC metadata", () => (runtime.searchEuropePmc ?? searchEuropePmc)({ query, pageSize: 10,
-      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) }), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 5_000) : cutoff);
+      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) }), cap(shares.lookup, remainingPublic));
     if (result.access_status === "complete") {
       const records = result.data.filter((record) => doi !== undefined
         ? record.doi !== undefined && normalizeDoi(record.doi) === doi
@@ -163,7 +173,20 @@ export async function acquireOpenFullText(
       ...responseFailureDetails(result.error) });
   } catch (error) { if (!missed("Europe PMC metadata")) attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
   if (resolvedPmcid !== undefined) {
-    const probes = await racePmcFullText(resolvedPmcid, doi, pmid, runtime);
+    const race = { started: new Set<PmcRoute>(), finished: new Map<PmcRoute, PmcProbe>() };
+    const until = cap(shares.pmc, remainingPublic);
+    let probes: PmcProbe[];
+    try {
+      probes = await route("PMC", () => racePmcFullText(resolvedPmcid!, doi, pmid, runtime, race, until),
+        until, undefined, probes => probes.some(probe => probe.auditable !== undefined));
+    } catch (error) {
+      if (budget === undefined) throw error;
+      // The outer clock may finish before an aborted fetch does. Only started,
+      // unsettled probes time out; don't confuse a deadline with a winning sibling.
+      probes = [...race.finished.values(), ...[...race.started].filter(name => !race.finished.has(name))
+        .map(name => ({ attempt: { route: name, result: "error" as const, identifier: resolvedPmcid!,
+          failure_kind: "timeout" as const } }))];
+    }
     attempts.push(...probes.map(({ attempt }) => attempt));
     for (const { article, rawIndex, auditable } of probes) {
       if (article === undefined) continue;
@@ -171,7 +194,7 @@ export async function acquireOpenFullText(
         ...(identity.title === undefined && article.title !== undefined ? { title: article.title } : {}),
         ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
       if (article.abstract_item && article.document_completeness === "front_matter_only") {
-        const boundary = pmcAbstractBoundary(article.pmcid);
+        const boundary = [pmcAbstractBoundary(article.pmcid), budget?.describe()].filter(Boolean).join(" ");
         return errorEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,
           pagination: { exhausted: true }, returned: 0, accessStatus: "partial", limitations: [boundary],
           code: "open_full_text_not_auditable", message: boundary, retryable: false,
@@ -216,7 +239,7 @@ export async function acquireOpenFullText(
     try {
       const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
         { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly }),
-        metadataOnly ? Math.min(cutoff, (budget?.elapsed ?? 0) + 4_000) : cutoff, undefined,
+        metadataOnly ? cap(shares.metadata, shares.identity + shares.supplied + shares.pdf) : cutoff, undefined,
         result => result.access_status === "complete" && result.data.document_index !== undefined);
       // Metadata from both existing providers is assembled once, before any
       // supplied copy is inspected; candidates can never retune this identity.
@@ -252,7 +275,7 @@ export async function acquireOpenFullText(
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined :
-    await route("Working-paper identity", () => lookupSsrnWorkingPaper(doi)).catch(error => {
+    await route("Working-paper identity", () => lookupSsrnWorkingPaper(doi), cap(shares.identity, shares.supplied + shares.pdf)).catch(error => {
       if (budget === undefined) throw error;
       return undefined;
     });
@@ -266,7 +289,7 @@ export async function acquireOpenFullText(
     ...suppliedTexts.map((candidate) => () => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
   ];
   type CandidateResult = Awaited<ReturnType<(typeof works)[number]>>;
-  const pending = works.map((work, i) => route<CandidateResult>("Candidate " + (i + 1), work, cutoff, stopCandidates.signal, result => result.index !== undefined)
+  const pending = works.map((work, i) => route<CandidateResult>("Candidate " + (i + 1), work, earlyCandidates ? cutoff - shares.pdf * 1000 : cutoff, stopCandidates.signal, result => result.index !== undefined)
     .then(result => ({ i, result }), error => ({ i, error })));
   const results: CandidateResult[] = [];
   const ordered = new Map(pending.map((work, i) => [i, work]));
@@ -434,31 +457,68 @@ interface PmcProbe {
   auditable?: AuditableDocumentIndex;
 }
 
-/** Keep the established source first; hedge after five seconds or immediately upon a non-body result. */
-async function racePmcFullText(pmcid: string, doi: string | undefined, pmid: string | undefined,
-  runtime: AcquireOpenFullTextRuntime): Promise<PmcProbe[]> {
-  const europe = new AbortController();
-  const ncbi = new AbortController();
-  const e = probePmc("europe_pmc", pmcid, doi, pmid, europe.signal, runtime);
-  let cancelDelay = () => {};
-  const delay = new Promise<undefined>((resolve) => {
-    const timer = setTimeout(resolve, 5000);
-    cancelDelay = () => clearTimeout(timer);
+interface PmcRaceState {
+  started: Set<PmcRoute>;
+  finished: Map<PmcRoute, PmcProbe>;
+}
+
+/** One route clock, with the established source first and a five-second hedge. */
+function racePmcFullText(pmcid: string, doi: string | undefined, pmid: string | undefined,
+  runtime: AcquireOpenFullTextRuntime, state: PmcRaceState, until: number): Promise<PmcProbe[]> {
+  const parent = fullTextSignal();
+  const controllers = { europe_pmc: new AbortController(), ncbi_pmc: new AbortController() };
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let hedge: ReturnType<typeof setTimeout> | undefined;
+    const clear = () => {
+      settled = true;
+      clearTimeout(hedge);
+      parent?.removeEventListener("abort", aborted);
+    };
+    const aborted = () => {
+      clear();
+      controllers.europe_pmc.abort();
+      controllers.ncbi_pmc.abort();
+      reject(parent?.reason ?? new DOMException("PMC route time ended", "TimeoutError"));
+    };
+    const finish = () => {
+      clear();
+      const cancelled: PmcProbe[] = [...state.started].filter(name => !state.finished.has(name)).map(name => {
+        controllers[name].abort();
+        return { attempt: { route: name, result: "cancelled", identifier: pmcid } };
+      });
+      resolve([...state.finished.values(), ...cancelled]);
+    };
+    const expired = () => runtime.budget !== undefined && runtime.budget.elapsed >= until;
+    const start = (name: PmcRoute) => {
+      if (settled || state.started.has(name)) return;
+      if (parent?.aborted || expired()) { aborted(); return; }
+      state.started.add(name);
+      const signal = parent === undefined ? controllers[name].signal : AbortSignal.any([parent, controllers[name].signal]);
+      void probePmc(name, pmcid, doi, pmid, signal, runtime).then(probe => {
+        if (settled || signal.aborted) return;
+        // Synchronous indexing can return a body before the first-page limit even
+        // when the route timer is due. Never accept late metadata/non-body work.
+        if (expired() && !(probe.auditable !== undefined && runtime.budget!.elapsed < FULL_TEXT_PAGE_MS)) {
+          aborted();
+          return;
+        }
+        state.finished.set(name, probe);
+        const terminal = probe.auditable !== undefined ||
+          (probe.article?.document_completeness === "front_matter_only" &&
+            (name === "ncbi_pmc" || probe.article.abstract_item === true));
+        if (terminal) { finish(); return; }
+        if (name === "europe_pmc" && !state.started.has("ncbi_pmc")) {
+          clearTimeout(hedge);
+          start("ncbi_pmc");
+        }
+        if (!settled && state.finished.size === 2) finish();
+      });
+    };
+    parent?.addEventListener("abort", aborted, { once: true });
+    hedge = setTimeout(() => start("ncbi_pmc"), 5000);
+    start("europe_pmc");
   });
-  const early = await Promise.race([e, delay]);
-  cancelDelay();
-  if (early?.auditable !== undefined || (early?.article?.abstract_item && early.article.document_completeness === "front_matter_only")) return [early];
-  const n = probePmc("ncbi_pmc", pmcid, doi, pmid, ncbi.signal, runtime);
-  if (early !== undefined) return [early, await n];
-  // Both are now running. An admitted body or definitive NCBI front matter ends the PMC race.
-  const first = await Promise.race([e, n]);
-  const firstIsEurope = first.attempt.route === "europe_pmc";
-  const other = firstIsEurope ? n : e;
-  if (first.auditable !== undefined || ((!firstIsEurope || first.article?.abstract_item) && first.article?.document_completeness === "front_matter_only")) {
-    (firstIsEurope ? ncbi : europe).abort();
-    return [first, { attempt: { route: firstIsEurope ? "ncbi_pmc" : "europe_pmc", result: "cancelled", identifier: pmcid } }];
-  }
-  return [first, await other];
 }
 
 async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined, pmid: string | undefined,
@@ -469,7 +529,9 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
     const fetchArticle = route === "europe_pmc"
       ? runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText
       : runtime.fetchNcbiPmcFullText ?? fetchNcbiPmcFullText;
+    signal.throwIfAborted();
     const result = await fetchArticle(pmcid, { signal, ...(route === "europe_pmc" ? { maxRetries: 0 as const } : {}) });
+    signal.throwIfAborted();
     if ((result.access_status !== "complete" && result.access_status !== "partial") || !("xml" in result.data)) {
       return { attempt: attempt(result.error?.code.endsWith("_identity_mismatch") ? "identity_mismatch" : routeResult(result.access_status),
         { ...responseFailureDetails(result.error), ...(result.error?.retryable === undefined ? {} : { retryable: result.error.retryable }) }) };

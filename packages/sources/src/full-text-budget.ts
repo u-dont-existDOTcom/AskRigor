@@ -23,10 +23,12 @@ export class FullTextBudget {
   readonly started = request.getStore()?.started ?? performance.now();
   readonly clientSignal?: AbortSignal;
   activePdf = 0;
-  private readonly records: string[] = [];
+  private readonly records: Array<{ label: string; elapsed: number }> = [];
+  private readonly expired = new Set<string>();
   private readonly skipped = new Set<string>();
   timedOut = false;
   fileNotRead = false;
+  pageNotDelivered = false;
   constructor(signal?: AbortSignal) {
     const http = request.getStore()?.signal;
     this.clientSignal = signal === undefined ? http : http === undefined ? signal : AbortSignal.any([http, signal]);
@@ -35,6 +37,11 @@ export class FullTextBudget {
   get disconnected(): boolean { return this.clientSignal?.aborted === true; }
   skip(label: string): void { if (label) this.skipped.add(label); }
   notStarted(label: string): boolean { return this.skipped.has(label); }
+  /** A route share ending is not always an unfinished search (e.g. the other PMC service resolved it). */
+  unfinished(except: readonly string[] = []): boolean {
+    return this.pageNotDelivered || this.fileNotRead ||
+      [...this.expired, ...this.skipped].some(label => !except.includes(label));
+  }
   async run<T>(label: string, until: number, work: () => Promise<T>, cancellation?: AbortSignal, acceptLate?: (value: T) => boolean): Promise<T> {
     const start = this.elapsed;
     if (start >= until || this.disconnected) {
@@ -65,14 +72,14 @@ export class FullTextBudget {
     } catch (error) {
       if (controller.signal.aborted || this.disconnected || this.elapsed >= until) {
         this.timedOut = true;
+        if (label) this.expired.add(label);
         if (this.activePdf > 0) this.fileNotRead = true;
       }
       throw error;
     } finally {
       clearTimeout(timer);
       signal.removeEventListener("abort", abort);
-      if (label) this.records.push(label + ": " + Math.round(this.elapsed - start) + " ms" +
-        (controller.signal.aborted ? " (time limit)" : cancellation?.aborted ? " (stopped after another copy)" : ""));
+      if (label) this.records.push({ label, elapsed: Math.round(this.elapsed - start) });
     }
   }
   checkPdf(): void {
@@ -83,7 +90,9 @@ export class FullTextBudget {
     }
   }
   describe(): string {
-    return [this.records.length ? "Route times: " + this.records.join("; ") + "." : "",
+    const names: Record<string, string> = { "Europe PMC metadata": "metadata", "Unpaywall PDFs": "Unpaywall" };
+    const times = this.records.map(({ label, elapsed }) => (names[label] ?? label) + ": " + elapsed / 1000 + " s");
+    return [times.length ? "Route times: " + times.join("; ") + "." : "",
       this.skipped.size ? "Not started: " + [...this.skipped].join(", ") + "." : "",
       this.fileNotRead ? "A file was found but was not read in time." : ""].filter(Boolean).join(" ");
   }
