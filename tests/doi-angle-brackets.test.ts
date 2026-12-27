@@ -248,7 +248,7 @@ describe("acquire_open_full_text with such a DOI", () => {
       const result = await client.callTool({ name: "acquire_open_full_text", arguments: args });
       expect(result.isError, JSON.stringify(args)).not.toBe(true);
       expect(acquire).toHaveBeenLastCalledWith(expect.objectContaining({ doi: args.doi ?? SICI }), expect.anything(),
-        undefined);
+        { budget: expect.objectContaining({ started: expect.any(Number) }) });
     }
     const both = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: SICI, later_inputs: { doi: SICI } } });
     expect(both.isError).toBe(true);

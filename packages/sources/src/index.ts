@@ -8,6 +8,7 @@ export {
   withUpstreamRequestObserver,
   type UpstreamFetchOptions,
 } from "./http.js";
+export { FullTextBudget, fullTextSignal, withFullTextRequest, fullTextReplyRemaining, FULL_TEXT_REPLY_MS, FULL_TEXT_RETRIEVAL_MS, FULL_TEXT_PAGE_MS } from "./full-text-budget.js";
 export { decodeCursor, encodeCursor } from "./cursor.js";
 export { FORUM_READER_USER_AGENT, pagePickedAfterFirst, readForumPage, type ForumPage, type ForumPageRuntime } from "./forum-page.js";
 export { parseRobotsTxt, robotsTxtAllows, robotsResponseAllows, type RobotsGroup, type RobotsRule } from "./robots-txt.js";

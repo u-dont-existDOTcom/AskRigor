@@ -39,9 +39,10 @@ function noOpenText(attempts: FullTextDiscoveryAttempt[]) {
   };
 }
 
-async function actualAcquisition(overrides: AcquireOpenFullTextRuntime = {}) {
+async function actualAcquisition(overrides: AcquireOpenFullTextRuntime = {}, bounded = false) {
   const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
-  acquire.mockImplementationOnce((input) => actual.acquireOpenFullText(input, { email: "research@example.test" }, {
+  acquire.mockImplementationOnce((input, _config, injected) => actual.acquireOpenFullText(input, { email: "research@example.test" }, {
+    ...(bounded ? injected : {}),
     searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
       accessStatus: "complete", returned: 1, pagination: { exhausted: true },
       data: [{ source: "MED", id: "9990001", doi: DOI, title: TITLE }] }),
@@ -255,8 +256,7 @@ describe("MCP full-text lead receipts", () => {
     const { receipt, text, output } = await acquireOnce();
     if (state === "PROVIDER_UNAVAILABLE") {
       expect(receipt).toBeUndefined();
-      const guidance = "A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
-        "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+      const guidance = "The search did not establish a completed lead; no completed-search receipt was issued.";
       expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
       expect(text).toContain(guidance);
     } else {
@@ -292,8 +292,52 @@ describe("MCP full-text lead receipts", () => {
       const output = await acquireOnce();
       expect(output.receipt).toBeUndefined();
       expect(output.text).toContain("No failure receipt was signed yet. A lead receipt needs the public-copy search recorded:");
-      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", "No failure receipt was signed yet. " + LEAD_RECEIPT_SEARCH);
+      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", "No failure receipt was signed yet. " + LEAD_RECEIPT_SEARCH +
+        " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, record the exact " +
+        "public-copy search and pass both failure receipts to finalize_research when available; otherwise no completed lead has been established.");
       expect(output.text).toContain("pass the searches you actually ran as public_copy_search");
+    });
+
+  // W208 review: the real bounded MCP path, not a mock of the final reply.
+  it.each(["PMC timeout", "library busy", "Unpaywall network", "signed HTTP 503", "clear miss"] as const)(
+    "gives the correct next step in both result halves after %s", async (scenario) => {
+      const pmcid = scenario === "PMC timeout" || scenario === "library busy" ? PMCID : undefined;
+      const overrides: AcquireOpenFullTextRuntime = {};
+      if (pmcid !== undefined) overrides.fetchEuropePmcFullText = async () => {
+        if (scenario === "PMC timeout") throw new DOMException("Synthetic timeout", "TimeoutError");
+        throw new UpstreamHttpError(404, "Synthetic XML miss");
+      };
+      if (scenario === "library busy") overrides.ownerLibrary = { access: "owner", fetchPdf: async () => {
+        throw Object.assign(new Error("Synthetic busy library"), { code: "busy" });
+      } };
+      if (scenario === "Unpaywall network" || scenario === "signed HTTP 503") overrides.unpaywallRuntime = {
+        resolve: async () => {
+          if (scenario === "Unpaywall network") throw new TypeError("fetch failed");
+          throw new UpstreamHttpError(503, "Synthetic service failure");
+        }
+      };
+      await actualAcquisition(overrides, true);
+      const { text, receipt, output } = await acquireOnce({ doi: DOI, ...(pmcid ? { pmcid } : {}), public_copy_search: SEARCH });
+      const structured = (output as CallToolResult).structuredContent!;
+      const retry = "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
+        "receipts to finalize_research and cite this study as a lead.";
+      expect(structured.access_boundary).toContain("Route times:");
+      if (scenario === "clear miss") {
+        expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
+        expect(text).not.toContain("again at least a minute");
+        expect(structured.full_text_guidance).not.toContain("again at least a minute");
+      } else {
+        expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_route_failure" });
+        expect(text).toContain(retry);
+        expect(structured.full_text_guidance).toContain(retry);
+        expect(text.split(retry)).toHaveLength(2);
+        if (pmcid !== undefined) {
+          const page = "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/";
+          expect(structured.access_boundary).toContain(page);
+          expect(text.indexOf(page)).toBeGreaterThanOrEqual(0);
+          expect(text.indexOf(page)).toBeLessThan(text.indexOf(retry));
+        }
+      }
     });
 
   it.each(["500", "timeout", "network"])("retains actual Europe PMC %s details and no queries", async (failure) => {

@@ -14,7 +14,8 @@ import { TableWork } from "./publisher-table-work.js";
 import { buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
-import type { UnpaywallConfig } from "./unpaywall.js";
+import { resolveUnpaywallOpenAccess, type UnpaywallConfig } from "./unpaywall.js";
+import { FullTextBudget, FULL_TEXT_BEFORE_LIBRARY_MS, FULL_TEXT_RETRIEVAL_MS, fullTextSignal } from "./full-text-budget.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
@@ -38,7 +39,7 @@ export interface OwnerLibraryPdf {
   size: number;
 }
 export type OwnerLibraryErrorCode = "unavailable" | "not_found" | "checksum_mismatch" | "too_large" | "busy" | "invalid_response" |
-  "timeout";
+  "timeout" | "rate_limited";
 export interface AcquireOpenFullTextRuntime {
   ownerLibrary?: {
     access: "owner" | "public_only";
@@ -54,6 +55,7 @@ export interface AcquireOpenFullTextRuntime {
    * W48 table facts (ASKRIGOR_TABLE_FACTS, decided by the app for the caller's account): read the admitted copy's tables
    * from its markup. Left out or false, no table is parsed and the result is as it was.
    */
+  budget?: FullTextBudget;
   tableFacts?: boolean;
   visualEvidence?: boolean;
 }
@@ -85,9 +87,24 @@ export async function acquireOpenFullText(
   unpaywallConfig: UnpaywallConfig | undefined,
   runtime: AcquireOpenFullTextRuntime = {}
 ): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData>> {
-  if (runtime.visualEvidence) {
+  const budget = runtime.budget;
+  if (runtime.visualEvidence || budget !== undefined) {
     const visualPdf = (extract: typeof extractAuditablePdf = extractAuditablePdf): typeof extractAuditablePdf =>
-      input => extract({ ...input, visualEvidence: true });
+      async input => {
+        budget?.checkPdf();
+        if (budget !== undefined) budget.activePdf++;
+        try {
+          const index = await extract({ ...input, ...(runtime.visualEvidence ? { visualEvidence: true } : {}) });
+          if (budget !== undefined && budget.elapsed >= 44_000) {
+            budget.fileNotRead = true;
+            throw new DOMException("PDF reading exceeded the time budget", "TimeoutError");
+          }
+          return index;
+        } catch (error) {
+          if (budget !== undefined && fullTextSignal()?.aborted) budget.fileNotRead = true;
+          throw error;
+        } finally { if (budget !== undefined) budget.activePdf--; }
+      };
     runtime = { ...runtime, unpaywallRuntime: { ...runtime.unpaywallRuntime, extractPdf: visualPdf(runtime.unpaywallRuntime?.extractPdf) },
       candidateRuntime: { ...runtime.candidateRuntime, extractPdf: visualPdf(runtime.candidateRuntime?.extractPdf) } };
   }
@@ -112,6 +129,11 @@ export async function acquireOpenFullText(
   const suppliedTexts = rawInput.candidate_texts === undefined ? [] : candidateTextsSchema.parse(rawInput.candidate_texts);
   const search = rawInput.public_copy_search === undefined ? undefined : publicCopySearchSchema.parse(rawInput.public_copy_search);
   const attempts: OpenFullTextAcquisitionData["discovery_attempts"] = [];
+  const cutoff = doi !== undefined && runtime.ownerLibrary !== undefined ? FULL_TEXT_BEFORE_LIBRARY_MS : FULL_TEXT_RETRIEVAL_MS;
+  const earlyCandidates = budget !== undefined && supplied.length + suppliedTexts.length > 0;
+  const route = <T>(label: string, work: () => Promise<T>, until = cutoff, cancellation?: AbortSignal, acceptLate?: (value: T) => boolean): Promise<T> =>
+    budget === undefined ? work() : budget.run(label, until, work, cancellation, acceptLate);
+  const missed = (label: string): boolean => budget?.notStarted(label) === true;
   const identityDiagnostics: string[] = [];
   let identity: FrozenArticleIdentity = { doi, pmcid, pmid };
   let licenseBasis: PublicBasis | undefined;
@@ -123,8 +145,8 @@ export async function acquireOpenFullText(
     // A supplied search-index copy is checked against the abstract, which only "core" records carry.
     const query = doi !== undefined ? `DOI:"${doi}"` : pmcid !== undefined
       ? `EXT_ID:"${pmcid}" AND SRC:PMC` : `EXT_ID:"${pmid}" AND SRC:MED`;
-    const result = await (runtime.searchEuropePmc ?? searchEuropePmc)({ query, pageSize: 10,
-      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) });
+    const result = await route("Europe PMC metadata", () => (runtime.searchEuropePmc ?? searchEuropePmc)({ query, pageSize: 10,
+      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) }), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 5_000) : cutoff);
     if (result.access_status === "complete") {
       const records = result.data.filter((record) => doi !== undefined
         ? record.doi !== undefined && normalizeDoi(record.doi) === doi
@@ -139,7 +161,7 @@ export async function acquireOpenFullText(
       if (resolvedPmcid === undefined) attempts.push({ route: "europe_pmc", result: "not_found" });
     } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status),
       ...responseFailureDetails(result.error) });
-  } catch (error) { attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
+  } catch (error) { if (!missed("Europe PMC metadata")) attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
   if (resolvedPmcid !== undefined) {
     const probes = await racePmcFullText(resolvedPmcid, doi, pmid, runtime);
     attempts.push(...probes.map(({ attempt }) => attempt));
@@ -168,11 +190,24 @@ export async function acquireOpenFullText(
       }
     }
   }
+  let resolution: Awaited<ReturnType<typeof resolveUnpaywallOpenAccess>> | undefined;
+  const resolve: typeof resolveUnpaywallOpenAccess = async (identifier, config) => {
+    if (resolution !== undefined) return resolution;
+    const reply = await (runtime.unpaywallRuntime?.resolve ?? resolveUnpaywallOpenAccess)(identifier, config);
+    fullTextSignal()?.throwIfAborted();
+    resolution = reply;
+    return reply;
+  };
+  async function unpaywall(metadataOnly = false): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
+  const label = metadataOnly ? "Unpaywall metadata" : "Unpaywall PDFs";
   if (doi !== undefined && unpaywallConfig === undefined) {
-    attempts.push({ route: "unpaywall", result: "error", identifier: doi });
+    if (budget === undefined) attempts.push({ route: "unpaywall", result: "error", identifier: doi });
   } else if (doi !== undefined && unpaywallConfig !== undefined) {
     try {
-      const result = await (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig, { ...runtime.unpaywallRuntime, identity });
+      const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
+        { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly }),
+        metadataOnly ? Math.min(cutoff, (budget?.elapsed ?? 0) + 4_000) : cutoff, undefined,
+        result => result.access_status === "complete" && result.data.document_index !== undefined);
       // Metadata from both existing providers is assembled once, before any
       // supplied copy is inspected; candidates can never retune this identity.
       identity = { ...result.data.identity, ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), result.data.identity?.title, ...(result.data.identity?.title_variants ?? [])) };
@@ -183,7 +218,8 @@ export async function acquireOpenFullText(
           undefined, runtime.tableFacts === true ? noMarkupTableFacts(result.data.document_index) : undefined);
       }
       identityDiagnostics.push(...result.data.identity_diagnostics ?? []);
-      licenseBasis = result.data.public_basis;
+      licenseBasis ??= result.data.public_basis;
+      if (metadataOnly && result.data.identity !== undefined) return undefined;
       const state = result.data.acquisition_state;
       const resultState = state === "PARTIAL_TEXT_READABLE" ? "partial_text" : state === "ABSTRACT_ONLY" ? "abstract_only"
         : state === "IDENTITY_MISMATCH" ? "identity_mismatch" : routeResult(result.access_status);
@@ -195,25 +231,49 @@ export async function acquireOpenFullText(
       if (resultState !== "error" || failures.length === 0) attempts.push({ route: "unpaywall", result: resultState, identifier: doi });
       for (const failure of failures) attempts.push({ route: "unpaywall", result: "error", identifier: doi,
         ...responseFailureDetails(failure) });
-    } catch (error) { attempts.push({ route: "unpaywall", result: "error", identifier: doi, ...upstreamFailureDetails(error) }); }
+    } catch (error) { if (!missed(label)) attempts.push({ route: "unpaywall", result: "error", identifier: doi, ...upstreamFailureDetails(error) }); }
   }
+  return undefined;
+  }
+  const primary = await unpaywall(earlyCandidates);
+  if (primary !== undefined) return primary;
   const frozenIdentity = Object.freeze({ ...identity, title_variants: Object.freeze(titleVariants(identity.title, ...(identity.title_variants ?? []))) });
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
-  const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined :
+    await route("Working-paper identity", () => lookupSsrnWorkingPaper(doi)).catch(error => {
+      if (budget === undefined) throw error;
+      return undefined;
+    });
   const nberLookup = doi === undefined ? undefined : nberWorkingPaperLookup(doi);
   const printLookup = doi === undefined || workingPaper !== undefined || nberLookup !== undefined ? undefined : printArticleLookup(doi);
   // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
   const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
-  const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper, printLookup, nberLookup)),
-    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
-  ]);
-  for (const result of results) {
+  const stopCandidates = new AbortController();
+  const works = [
+    ...supplied.map((candidate) => () => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper, printLookup, nberLookup)),
+    ...suppliedTexts.map((candidate) => () => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
+  ];
+  type CandidateResult = Awaited<ReturnType<(typeof works)[number]>>;
+  const pending = works.map((work, i) => route<CandidateResult>("Candidate " + (i + 1), work, cutoff, stopCandidates.signal, result => result.index !== undefined)
+    .then(result => ({ i, result }), error => ({ i, error })));
+  const results: CandidateResult[] = [];
+  const ordered = new Map(pending.map((work, i) => [i, work]));
+  while (ordered.size > 0) {
+    const next = budget === undefined ? await ordered.values().next().value! : await Promise.race(ordered.values());
+    ordered.delete(next.i);
+    if ("error" in next) {
+      if (budget === undefined) throw next.error;
+      if (!missed("Candidate " + (next.i + 1))) attempts.push({ route: "candidate", identifier: "candidate_" + (next.i + 1), result: "error", ...upstreamFailureDetails(next.error) });
+      continue;
+    }
+    const result = next.result;
+    results.push(result);
     candidates.push(result.candidate);
     const state = result.candidate.state;
-    attempts.push({ route: "candidate", identifier: `candidate_${candidates.length}`,
+    attempts.push({ route: "candidate", identifier: `candidate_${next.i + 1}`,
+      ...("failure" in result ? result.failure : {}),
       result: state === "FULL_TEXT_READABLE" ? "indexed" : state === "PARTIAL_TEXT_READABLE" ? "partial_text"
         : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
           : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
@@ -222,10 +282,19 @@ export async function acquireOpenFullText(
       selected = { index: result.index, rank, candidate: result.candidate,
         ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
     }
+    if (selected !== undefined && budget !== undefined) {
+      stopCandidates.abort();
+      await Promise.all(ordered.values());
+      break;
+    }
   }
   // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
   if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
     runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
+  if (earlyCandidates && doi !== undefined && unpaywallConfig !== undefined) {
+    const remaining = await unpaywall();
+    if (remaining !== undefined) return remaining;
+  }
   let librarySearchRequired = false;
   let libraryBoundary = "";
   if (doi !== undefined && runtime.ownerLibrary !== undefined) {
@@ -241,17 +310,17 @@ export async function acquireOpenFullText(
       if (!librarySearchRequired) attempts.push({ route: "owner_library", result: "not_public", identifier: doi });
     } else {
       try {
-        const pdf = await runtime.ownerLibrary.fetchPdf(doi);
+        const pdf = await route("Owner library", () => runtime.ownerLibrary!.fetchPdf(doi), FULL_TEXT_RETRIEVAL_MS);
         if (pdf.bytes.byteLength > 64 * 1024 * 1024 || pdf.size > 64 * 1024 * 1024) throw new Error("Library PDF exceeds byte limit");
         if (!Number.isSafeInteger(pdf.size) || pdf.size < 0 || pdf.size !== pdf.bytes.byteLength || !/^[a-f0-9]{64}$/iu.test(pdf.sha256) ||
             createHash("sha256").update(pdf.bytes).digest("hex") !== pdf.sha256.toLowerCase()) throw new Error("Library PDF checksum mismatch");
         let inspection: FullTextAdmission | undefined;
-        const index = await (runtime.candidateRuntime?.extractPdf ?? extractAuditablePdf)({
+        const index = await route("Owner library PDF reading", () => (runtime.candidateRuntime?.extractPdf ?? extractAuditablePdf)({
           doi, title: frozenIdentity.title, identity: frozenIdentity,
-          canonicalUrl: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
+          canonicalUrl: runtime.ownerLibrary!.access === "public_only" ? publicBasis!.url : doiUrl(doi),
           bytes: pdf.bytes, allowVerifiedPdfBody: true, onInspection: (value) => { inspection = value; },
           onIdentityLimit: (note) => { identityDiagnostics.push(note); }
-        });
+        }), 44_000);
         const admission = index === undefined ? inspection : admitFullText(index.blocks);
         if (index !== undefined && (index.pdf_body_review === true || admission?.state === "FULL_TEXT_READABLE")) {
           attempts.push({ route: "owner_library", result: "indexed", identifier: doi });
@@ -274,16 +343,17 @@ export async function acquireOpenFullText(
         // another try. The regression run on #389's build called the route up to 16 times for one such paper. A busy
         // library is a failure to retry, which the boundary says.
         const answered = code === "not_found" || code === "invalid_response";
-        attempts.push({ route: "owner_library", result: answered ? "not_found" : "error", identifier: doi,
-          ...(code === "timeout" ? { failure_kind: "timeout" as const } : {}) });
+        if (!missed("Owner library")) attempts.push({ route: "owner_library", result: answered ? "not_found" : "error", identifier: doi,
+          ...(code === "timeout" ? { failure_kind: "timeout" as const } : upstreamFailureDetails(error)),
+          ...(budget !== undefined && (code === "busy" || code === "rate_limited") ? { retryable: true } : {}) });
         if (code === "invalid_response") libraryBoundary = " The owner library could not supply this paper; retrying that library alone is unlikely to help.";
-        if (code === "busy") libraryBoundary = " The owner library stayed busy with other requests, so the same call may work in a minute.";
+        if (budget === undefined && code === "busy") libraryBoundary = " The owner library stayed busy with other requests, so the same call may work in a minute.";
         // The call's own deadline ended the library route, so the result reaches the AI before the app gives up on it.
-        if (code === "timeout") libraryBoundary = " The owner library did not answer within this call's time, so the same call may work in a minute.";
+        if (code === "timeout") libraryBoundary = budget === undefined ? " The owner library did not answer within this call's time, so the same call may work in a minute." : " The owner library did not answer within this call's time.";
       }
     }
   }
-  const state: AcquisitionState = candidates.length === 0 ? publicCopySearch.status === "declared" ? "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" : "PRIMARY_OA_ROUTES_EXHAUSTED" : overallCandidateState(candidates);
+  const state: AcquisitionState = budget?.timedOut ? "PROVIDER_UNAVAILABLE" : candidates.length === 0 ? publicCopySearch.status === "declared" ? "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" : "PRIMARY_OA_ROUTES_EXHAUSTED" : overallCandidateState(candidates);
   const knownTitles = titleVariants(identity.title, ...(identity.title_variants ?? []));
   const identifiers = `${knownTitles.length > 1 ? "titles" : "title"} ${knownTitles.length === 0 ? "unknown (metadata unavailable)" : knownTitles.map((title) => JSON.stringify(title)).join(" or ")}, DOI ${identity.doi ?? "unknown"}, PMID ${identity.pmid ?? "unknown"}${resolvedPmcid === undefined ? "" : `, PMCID ${resolvedPmcid}`}, PII ${identity.pii ?? "unknown"}`;
   const discovery = `Exact public-copy discovery remains: an exact search by the listed ${identifiers}. candidate_urls records public copies found; candidate_texts accepts AI-supplied search-index copies; public_copy_search records the searches you actually ran, including a search that found nothing without candidate_urls or candidate_texts.`;
@@ -304,6 +374,8 @@ export async function acquireOpenFullText(
     (attempt.result === "abstract_only" || attempt.result === "partial_text"));
   const pmcBoundary = ncbiFrontOnly
     ? ` NCBI PMC returned only front matter for ${resolvedPmcid}; PMC does not give this paper's body to programs through EFetch. The AI or person can open its PMC page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/), and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual. Repeating the PMC request will not obtain the body.`
+    : budget !== undefined && resolvedPmcid !== undefined && europePmcFailure === undefined
+    ? " Read the PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/" + resolvedPmcid + "/) in your own browser if accessible, then pass public text as candidate_texts with retrieved_via \"client_search_index\". AskRigor checks its identity and completeness; its server does not fetch that page."
     : europePmcFailure === undefined ? ""
     : ` Europe PMC's full-text service failed for ${resolvedPmcid} (HTTP ${europePmcFailure.http_status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
   // A partial reading describes what the acquisition could establish, not necessarily the document itself (lesson 86).
@@ -323,13 +395,14 @@ export async function acquireOpenFullText(
       note.startsWith("NBER working-paper ") || note.startsWith("Working-paper identity check:") ||
       note.includes("SSRN") || note.includes("working-paper version"))
     .map((note) => `Candidate ${index + 1}: ${note}`));
-  const boundary = (librarySearchRequired
+  const boundary = (budget?.timedOut ? "This call reached its time budget before a full text was verified. The search did not finish." : librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`
     : state === "PRIMARY_OA_ROUTES_EXHAUSTED"
     ? `The primary open-access routes ended without an admitted copy. ${discovery}${missing}`
-    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance +
+    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined || budget !== undefined && !attempts.some(a => a.route === "owner_library") ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance +
     (identityDiagnostics.length === 0 ? "" : " " + [...new Set(identityDiagnostics)].slice(0, 5).join(" ")) +
-    (candidateIdentityNotes.length === 0 ? "" : " " + candidateIdentityNotes.join(" "));
+    (candidateIdentityNotes.length === 0 ? "" : " " + candidateIdentityNotes.join(" ")) +
+    (budget === undefined ? "" : " " + budget.describe());
   const failed = hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state });
   return errorEnvelope({
     provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,

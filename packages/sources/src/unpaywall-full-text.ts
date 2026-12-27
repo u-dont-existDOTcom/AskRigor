@@ -2,6 +2,7 @@ import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-worki
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
+import { fullTextSignal } from "./full-text-budget.js";
 import { createHash } from "node:crypto";
 import { pdfResources } from "./pdf-resources.js";
 
@@ -33,7 +34,7 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { articleIdentityDiagnostic, admitFullText, FULL_TEXT_BODY_MIN_CHARACTERS, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { manuscriptVersion, articleIdentityDiagnostic, admitFullText, FULL_TEXT_BODY_MIN_CHARACTERS, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
 const MAX_EXTRACTED_CHARACTERS = 20_000_000;
@@ -47,6 +48,7 @@ export interface AcquireUnpaywallFullTextRuntime {
   documentFetchRuntime?: DiscoveredDocumentFetchRuntime;
   extractPdf?: typeof extractAuditablePdf;
   identity?: FrozenArticleIdentity;
+  metadataOnly?: boolean;
 }
 
 export interface UnpaywallFullTextData {
@@ -116,6 +118,8 @@ export async function acquireUnpaywallFullText(
     route: "unpaywall", url: licensedLocation.landing_page_url ?? licensedLocation.location_url ??
       licensedLocation.pdf_url ?? licensedLocation.candidate_full_text_url ?? doiUrl(doi)
   };
+  if (runtime.metadataOnly) return unavailable(doi, resolution.access_status, [],
+    "Metadata read; PDF retrieval has not started.", "PRIMARY_OA_ROUTES_EXHAUSTED", identity, publicBasis);
   const locations = pdfCandidates(discovery);
   if (locations.length === 0) {
     return unavailable(
@@ -131,6 +135,7 @@ export async function acquireUnpaywallFullText(
   let observedState: AcquisitionState = "IDENTITY_MISMATCH";
   const identityDiagnostics: string[] = [];
   for (const location of locations.slice(0, 5)) {
+    fullTextSignal()?.throwIfAborted();
     const url = location.pdf_url ?? location.candidate_full_text_url!;
     let fetched: FetchedDiscoveredDocument;
     try {
@@ -202,8 +207,8 @@ export async function acquireUnpaywallFullText(
           ...(publicBasis === undefined ? {} : { public_basis: publicBasis })
         }
       });
-    } catch {
-      attempts.push(attempt(location, url, "extraction_failed"));
+    } catch (error) {
+      attempts.push({ ...attempt(location, url, "extraction_failed"), ...upstreamFailureDetails(error) });
     }
   }
 
@@ -241,15 +246,20 @@ export async function extractAuditablePdf(
 ): Promise<AuditableDocumentIndex | undefined> {
   if (!hasPdfMagic(input.bytes)) return undefined;
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
+  const signal = fullTextSignal();
+  signal?.throwIfAborted();
   const loadingTask = getDocument({ ...pdfResources, data: input.bytes.slice() });
-  const document = await loadingTask.promise;
+  const abort = () => { void loadingTask.destroy().catch(() => undefined); };
+  signal?.addEventListener("abort", abort, { once: true });
   try {
+    const document = await loadingTask.promise;
     if (document.numPages < 1 || document.numPages > MAX_PDF_PAGES) {
       throw new Error("Open PDF page count exceeded audit limits");
     }
     const pageTexts: string[] = [];
     let extractedCharacters = 0;
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      signal?.throwIfAborted();
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({ disableNormalization: false });
       // Some accepted manuscripts paint a line number *after* each line of
@@ -298,7 +308,7 @@ export async function extractAuditablePdf(
       return undefined;
     }
     let identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
-    let version = input.version;
+    let version = manuscriptVersion(input.canonicalUrl, frontPages) ?? input.version;
     let title = input.title;
     const workingPaper = input.workingPaper;
     if (workingPaper !== undefined && (identity === undefined || "paper" in workingPaper && identity === "title_match")) {
@@ -380,6 +390,7 @@ export async function extractAuditablePdf(
     rememberDocumentDeclaredDoi(index, declaredArticleDoi(frontPages, { pdf: true }));
     return index;
   } finally {
+    signal?.removeEventListener("abort", abort);
     await loadingTask.destroy();
   }
 }
