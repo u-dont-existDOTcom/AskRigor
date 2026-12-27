@@ -840,8 +840,8 @@ async function verify(
     await verifyResearchDossiers({ admin, restricted, service, reviewUrl, readerUrl, checks });
     // 16 Nov 2026: the index for the proposal lookup by idempotency key (0038).
     await verifyProposalIdempotencyIndex({ admin, store, service, checks });
-    const current = new PostgresEvidenceRepository({ connectionString: adminUrl, schema: SCHEMA });
-    try { await current.migrate(); } finally { await current.close(); }
+    const restoredMigrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema: SCHEMA });
+    try { await restoredMigrator.migrate(); } finally { await restoredMigrator.close(); }
     // Atlas news, stage 1 (0043): staged by the access role, committed whole or not at all by the review role, closed to
     // every role's table reads, the reader's included.
     await verifyAtlasNews({ admin, accessUrl, reviewUrl, readerUrl, checks });
@@ -2035,14 +2035,14 @@ async function verifyResearchDossiers(context: {
   // Replaying 0037 alone deliberately reinstalls its v6-only append. Preserve
   // that old migration's idempotence check, but do not leave those historical
   // function bodies in place for the current-edition tests.
-  const replay = await admin.connect();
+  const historicalReplay = await admin.connect();
   try {
-    await replay.query("BEGIN");
-    await replay.query(migration);
-    await replay.query(migration);
-    assert(await snapshot(replay) === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
+    await historicalReplay.query("BEGIN");
+    await historicalReplay.query(migration);
+    await historicalReplay.query(migration);
+    assert(await snapshot(historicalReplay) === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
   } finally {
-    try { await replay.query("ROLLBACK"); } finally { replay.release(); }
+    try { await historicalReplay.query("ROLLBACK"); } finally { historicalReplay.release(); }
   }
   checks.push("dossier_migration_0037_applied_and_safe_to_run_again");
 
