@@ -419,8 +419,8 @@ export const fetchPubmedRecord = async (
 
 /**
  * Supplementary notices only: exact identifiers, IDs-only ESearch and one EFetch.
- * A supplementary request consumes a currently free slot, never queues behind
- * (or ahead of) a reserved ordinary slot. No retries, ESummary or paper text stored.
+ * ESearch skips a busy slot; EFetch may poll for a free slot within the same deadline.
+ * Neither reserves a future slot. No request retries, ESummary or paper text stored.
  */
 export async function lookupPubmedNoticeRecords(keys: readonly string[], config: PubmedConfig, timeoutMs: number,
   index = pubmedNoticeIndex, takeSlot = tryNcbiRequestSlot): Promise<ReadonlyMap<string, PubmedNoticeLookup>> {
@@ -434,11 +434,21 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
   if (!pending.length || timeoutMs <= 0 || !configSchema.safeParse(config).success) return output;
   const deadline = performance.now() + timeoutMs;
   const hasKey = Boolean(config.apiKey);
-  const requestOptions = () => {
-    const remaining = Math.floor(deadline - performance.now());
+  const requestOptions = (waitForSlot = false) => {
+    const now = performance.now();
+    const remaining = Math.floor(deadline - now);
     if (remaining <= 0) throw new Error("Supplementary lookup deadline");
-    return {timeoutMs: remaining, maxRetries: 0 as const, beforeAttempt: () => {
-      if (!takeSlot(hasKey)) throw new Error("Supplementary PubMed slot unavailable");
+    const slotDeadline = now + remaining;
+    return {timeoutMs: remaining, maxRetries: 0 as const, beforeAttempt: async () => {
+      while (performance.now() < slotDeadline) {
+        if (takeSlot(hasKey)) return;
+        if (!waitForSlot) break;
+        const left = Math.floor(slotDeadline - performance.now());
+        if (left <= 0) break;
+        // Poll, don't acquire: an ordinary request's reserved slot remains its own.
+        await new Promise<void>(resolve => setTimeout(resolve, Math.min(50, left)));
+      }
+      throw new Error("Supplementary PubMed slot unavailable");
     }};
   };
   const ids = new Set(pending.flatMap(key => /^pmid:([1-9]\d{0,15})$/u.exec(key)?.[1] ?? []));
@@ -449,16 +459,26 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
       const url = new URL(ESEARCH_URL);
       setCommonParams(url, config);
       url.searchParams.set("db", "pubmed");
-      url.searchParams.set("term", dois.map(doi => `"${doi}"[doi]`).join(" OR "));
+      const terms = new Map(dois.map(doi => [`"${doi}"[doi]`, doi]));
+      url.searchParams.set("term", [...terms.keys()].join(" OR "));
       url.searchParams.set("retmode", "json"); url.searchParams.set("retmax", "100"); url.searchParams.set("retstart", "0");
       const reply = esearchResponseSchema.parse(await fetchJson(url.toString(), requestOptions()));
       const v = reply.esearchresult;
-      // An incomplete, malformed or failed query is not evidence of a negative.
-      if (reply.ERROR || v.ERROR || v.errorlist?.fieldsnotfound?.length || v.warninglist?.quotedphrasesnotfound?.length ||
+      // PubMed explicitly names an unlisted DOI with the exact submitted quoted term.
+      // Any other diagnostic, or an incomplete/malformed search, cannot prove absence.
+      const absent = v.warninglist?.quotedphrasesnotfound ?? [];
+      const hasOtherDiagnostic = (list: Record<string, unknown> | undefined, except?: string) =>
+        Object.entries(list ?? {}).some(([key, value]) => key !== except && (!Array.isArray(value) || value.length > 0));
+      if (reply.ERROR || v.ERROR || hasOtherDiagnostic(v.errorlist) ||
+        hasOtherDiagnostic(v.warninglist, "quotedphrasesnotfound") || absent.some(phrase => !terms.has(phrase)) ||
         Number(v.count) > 100 || Number(v.retstart) !== 0 || Number(v.retmax) !== Number(v.count) ||
         v.idlist.length !== Number(v.count) || new Set(v.idlist).size !== v.idlist.length) throw new PubmedResponseError();
       searchIds = v.idlist;
-      if (!searchIds.length && performance.now() < deadline) for (const doi of dois) output.set(doi, {state: "not_listed"});
+      if (performance.now() < deadline) {
+        for (const doi of searchIds.length ? absent.map(phrase => terms.get(phrase)!) : dois) {
+          output.set(doi, {state: "not_listed"});
+        }
+      }
       for (const id of searchIds) ids.add(id);
     } catch { /* Not checked. Direct PMIDs, if any, still have a chance. */ }
   }
@@ -467,7 +487,7 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
     const url = new URL(EFETCH_URL);
     setCommonParams(url, config);
     url.searchParams.set("db", "pubmed"); url.searchParams.set("id", [...ids].join(",")); url.searchParams.set("retmode", "xml");
-    const {articles, books} = parsePubmedRecordSet(await fetchText(url.toString(), requestOptions()));
+    const {articles, books} = parsePubmedRecordSet(await fetchText(url.toString(), requestOptions(true)));
     if (performance.now() >= deadline) return output;
     const byId = new Map<string, PubmedNoticeRecord>();
     const duplicate = new Set<string>();
@@ -479,6 +499,7 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
     }
     for (const id of duplicate) byId.delete(id);
     for (const key of pending) {
+      if (output.get(key)?.state === "not_listed") continue;
       const pmid = /^pmid:([1-9]\d{0,15})$/u.exec(key)?.[1];
       const matching = pmid !== undefined ? [byId.get(pmid)].filter((v): v is PubmedNoticeRecord => v !== undefined)
         : searchIds.every(id => byId.has(id)) ? [...byId.values()].filter(v => searchIds.includes(v.pmid) && v.doi === key) : [];

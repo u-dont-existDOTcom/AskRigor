@@ -87,6 +87,25 @@ rounds. The round limit, stuck-step logic and
 stopped-check report apply only to the seven blocking checks. A usable draft and research target are still needed
 to run a check; an unusable call is reported as such.
 
+Publication notices are a nonblocking advisory for the submitted sources whose exact identifiers can be
+verified. Crossref and PubMed use separate two-second lookup budgets and separate caps. Crossref's final batch
+takes at most 20 new DOI records (unchecked paper DOIs first, then linked notice DOIs needing confirmation).
+PubMed checks exact PMID or DOI keys, reusing notice metadata from already read records (up to 1,000 entries, for ten minutes), and attempts at most
+20 unresolved keys per final check. With a PMID it can use one EFetch; with a DOI it uses an IDs-only ESearch
+restricted to the DOI field (at most 100 results), then one EFetch of the returned records and exact identity
+matching. ESearch must have an immediately free shared NCBI slot; EFetch may poll for a free slot inside the
+remaining deadline. Neither reserves a future slot or displaces a foreground reservation; requests starting in
+a free slot still share normal spacing. There is no request retry or ESummary for this supplementary lookup.
+A complete zero-result DOI search or a quoted-phrase warning exactly matching a submitted DOI term identifies
+an unlisted DOI; other diagnostics, incomplete or ambiguous identity, failure and timeout do not establish absence.
+If PubMed is configured, the final check counts keys not checked, including the ones beyond the cap; not-listed
+keys are distinct. It reports the count, not the identifiers, if the advisory fits. The result never displaces
+ordinary evidence to make room: each added copy is capped at 2,048 bytes and must fit the existing client/relay
+result limits; notices and the count may be omitted. Serious
+notices include partial retractions; up to three correction-only rows follow, with a count of additional
+corrections if it fits. A registry having no mark does not establish that no notice exists, and a notice does not
+itself settle a claim. See `publication-notices.ts` for the fit limits and `pubmed.ts` for the lookup.
+
 On an open check, the runtime result includes a `repair_plan`. For each required action,
 `next_step_indexes` points into this response's `next_steps`, starting at zero. An advisory action's
 `note_indexes` points into `notes` in the same way. The same short guidance is present in the text and in `repair_plan.guidance`; it points to the exact existing steps, without repeating their instructions. The funding step has its own label and asks for the complete key-source list. Coverage and rule reports, card record-citation problems, panel funding limits and research-request problems remain nonblocking. For example, recover a missing study receipt first.

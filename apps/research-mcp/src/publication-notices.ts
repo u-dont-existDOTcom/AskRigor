@@ -336,10 +336,10 @@ function rowText(row: PublicationNotice, final: boolean): string {
 }
 function severity(row: PublicationNotice): number {
   return row.kinds.some(k => k === "retraction" || k === "withdrawal" || k === "expression of concern" ||
-    k === "withdrawal and replacement" || k === "retraction and republication relationship") ? 0 : 1;
+    k === "withdrawal and replacement" || k === "retraction and republication relationship" || k === "partial retraction") ? 0 : 1;
 }
 function correctionOnly(row: PublicationNotice): boolean {
-  return row.kinds.every(k => k === "correction" || k === "partial retraction");
+  return row.kinds.every(k => k === "correction");
 }
 export interface NoticeDeliveryOptions {
   final?: boolean; action?: boolean; record?: boolean; notChecked?: number; gapKey?: string;

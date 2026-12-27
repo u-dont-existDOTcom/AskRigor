@@ -16,14 +16,16 @@ const xml = readFileSync(new URL("fixtures/pubmed/w192-replacement.xml",import.m
 const articles = xml.match(/<PubmedArticle>[\s\S]*?<\/PubmedArticle>/gu)!;
 const doc = (items: string[]) => "<PubmedArticleSet>" + items.join("") + "</PubmedArticleSet>";
 const search = (ids: string[]) => ({esearchresult:{count:String(ids.length),retmax:String(ids.length),retstart:"0",idlist:ids}});
-function fixture(ids = ["39466236"],body = doc([articles[0]!])) {
+const preprint = "10.2139/ssrn.3535905";
+const recordedSearches = JSON.parse(readFileSync(new URL("fixtures/pubmed/w192-esearch-warnings.json",import.meta.url),"utf8"));
+function fixture(ids = ["39466236"],body = doc([articles[0]!]),searchReply: unknown = search(ids)) {
   const requests: URL[] = [];
   vi.stubGlobal("fetch",vi.fn(async (input: URL | RequestInfo) => {
     const url = new URL(String(input)); requests.push(url);
     if (url.hostname==="api.crossref.org") {
       return new Response(JSON.stringify({status:"ok","message-type":"work",message:{DOI:paper,title:["Trial"]}}));
     }
-    if (url.pathname.endsWith("/esearch.fcgi")) return new Response(JSON.stringify(search(ids)));
+    if (url.pathname.endsWith("/esearch.fcgi")) return new Response(JSON.stringify(searchReply));
     if (url.pathname.endsWith("/efetch.fcgi")) return new Response(body);
     throw new Error("No recorded response for "+url.pathname);
   }));
@@ -96,13 +98,16 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     const self=pubmedRowsFor({pmid:"42",publicationTypes:["Retracted Publication"],links:[]});
     expect(self).toHaveLength(1); expect(self[0]).toMatchObject({notice:"pmid:42",kinds:["retraction"]});
   });
-  it("prioritizes withdrawals and concerns; at most three corrections and an exact remainder",()=>{
+  it("prioritizes withdrawals, partial withdrawals and concerns; at most three corrections and an exact remainder",()=>{
     const rows=pubmedRowsFor(generic([...Array.from({length:5},(_,i)=>({refType:"ErratumIn",pmid:String(50+i)})),
-      {refType:"ExpressionOfConcernIn",pmid:"60"},{refType:"RetractionIn",pmid:"61"}]));
+      {refType:"ExpressionOfConcernIn",pmid:"60"},{refType:"RetractionIn",pmid:"61"},
+      ...Array.from({length:4},(_,i)=>({refType:"PartialRetractionIn",pmid:String(70+i)}))]));
     const result=attachPublicationNotices(base,rows).result;
     const guidance=String(result.structuredContent?.full_text_guidance);
     expect(guidance.indexOf("expression of concern")).toBeLessThan(guidance.indexOf(" — correction;"));
     expect(guidance.indexOf(" — retraction;")).toBeLessThan(guidance.indexOf(" — correction;"));
+    expect(guidance.match(/ — partial retraction;/gu)).toHaveLength(4);
+    expect(guidance.lastIndexOf(" — partial retraction;")).toBeLessThan(guidance.indexOf(" — correction;"));
     expect(guidance.match(/ — correction;/gu)).toHaveLength(3);
     expect(guidance).toContain("Additional correction notices not shown: 2.");
     expect(result.content[0]).toEqual(base.content[0]);
@@ -118,6 +123,49 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(requests).toHaveLength(2);
     expect((await lookupPubmedNoticeRecords(["pmid:39466236"],config,2000,new PubmedNoticeIndex(),()=>true)).get("pmid:39466236")?.state).toBe("checked");
     expect(requests).toHaveLength(3);
+  });
+  it("recorded mixed query: an unlisted DOI does not hide the withdrawn trial",async()=>{
+    const requests=fixture(["39466236"],doc([articles[0]!]),recordedSearches.mixed);
+    const index=new PubmedNoticeIndex();
+    const service=new PublicationNotices(undefined,undefined,2000,{record:key=>index.read(key),
+      lookup:(keys,ms)=>lookupPubmedNoticeRecords(keys,config,ms,index,()=>true)});
+    const outcomes=await service.checkPubmed([paper,preprint]);
+    expect(outcomes.get(preprint)).toEqual({state:"not_listed"});
+    expect(outcomes.get(paper)?.state).toBe("checked");
+    const rows=service.rows([paper,preprint]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({paper,notice,kinds:["withdrawal and replacement"]});
+    const result=attachPublicationNotices(base,rows,{final:true}).result;
+    expect(result.structuredContent?.publication_notice_guidance).toContain("withdrawal and replacement");
+    expect(JSON.stringify(result.content)).toContain("withdrawal and replacement");
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi","efetch.fcgi"]);
+    expect(requests[0]?.searchParams.get("term")).toBe(`"${paper}"[doi] OR "${preprint}"[doi]`);
+  });
+  it("recorded unlisted DOI alone is not listed, with no fetch",async()=>{
+    const requests=fixture([],doc([]),recordedSearches.unlisted);
+    const result=await lookupPubmedNoticeRecords([preprint],config,2000,new PubmedNoticeIndex(),()=>true);
+    expect(result.get(preprint)).toEqual({state:"not_listed"});
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
+  });
+  it("recorded listed DOI, and a pair of listed DOIs with exact records, still check normally",async()=>{
+    fixture(["39466236"],doc([articles[0]!]),recordedSearches.listed);
+    expect((await lookupPubmedNoticeRecords([paper],config,2000,new PubmedNoticeIndex(),()=>true)).get(paper)?.state).toBe("checked");
+    fixture(["39466236","40314950"],doc(articles));
+    const result=await lookupPubmedNoticeRecords([paper,notice],config,2000,new PubmedNoticeIndex(),()=>true);
+    expect(result.get(paper)).toMatchObject({state:"checked",record:{pmid:"39466236",doi:paper}});
+    expect(result.get(notice)).toMatchObject({state:"checked",record:{pmid:"40314950",doi:notice}});
+  });
+  it.each([
+    {warninglist:{quotedphrasesnotfound:['"10.1234/unrequested"[doi]']}},
+    {warninglist:{quotedphrasesnotfound:[`"${preprint}"[doi]`],phrasesignored:["unrecognized"]}},
+    {errorlist:{fieldsnotfound:["doi"]}},
+    {errorlist:{phrasesnotfound:["unrecognized"]}}
+  ])("an unexpected search diagnostic cannot prove a negative: %j",async diagnostics=>{
+    const requests=fixture(["39466236"],doc([articles[0]!]),{esearchresult:{...search(["39466236"]).esearchresult,...diagnostics}});
+    const result=await lookupPubmedNoticeRecords([paper,preprint],config,2000,new PubmedNoticeIndex(),()=>true);
+    expect(result.get(paper)).toEqual({state:"not_checked"});
+    expect(result.get(preprint)).toEqual({state:"not_checked"});
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
   });
   it("separates absent, wrong DOI, ambiguous, incomplete, and malformed records from a checked negative",async()=>{
     fixture([],doc([]));
@@ -143,6 +191,26 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     now=1050; expect(pacer.tryAcquire()).toBe(true); expect(pacer.tryAcquire()).toBe(false);
     const skipped=attachPublicationNotices(base,[],{notChecked:1}).result;
     expect(skipped.structuredContent?.full_text_guidance).toContain("not checked");
+  });
+  it("EFetch polls a slot taken after search, then starts when free 300 ms later",async()=>{
+    const requests=fixture();
+    let failedAt: number | undefined;
+    const takeSlot=vi.fn(()=>{
+      if (requests.length===0) return true; // immediate ESearch
+      failedAt ??= performance.now();
+      return performance.now()-failedAt>=300;
+    });
+    const result=await lookupPubmedNoticeRecords([paper],config,2000,new PubmedNoticeIndex(),takeSlot);
+    expect(takeSlot.mock.calls.length).toBeGreaterThan(2);
+    expect(performance.now()-failedAt!).toBeGreaterThanOrEqual(300);
+    expect(result.get(paper)?.state).toBe("checked");
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi","efetch.fcgi"]);
+  });
+  it("EFetch stops polling when its remaining deadline runs out, with no request",async()=>{
+    const requests=fixture();
+    const result=await lookupPubmedNoticeRecords([paper],config,100,new PubmedNoticeIndex(),()=>requests.length===0);
+    expect(result.get(paper)).toEqual({state:"not_checked"});
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
   });
   it("keeps Crossref status except a PubMed mark against its negative; each registry outcome is explicit",async()=>{
     const requests=fixture();

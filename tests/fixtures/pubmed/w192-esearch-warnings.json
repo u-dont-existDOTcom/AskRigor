@@ -1,0 +1,40 @@
+{
+  "listed": {
+    "esearchresult": {
+      "count": "1",
+      "retmax": "1",
+      "retstart": "0",
+      "idlist": [
+        "39466236"
+      ]
+    }
+  },
+  "mixed": {
+    "esearchresult": {
+      "count": "1",
+      "retmax": "1",
+      "retstart": "0",
+      "idlist": [
+        "39466236"
+      ],
+      "warninglist": {
+        "quotedphrasesnotfound": [
+          "\"10.2139/ssrn.3535905\"[doi]"
+        ]
+      }
+    }
+  },
+  "unlisted": {
+    "esearchresult": {
+      "count": "0",
+      "retmax": "0",
+      "retstart": "0",
+      "idlist": [],
+      "warninglist": {
+        "quotedphrasesnotfound": [
+          "\"10.2139/ssrn.3535905\"[doi]"
+        ]
+      }
+    }
+  }
+}
