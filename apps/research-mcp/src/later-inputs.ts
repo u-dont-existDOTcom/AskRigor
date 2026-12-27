@@ -870,6 +870,22 @@ export function withLaterInputs(
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {
+        // The discovery menu used to teach this input ambiguously. Do not execute a reading with it, but
+        // inspect the remaining input shape so the caller can repair all shape problems in one retry.
+        if ((tool === "audit_youtube_video_community" || tool === "read_forum_thread") &&
+            problems.some(({ path }) => path.length === 2 && path[0] === "later_inputs" && path[1] === "discovery")) {
+          const { discovery: _discovery, ...remaining } = raw.later_inputs as Record<string, unknown>;
+          const retry = mergeLaterInputs(tool, { ...raw, later_inputs: remaining }, topLevel, laterShape, { keepUsable: true });
+          const checked = runtimeSchema.safeParse(runtime.normalize === undefined ? retry.input : runtime.normalize(retry.input as Record<string, unknown>),
+            { reportInput: true });
+          const otherProblems = [
+            ...retry.problems.map(({ path, message }) => `${issuePath(path)}: ${message}`),
+            ...(checked.success ? [] : issueProblems(checked.error.issues, [], new Set(Object.keys(remaining)))),
+          ];
+          return inputError(["later_inputs.discovery: Leave discovery out and call again; it marks searches, not thread reads or video audits. " +
+            (otherProblems.length === 0 ? "No other input shape problem was found." : "Correct the other input problems below too."),
+            ...otherProblems]);
+        }
         return inputError(problems.map(({ path, message }) => `${issuePath(path)}: ${message}`));
       }
       const merged = input as Record<string, unknown>;

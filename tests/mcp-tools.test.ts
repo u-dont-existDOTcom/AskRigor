@@ -1812,7 +1812,7 @@ describe("AskRigor MCP tools", () => {
         ok: true, kind: "youtube_comments_read", claims: { video: "XpZHKGGCK-o", records }
       });
       expect(Object.keys((verifyResearchReceipt(receipt, { secret }) as { claims: object }).claims).sort())
-        .toEqual(["records", "t", "video"]);
+        .toEqual(name === "get_youtube_comments" ? ["records", "snapshot", "t", "video"] : ["records", "t", "video"]);
     } finally {
       restoreEnvironment("YOUTUBE_API_KEY", previousKey);
       restoreEnvironment("ASKRIGOR_FINALIZATION_SIGNING_SECRET", previousSecret);
@@ -2152,12 +2152,12 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
-        type: "text",
-        // 5 Nov 2026: comments that came back raise leads for studies, so the result asks for the loop.
-        text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${VIDEO_PEOPLE_GUIDANCE} ${COMMUNITY_LEADS_GUIDANCE}` +
-          sayBeside("If the answer cites this video", "some of its comments read, not audited")
-      }]);
+      const delivered = JSON.stringify(builtContent(result));
+      expect(delivered).toContain("YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete.");
+      expect(delivered).toContain("6 records shown (2 top-level, 4 replies)");
+      expect(delivered).toContain("0 held for later pages of 6 retrieved");
+      expect(delivered).toContain(VIDEO_PEOPLE_GUIDANCE);
+      expect(delivered).toContain(COMMUNITY_LEADS_GUIDANCE);
       expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
@@ -2363,11 +2363,10 @@ describe("AskRigor MCP tools", () => {
         arguments: { video_id_or_url: "XpZHKGGCK-o" }
       });
 
-      expect(result.isError).toBe(true);
-      expect(builtContent(result)).toEqual([{
-        type: "text",
-        text: `YouTube comment retrieval returned 5 comment/reply record(s); access status partial. ${VIDEO_PEOPLE_GUIDANCE} Error: youtube_access_denied. Reply counts did not reconcile for 2 top-level comment(s). YouTube reply retrieval stopped before every expected reply corpus could be exhausted.`
-      }]);
+      // A partly read provider page still delivers its whole acquired records rather than hiding them behind isError.
+      expect(result.isError).not.toBe(true);
+      expect(JSON.stringify(builtContent(result))).toContain("Provider error: youtube_access_denied");
+      expect(JSON.stringify(builtContent(result))).toContain("YouTube coverage is partial");
       expect(result.structuredContent).toMatchObject({
         access_status: "partial",
         error: { code: "youtube_access_denied", message: "YouTube access denied" },

@@ -393,6 +393,24 @@ describe("later_inputs (owner answer 189a)", () => {
     }
   });
 
+  it.each([
+    ["audit_youtube_video_community", { video_id_or_url: "abcdefghijk" }, { video_id_or_url: 123 }, "video_id_or_url"],
+    ["read_forum_thread", { url: "https://example.test/thread" }, { url: "not a url" }, "url"],
+  ] as const)("W194: refuses discovery on %s with one retry instruction and all other input problems", async (name, good, bad, field) => {
+    const operation = RESEARCH_OPERATIONS.find(tool => tool.name === name)!;
+    const only = await operation.execute({ ...good, later_inputs: { discovery: true } }, {} as never);
+    expect(only.isError).toBe(true);
+    expect(text(only)).toContain("Leave discovery out and call again; it marks searches, not thread reads or video audits.");
+    expect(text(only)).toContain("No other input shape problem was found.");
+    const mixed = await operation.execute({ ...bad, later_inputs: { discovery: true, synthetic_typo: true } }, {} as never);
+    expect(mixed.isError).toBe(true);
+    expect(text(mixed)).toContain("Correct the other input problems below too.");
+    expect(text(mixed)).toContain("later_inputs.synthetic_typo");
+    expect(text(mixed)).toContain(field + ":");
+    expect(text(mixed)).not.toContain("No other input shape problem was found.");
+    expect(text(mixed)).not.toContain("not a url");
+  });
+
   it.each(["mcp", "claude", "gemini"] as const)("declares the envelope before SDK parsing on %s", async (surface) => {
     await connected(frozenSurfaceServer(surface), async (client) => {
       const call = (later_inputs?: object) => client.callTool({ name: "get_protocol_manifest", arguments: {

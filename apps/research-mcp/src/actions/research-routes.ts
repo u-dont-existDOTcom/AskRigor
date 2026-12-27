@@ -205,7 +205,8 @@ function createResearchActionRoute(
     consequential: false,
     public: true,
     publicResearch: true,
-    maximumResponseBytes: RESEARCH_ACTION_RESPONSE_MAX_BYTES,
+    // A single whole raw comment may exceptionally exceed the 40 kB target; never fragment it.
+    maximumResponseBytes: operation.name === "get_youtube_comments" ? 8 * 1024 * 1024 : RESEARCH_ACTION_RESPONSE_MAX_BYTES,
     requestSchema: actionJsonSchema(inputSchema),
     responseSchemas: {
       200: actionJsonSchema(actionOutputSchema),
@@ -218,7 +219,7 @@ function createResearchActionRoute(
           }
         : ACTION_INPUT_INVALID_SCHEMA
     },
-    async handle({ body }: ActionRequestContext): Promise<ActionResult> {
+    async handle({ body, clientIp }: ActionRequestContext): Promise<ActionResult> {
       const parsedInput = inputSchema.safeParse(body);
       if (!parsedInput.success) {
         return {
@@ -269,7 +270,7 @@ function createResearchActionRoute(
       // was lost (Greptile's review of 12 Nov 2026, P1).
       let committed = false;
       try {
-        const result = await operation.execute(operationInput, { surface: "action" });
+        const result = await operation.execute(operationInput, { surface: "action", ...(operation.name === "get_youtube_comments" ? { actionClientIp: clientIp } : {}) });
         if (result.isError === true && result._meta?.["askrigor/errorCode"] === "invalid_input") {
           return { status: 422, body: { error: { code: "action_input_invalid", retryable: false } } };
         }

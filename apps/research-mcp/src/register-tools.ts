@@ -41,7 +41,7 @@ import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js"
 import { OWNER_POINTERS } from "./owner-pointers.js";
 import type { AtlasPageSource } from "@askrigor/evidence-repository";
 import { currentProtocolElementNames } from "./protocol-rule-names.js";
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { readAnswer, secondReaderEnabled, type SecondReader } from "./second-reader.js";
 import {
   findingsLedgerAccountsFromEnv, findingsLedgerEnabledFromEnv, findingsLedgerGuidance, findingsLedgerMemory,
@@ -248,7 +248,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, DELIVERY_GUIDANCE_FIELD, SOURCE_FAILURE_GUIDANCE_FIELD, serverDirectionPaths,
+  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, resultForClient, DELIVERY_GUIDANCE_FIELD, SOURCE_FAILURE_GUIDANCE_FIELD, serverDirectionPaths,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -317,6 +317,8 @@ import {
   isYoutubeMcpAuditHandle, youtubeMcpAuditHandles, YoutubeAuditHandleUnavailableError,
   type YoutubeMcpAuditHandleStore, type YoutubeMcpAuditScope
 } from "./youtube-mcp-audit-handle-store.js";
+import { isRawCommentCursor, rawCommentPageStore, RAW_COMMENT_SNAPSHOT_TARGET,
+  type RawCommentPage, type RawCommentPageStore } from "./youtube-raw-comment-pages.js";
 import type {
   RegisteredResearchOperation,
   ResearchOperationExtra,
@@ -1199,6 +1201,7 @@ export interface RegisterToolsOptions {
   youtubeAuditAddressBucket?: string;
   /** Isolated process-store seam for deterministic tests. */
   youtubeAuditHandleStore?: YoutubeMcpAuditHandleStore;
+  rawCommentPageStore?: RawCommentPageStore;
   atlasResearchRequests?: AtlasResearchRequestDoor | null;
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
@@ -2342,21 +2345,40 @@ function defineResearchOperations(
       outputSchema: youtubeCommentEnvelopeSchema,
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ video_id_or_url, include_replies, cursor }) => {
+    async ({ video_id_or_url, include_replies, cursor }, extra) => {
+      const rawExtra = extra as ResearchOperationExtra | undefined;
+      const secret = youtubeAuditContinuationSecret() || researchReceiptSecretFromEnv() || rawCommentFallbackSecret;
+      const video = parseYoutubeVideoId(video_id_or_url);
+      const scope = youtubeAuditScope(rawExtra, isActionCall(extra) ?
+        { ...options, youtubeAuditAddressBucket: rawExtra?.actionClientIp } : options, secret);
+      const binding = video === undefined || scope === undefined ? undefined : { scope, video, replies: include_replies, secret, geminiRun: rawExtra?.geminiResultBytes !== undefined };
+      const store = options.rawCommentPageStore ?? rawCommentPageStore;
+      const unavailable = (message: string) => youtubeToolResult(message, errorEnvelope({
+        provider: "youtube", recordType: "youtube_comments", ...(video === undefined ? {} : { primaryIdentifier: video }),
+        pagination: { exhausted: false }, returned: 0, accessStatus: "error",
+        code: "youtube_comment_snapshot_unavailable", message, retryable: false, limitations: [message], data: {}
+      }));
+      if (cursor !== undefined && isRawCommentCursor(cursor)) {
+        if (binding === undefined) return unavailable("This comment page cursor does not belong to a valid caller and video; no new retrieval started.");
+        const found = store.read(binding, cursor);
+        return "page" in found ? renderRawCommentPage(found.page) : unavailable(found.unavailable);
+      }
       try {
+        if (binding === undefined && video !== undefined) return unavailable("A valid caller is needed for raw comment pages; no retrieval started.");
         const result = await getYoutubeComments({
           video: video_id_or_url,
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
-        }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
-        const shownResult = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
-        return withResearchReceipt(youtubeToolResult(
-          `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
-            " " + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
-              // A comment-read receipt signs the number returned, not the completeness of the corpus.
-              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
-          shownResult
-        ), youtubeCommentsReadReceipt(result));
+        }, youtubeConfig(), { budgets: youtubeCommentBudgets(), snapshotTargetBytes: RAW_COMMENT_SNAPSHOT_TARGET });
+        if (binding === undefined) return renderRawCommentPage({ envelope: result, sentence: "" });
+        const page = store.start(binding, cursor, result, renderRawCommentPage, youtubeCommentsReadReceipt, candidate => {
+          // House budget: text plus one structured copy, including delivery guidance where needed.
+          // Gemini run-receipted pages keep their exact serialized wire measurement.
+          const gemini = rawExtra?.geminiResultBytes?.(candidate);
+          return gemini ?? clientResultBytes(candidate, false);
+        });
+        return page === undefined ? unavailable("The retrieved comment snapshot could not be held in memory; no page was shown. Restart at the beginning or the same provider cursor.")
+          : renderRawCommentPage(page);
       } catch (_error) {
         const result = youtubeCommentsFailure();
         return sourceCallFailureGuidance(youtubeToolResult(
@@ -5546,12 +5568,33 @@ function commentLeadsGuidance(result: { error?: unknown; pagination: { returned:
 
 // Owner answer 219b: comments returned outside an audit leave a receipt too, so a findings card that says nothing about
 // them is held. It signs the video and how many records came back, never what they say.
+const rawCommentFallbackSecret = randomBytes(32).toString("hex");
+
+function renderRawCommentPage(page: RawCommentPage): CallToolResult {
+  const result = page.envelope;
+  const shownResult = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
+  const summary = "YouTube comment retrieval returned " + result.pagination.returned + " comment/reply record(s); access status " +
+    result.access_status + ". " + (page.sentence ? page.sentence + " " : "") + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") +
+    (result.pagination.returned > 0 ? commentLeadsGuidance({ pagination: result.pagination }) +
+      videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : "");
+  // Partial retrievals still deliver their actual records, with the provider failure preserved in structured output
+  // and an explicit limit. An MCP isError would hide those records on some clients.
+  const message = result.error !== undefined && result.pagination.returned > 0
+    ? summary + " Provider error: " + result.error.code + ". " + (result.limitations[0] ?? "")
+    : summary;
+  const delivered = result.pagination.returned > 0
+    ? { content: [{ type: "text" as const, text: message }], structuredContent: shownResult }
+    : youtubeToolResult(message, shownResult);
+  return withResearchReceipt(delivered, page.receipt);
+}
+
 function youtubeCommentsReadReceipt(
-  result: { primary_identifier?: string | undefined; pagination: { returned: number } }
+  result: { primary_identifier?: string | undefined; pagination: { returned: number } },
+  snapshot?: string, records?: number
 ): string | undefined {
   return result.primary_identifier === undefined || result.pagination.returned === 0
     ? undefined
-    : researchReceipt("youtube_comments_read", { video: result.primary_identifier, records: result.pagination.returned });
+    : researchReceipt("youtube_comments_read", { video: result.primary_identifier, records: records ?? result.pagination.returned, snapshot });
 }
 
 // A receipt's issue time has whole seconds, so each receipt also signs `t`, a
@@ -6146,7 +6189,7 @@ export async function invokeOpenFullTextMcp(
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
   const failureText = failed.length > 0 && output.public_copy_search?.status !== "declared"
-    ? ` ${LEAD_RECEIPT_SEARCH}`
+    ? ` No failure receipt was signed yet. ${LEAD_RECEIPT_SEARCH}`
     : failed.length > 0 && receipt !== undefined
       ? ` A full-text service failed (${routeList}), and the research_receipt records it. ` +
         "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
@@ -6494,8 +6537,14 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
         const counted = withGeminiReceipt(candidate, placeholder);
-        return clientResultBytes(candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted);
+        const shaped = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
+          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted;
+        // The raw comment page target is the actual serialized MCP result including the JSON text mirror,
+        // its escaping, guidance, and the same-size Gemini evidence receipt. Keep the existing count
+        // used by every other tool unchanged.
+        return tool === "get_youtube_comments"
+          ? Buffer.byteLength(JSON.stringify(resultForClient(tool, shaped, false)), "utf8")
+          : clientResultBytes(shaped);
       } });
     const body = result.structuredContent;
     // An input correction names the query limits before any discovery route runs. It proves no search attempt.

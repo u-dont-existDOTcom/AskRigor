@@ -339,3 +339,23 @@ it("binds reviewed and used counts to the exact returned result", () => {
     .toEqual(["community_reading[0] counts more reports than records reviewed, or more records reviewed than this result returned.",
       "community_reading[1] does not match the source covered by its receipt."]);
 });
+
+it("accepts only the largest declared raw snapshot receipt, covering its distinct delivered prefix", () => {
+  const video = "localVideoX", snapshot = "fixture-snapshot";
+  const receipts = [
+    { index: 0, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "50" } },
+    { index: 1, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "745" } },
+    { index: 2, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "745" } },
+  ];
+  const early = { source: `video:${video}`, receipt_index: 0, records_read: 50, reports_used: 4 };
+  const latest = { ...early, receipt_index: 1, records_read: 745, reports_used: 12 };
+  expect(communityReadingNotes([latest], receipts)).toEqual([
+    "community_reading[0] verifies 745 returned records. The reading AI reports reviewing 745 records and using 12 eligible firsthand reports."
+  ]);
+  expect(communityReadingNotes([early, latest, { ...latest, receipt_index: 2 }], receipts)).toEqual([
+    "community_reading[0] is covered by a later snapshot receipt already declared. Count it once.",
+    "community_reading[1] verifies 745 returned records. The reading AI reports reviewing 745 records and using 12 eligible firsthand reports.",
+    "community_reading[2] repeats a snapshot already declared. Count it once; use the latest page receipt."
+  ]);
+  expect(communityReadingNotes([{ ...latest, records_read: 746 }], receipts)[0]).toContain("more records reviewed");
+});

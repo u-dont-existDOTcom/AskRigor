@@ -581,8 +581,10 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
       later_inputs: withEntries({ source: BLOG, reading: "full_text_audited", quote: AUDITED })
     });
     expect(held(result)).toContain(BLOG);
-    expect(advisoryNotes(result)).toContain(`source_reading names ${BLOG}, which key_sources does not list: give each ` +
+    expect(advisoryNotes(result)).toContain(`source_reading names ${BLOG}, an unrecorded link or source marker: use only an own_* reading for this source, with the exact link or marker and the answer's words about its reading.`);
+    expect(advisoryNotes(result)).not.toContain(`source_reading names ${BLOG}, which key_sources does not list: give each ` +
       "key source's id as key_sources gives it, or leave the entry out.");
+    expect(held(result)).toContain("own_search_result");
   });
 
   it("holds a key source claimed audited with no audit receipt, as today", () => {

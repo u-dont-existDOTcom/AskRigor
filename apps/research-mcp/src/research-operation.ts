@@ -21,6 +21,8 @@ export interface ResearchOperationExtra {
    * as the compact audit sample) are skipped for it.
    */
   surface?: "action";
+  /** Trusted address from the Action router, used in memory for raw-comment page scope. */
+  actionClientIp?: string;
 }
 
 export type ResearchOperationHandler = (

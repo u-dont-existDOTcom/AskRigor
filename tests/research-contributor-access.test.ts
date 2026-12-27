@@ -888,6 +888,19 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
       if (chat) expect(words(result)).not.toContain("show the menu as what you are doing");
     }
   });
+  it("W194: strips the registration's later_inputs.research_id from the recorded plan_research input shape", async () => {
+    const { call } = await accessTool();
+    const researchMenu = { research_target: plain.researchTarget, steering_choice: "none",
+      tasks: [{ task: "Read the original study", kind: "full_text", could_change: "conclusion" }] };
+    // Same location and form as call 7 of the acceptance run; the private signed value must not be copied.
+    const research_id = "ar-r1." + "a".repeat(64) + "." + "b".repeat(43);
+    const response = await call({ action: "plan_research", later_inputs: { researchMenu, research_id } });
+    expect(response.isError).not.toBe(true);
+    expect(response.structuredContent).toMatchObject({ ok: true, researchMenu: { tasks: [{ task: "Read the original study" }] } });
+    expect(words(response)).not.toContain("ignored later_inputs.research_id");
+    expect(JSON.stringify(response)).not.toContain(research_id);
+  });
+
   it.each(["balanced", "autonomous", "guided"] as const)("takes a steer through runtime parsing on %s without learning a menu choice", async style => {
     const { call, service } = await accessTool("planned");
     await service.setResearchSteering(SUBJECT, { style, learnMenuChoices: true });

@@ -162,12 +162,18 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
 });
 
 describe("with the switch off, nothing a model sees changes", () => {
-  it("keeps main’s exact wording plus the approved coverage instructions", async () => {
+  it("keeps main’s exact wording plus the approved coverage and discovery instructions", async () => {
     const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
       "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
-    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
-      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
-    ]));
+    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => {
+      const covered = key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text;
+      // W194: discovery belongs on search calls, not on a thread read or video audit.
+      const wording = key.startsWith("framingGuidance.") || key.startsWith("framingNextStep.")
+        ? covered.replace("each call with later_inputs.discovery true", "each search call with later_inputs.discovery true")
+          .replace("(later_inputs.discovery true).", "(later_inputs.discovery true on searches only, not thread reads or video audits).")
+        : covered;
+      return [key, wording];
+    }));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {

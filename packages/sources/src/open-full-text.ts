@@ -290,7 +290,7 @@ export async function acquireOpenFullText(
         const answered = code === "not_found" || code === "invalid_response";
         attempts.push({ route: "owner_library", result: answered ? "not_found" : "error", identifier: doi,
           ...(code === "timeout" ? { failure_kind: "timeout" as const } : {}) });
-        if (code === "invalid_response") libraryBoundary = " The owner library could not supply this paper, so repeating the call is unlikely to help.";
+        if (code === "invalid_response") libraryBoundary = " The owner library could not supply this paper; retrying that library alone is unlikely to help.";
         if (code === "busy") libraryBoundary = " The owner library stayed busy with other requests, so the same call may work in a minute.";
         // The call's own deadline ended the library route, so the result reaches the AI before the app gives up on it.
         if (code === "timeout") libraryBoundary = " The owner library did not answer within this call's time, so the same call may work in a minute.";
