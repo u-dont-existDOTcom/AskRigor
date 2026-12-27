@@ -62,6 +62,38 @@ jobs:
           git restore -- apps/research-mcp/src/atlas/participation.ts
           test "$status" -eq 1
           grep -q 'expect(openSession(settings, tampered, now)).toBeUndefined()' /tmp/session-break.log
+      - name: Check the safety tie and measure encoded field lengths
+        shell: bash
+        run: |
+          python3 - <<'PY2'
+          from pathlib import Path
+          p=Path('tests/atlas-safety-claims-wait.test.ts')
+          s=p.read_text()
+          a='    const { visible, carried, round } = decodedFinalization'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,'    console.info("W201_SFY_LENGTHS", tied.carry_forward?.split("~").map(s => s.length), tied.round_token?.split("~").map(s => s.length));\n'+a))
+          PY2
+          npm run test:run -- tests/atlas-safety-claims-wait.test.ts -t 'changes nothing else in the result' --reporter=verbose
+          git restore -- tests/atlas-safety-claims-wait.test.ts
+      - name: Deliberately expose the receipt-only safety tie (checkout only)
+        shell: bash
+        run: |
+          python3 - <<'PY2'
+          from pathlib import Path
+          p=Path('apps/research-mcp/src/research-finalization-gate.ts')
+          s=p.read_text()
+          a='  const parsedOutput = finalizeResearchOutputSchema.parse(output);'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+'\n  Object.assign(parsedOutput, { sfy: ["1"] });'))
+          PY2
+          set +e
+          npm run test:run -- tests/atlas-safety-claims-wait.test.ts -t 'changes nothing else in the result' --reporter=verbose > /tmp/safety-break.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/safety-break.log
+          git restore -- apps/research-mcp/src/research-finalization-gate.ts
+          test "$status" -eq 1
+          grep -q 'expect(JSON.stringify({ visible, carried, round })).not.toMatch' /tmp/safety-break.log
       - name: Isolate the sign-in time by phase (checkout only)
         shell: bash
         run: |
