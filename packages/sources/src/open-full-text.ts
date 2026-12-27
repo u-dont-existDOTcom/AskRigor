@@ -146,6 +146,8 @@ export async function acquireOpenFullText(
             const listed = (names: string[], more: number): string =>
               names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
             const coverageNotes = [
+              article.provider === "ncbi_pmc" ? "NCBI PMC EFetch supplied the article body." +
+                (article.version === "author_manuscript" ? " This is the author manuscript, not necessarily the published version." : "") : "",
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
               rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
               visuals === undefined || visuals.figures.length === 0 ? ""
