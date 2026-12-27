@@ -166,9 +166,7 @@ describe("with the switch off, nothing a model sees changes", () => {
     const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
       "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
     const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => {
-      const covered = key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
-      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
-    ]));" + shape + "; ") : text;
+      const covered = key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text;
       // W194: discovery belongs on search calls, not on a thread read or video audit.
       const wording = key.startsWith("framingGuidance.") || key.startsWith("framingNextStep.")
         ? covered.replace("each call with later_inputs.discovery true", "each search call with later_inputs.discovery true")
