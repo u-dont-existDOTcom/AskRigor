@@ -20,9 +20,19 @@ describe("W196 select: additions, not a different ordinary selection", () => {
     expect(on.recommended_minutes).toEqual([14, 14]);
     expect(on.next).toBe(off.next);
     const phrase = "Open the one or two studies your advice rests on and read their methods and results. If time gets short, drop a less important search, not the check for harms.";
-    expect(planResearchText(on, new Set(), false, undefined, undefined, [], undefined, false, false, false, false, false, true)).toContain(phrase);
-    expect(planNextStep(on, undefined, false, false, false, false, true)).toContain(phrase);
-    expect(planNextStep(off)).not.toContain(phrase);
+    const text = (result: typeof on, trial: boolean, chatGpt: boolean) =>
+      planResearchText(result, new Set(), false, undefined, undefined, [], undefined, chatGpt, false, false, false, false, trial);
+    const next = (result: typeof on, trial: boolean, chatGpt: boolean) =>
+      planNextStep(result, undefined, chatGpt, false, false, false, trial);
+    const progress = "Before each task, say in one line what you will read, how deep, and why.";
+    for (const render of [text, next]) {
+      expect(render(on, true, false)).toContain(phrase);
+      expect(render(off, false, false)).not.toContain(phrase);
+      const count = (words: string) => words.split(progress).length - 1;
+      expect(count(render(on, true, false))).toBe(1);
+      expect(count(render(off, false, false))).toBe(1);
+      expect(count(render(on, true, true))).toBe(count(render(off, false, true)));
+    }
   });
 
   it("adds two at most, in priority order then restores menu order, without taking out detail filling", () => {

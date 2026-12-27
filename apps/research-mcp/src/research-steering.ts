@@ -2566,7 +2566,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
       ...(videoClaims === undefined ? [] : [videoClaims]),
       planPresentation(result, chatGpt, namedSource),
-      pivotalSelect ? PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT,
+      pivotalSelect ? (chatGpt ? "" : TASK_PROGRESS) + PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT,
       ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
       deliver(WORDS_ARE_NOT_SIZES, "Significant, rich, high, substantial or strong in any language is not a size. Identify the sense (statistical significance, large amount or only detection), find the number and compare with what the question needs, such as a usual dose's amount. No number? Say so beside the claim; don't let the word decide the conclusion. Write significant only with its sense and number."),
@@ -2661,7 +2661,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") + videoGuidance +
-    ` ${planPresentation(result, chatGpt, namedSource)} ${pivotalSelect ? PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    ` ${planPresentation(result, chatGpt, namedSource)} ${pivotalSelect ? (chatGpt ? "" : TASK_PROGRESS) + PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
     notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);

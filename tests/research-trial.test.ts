@@ -573,10 +573,10 @@ describe("W196 select and late wire delivery", () => {
     await set({ claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30, pivotalReading: { late: true } });
     const on = await research("finalize_research", request);
     expect(on.structuredContent).toMatchObject({ status: "not_ready", pivotal_reading_guidance:
-      expect.stringContaining("10.1000/example-w196 (acquire_open_full_text with doi 10.1000/example-w196)") });
+      expect.stringContaining("You listed these sources as not read in full: 10.1000/example-w196 (acquire_open_full_text with doi 10.1000/example-w196)") });
     const text = said(on);
-    expect(text.indexOf("You listed these sources as read only in part")).toBeGreaterThanOrEqual(0);
-    expect(text.indexOf("You listed these sources as read only in part")).toBeLessThan(text.indexOf("Required next steps"));
+    expect(text.indexOf("You listed these sources as not read in full")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("You listed these sources as not read in full")).toBeLessThan(text.indexOf("Required next steps"));
     expect(on.structuredContent?.next_steps).toEqual(off.structuredContent?.next_steps);
     expect(on.structuredContent?.round).toEqual(off.structuredContent?.round);
     expect(off.structuredContent).not.toHaveProperty("pivotal_reading_guidance");

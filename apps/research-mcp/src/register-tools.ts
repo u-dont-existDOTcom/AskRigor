@@ -4143,7 +4143,7 @@ function defineResearchOperations(
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
       const pivotalReadingGuidance = result.status === "not_ready" && result.round?.number === 1 &&
         result.turn_already_passed !== true && pivotalReadingRoutes.length > 0
-        ? "You listed these sources as read only in part: " + pivotalReadingRoutes.join("; ") +
+        ? "You listed these sources as not read in full: " + pivotalReadingRoutes.join("; ") +
           ". If your advice rests on one, open it now and read its methods and results, then correct the draft. " +
           "If it can't be opened, say so in the answer and narrow the advice that depends on it."
         : undefined;

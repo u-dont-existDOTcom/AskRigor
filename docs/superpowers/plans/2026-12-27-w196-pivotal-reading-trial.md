@@ -23,12 +23,14 @@ promise of access. Follow the existing boundaries.
 
 Select wording (review correction): “Open the one or two studies your advice
 rests on and read their methods and results. If time gets short, drop a less
-important search, not the check for harms.” Keep today's selection exactly,
+important search, not the check for harms.” Keep the ordinary non-ChatGPT
+task-progress line: “Before each task, say in one line what you will read,
+how deep, and why.” Keep today's selection exactly,
 including detail filling. Add at most two omitted non-detail full_text or
 method_audit tasks, conclusion first, then menu order. Preserve task order and
 add their existing minutes; no re-plan, invented time or new question.
 
-Late wording: “You listed these sources as read only in part: [identities and
+Late wording: “You listed these sources as not read in full: [identities and
 available exact acquisition routes]. If your advice rests on one, open it now
 and read its methods and results, then correct the draft. If it can't be
 opened, say so in the answer and narrow the advice that depends on it.” Use
