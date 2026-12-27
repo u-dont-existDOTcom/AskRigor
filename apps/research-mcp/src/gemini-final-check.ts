@@ -300,6 +300,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   const problems: { check: number; source?: number; code: string }[] = [];
   const matched = new Set<string>();
   const noticeDois = new Set<string>();
+  const noticePubmedKeys = new Set<string>();
   for (const [index, key] of input.key_sources.entries()) {
     const id = sourceIdentifier(key.id);
     const url = sourceUrl(key.url);
@@ -313,7 +314,12 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     } else if (inDraft) {
       matched.add(linkKey(url));
       for (const candidate of candidates.filter(candidate => linkMatches(candidate, url))) {
-        for (const identity of candidate.ids) if (identity.startsWith("doi:")) noticeDois.add(identity.slice(4));
+        const pmid = candidate.ids.find(identity => identity.startsWith("pmid:"));
+        for (const identity of candidate.ids) if (identity.startsWith("doi:")) {
+          noticeDois.add(identity.slice(4));
+          if (pmid === undefined) noticePubmedKeys.add(identity.slice(4));
+        }
+        if (pmid !== undefined) noticePubmedKeys.add(pmid);
       }
     }
     if (!inDraft) problems.push({ check: 1, source: number, code: "draft_link_missing" });
@@ -326,7 +332,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   if (refused.length > 0) problems.push({ check: 1, code: "receipts_refused" });
   const unmatched = draft.links.filter((url) => !byIdentity.has(linkKey(url))).map(({ href }) => href);
-  const noticeRows = publicationNotices?.final([...noticeDois]).catch(() => []);
+  const noticeRows = publicationNotices?.final([...noticeDois], false).catch(() => []);
   const sections = await (relevantInstructions ? protocolNotes : legacyProtocolNotes)(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
     .catch(() => undefined);
   if (sections === undefined) return geminiCheckUnavailable("protocol_unavailable", "AskRigor could not check this draft because the canonical protocol was unavailable.");
@@ -350,5 +356,9 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
       : "Send the checked draft and relay the check line. Disclose material limits in the answer.")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
-  return attachPublicationNotices(ordinary, await noticeRows ?? [], {final:true}).result;
+  const [crossrefRows, outcomes] = await Promise.all([noticeRows, publicationNotices?.checkPubmed([...noticePubmedKeys])]);
+  const rows = publicationNotices?.rows([...noticeDois,...noticePubmedKeys], [...noticePubmedKeys]) ?? crossrefRows ?? [];
+  const notChecked = publicationNotices?.pubmedEnabled === true
+    ? [...outcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
+  return attachPublicationNotices(ordinary, rows, {final:true, notChecked}).result;
 }

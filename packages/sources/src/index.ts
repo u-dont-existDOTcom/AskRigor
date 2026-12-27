@@ -15,6 +15,8 @@ export {
   fetchPubmedRecord,
   pubmedAbstractSections,
   pubmedRegistryByline,
+  pubmedNoticeMetadata, pubmedNoticeIndex, lookupPubmedNoticeRecords, PubmedNoticeIndex,
+  type PubmedNoticeRecord, type PubmedNoticeLookup, type PubmedCorrectionLink,
   searchPubmed,
   type PubmedAbstractSection,
   type PubmedConfig,
