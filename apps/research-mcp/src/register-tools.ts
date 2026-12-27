@@ -2912,6 +2912,7 @@ function defineResearchOperations(
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 ...(verified.claims.al === undefined ? {} : { answerLayout: answerLayout(verified.claims.al) }),
+                ...(verified.claims.al_at === "registration" ? { layoutAtRegistration: true as const } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }

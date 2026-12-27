@@ -927,7 +927,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceFirstId?: string; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
-    hrpCoreHash?: string; answerLayout?: AnswerLayout;
+    hrpCoreHash?: string; answerLayout?: AnswerLayout; layoutAtRegistration?: true;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -2718,18 +2718,18 @@ async function registerPlainAnswer(
   // in case the person asks for the research after all; nothing else is said, since every other text of this result
   // asks for research or for the final check.
   if (planned !== undefined && "aside" in planned) {
-    return withPracticalLayout({
+    const asideResult = (token: string): CallToolResult => ({
       content: [
         // With something held for the question, the step aside itself says where it goes (asideGuidance).
         { type: "text", text: asideGuidance(planned, holdsSomethingNow(held)) },
         // What AskRigor holds comes with a look-up it steps aside for too: there the AI would not have searched.
         ...heldTexts,
-        { type: "text", text: `research_receipt: ${given} ${guidancePart("Keep it only in case the person asks for the research after all.")}` },
+        { type: "text", text: `research_receipt: ${token} ${guidancePart("Keep it only in case the person asks for the research after all.")}` },
       ],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
         plainAnswer: { requested: true, note: account.note, claims: count },
-        research_receipt: given,
+        research_receipt: token,
         next_step: asideNextStep(holdsSomethingNow(held)),
         research_plan: { source: "askrigor_planning_call", about: planned.about, steering_choice: "none",
           searches: planned.searches, from_asked: planned.asked, lane: "aside" },
@@ -2737,7 +2737,22 @@ async function registerPlainAnswer(
         ...coreStatus,
         ...trialFields,
       }),
-    }, layout === "practical");
+    });
+    // An aside retains its registration for possible later research. If the layout
+    // was delivered here, the already-carried signed receipt proves that handoff.
+    if (layout === "practical") {
+      let marked: string | undefined;
+      try { marked = sign({ ...coreClaims, al_at: "registration" }); }
+      catch (error) {
+        if (!(error instanceof Error && error.message === "Research receipt exceeds its size limit")) throw error;
+      }
+      if (marked !== undefined) {
+        const ordinary = asideResult(marked);
+        const presented = withPracticalLayout(ordinary, true);
+        if (presented !== ordinary) return presented;
+      }
+    }
+    return asideResult(given);
   }
   return {
     // Owner answer 279a: what to do next, by the framing and the account's research style. Since 11 Nov 2026 it comes
@@ -3563,7 +3578,7 @@ async function planResearchAction(
         ...(status === undefined ? {} : { hrp_core_status: status }),
         ...(core === undefined ? {} : { hrp_core: hrpCoreStructured(core) }),
       }),
-    }, practicalFirst && read?.answerLayout === "practical" && read.target === researchTargetDigest(plan.research_target) &&
+    }, practicalFirst && read?.answerLayout === "practical" && !read.layoutAtRegistration && read.target === researchTargetDigest(plan.research_target) &&
       result.next === "go_on" && !result.menu_changed && (plan.done ?? []).length === 0);
   };
   // Owner answer 412a (the review of 24 Nov 2026, F4): what becomes of HRP's core on a research's first menu: no digest of

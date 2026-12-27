@@ -264,6 +264,8 @@ describe("W245 practical answer first", () => {
     expect(r.structuredContent?.research_plan).toMatchObject({ lane: "aside" });
     expect(copies(r)).toBe(1);
     expect(text(r)).not.toContain(PRACTICAL_REMINDER_POINTER);
+    expect(claims(r).al_at).toBe("registration");
+    expect(copies(await s.menu(r))).toBe(0);
   });
   it("Claude receives a compact first-failure layout, not one on an ordinary or passed check", async () => {
     const s = await server("dev", { mcpSurface: "/mcp/claude" });
