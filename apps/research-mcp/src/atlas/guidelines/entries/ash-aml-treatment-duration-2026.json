@@ -3485,7 +3485,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "AskRigor read all 21 panel forms. For people it could identify, it checked CMS Open Payments, the US government register of payments from health companies, and Medicines Australia’s list of payments from drug companies to health professionals. Germany’s FSA directory of company payment reports lists a relevant AbbVie report, but the company page refused access (HTTP 403). AskRigor also checked five German BMS and Jazz reports. It did not check the Italian company reports in full.",
+      "reason": "AskRigor read the forms for all 20 listed panel members and the methodology co-chair. For people it could identify, it checked CMS Open Payments, the US government register of payments from health companies, and Medicines Australia’s list of payments from drug companies to health professionals. Germany’s FSA directory of company payment reports lists a relevant AbbVie report, but the company page refused access (HTTP 403). AskRigor also checked five German BMS and Jazz reports. It did not check the Italian company reports in full.",
       "refs": [
         "chair",
         "method",

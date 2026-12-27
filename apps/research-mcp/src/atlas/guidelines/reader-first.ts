@@ -1,6 +1,6 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
-import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, type Line } from "./view.js";
+import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, rosterScope, separateMethodologyChair, majorityPopulation, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
@@ -42,8 +42,8 @@ const members = (rows: LinkRow[]) => memberCount("members represented by these r
 export function readerMemberCounts(e:GuidelineEntry,step:number,setting=stepLinks(e,step)) {
   const outcomes=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,outcome:linkOutcome(e,p,t,step,setting)})));
   const sets={
-    listed: {name:e.coverage.roster.complete?"listed panel members":"members identified by name",people:e.people},
-    decision:{name:"listed members counted for the decision",people:e.people.filter(countedInDecision)},
+    listed: {name:e.people.some(p=>separateMethodologyChair(e,p))?"people ("+rosterScope(e)+")":e.coverage.roster.complete?"listed panel members":"members identified by name",people:e.people},
+    decision:{name:e.people.some(p=>separateMethodologyChair(e,p))?"people counted for the decision":"listed members counted for the decision",people:e.people.filter(countedInDecision)},
     discussion:{name:"members recorded as taking part in discussion",people:e.people.filter(p=>p.leftDiscussion==="no")},
   };
   const counts=(level:"direct"|"indirect"|"qualifying"|"recorded")=>
@@ -71,7 +71,7 @@ export function participationFacts(e: GuidelineEntry, ps: Member[], group: strin
   const required=memberCount(group,ps,p=>memberDecisionFact(e,p).kind==="required").numerator;
   const development=memberCount(group,ps,p=>memberDecisionFact(e,p).kind==="development").numerator;
   const total=memberCount(group,ps).denominator;
-  const scope=count(total,group==="identified member"?"identified member":"listed member");
+  const scope=ps.some(p=>separateMethodologyChair(e,p))?rosterScope(e,ps):count(total,group==="identified member"?"identified member":"listed member");
   const refs=ps.flatMap(p=>p.refs);
   return [
     line("Discussion ("+scope+"): "+[discussed?discussed+" participated":"",withdrawn?withdrawn+" stayed out":"",discussed+withdrawn<total?(total-discussed-withdrawn)+" with participation unknown":""].filter(Boolean).join("; ")+".",refs),
@@ -113,7 +113,7 @@ function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
     // individual voters. Name the eligible listed set rather than invent votes.
     const decision=setting.linkedGroup.total===c.decision.denominator?countScope(c.decision):
       (setting.linkedGroup.minimum===setting.linkedGroup.maximum?String(setting.linkedGroup.minimum):"Between "+setting.linkedGroup.minimum+" and "+setting.linkedGroup.maximum)+" of "+setting.linkedGroup.total+" members counted for the decision";
-    return line(countScope(c.listed)+" have direct links"+(setting.leaders.length?", including a leader":"")+"; "+decision+" have direct links.",all.filter(r=>c.listed.members.includes(r.p)).flatMap(r=>r.t.refs));
+    return line(countScope(c.listed)+" have direct links"+(setting.leaders.length?", including a leader":"")+"; "+decision+" have direct links."+(majorityPopulation(e)?" "+majorityPopulation(e):""),all.filter(r=>c.listed.members.includes(r.p)).flatMap(r=>r.t.refs));
   }
   if(v.step===1&&setting.leaders.length) return line(countScope(counts.direct.listed)+" have direct links, including "+count(memberCount("listed leaders",e.people,p=>p.chair&&counts.direct.listed.members.includes(p)).numerator,"panel leader")+".",selected.flatMap(r=>r.t.refs));
   if(ps.length){
@@ -251,7 +251,7 @@ export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
   const register=e.people.filter(p=>p.registerSearch);
   const status=(s:NonNullable<Member["registerSearch"]>["status"])=>memberCount("listed members",e.people,p=>p.registerSearch?.status===s);
   const searched=status("searched");
-  return register.length?[line("US payment register: searched for "+searched.numerator+" of "+searched.denominator+" listed members; "+status("not covered").numerator+" not covered in their recorded roles; "+status("not searched").numerator+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
+  return register.length?[line("US payment register: searched for "+searched.numerator+" of "+(e.people.some(p=>separateMethodologyChair(e,p))?searched.denominator+" people ("+rosterScope(e)+")":searched.denominator+" listed members")+"; "+status("not covered").numerator+" not covered in their recorded roles; "+status("not searched").numerator+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
 }
 
 export function readerFormsRead(e:GuidelineEntry):Line {
@@ -261,7 +261,7 @@ export function readerFormsRead(e:GuidelineEntry):Line {
   const declaration=e.declarationRecordKind==="published list";
   const parts=[
     ...(declaration?[ "AskRigor read the saved published declarations for "+forms.numerator+" of "+forms.denominator+" members", ...(unpublished?[count(unpublished,"member")+" with no declaration in the list"]:[]) ]:[]),
-    ...(!declaration&&forms.numerator?[forms.numerator===forms.denominator?"AskRigor fully read all "+forms.numerator+" member forms":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
+    ...(!declaration&&forms.numerator?[forms.numerator===forms.denominator?"AskRigor fully read all "+forms.numerator+" member forms"+(e.people.some(p=>separateMethodologyChair(e,p))?" ("+rosterScope(e)+")":""):"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
     ...(!declaration&&unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
     ...(unread?[e.unreadForms==="not obtained"?"AskRigor obtained no individual forms for "+count(unread,e.coverage.roster.complete?"member":"identified member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,e.coverage.roster.complete?"member":"identified member"):"For "+count(unread,e.coverage.roster.complete?"member":"identified member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
   ];

@@ -1,6 +1,6 @@
 // First-view presentation only. All selections and results come from existing rules.
 import type { GuidelineEntry } from "./entry.js";
-import { guidelineView, participation, memberDecisionFact, withdrawalCountingLine, type Line } from "./view.js";
+import { guidelineView, participation, memberDecisionFact, withdrawalCountingLine, majorityPopulation, type Line } from "./view.js";
 import { derive, stepLinks } from "./derive.js";
 export type ReaderView = ReturnType<typeof guidelineView>;
 export const readerLine = (text:string, refs:string[]=[]):Line => ({text,refs:[...new Set(refs)]});
@@ -298,7 +298,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
     const majority=setting.filter(r=>countedInDecision(r.p));
     if(leaders.length){add("A panel leader has a direct link.",leaders);out.push(...reasonGroups(e,v,leaders));}
     if(selected.majority){
-      add("A majority has direct links: "+decisionGroupWords(selected.linkedGroup)+".",majority);
+      add("A majority has direct links: "+decisionGroupWords(selected.linkedGroup)+"."+(majorityPopulation(e)?" "+majorityPopulation(e):""),majority);
       out.push(...reasonGroups(e,v,majority));
       const distinct=peopleIn(majority).numerator;
       add("These links belong to "+distinct+" different listed members; "+(majority.some(r=>r.p.chair)?"a leader is among them":"no leader is among them")+".",majority);

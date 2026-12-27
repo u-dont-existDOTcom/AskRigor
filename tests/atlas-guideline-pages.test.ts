@@ -1824,7 +1824,7 @@ it("B1: participation states the size and identity of its group for every entry"
   for(const e of readGuidelines()){
     const groups=[e.people,readerTally(e).declared,readerTally(e).outside];
     for(const group of groups) for(const row of participationFacts(e,group,"listed member"))
-      expect(row.text).toContain(group.length+" listed member");
+      expect(row.text).toContain(e.slug.startsWith("ash-aml")&&group.some(p=>p.role.startsWith("Methodology co-chair"))?(group.length-1)+" listed panel members and the methodology co-chair":group.length+" listed member");
   }
 });
 

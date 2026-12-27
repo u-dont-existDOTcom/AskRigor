@@ -225,6 +225,21 @@ function unknownLinkKind(ties: Tie[]) {
     : ties.every(t => t.kind === "study") ? "study role record" : "personal payment and study role record";
   return kind + (ties.length === 1 ? "" : "s");
 }
+// Supplement 2 lists the 20 panel members; the methodology co-chair is
+// separately recorded. These population labels do not change the rules' group.
+export const separateMethodologyChair = (e: GuidelineEntry, p: Member) =>
+  e.slug === "ash-aml-treatment-duration-2026" && p.role.startsWith("Methodology co-chair");
+export function rosterScope(e: GuidelineEntry, people: readonly Member[] = e.people) {
+  return people.some(p=>separateMethodologyChair(e,p))
+    ? (people.length-1)+" listed panel members and the methodology co-chair"
+    : people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" "+(people.length===1?"member":"members");
+}
+export function majorityPopulation(e: GuidelineEntry) {
+  const counted=e.people.filter(countedInDecision);
+  return counted.some(p=>separateMethodologyChair(e,p))
+    ? "The majority is counted among "+(counted.length-1)+" of the listed panel members and the methodology co-chair."
+    : "";
+}
 // A recorded restriction is not proof of actual withdrawal from the final decision.
 // Keep the counting fields and their rule unchanged, but use the documented action
 // for every reader-facing account of participation.
@@ -493,7 +508,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
       (leaders.every(m => m.ties.some(t => t.kind === "personal")) ? " received a personal payment from a health company linked to this advice."
         : (leaders.length === 1 ? " has" : " have") + " a direct link to a company or study."));
     if (payers.length) reasons.push(howMany(payers.length, "funder") + (payers.length === 1 ? " stands" : " stand") + " to gain directly.");
-    if (majority) reasons.push(decisionGroupWords(linkedGroup) + " had a direct link to a company or study.");
+    if (majority) reasons.push(decisionGroupWords(linkedGroup) + " had a direct link to a company or study.", majorityPopulation(e));
     reason = reasons.join(" ");
   } else if (step === 4) reason = howMany(n, "member") + " with a link stepped aside from both the discussion and the decision.";
   else if (step === 2 && n === 1 && counted[0]!.p.leftDecision === "yes") {
@@ -575,7 +590,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const leaders = earlierPeople.filter(p => p.chair);
   const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));
   const decision = decisionGroup(e, () => true);
-  const decisionAssumption = e.people.length ? (decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are not counted among those who decide.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
+  const decisionAssumption = e.people.length ? (majorityPopulation(e) ? "For the scale, "+(decision.listed-1)+" of the listed panel members and the methodology co-chair are counted as able to decide; the others are not counted among those who decide." : decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are not counted among those who decide.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position" +

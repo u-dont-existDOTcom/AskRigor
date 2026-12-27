@@ -376,11 +376,11 @@ it("review 1: each named member scope counts distinct outcomes, with identical s
     expect(readerListRow(e,v).summary[0]!.text).toBe(summary);
     if(v.step===1||v.step===2){
       expect(summary).toContain(direct.length+" of "+e.people.length);
-      if(stepLinks(e,v.step).majority&&e.votingCount===undefined)expect(summary).toContain(c.direct.decision.numerator+" of "+decision.length+" listed members counted for the decision");
+      if(stepLinks(e,v.step).majority&&e.votingCount===undefined)expect(summary).toContain(c.direct.decision.numerator+" of "+decision.length+(e.slug.startsWith("ash-aml")?" people counted for the decision":" listed members counted for the decision"));
     }
   }
   const aml=readGuidelines().find(e=>e.slug.startsWith("ash-aml"))!;
-  expect(readerSummary(aml,guidelineView(aml,aml.checked))[0]!.text).toContain("13 of 21 listed panel members");
+  expect(readerSummary(aml,guidelineView(aml,aml.checked))[0]!.text).toContain("13 of 21 people (20 listed panel members and the methodology co-chair)");
 });
 
 it("review 2: dates of records and decisions are distinguished, without changing a link level",()=>{

@@ -399,4 +399,11 @@ describe("W238 independent reader regressions",()=>{
     expect(who(e.slug)).toContain("Decision (22 listed members): 4 individually recorded as deciding; 18 with decision participation unknown.");
     expect(who("who-meningitis-gram-stain-2025")).toContain("Decision (26 listed members): 26 with decision participation unknown.");
   });
+  it("3: AML distinguishes the listed panel from the methods co-chair and names the decision denominator",()=>{
+    const text=who("ash-aml-treatment-duration-2026");
+    expect(text).toContain("20 listed panel members and the methodology co-chair");
+    expect(text).toContain("12 of 20 members counted in the decision");
+    expect(text).toContain("19 of the listed panel members and the methodology co-chair");
+    expect(text).not.toContain("21 listed members");
+  });
 });
