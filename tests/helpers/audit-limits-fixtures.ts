@@ -433,9 +433,9 @@ export function reviewDecisionMap(methodsBlock: string, resultsBlock: string): R
 // Exercise full list counts with concise entries, then pad a substantive free-text list up to the exact UTF-8 limit.
 // Include a multibyte character so a character-count check cannot accidentally satisfy the byte-bound test.
 export function mapAtByteLimit<T extends AnalysisDecisionMap | ReviewDecisionMap>(map: T): T {
-  const alternatives = Array.from({ length: 100 }, (_, i) => `omit${i}`);
+  const alternatives = Array.from({ length: 100 }, (_, i) => `omit ${i}`);
   map.universe_coverage.omitted_or_unresolved_alternatives = alternatives;
-  map.results_matrix[0]!.diagnostics = Array.from({ length: 30 }, (_, i) => `diag${i}`);
+  map.results_matrix[0]!.diagnostics = Array.from({ length: 30 }, (_, i) => `diag ${i}`);
   alternatives[0] += "é";
   let remaining = DECISION_MAP_MAX_BYTES - Buffer.byteLength(JSON.stringify(map), "utf8");
   for (let i = 0; remaining > 0 && i < alternatives.length - 1; i++) {

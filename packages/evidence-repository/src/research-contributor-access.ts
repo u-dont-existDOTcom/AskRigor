@@ -570,6 +570,13 @@ export class ResearchContributorAccessService {
     return researchAccountKeyForSubject(this.identitySecret, subject);
   }
 
+  /** A read-only classification for HTTP request limits, not a research-access authorization. */
+  async hasActivePaidPrivateAccess(accountKey: string): Promise<boolean> {
+    const account = await this.store.getAccount(accountKeyChecked(accountKey));
+    return account?.status === "ACTIVE" && account.mode === "PAID_PRIVATE" &&
+      await this.store.hasActivePrivateEntitlement(accountKey, this.now());
+  }
+
   async inspect(subject: string): Promise<ResearchAccessView> {
     return await this.inspectByAccountKey(this.accountKeyForSubject(subject));
   }

@@ -78,7 +78,7 @@ const digestOf = (text: string) => {
   reduced = reduced.replace('<li><a href="#help">Crisis help</a></li>\n', "");
   reduced = reduced.replace('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
     '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
-    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
     'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>\n', "");
   return createHash("sha256").update(reduced).digest("hex");
 };

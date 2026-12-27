@@ -6,6 +6,7 @@ import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, t
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
+import { isOwnerReviewTool } from "./owner-review-recording.js";
 import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
 import { plainAnswerAccountBinding, RESEARCH_RECEIPT_MAX_CHARACTERS, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
 import { readResearchMenu } from "./research-steering.js";
@@ -231,6 +232,9 @@ export class ResearchRecordCapture {
   /** Resolve before the reply is sent. The store repeats eligibility under the account lock at insert. */
   async finished(call: Omit<ResearchRecordEntry, "callId" | "grouping">, meta: unknown,
     secrets: readonly string[], attempt?: { callId: string; errorCode?: string; replyState?: ResearchRecordGrouping["replyState"] }): Promise<ResearchRecordReply | undefined> {
+    // Review calls are deliberately not research steps, including interrupted replies.
+    // Exit before consent, writing, grouping or recording a missing-step notice.
+    if (isOwnerReviewTool(call.tool)) return undefined;
     const { accountKey, receivedAt } = call;
     const dev = fullCallLogByDefault(accountKey, this.options.env);
     const callId = attempt?.callId ?? randomUUID();

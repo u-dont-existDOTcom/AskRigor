@@ -1,3 +1,5 @@
+import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
+import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
@@ -31,6 +33,7 @@ import { placementsInputSchema } from "./atlas/placement-review.js";
 import { reportVerdictSchema } from "./atlas/report-review.js";
 import { atlasReportShareSchema, reportNumberSchema } from "./atlas/report-door.js";
 import { glanceRowIdSchema, glanceRowInputSchema } from "./atlas/glance-review.js";
+import { claimSourceInputSchema, CLAIM_SOURCE_GUIDANCE } from "./atlas/claim-source-review.js";
 import { personNoticeNumberSchema } from "./atlas/person-notice-review.js";
 import { challengeMarkInputShape } from "./atlas/challenge-review.js";
 import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
@@ -373,6 +376,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional(),
+    source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional(),
     ownerDossier: z.object({
       number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
       version: z.number().int().positive().max(2147483647),
@@ -517,6 +522,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "with quick_answer_verdict, when the quick-answer test does. With publish_cards, which needs it too: owner, " +
         "AskRigor's owner, the only one who publishes cards."),
     // Atlas Release B (Fable's recheck): the owner's notice to acknowledge.
+    claimSource: claimSourceInputSchema.optional().describe("record_claim_source: P-number, exact sentence and 1–4 sources " +
+      "with fixed name, HTTPS link, place, confirming words and exact part; remove_claim_source: P-number and sentenceKey. " +
+      CLAIM_SOURCE_GUIDANCE + " list_claim_sources takes no claimSource."),
     personNotice: personNoticeNumberSchema.optional()
       .describe("With ack_person_notice, which needs it: the notice's number, as list_person_notices gives it."),
   },

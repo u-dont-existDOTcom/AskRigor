@@ -75,6 +75,9 @@ jobs:
             'infra/living-evidence-production/init-reader.sh'
             'infra/living-evidence-production/export-research-record.sh'
             'infra/living-evidence-production/restore-research-record.sh'
+            'scripts/run-postgres-test-files.sh'
+            'tests/*.postgres.test.ts' 'vitest.config.ts' 'tests/setup-no-outbound.ts'
+            'tests/helpers/no-outbound-network.cjs'
             'scripts/run-research-contributor-access-postgres-acceptance.sh'
             'scripts/research-contributor-access-postgres-acceptance.mts'
             'scripts/run-research-dossier-publications-postgres-acceptance.sh'
@@ -145,3 +148,11 @@ jobs:
         run: |
           node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
           npm run dossier-publications:postgres-acceptance
+
+      - name: Run every PostgreSQL test file without skips
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
+        run: |
+          node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
+          bash scripts/run-postgres-test-files.sh
