@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 
 import { auditableDocumentIndexSchema, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
-import { articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
-import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
+import { manuscriptVersion, articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
+import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, upstreamFailureDetails, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf, verifiedPdfParts } from "./unpaywall-full-text.js";
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
@@ -32,7 +32,7 @@ export async function acquireCandidateFullText(
   workingPaper?: SsrnWorkingPaperLookup,
   printLookup?: PrintArticleLookup,
   nberLookup?: NberLookup
-): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup }> {
+): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup; failure?: ReturnType<typeof upstreamFailureDetails> }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
     retrieval_provider: "direct", state: "CANDIDATE_FOUND_FETCH_BLOCKED", identity_verification: "not_verified",
@@ -87,7 +87,7 @@ export async function acquireCandidateFullText(
     const state = status === 401 || status === 402 ? "PAYWALL_OR_LOGIN_REQUIRED"
       : status === 404 || status === 410 ? "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH"
         : status === 429 || status !== undefined && status >= 500 || error instanceof DiscoveredDocumentError && error.code === "transport" ? "PROVIDER_UNAVAILABLE" : "CANDIDATE_FOUND_FETCH_BLOCKED";
-    return { candidate: { ...record, state } };
+    return { candidate: { ...record, state }, failure: upstreamFailureDetails(error) };
   }
 }
 
@@ -217,7 +217,7 @@ function inspectCandidateText(
     identity_verification: verification ?? "not_verified",
     ...(verification === undefined ? {} : { sections_observed: admission.sections_observed, completeness: admission.completeness }) };
   if (verification === undefined || record.state !== "FULL_TEXT_READABLE") return { candidate: record };
-  const version = matchedWorkingVersion ?? workingPaperVersionForJournal(identity.doi, declarationText, citationDoi);
+  const version = matchedWorkingVersion ?? workingPaperVersionForJournal(identity.doi, declarationText, citationDoi) ?? manuscriptVersion(record.url, declarationText);
   const index = auditableDocumentIndexSchema.parse({
     source: { provider: record.retrieval_provider === "client_search_index" ? "client_supplied" : "direct_candidate",
       primary_identifier: identity.doi ?? identity.pmcid ?? identity.pmid, canonical_url: record.url,

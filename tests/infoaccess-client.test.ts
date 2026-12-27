@@ -96,7 +96,7 @@ describe("free InfoAccess Streamable HTTP client", () => {
         ? `Article request failed (${code}): ${PRIVATE_MESSAGE}` : PRIVATE_MESSAGE }] };
       if (format !== "text") result.structuredContent = format === "code" ? { code } : { error: { code } };
       await expectRetrievalError(result, code === "not_found" || code === "too_large" || code === "busy" ||
-        code === "invalid_response" ? code : "unavailable");
+        code === "invalid_response" || code === "rate_limited" || code === "timeout" ? code : "unavailable");
     });
   }
   it.each([

@@ -26,6 +26,8 @@ const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 const MAX_DISCOVERED_DOCUMENT_BYTES = 30 * 1024 * 1024;
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
 
+import { fullTextSignal } from "./full-text-budget.js";
+
 const requestObserver = new AsyncLocalStorage<(endpoint: string) => void>();
 
 /** Observe the destination of a request after local checks and immediately before dispatch. */
@@ -228,11 +230,15 @@ export const fetchText = async (
   { timeoutMs, maxRetries, beforeAttempt, ...init }: UpstreamFetchOptions = {},
 ): Promise<string> => {
   const upstreamUrl = validateUpstreamUrl(url);
-  const signal = AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const localSignal = AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const parentSignal = fullTextSignal();
+  const signal = parentSignal === undefined ? localSignal : AbortSignal.any([localSignal, parentSignal]);
   const retryLimit = maxRetries === 0 ? 0 : MAX_RETRIES;
 
   for (let retry = 0; retry <= retryLimit; retry += 1) {
-    await beforeAttempt?.();
+    signal.throwIfAborted();
+    await withAbortSignal(Promise.resolve(beforeAttempt?.()), signal);
+    signal.throwIfAborted();
     if (!signal.aborted) {
       try { requestObserver.getStore()?.(upstreamUrl.origin + upstreamUrl.pathname); }
       catch { /* Diagnostics can't prevent dispatch. */ }
@@ -321,6 +327,8 @@ export async function fetchDiscoveredDocument(
   value: string,
   runtime: DiscoveredDocumentFetchRuntime = {}
 ): Promise<FetchedDiscoveredDocument> {
+  const parentSignal = fullTextSignal();
+  if (parentSignal !== undefined) runtime = { ...runtime, signal: runtime.signal === undefined ? parentSignal : AbortSignal.any([runtime.signal, parentSignal]) };
   const resolver = runtime.resolveAddresses ?? defaultResolveAddresses;
   const maximumBytes = boundedPositiveInteger(
     runtime.maximumBytes ?? MAX_DISCOVERED_DOCUMENT_BYTES,
@@ -341,8 +349,13 @@ export async function fetchDiscoveredDocument(
     let response: DiscoveredDocumentHttpResponse;
     try {
       runtime.signal?.throwIfAborted();
+      if (parentSignal !== undefined && (current.hostname === "pmc.ncbi.nlm.nih.gov" ||
+          ["www.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov"].includes(current.hostname) && /^\/pmc\//u.test(current.pathname))) {
+        throw new DiscoveredDocumentError("destination", "Read the PubMed Central page in the client, not the server.");
+      }
       const vettedAddresses = await withAbortSignal(publicDestinationAddresses(current, resolver), runtime.signal);
       await withAbortSignal(Promise.resolve(runtime.beforeRequest?.(current)), runtime.signal);
+      runtime.signal?.throwIfAborted();
       response = runtime.fetch === undefined
         ? await (runtime.requestDocument ?? requestPinnedDocument)(
           current, vettedAddresses, { timeoutMs, maximumBytes, signal: runtime.signal, userAgent: runtime.userAgent }

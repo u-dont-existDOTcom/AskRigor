@@ -338,6 +338,7 @@ export interface FullTextDiscoveryAttempt {
   identifier?: string;
   http_status?: number;
   failure_kind?: "timeout" | "network";
+  retryable?: boolean;
 }
 /**
  * Only server-chosen routes can earn a retry receipt, and every failure that blocks a lead on one of them earns it:
@@ -350,4 +351,13 @@ export function failedPrimaryRoutes(body: { discovery_attempts?: readonly FullTe
 }
 export function canSignFullTextLead(body: Parameters<typeof hasFailedFullTextAcquisition>[0] & { public_copy_search?: { status?: string } }): boolean {
   return !hasFailedFullTextAcquisition(body) && body.public_copy_search?.status === "declared";
+}
+
+/** Positive indications only; a repository address alone does not identify a manuscript version. */
+export function manuscriptVersion(url: string, front: string): string | undefined {
+  const host = new URL(url).hostname;
+  if (/(^|\.)(biorxiv\.org|medrxiv\.org|arxiv\.org|preprints\.org|researchsquare\.com)$/iu.test(host) ||
+      /(?:^|\n)\s*(?:this (?:article|manuscript) is a )?preprint\b/imu.test(front.slice(0, 5_000))) return "preprint";
+  if (/(?:^|\n)\s*(?:(?:author|accepted)[ -]accepted manuscript|accepted manuscript|author manuscript)\b/imu.test(front.slice(0, 5_000))) return "accepted manuscript";
+  return undefined;
 }
