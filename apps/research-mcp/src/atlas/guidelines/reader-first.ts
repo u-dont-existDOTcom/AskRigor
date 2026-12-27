@@ -206,7 +206,7 @@ export function readerScopeLimit(e: GuidelineEntry): Line[] {
       text:"The rationale describes the evidence on prediction tools as very low quality.",
       quotes:{"process-quality":"The evidence related to tools was very low quality"}},
     "who-meningitis-gram-stain-2025": {
-      text:"The evidence framework says none of these tests can be used alone.",
+      text:"The evidence framework says this test cannot be used alone.",
       quotes:{harm:"none of these tests can be used alone"}},
     "uspstf-intimate-partner-violence-screening-2025": {
       text:"The effective interventions used multiple components and sessions; that finding does not establish a benefit from screening alone.",

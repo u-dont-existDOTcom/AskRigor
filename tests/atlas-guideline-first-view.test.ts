@@ -475,3 +475,44 @@ it("W238 point 8: earlier-position coverage on the incomplete polyp roster is li
     expect(lines.some(l=>l.text.includes("No leader with an established earlier position"))).toBe(false);
   }
 });
+
+import { readerScopeLimit, colonoscopyCrossReference } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { STATEMENTS, CHECK_RESULT_NOTE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+it("W242: quoted scope limits appear in both surfaces, but never without the held quotation",()=>{
+  const entries=readGuidelines();
+  const expected=[
+    ["bmj-2025-radicular-epidural-injection","population","inflammatory spinal-joint disease"],
+    ["nice-pneumonia-early-discharge-2025","process-round24-review-disagree","intermediate-risk pneumonia"],
+    ["nice-falls-risk-prediction-2025","process-quality","very low quality"],
+    ["who-meningitis-gram-stain-2025","harm","cannot be used alone"],
+    ["uspstf-intimate-partner-violence-screening-2025","process-burden","screening alone"],
+  ] as const;
+  for(const [slug,ref,phrase] of expected){
+    const e=entries.find(x=>x.slug===slug)!;
+    expect(readerScopeLimit(e)[0]!.refs).toContain(ref);
+    const v=guidelineView(e,e.checked);
+    expect(closed(renderMarkdown(e))).toContain(phrase);
+    expect(closed(readerListArticle(e,v,"fixture.md").value)).toContain(phrase);
+    expect(readerScopeLimit({...e,sources:{...e.sources,[ref]:{...e.sources[ref]!,quote:null}}})).toEqual([]);
+  }
+  for(const e of entries.filter(e=>e.slug.includes("colonoscopy"))){
+    expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ also covers bowel symptoms");
+    expect(colonoscopyCrossReference(e)[0]!.text).not.toMatch(/same evidence|weigh.*differently/iu);
+  }
+  expect(STATEMENTS.funding.split(/\s+/u).length).toBeLessThanOrEqual(20);
+  expect(CHECK_RESULT_NOTE).toContain("records contradict at least one part");
+});
+
+it("W242: a row explains the step before the number and distinguishes counted from a vote",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), row=closed(readerListArticle(e,v,"fixture.md").value);
+    const lead=row.indexOf("The step describes links, not advice quality or whether to follow it.");
+    expect(lead).toBeGreaterThanOrEqual(0);
+    expect(lead).toBeLessThan(row.indexOf("What the records show:"));
+    if(firstListParticipation(e,v))expect(row).toContain("Counted does not mean voted.");
+    if(v.stepCounted.some(t=>t.undated)){
+      expect(row).toContain("dates not confirmed");
+      expect(row).toContain("the result would be");
+    }
+  }
+});
