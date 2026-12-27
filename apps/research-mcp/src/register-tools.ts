@@ -5950,7 +5950,8 @@ function registerOpenFullTextMcpTools(
       const { user_file, ...publicInput } = input as typeof input & { user_file?: true };
       let opened = await invokeOpenFullTextMcp("acquire_open_full_text", publicInput, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
       if (user_file === true && options.mcpSurface !== "/mcp/gemini" && !opened.isError) {
-        const guide = USER_FILE_ACQUISITION_GUIDANCE + USER_FILE_EXAMPLES;
+        const guide = typeof opened.structuredContent?.research_receipt === "string" ? USER_FILE_ACQUISITION_GUIDANCE
+          : "Obtain the public-copy attempt receipt before reporting the file reading in the final check. Never pass the file as candidate_texts.";
         const existing = opened.structuredContent?.full_text_guidance;
         opened = { ...opened, content: [...opened.content, guidanceText(guide)],
           ...(opened.structuredContent === undefined ? {} : { structuredContent: { ...opened.structuredContent,

@@ -33,5 +33,4 @@ export const USER_FILE_INPUT_GUIDANCE =
 export const USER_FILE_EXAMPLES =
   "At the first use, say in the answer's language, as applicable: Full article read in this chat from your file; not checked by AskRigor. Pages 1–2 read from your file; remaining pages not read; not checked by AskRigor. Article and appendix table S1 read in this chat from your files; not checked by AskRigor. The supplement is for a different paper; I did not use it. Adjust the pages and table to what was actually seen.";
 export const USER_FILE_ACQUISITION_GUIDANCE =
-  "If the person gave you the file in this chat, read that copy here. Check that the paper and any supplement belong together; say what you read and what was missing. AskRigor cannot confirm this reading. One public-copy attempt is enough to report the file reading if you have its matching receipt; otherwise obtain a public attempt receipt. Independently retry public retrieval when important for verification. " +
-  "Never pass the person's file as candidate_texts. ";
+  "This attempt is enough to report the reading of the person's file. Never pass the file as candidate_texts.";
