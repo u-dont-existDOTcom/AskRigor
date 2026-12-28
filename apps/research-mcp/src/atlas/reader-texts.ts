@@ -773,11 +773,11 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Blood sugar control unproven: HbA1c 7.8% to 7.5% on IP6, 7.9% to 8.0% without; less clear in the trial's later report"
   },
   "P-1219": {
-    findingDigest: "8f689e5dc28bafeeb991d95b884ec988f12a7809a0447f915ec5708e1d3d4aa7",
-    evidenceDigest: "c9a111d67debd043ce42943adceb7ed9796522f4d53aae8065f95a681d684b9e",
+    findingDigest: "0b3a577d21ec25c0b537c4aca496c615fcae4cd7b6a461ea5229d0340c383621",
+    evidenceDigest: "b9ca338ae8886f158e661af138973918e15150601dfa1eebba852d710a02a139",
     title: "Phytate-rich meals cut iron or zinc absorption in most studies lasting days",
     question: "Does phytate (IP6), found in grains and beans, reduce how much iron and zinc the body absorbs?",
-    howMuch: "One review lists less iron or zinc absorbed in 10 of 14 studies, no change in 3 and more in 1; at least 2 of those verdicts are wrong. Of the 8 shortest (8 days or less) it lists 7 as less; of the other 6, only 3. It gives no average. An older review of zinc studies in adults does: with meals or diets high in phytate for their zinc, people absorbed about half as much zinc, 14 fewer of every 100 units.",
+    howMuch: "One review lists less iron or zinc absorbed in 10 of 14 studies, no change in 3 and more in 1; at least 2 of those verdicts are wrong. Of 8 lasting 8 days or less it lists 7 as less, and of 5 longer ones, 2. It also lists less in 1 with no duration. It gives no average. An older review of zinc studies in adults does: with meals or diets high in phytate for their zinc, people absorbed about half as much zinc, 14 fewer of every 100 units.",
     sureOf: "eating phytate-rich food cuts the iron or zinc absorbed from that meal",
     howSureWhy: "Surer for a meal than for months. Mostly small, short, unrated. At least 2 of the review's 14 verdicts are wrong: one says 'no change' where bran cut iron uptake over 90%; one is backwards.",
     who: "People eating phytate-rich foods such as whole grains and beans. It says little about IP6 supplements, with food or without, or whether people run short of iron or zinc over time.",
@@ -833,7 +833,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     sureOf: "the supplement D-chiro-inositol raises men's testosterone",
     howSureWhy: "Two tiny studies, no untreated men, one company tied to both. Some figures clash; the 18% fits the printed averages, the 23% can't be checked.",
     who: "Mostly overweight men aged 30 to 55 with normal testosterone; overweight men aged 65 to 75 with low testosterone, sexual problems and a weak response to insulin (the hormone that lowers blood sugar).",
-    studied: "Two 2021 pilot studies tested 10 men each before and after 30 days on 1 to 1.2 g a day of D-chiro-inositol, which the body also makes. Nobody got a dummy pill. Both name the same clinic in Rome, so they aren't independent checks.",
+    studied: "Two 2021 pilot studies tested 10 men each before and after 30 days on 1 to 1.2 g a day of D-chiro-inositol, which the body also makes. There was no dummy or testosterone treatment group. Both name the same clinic in Rome, so they aren't independent checks.",
     means: "The older men's paper doesn't say how many got back to normal; on average they didn't. Without untreated men, nobody can say it caused the rise. Lo.Li. Pharma paid for the younger men's study and employs one author. The other reports no funding, but the trial register names that firm as sponsor; the paper has men joining 2019-2020, the register from 2021. A 2026 study without controls gave 15 men with acne and metabolic syndrome mostly myo-inositol plus 0.3 g a day of D-chiro-inositol for 12 weeks; testosterone didn't clearly change. No side effects were reported in a month. One paper warns that long use might push levels too high, which can shrink testicles and cause infertility; neither study reported that.",
     wouldChange: "Larger independent trials that assign men at random to D-chiro-inositol or a dummy pill. One more trial is registered, but it lists no comparison group, so it wouldn't settle this.",
     numbersFrom: [
@@ -906,7 +906,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howSureWhy: "One hospital's trial; people rated their own fatigue. After all had joined, its public record made symptom relief the main goal: a good result may have been picked. Two authors co-founded the maker.",
     who: "Hong Kong Chinese adults whose symptoms limited daily life at least 4 weeks after mostly mild or symptom-free COVID. Not tested in pregnancy, breastfeeding, weak immunity or chronic fatigue syndrome.",
     studied: "A Hong Kong hospital trial (sign-up June 2021 to August 2022) gave 463 adults with long COVID either SIM01 or a look-alike dummy at random for 6 months; 403 finished. Fatigue was one of 14 symptoms checked. SIM01 is 3 gut bacteria and 3 fibers that feed them.",
-    means: "At the tested dose, fatigue and 4 other symptoms eased in more people than on the dummy; quality of life and physical activity didn't clearly differ. Side effects or illnesses: 10 in 100 on SIM01, 11 on dummy. The maker cites this trial to sell Immunity+ and Elite, with a tenth and about a third of its dose; it doesn't show those work, and as its report doesn't name the exact strains, outsiders can't check that they match. The maker calls them suitable in pregnancy and from age 2; neither was tested. Two trial designers own maker shares and get patent royalties; the maker didn't fund it. A 2024 medical review called the fatigue evidence weak and found no outside trial.",
+    means: "At the tested dose, fatigue and 4 other symptoms eased more often; quality of life and activity didn't clearly differ. Side effects or illnesses: 10 in 100 on SIM01, 11 on dummy. The maker cites this trial for Immunity+ and Elite, at a tenth and about a third of its dose. Those doses aren't proven to work; the paper omits exact strains. The maker calls them suitable in pregnancy and from age 2; neither was tested. Two trial designers own maker shares and get patent royalties; the maker didn't fund it. Reviewers found weak SIM01 evidence and no independent trial. In a trial of 114 people, online talk therapy (CBT) probably cut fatigue 8 points more than usual care (scale 8 to 56). It wasn't compared with SIM01.",
     wouldChange: "An independent trial of the versions sold, checking for the exact strains tested and how many live bacteria they deliver. It should measure daily function objectively and track worse fatigue after exertion, common in long COVID.",
     numbersFrom: [
       "doi:10.1016/s1473-3099(23)00685-0",
@@ -987,8 +987,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "about 27 more in 100",
   },
   "P-1168": {
-    findingDigest: "1b143177123462d11fbc006ed597bf44a7bcfa7e303cb528e1ab9d1a0d44b01d",
-    evidenceDigest: "4ce42b261056768205b0eacb66957b00c6b2171c8df683837eba20b7545cce6b",
+    findingDigest: "078057639c8b6138bf6b8be313ec5d92b87c444bdc08e5b6418c98ab86b1c927",
+    evidenceDigest: "303a973d4a144bcc0fdfae246d1e3154904d7e84f587da1b2cfd4242a3432eed",
     title: "Small ME/CFS trial: lying-down yoga group reported less fatigue",
     question: "Can yoga done lying down ease fatigue in people with ME/CFS?",
     howMuch: "On a fatigue questionnaire (0 to 33, higher is worse), the planned main result, scores fell 5.1 points with yoga, 1.8 with usual care alone; the paper doesn't say if people notice such a gap. Doctors who knew the groups rated daily functioning (0 healthy, 9 worst): it improved 1.1 against 0.3, not a planned main result. Those rated severe (7 or 8) went from 14 to 9 of 24 with yoga, 13 to 12 without: maybe chance.",
@@ -996,7 +996,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howSureWhy: "One small trial by the program's makers. Patients rated their own fatigue and knew their group, and the group without yoga got no extra sessions, so attention or hope may explain some gain.",
     who: "Hospital patients aged 20 to 70 with ME/CFS (chronic fatigue syndrome; crashes after effort), from mild to mostly in bed, new to yoga, still ill after usual care. Nobody needing constant help.",
     studied: "A trial at two Japanese hospitals, 2016 to 2019, assigning 50 adults at random to usual care with or without yoga for 12 weeks (48 counted): 25-minute one-to-one lessons at visits, mostly every 4 weeks, plus home practice about 4 times a week.",
-    means: "Whether this yoga sets off a crash the next day isn't known: crashes weren't measured, nor anything past 12 weeks. It may ease fatigue; this trial can't settle it. In the 27 rated severe (too ill for light work, or mostly in bed), fatigue also fell more (6.6 against 1.1 points), with no clear gain in functioning; the 16 mostly in bed have no separate fatigue result. One person got worse for a time after practising while unwell; no serious harm was reported. The team says some patients felt worse after ordinary yoga classes. It doesn't recommend its program to people needing constant help, and advises those mostly in bed to start with a doctor or instructor.",
+    means: "Whether this yoga sets off a crash the next day isn't known: crashes weren't measured, nor anything past 12 weeks. It may ease fatigue; this trial can't settle it. In the 27 rated severe (too ill for light work, or mostly in bed), fatigue also fell more (6.6 against 1.1 points), with no clear gain in functioning; the 16 mostly in bed have no separate fatigue result. Harms with usual care weren't reported. One person got worse for a time after practising while unwell; no serious harm was reported. The team says some patients felt worse after ordinary yoga classes. It doesn't recommend its program to people needing constant help, and advises those mostly in bed to start with a doctor or instructor.",
     wouldChange: "A trial by another team giving both groups the same one-to-one time, with raters who don't know who did yoga, daily function measured by devices, crashes tracked for up to a week, a year or more of follow-up, and separate results for people mostly in bed or needing constant help.",
     numbersFrom: [
       "doi:10.1186/s13030-025-00339-7"
@@ -1227,7 +1227,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "paper also reports milder daytime sleepiness, not enough to stop, in about 5 in 100 on the herb " +
       "and 22 in 100 on alprazolam.",
     howSureWhy: "One 10-week trial; side effects weren't defined in advance (patients got examples), and the " +
-      "paper names only one, daytime sleepiness, so rare or long-term harms can't be judged.",
+      "paper names only one, daytime sleepiness, so rare or long-term harms can't be judged. " +
+      "Five on the extract and one on alprazolam left because of other health problems; the paper doesn't say whether treatment caused them.",
     who: "Adults over 35 with moderate or severe generalized anxiety disorder, on these doses for 10 weeks " +
       "and asked about side effects every 2 weeks. Silent on rare harms, longer use or dropouts.",
     studied: "A trial that assigned 167 Mexican outpatients at random to Galphimia extract capsules (0.374 mg " +
@@ -1313,8 +1314,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "dummy drink; 4 grams, 90% less",
   },
   "P-1006": {
-    findingDigest: "9145adcefb5b85c9832d107455854fb9d2d01ba0870ab2998c4223c6c4c2ad71",
-    evidenceDigest: "c294c74765214a4fea1b913affc1465241fee3a234176ecaef317710b1a57e6f",
+    findingDigest: "a96b06d112209464c12bad2556783e0a3a1c69ad0f547f487ebbbbf34435eebb",
+    evidenceDigest: "f83884673af08d2f715423bc3e5c1b1a0bb11452da9272f0ec86f4cf80f64931",
     held: "Pending grade decision: rating of whether the tablet itself improves erections.",
     title: "One small company-linked trial reports better erections with herb tablet",
     question: "Does an eight-herb tablet with Tribulus and ashwagandha improve men's erections?",
@@ -1424,16 +1425,16 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "One unchecked report of lasting trouble (18–24 g a day); others tell of weeks or months; how common is unknown"
   },
   "P-1233": {
-    findingDigest: "f379598f9a2d35b36c1759925b19276071726b355f0196c67009a2a696514b6c",
-    evidenceDigest: "4e474b1d87be561a280d63fe92a97c43d8b99bc95b42d502c5409db690cfffb7",
+    findingDigest: "5f9977de6adafa55e48043f5ae9fafdc1cf35afdd1fa656c957da149d060ac96",
+    evidenceDigest: "76f44a4aac7e6a96bb9384ada504a7f7a3182eb705248befdf1d1af5c0f72a5e",
     title: "Fibre powder \"ur gut\": no clear extra IBS benefit over psyllium",
     question: "Does ur gut fibre (psyllium seed husk plus resistant, or hard-to-digest, starch) ease irritable bowel syndrome (IBS)? Would a home-made mix?",
     howMuch: "Both groups took the same psyllium; ur gut adds a special starch, the other ordinary maize flour. On a 0 to 500 symptom score (higher is worse), the average fell 6 with ur gut, 8 with the other. Improving meant a fall over 50; the paper doesn't say how many did. In a daily diary, where the groups started apart, ur gut went from 139 to 173 (worse), the other from 186 to 181. Only 26 people: both gaps may be chance.",
     sureOf: "adding resistant starch to psyllium (ur gut) eases IBS more than psyllium alone",
     howSureWhy: "One small trial, only 10 days at full dose. Starch could still improve or worsen the score by 50 points.",
     who: "Adults whose IBS was still moderate on average after a month or more on a low FODMAP diet (low in carbohydrates that ferment in the gut); 23 of 26 were women. Not tested off that diet.",
-    studied: "A trial in Perth, Australia, from July 2020. Of 29 people put at random into two groups, 3 quit or were lost (1 on ur gut), leaving 26. The dose rose to 40 g daily. Edith Cowan University ran it, partly paid for it and owns the brand.",
-    means: "No clear extra benefit from the starch. We found no trial of a home-made mix. In a review of trials, about 1.5 times as many people with IBS improved on psyllium as on a dummy powder. Both groups here got psyllium, so this trial can't show whether ur gut beats nothing. The one who quit ur gut had nausea; others on it had more gas or bloating at first. One kind of gut bacteria rose with ur gut; no health benefit shown. Stool acids, a main target of the starch, didn't clearly differ. The reported relief of gut-related anxiety could be chance among many tests. The starch was a special (high-amylose) maize starch, not potato.",
+    studied: "A trial in Perth, Australia, from July 2020. 30 people joined, 29 were assigned to groups at random, and 26 finished. The dose rose to 40 g daily. Edith Cowan University ran it, partly paid for it and owns the brand.",
+    means: "No clear extra benefit from the starch. We found no trial of a home-made mix. In a review of trials, about 1.5 times as many people with IBS improved on psyllium as on a dummy powder. Both groups here got psyllium, so this trial can't show whether ur gut beats nothing. One stopped ur gut over nausea; one on the comparison felt unwell. Others on ur gut had more gas or bloating at first. One kind of gut bacteria rose with ur gut; no health benefit shown. Stool acids, a main target of the starch, didn't clearly differ. The reported relief of gut-related anxiety could be chance among many tests. The starch was a special (high-amylose) maize starch, not potato.",
     wouldChange: "A larger trial by people who don't own the brand, against a powder with nothing active in it, that counts everyone who starts and says how many improve. A home-made mix needs its own trial.",
     numbersFrom: [
       "doi:10.1007/s00394-026-04113-5",
@@ -1449,12 +1450,12 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     evidenceDigest: "35548a644a0d4e1d9ce6d22e7b6cdfbec25f178e313936dd1a2f621a554f1883",
     title: "Small MDMA trial: fatigue was common even without reported jaw trouble",
     question: "If someone mentions no jaw clenching after taking MDMA (ecstasy), does that mean they have no other complaints, such as fatigue?",
-    howMuch: "In the week after either of two sessions, 12 of 13 on MDMA mentioned fatigue. Only 1 didn't, so at least 4 of the 5 who never mentioned jaw trouble in those weeks mentioned fatigue. On placebo (dummy drug), 3 of 5 mentioned fatigue. Too few people to show MDMA caused it.",
+    howMuch: "In the week after either of two sessions, 12 of 13 on MDMA mentioned fatigue. Only 1 didn't, so at least 4 of the 5 who never mentioned jaw trouble in those weeks mentioned fatigue. On placebo (dummy drug), 3 of 5 mentioned fatigue. Too few people to show MDMA caused it. At least 2 of 13 mentioned clenching in a session and fatigue in a week after, but no jaw trouble in those weeks (maybe another session). Fatigue alone doesn't prove nerve damage.",
     sureOf: "fatigue can follow MDMA even when no jaw trouble is mentioned",
     howSureWhy: "Fairly sure fatigue can follow without a jaw report: the trial's own counts show it. Not sure how often: the trial was tiny and noted only what people brought up.",
     who: "Adults with anxiety about a life-threatening illness, nearly all with a tumor, who took a known dose of MDMA in a clinic. It didn't study people who take ecstasy elsewhere.",
-    studied: "A California trial, 2015 to 2018, gave 18 adults MDMA (13) or placebo (5) at random in two therapy sessions. Staff noted complaints people brought up then and in daily calls for 7 days after each. For comparison only: a 2026 Swiss study of 23 healthy people.",
-    means: "No jaw complaint isn't proof of a relaxed jaw; this trial can't say whether a truly relaxed jaw means less fatigue. It doesn't show MDMA caused the fatigue, which alone isn't proof of nerve damage. We found no study of magnesium against MDMA jaw clenching. At least 2 of the 13 mentioned clenching in a session and fatigue in a week after, but no jaw trouble in those weeks (maybe another session). A Swiss study asked 23 people about 50 complaints: in the first days after MDMA plus an extra dose, 16 had no clenching or grinding; at least 8 of them were tired. Tired then: 15 of 23; after placebo 10; before MDMA 14. MAPS, which promotes MDMA therapy, paid for the California trial and helped analyze and write it.",
+    studied: "A California trial, 2015 to 2018, gave 18 adults MDMA (13) or placebo (5) at random in two therapy sessions. Staff recorded complaints made then and in daily calls for 7 days after each. In a separate 2026 Swiss study, 25 healthy people began and 23 finished.",
+    means: "A missing jaw complaint doesn't show a relaxed jaw or tell us if a relaxed jaw means less fatigue. We found no study of magnesium for MDMA jaw clenching. Two of 25 Swiss participants stopped after their first session, both with the extra dose. They had intense headache and nausea, then anxiety and other symptoms for weeks to months. Of the 23 finishers asked about symptoms, 16 reported no clenching or grinding in the first days after MDMA plus an extra dose; at least 8 were tired. Tired then: 15 of 23; on placebo 10; before MDMA 14. Another had an eye-pressure emergency during a single-dose session and recovered fully. MAPS promotes MDMA therapy. It paid for the California trial and helped analyze and write it.",
     wouldChange: "Each person's own records from the trial, if they showed these counts are wrong. Or a larger study that asks everyone about every symptom each day and finds that people without jaw trouble rarely have other complaints.",
     numbersFrom: [
       "doi:10.1038/s41598-020-75706-1",
@@ -1465,8 +1466,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Fatigue in the week after a session: 12 of 13 on MDMA (at least 4 of the 5 with no jaw report), 3 of 5 on a dummy drug"
   },
   "P-1342": {
-    findingDigest: "0427f7cba051c1660d8ceaa262966f0b8ec4943f5b917a60fcdc115bdce13806",
-    evidenceDigest: "fb300e3ace5e0a969ed737013005db1c38b322989a33296bdd108f74301a4a04",
+    findingDigest: "8d461fba083f78031b5946f6c1e59b364baf02f4e20a79685d3936be51e8c3da",
+    evidenceDigest: "673a3d33d0dbdda72f6a60dfc6550aee0fb419a772fddcb4678682511bff4d1c",
     title: "No reported jaw clenching on MDMA doesn't rule out later fatigue",
     question: "If someone on MDMA (ecstasy) reports no jaw clenching, does that rule out fatigue in the week after?",
     howMuch: "In this trial, 13 of 26 people reported no jaw trouble in the sessions. In the week after, all but 3 of the 26 reported fatigue, so at least 10 of those 13 did; the trial doesn't say who had both. On 30 mg (a low dose, for comparison), none of 7 reported jaw trouble and 6 fatigue; on 75 mg, 4 of 7 jaw trouble and all 7 fatigue; on 125 mg, 9 of 12 jaw trouble and 10 fatigue.",
@@ -1474,7 +1475,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howSureWhy: "The sums follow from the trial's own table. But it had only 26 people, and a complaint was counted only when someone brought it up.",
     who: "Veterans and a few first responders with long-lasting post-traumatic stress disorder (PTSD), given MDMA in a clinic after stopping most psychiatric drugs. Not about ecstasy taken elsewhere.",
     studied: "A South Carolina trial, from 2010, gave 26 people 30, 75 or 125 mg of MDMA at random (plus an optional half dose) in up to two day-long therapy sessions. Nobody got a placebo. Staff noted complaints people mentioned then and in daily calls for 7 days after.",
-    means: "Staff noted only what people brought up themselves; they didn't ask everyone about jaw clenching or tiredness. So no complaint isn't proof of no clenching. Fatigue isn't proof of nerve damage, which the trial didn't measure, and it gave no magnesium. It can't show that MDMA caused the fatigue: nobody got a placebo, and fatigue was about as common on the lowest dose. Other studies do show that MDMA can tire people: of 166 healthy volunteers, 49 lacked energy a day after it, against 5 after a placebo. MAPS, a group working to get MDMA therapy approved, paid for the trial and helped analyze it and write it up.",
+    means: "Staff recorded complaints without asking everyone about jaw clenching or tiredness. Silence doesn't prove no clenching. Fatigue isn't proof of nerve damage, which the trial didn't measure, and it gave no magnesium. It can't show MDMA caused fatigue: nobody got a placebo, and fatigue was about as common at the lowest dose. Other studies show MDMA can tire people: of 166 healthy volunteers, 49 lacked energy a day after it, against 5 after placebo. In a later session when people knew they got MDMA, one person had more abnormal heartbeats than before, possibly due to MDMA; they stayed in hospital overnight and recovered fully. MAPS promotes MDMA therapy. It paid for the trial and helped analyze and write it.",
     wouldChange: "Each person's own records from the trial, if they showed other counts. Or a larger study with a placebo group that asks everyone about jaw trouble and fatigue each day and finds that people without jaw trouble rarely have fatigue.",
     numbersFrom: [
       "doi:10.1016/s2215-0366(18)30135-4",
@@ -1505,8 +1506,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Jaw clenching reported on session days, one MDMA trial: 18 of 28 by the table's total, 15 by its dose groups; not settled"
   },
   "P-1347": {
-    findingDigest: "2f70d037046fa888ed749edcd389230245df47a3e4e00d680440dcf8a1f28f55",
-    evidenceDigest: "3f58fd55572282c1447f8944ef9204abcc4b93847994ff9ea9d076cea2f492ec",
+    findingDigest: "d01eac31da7476add008e1d25529b480c66114eab44295c0c3560a9296327340",
+    evidenceDigest: "f0a3f4dc2ea5c5ccf878a019cc8607bbbc0fd32e220309819b124afc4ebbdf2f",
     title: "Cramp relief with magnesium spray isn't proof magnesium got through the skin",
     question: "If a magnesium spray eases cramps, does that show the magnesium got into the body?",
     howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, which the study counted as a clear rise. That isn't the same as a normal level: below 0.66 counts as low. In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
