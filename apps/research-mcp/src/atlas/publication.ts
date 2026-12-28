@@ -159,6 +159,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
   ownerTopic?: NonNullable<AtlasPublishedFinding["topic"]>): AtlasPublishedFinding | undefined {
   const finding = record.card.findings[findingNumber - 1];
   if (!Number.isSafeInteger(findingNumber) || findingNumber < 1 || finding === undefined) return undefined;
+  // A dataset is copied exactly; only the version 3 public projection admits it.
   const topic = record.card.topic ?? ownerTopic;
   const plain = withoutDirectionControls;
   const named = namedVideosOf(finding);
@@ -190,6 +191,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
       ...(search.date_range === undefined ? {} : { date_range: { start: search.date_range.start, end: search.date_range.end } }),
     })),
     sources: finding.sources.filter((source) => !isYouTubeVideoId(source)),
+    ...(finding.dataset_evidence === undefined ? {} : { dataset_evidence: finding.dataset_evidence }),
     why_not_usual: plain(finding.why_not_usual),
     what_would_change_it: plain(finding.what_would_change_it),
     verified_bases: ATLAS_VERIFIED_BASES.filter((basis) => (finding.verified_bases ?? []).includes(basis)),
@@ -332,7 +334,7 @@ function inCardContext(published: AtlasPublishedFinding, record: FindingsRecord,
       ...(v3 ? research : {}),
     };
   };
-  if (research !== undefined) {
+  if (research !== undefined || published.dataset_evidence !== undefined) {
     const parsed = atlasPublishedFindingSchema.safeParse(context(true));
     if (parsed.success) return parsed.data;
   }
@@ -365,6 +367,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
     : [];
   const readings = callerRead ? { ai_readings: ATLAS_AI_READINGS_CALLER } as const : undefined;
   const parsed = atlasResearchSchema.safeParse({
+    ...(finding.dataset_evidence === undefined ? {} : { dataset_evidence: finding.dataset_evidence }),
     ...(research?.backing === undefined ? {} : { backing: research.backing }),
     ...(research?.source_reading === undefined ? {} : { source_reading: research.source_reading }),
     ...(figureSources.some((source) => source !== null) ? { figure_sources: figureSources } : {}),
@@ -386,6 +389,7 @@ export function researchKeeping(research: AtlasResearch, keeps: (source: string)
   const reading = (research.source_reading ?? []).filter(({ source }) => keeps(source));
   const figures = (research.figure_sources ?? []).map((source) => source !== null && keeps(source) ? source : null);
   const kept: AtlasResearch = {
+    ...(research.dataset_evidence === undefined ? {} : { dataset_evidence: research.dataset_evidence }),
     ...(backing.length === 0 ? {} : { backing }),
     ...(reading.length === 0 ? {} : { source_reading: reading }),
     ...(figures.some((source) => source !== null) ? { figure_sources: figures } : {}),
@@ -556,6 +560,12 @@ export function planCardPublication(input: {
       leftOut.push({ findingNumber, reason: "rejected" });
       return;
     }
+    // A caller's dataset calculations may be published explicitly by the owner, as unreviewed results only.
+    // Automatic save publication is disabled; a separate canonical acceptance can publish an unverified lead.
+    if (finding.dataset_evidence !== undefined && input.route.route !== "owner") {
+      leftOut.push({ findingNumber, reason: "not_publishable" });
+      return;
+    }
     // Owner answer 252a: a finding resting on its forum signal alone has no source, so it makes no version 1 and is
     // published in its card's context only, as version 3. A decided finding goes the same way (the review of 5
     // November, finding 3), so an accepted forum-only finding gets its page too.
@@ -626,6 +636,12 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     return accountPublicationProblems(account).length === 0;
   }
 
+  async withdrawReplaced(cards: number[]): Promise<void> {
+    if (cards.length) await this.options.store.withdraw({
+      reason: "card_replaced", cardNumbers: cards, withdrawnAt: this.now().toISOString(),
+    });
+  }
+
   async afterSave(saved: SavedFindingsCard): Promise<void> {
     const problems = cardPublicationProblems(saved.record, saved.setAside, { route: "save", account: saved.account });
     const reason = saved.kind === "existing" ? "joined_existing" : problems[0];
@@ -653,11 +669,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     let failure: unknown;
     if (saved.replacedCards.length > 0) {
       try {
-        await this.options.store.withdraw({
-          reason: "card_replaced",
-          cardNumbers: saved.replacedCards,
-          withdrawnAt: this.now().toISOString(),
-        });
+        await this.withdrawReplaced(saved.replacedCards);
       } catch (error) {
         failure = error;
       }
@@ -683,6 +695,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
+          ...(saved.verifiedDossier ? { verifiedDossier: saved.verifiedDossier } : {}),
           cardSha256: saved.record.card_sha256,
           findings: showing
             ? plan.drafts.map((draft) => draft.state === "unreviewed" && tied !== undefined && !tied.has(draft.findingNumber)

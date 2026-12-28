@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { sha256 } from "./hash.js";
 import { z } from "zod";
+import { atlasMortalityDatasetSchema } from "./atlas-dataset.js";
 
 import {
   ATLAS_CERTAINTIES,
@@ -198,6 +199,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
   }).strict()).max(ATLAS_SEARCHES_PER_FINDING).nullable(),
   // At least one, except a verified search-only finding or a version 3 finding resting on its forum signal alone.
   sources: z.array(publishedText(300)).max(10),
+  dataset_evidence: atlasMortalityDatasetSchema.optional(),
   why_not_usual: publishedText(300),
   what_would_change_it: publishedText(300),
   verified_bases: z.array(z.enum(ATLAS_VERIFIED_BASES)).max(ATLAS_VERIFIED_BASES.length)
@@ -231,6 +233,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
     context.addIssue({ code: "custom", path: ["source_details"], message: "version 1 has no such field" });
   }
   const versionThree = [
+    ...(published.dataset_evidence === undefined ? [] : ["dataset_evidence"]),
     ...(published.backing === undefined ? [] : ["backing"]),
     ...(published.source_reading === undefined ? [] : ["source_reading"]),
     ...(published.forum_signal === undefined ? [] : ["forum_signal"]),
@@ -242,7 +245,18 @@ export const storedAtlasPublishedFindingSchema = z.object({
   }
   const searchOnly = hasStoredAtlasSearchScope({ kind: published.kind, direction: published.direction,
     searches: published.searches, verifiedBases: published.verified_bases });
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
+  const hasDataset = v3 && published.dataset_evidence !== undefined;
+  if (hasDataset && (published.sources.length !== 0 || published.verified_bases.length !== 0 ||
+      published.kind !== "correction" || published.direction !== "descriptive" ||
+      (published.certainty !== "low" && published.certainty !== "very_low") ||
+      (published.numbers ?? []).length > 0 || (published.searches ?? []).length > 0 ||
+      published.backing !== undefined || published.source_reading !== undefined ||
+      published.forum_signal !== undefined || published.named_videos !== undefined ||
+      (published.source_details ?? []).length > 0 || published.funding_flag !== undefined)) {
+    context.addIssue({ code: "custom", path: ["dataset_evidence"],
+      message: "caller-computed dataset findings remain separate from papers, forums and verified evidence" });
+  }
+  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly && !hasDataset) {
     context.addIssue({ code: "custom", path: ["sources"],
       message: "a source, unless it rests on its forum signal alone or a verified bounded search absence" });
   }
@@ -267,7 +281,8 @@ export const storedAtlasPublishedFindingSchema = z.object({
 /** Apply current admission only to new publication drafts. */
 export const atlasPublishedFindingSchema = storedAtlasPublishedFindingSchema.superRefine((published, context) => {
   if (published.sources.length === 0 &&
-      !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 && published.forum_signal !== undefined) &&
+      !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 &&
+        (published.forum_signal !== undefined || published.dataset_evidence !== undefined)) &&
       !hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
         searches: published.searches, verifiedBases: published.verified_bases })) {
     context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
@@ -339,6 +354,8 @@ export interface AtlasPublishInput {
   cardSha256: string;
   /** Freshly computed over the supervisor card and its saves. Never part of published_json. */
   inspectedCardSha256?: string;
+  /** Internal proof only, never part of a finding, its JSON or its page. */
+  verifiedDossier?: { versionId: string; lease: string; publicVersion: number };
   findings: AtlasPublicationDraft[];
   /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
   keepNewUnshownFor?: string;
@@ -625,6 +642,10 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
     }
     const parsed = atlasPublishedFindingSchema.safeParse(draft.published);
     if (!parsed.success) throw invalid();
+    if (parsed.data.dataset_evidence !== undefined &&
+        (draft.state !== "held" && draft.shownBy !== "owner_action")) {
+      throw invalid();
+    }
     try {
       assertNoProhibitedPersistentKeys(parsed.data);
     } catch {
@@ -1061,28 +1082,39 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const wireDrafts = input.inspectedCardSha256 === undefined ? drafts
       : drafts.map((draft) => ({ ...draft, publicationDigest: input.cardSha256 }));
     const insert = async (client?: PoolClient) => {
-      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
-        `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
-           $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
-         )`,
-        [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
-          input.publishedAt, input.revive], client,
-      );
+      const proof = input.verifiedDossier;
+      const sql = proof
+        ? `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_verified_dossier_findings(
+             $1::uuid, $2::uuid, $3::integer, $4::integer, $5::text, $6::jsonb, $7::timestamptz
+           )`
+        : `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
+             $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
+           )`;
+      const args = proof
+        ? [proof.versionId, proof.lease, proof.publicVersion, input.cardNumber, input.cardSha256,
+          JSON.stringify(wireDrafts), input.publishedAt]
+        : [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
+          input.publishedAt, input.revive];
+      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(sql, args, client);
       return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
     };
     const reason = input.keepNewUnshownFor;
     const unshown = drafts.filter((draft) => draft.state === "unreviewed" && draft.shownBy === undefined)
       .map((draft) => draft.findingNumber);
-    if (reason === undefined || unshown.length === 0) return insert();
+    if (!input.verifiedDossier && (reason === undefined || unshown.length === 0)) return insert();
 
     const client = await this.pool.connect();
     let discardClient = false;
     try {
       await client.query("BEGIN");
+      if (input.verifiedDossier && (input.revive || input.inspectedCardSha256 ||
+          drafts.some((d) => (d.state !== "unreviewed" && d.state !== "held") || d.shownBy === "owner_action"))) {
+        throw new Error("DOSSIER_CARD_POLICY");
+      }
       const rows = await insert(client);
       const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))
         .map((row) => row.publicationNumber);
-      if (waiting.length > 0) {
+      if (reason !== undefined && waiting.length > 0) {
         await this.call(keepPublicationsSql(this.schema), [waiting, [], true, reason, input.publishedAt], client);
       }
       await client.query("COMMIT");

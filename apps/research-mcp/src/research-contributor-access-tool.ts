@@ -71,6 +71,8 @@ import { BUG_REPORT_MECHANISM, CORRECTION_REPORT_RECEIPT_GUIDANCE } from "./less
 import { NAMED_VIDEOS_SIGNED, namedVideoIdsIn, researchMapSavedLine } from "./findings/card.js";
 import {
   RESEARCH_DOSSIER_GUARDS,
+  AUTOMATIC_DOSSIER_GUARDS,
+  automaticDossierRequest,
   RESEARCH_DOSSIER_REQUEST,
   researchDossierShape,
   researchDossierAllowed,
@@ -801,6 +803,7 @@ export interface ResearchContributorToolOptions {
   askrigorHolds?: AskRigorHoldsOptions;
   /** AskRigor#477 stage 1: research dossiers are saved (ASKRIGOR_RESEARCH_DOSSIERS), so plan_research may ask for one. */
   researchDossiers?: boolean;
+  automaticDossierMode?: (accountKey: string) => Promise<"owner" | "contributor" | undefined>;
   /**
    * AskRigor#477 stage 2: public dossiers are on (ASKRIGOR_PUBLIC_DOSSIERS), so the dossier's shape asks for stage 2's
    * declarations too; otherwise it is stage 1's as released.
@@ -1760,7 +1763,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first, options.automaticDossierMode);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3172,6 +3175,7 @@ async function planResearchAction(
   additionsActive?: () => boolean,
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  automaticMode?: (accountKey: string) => Promise<"owner" | "contributor" | undefined>,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3309,6 +3313,9 @@ async function planResearchAction(
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
   const dossierRequest = researchDossierAllowed(dossiers, account, callSavingOff) && result.next === "go_on" &&
     result.lane !== "light";
+  const mode = dossierRequest && account ? await automaticMode?.(accountKey).catch(() => undefined) : undefined;
+  const dossierInstruction = mode ? automaticDossierRequest(mode) : RESEARCH_DOSSIER_REQUEST;
+  const dossierGuards = mode ? AUTOMATIC_DOSSIER_GUARDS : RESEARCH_DOSSIER_GUARDS;
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
@@ -3334,8 +3341,8 @@ async function planResearchAction(
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
         ...(dossierRequest
-          ? [{ type: "text" as const, text: `${RESEARCH_DOSSIER_REQUEST} ${researchDossierShape(publicDossiers)} ` +
-            RESEARCH_DOSSIER_GUARDS }]
+          ? [{ type: "text" as const, text: `${dossierInstruction} ${researchDossierShape(publicDossiers)} ` +
+            dossierGuards }]
           : []),
         // Enforcing HRP, stage 1 (the owner's note on question 338): what can stop the answer, before research.
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
@@ -3348,8 +3355,8 @@ async function planResearchAction(
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
-        ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
-          shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
+        ...(dossierRequest ? { research_dossier_request: { instruction: dossierInstruction,
+          shape: researchDossierShape(publicDossiers), guards: dossierGuards } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),
         ...(slip === undefined ? {} : { research_receipt: slip }),
         ...(status === undefined ? {} : { hrp_core_status: status }),

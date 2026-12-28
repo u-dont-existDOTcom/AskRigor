@@ -1,6 +1,6 @@
 import { atlasBasisSchema } from "../atlas/reuse.js";
 import { discoveryQueryDigest } from "../research-receipts.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import {
   ATLAS_CARD_DECISIONS,
@@ -93,7 +93,7 @@ import {
   type AtlasPublicationRequest,
   type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
-import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
+import { AtlasCardPublisher, callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
 import {
   ATLAS_PARTICIPATION_ACTIONS,
   ATLAS_PARTICIPATION_ERROR_CODES,
@@ -176,8 +176,9 @@ import {
   type AtlasLinkState,
 } from "./acceptance-checks.js";
 import { forgetCard, type CardForgetReport } from "./atlas-forget.js";
-import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, topicKeyText, type StoredFinding } from "./card.js";
+import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, canonicalJson, topicKeyText, type StoredFinding } from "./card.js";
 import {
+  REVIEWED_LABEL,
   decisionDate,
   findingsCardNumber,
   findingsCardSha256,
@@ -189,9 +190,9 @@ import {
   type FindingsDecisionMarker,
 } from "./github-findings-review.js";
 import { storedClaimStrength } from "../atlas/strength.js";
-import { publicFindingsCardId } from "./github-findings.js";
+import { PENDING_REVIEW_LABEL, publicFindingsCardId } from "./github-findings.js";
 import { moveYouTubeFindings, type YouTubeFindingsMoveReport } from "./held-youtube-move.js";
-import type { FindingsRecord, FindingsStamp, ProtocolIdentity } from "./service.js";
+import type { FindingsRecord, FindingsStamp, PendingPairedCard, ProtocolIdentity } from "./service.js";
 import {
   ATLAS_RETRACTION_SEVERITY,
   checkAtlasSources,
@@ -316,6 +317,7 @@ export type AtlasReviewErrorCode = typeof ATLAS_REVIEW_ERROR_CODES[number] | "in
 export const ATLAS_CHECK_PROBLEM_CODES = [
   "community_only",
   "zero_record_proof_missing",
+  "caller_dataset_unverified",
   "source_refused",
   "source_not_on_finding",
   "source_conflict",
@@ -805,8 +807,8 @@ const publicNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 // The advertised open output schema exposes this as a string; these additional values are runtime-only.
-const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing",
-  "held_searches_differ", "held_zero_proof_missing", "held_queries_erased"]);
+const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing", "caller_dataset_unverified",
+  "held_searches_differ", "held_zero_proof_missing", "held_queries_erased", "held_dataset_recheck"]);
 const failureCodeSchema = z.enum(ATLAS_FINDING_PROMOTION_FAILURE_CODES);
 const intentStatusSchema = z.enum(["PENDING", "COMPLETED", "FAILED"]);
 const topicViewSchema = z.object({ key: z.string(), label: z.string(), isNew: z.boolean() }).strict();
@@ -1280,6 +1282,53 @@ export class AtlasReview {
   constructor(private readonly deps: AtlasReviewDependencies) {
     this.now = deps.now ?? (() => new Date());
     this.newIntentId = deps.newIntentId ?? (() => randomUUID());
+  }
+
+  findPendingPairedCard(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined> {
+    return this.deps.inbox.findPendingPairedCard?.(binding) ?? Promise.resolve(undefined);
+  }
+
+  /** A server job releases only the exact stored card after anonymous verification, without a review decision. */
+  async releasePairedCard(job: import("@askrigor/evidence-repository").DossierPublicationJob,
+    payload: Record<string, unknown>, showOnPages: boolean): Promise<import("./dossier-publication-jobs.js").PairedCardRelease | false> {
+    if (!showOnPages) return { status: "pending" };
+    const store = this.deps.publications;
+    const stamp = payload.stamp as Record<string, unknown> | undefined;
+    if (!store || !job.cardNumber || !job.cardSha256 || !job.publicVersion || job.publicState !== "shown" ||
+        stamp?.card_number !== job.cardNumber || stamp.card_sha256 !== job.cardSha256 ||
+        stamp.publication_epoch !== job.publicationEpoch) return false;
+    const read = await this.deps.inbox.readCard(job.cardNumber);
+    if (read.status !== "found" || read.card.number !== job.cardNumber ||
+        read.card.record.card_sha256 !== job.cardSha256 || read.card.marks.paidPrivate ||
+        (stamp.card_record_sha256 !== undefined &&
+          createHash("sha256").update(canonicalJson(read.card.record)).digest("hex") !== stamp.card_record_sha256)) return false;
+    const card = read.card;
+    // A decision or closure ends automated release. A label or lock alone can still be reversed.
+    if (card.state === "closed" || card.decisions.length > 0) return { status: "reviewed" };
+    if (card.state !== "open" || isSetAside(card.labels) || card.locked || card.labels.includes(REVIEWED_LABEL) ||
+        (stamp.card_record_sha256 !== undefined && (!card.labels.includes(PENDING_REVIEW_LABEL) ||
+          !card.marks.supervisorReviewRequired || card.occurrences.length > 0))) return { status: "held" };
+    // Missing signed safety positions means every item waits for the existing quick-answer check.
+    const safety = stamp.card_safety_findings;
+    if (safety !== undefined && (!Array.isArray(safety) || !safety.every((n) =>
+      Number.isInteger(n) && n > 0 && n <= card.record.card.findings.length))) return false;
+    let findings: readonly AtlasPublicationView[] = [];
+    const omitted = new Set<number>();
+    await new AtlasCardPublisher({ store, showOnPages, now: this.now }).afterSave({
+      record: card.record, issueNumber: job.cardNumber, kind: "created", setAside: false, replacedCards: [],
+      account: { mode: "FREE_CONTRIBUTOR", noticeVersion: job.noticeVersion },
+      verifiedDossier: { versionId: job.versionId, lease: job.lease, publicVersion: job.publicVersion },
+      ...(Array.isArray(safety) ? { safetyClaimFindings: safety } : {}),
+      onNotPublished: (rows) => { for (const row of rows) omitted.add(row.findingNumber); },
+      onPublished: (rows) => { findings = rows; },
+    });
+    const expected = card.record.card.findings.flatMap((_, i) => omitted.has(i + 1) ? [] : [i + 1]);
+    if (!expected.length) return { status: "held" };
+    if (findings.length !== expected.length || !expected.every((n) => findings.some((row) =>
+      row.findingNumber === n && row.cardNumber === job.cardNumber && row.cardSha256 === job.cardSha256))) {
+      return { status: "pending" };
+    }
+    return { status: "published", findings, held: omitted.size > 0 };
   }
 
   /** Runs one findings action; it never throws, and never writes canonical evidence. */
@@ -3400,7 +3449,7 @@ type WouldBecome = z.infer<typeof wouldBecomeSchema>;
 function wouldBecome(item: CardItem, match: RecheckMatch, community?: AtlasCommunityCheck): WouldBecome {
   if (match.kind === "held") return match.reason;
   const check = community ?? (item.finding === null ? undefined : communityState(item.finding));
-  if (check?.refused) return check.state === "zero_record_proof_missing" ? check.state : "community_only";
+  if (check?.refused) return check.state === "zero_record_proof_missing" || check.state === "caller_dataset_unverified" ? check.state : "community_only";
   if (match.kind === "recheck") return "recheck";
   return item.entryKind === "finding" ? "checked" : "lead";
 }
@@ -3412,9 +3461,11 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
     case "zero_record_proof_missing": return "held: missing proof that all declared searches returned zero records";
+    case "caller_dataset_unverified": return "caller-computed dataset result has incompatible study sources or bases";
     case "held_searches_differ":
     case "held_zero_proof_missing":
-    case "held_queries_erased": return heldRecheckWords(value, recheckOf!, state);
+    case "held_queries_erased":
+    case "held_dataset_recheck": return heldRecheckWords(value, recheckOf!, state);
   }
 }
 
@@ -3718,6 +3769,9 @@ function prepareOrProblems(
 }
 
 function evidenceProblem(name: string, check: AtlasCommunityCheck) {
+  if (check.state === "caller_dataset_unverified") {
+    return { code: check.state, message: `${name} contains caller-computed data with incompatible study sources or verified bases. Keep the dataset separate and accept only as an unverified lead.` };
+  }
   if (check.state === "zero_record_proof_missing") {
     return { code: check.state,
       message: `${name} lacks proof that all declared searches returned zero records. ` +
@@ -4028,7 +4082,7 @@ function unavailableSources(plan: SourcePlan): string {
 
 // Canonical state -------------------------------------------------------------------------------------------------------
 
-type HeldRecheckReason = "held_searches_differ" | "held_zero_proof_missing" | "held_queries_erased";
+type HeldRecheckReason = "held_searches_differ" | "held_zero_proof_missing" | "held_queries_erased" | "held_dataset_recheck";
 type RecheckMatch =
   | { kind: "new"; number?: undefined }
   | { kind: "recheck"; number: string }
@@ -4043,6 +4097,7 @@ function recheckMatch(state: AtlasState | undefined, item: CardItem): RecheckMat
   const latest = finding.versions.at(-1)!.content;
   const number = finding.publicNumber;
   const held = (reason: HeldRecheckReason): RecheckMatch => ({ kind: "held", number, reason });
+  if (latest.research?.dataset_evidence !== undefined || item.finding?.dataset_evidence !== undefined) return held("held_dataset_recheck");
   if (latest.searchScope?.some(({ query }) => query === ATLAS_ERASED_TEXT)) return held("held_queries_erased");
   const searchSet = (searches: readonly AtlasSearch[] = []) => [...new Set(searches.map(({ database, query, dateRange }) =>
     JSON.stringify([database, discoveryQueryDigest([query]), dateRange?.start ?? null, dateRange?.end ?? null])))].sort();
@@ -4056,6 +4111,7 @@ function recheckMatch(state: AtlasState | undefined, item: CardItem): RecheckMat
 }
 
 function heldRecheckWords(reason: HeldRecheckReason, number: string, state: AtlasState | undefined): string {
+  if (reason === "held_dataset_recheck") return `held because it matches ${number} and uses caller-computed data. A new calculation needs its own review, not a recheck that can change the basis. Withdraw it and accept the new card if the data changed.`;
   const stored = state?.findings.find(({ publicNumber }) => publicNumber === number)?.versions.at(-1);
   if (reason === "held_searches_differ" && stored !== undefined && (stored.content.searchScope?.length ?? 0) === 0) {
     return `held because it matches ${number}, but the stored finding names no searches, so this card cannot renew its date. ` +

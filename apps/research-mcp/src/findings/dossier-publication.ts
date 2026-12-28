@@ -9,6 +9,7 @@ import {
   stableJson,
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
+import { dossierReportFields, dossierReportBundle, hasDossierReport, type ResearchReport, type DatasetReport } from "./dossier-report.js";
 
 import { atlasChanges } from "../atlas/change-signal.js";
 import { rowPassesPageGuard } from "../atlas/page-guard.js";
@@ -113,6 +114,8 @@ export interface PublicDossier {
     people: { better: number; no_change: number; worse: number; mixed: number };
     report_quality: { detailed: number; measured: number; bare: number } };
   open_trails: string[];
+  research_report?: ResearchReport;
+  dataset_reports?: DatasetReport[];
   value: { quick_answer?: string; reason?: string; confidence?: "high" | "moderate" | "low"; judged_by: "researching_ai" };
   /** What was checked and how deeply, from the server's stamp. */
   checked: { on: string; askrigor_version: string; hrp?: string; receipts_checked: number; checks: string[];
@@ -135,8 +138,11 @@ export function publicDossierOf(stored: Stored): PublicDossier {
   const related = [...new Set<string>((stored.topic.related ?? []) as string[])]
     .filter((key) => key !== topicKey && TOPIC_KEY.test(key)).slice(0, 10);
   const stamp: Stored = stored.stamp ?? {};
+  const report = dossierReportBundle(stored);
+  if (hasDossierReport(stored) && !report) throw new Error("invalid saved report");
   return {
     schema: PUBLIC_DOSSIER_SCHEMA,
+    ...(report ?? {}),
     question: stored.question,
     topic: { key: topicKey, name: stored.topic.name, other_names: [...(stored.topic.other_names ?? [])], related },
     forms: [...(stored.forms ?? [])],
@@ -179,12 +185,13 @@ export function publicDossierOf(stored: Stored): PublicDossier {
 /** The public dossier as a page reads it back: the shape publicDossierOf writes, checked, or undefined. */
 export function readPublicDossier(payload: unknown): PublicDossier | undefined {
   const parsed = publicDossierSchema.safeParse(payload);
-  return parsed.success ? parsed.data as PublicDossier : undefined;
+  return parsed.success && (!hasDossierReport(payload) || dossierReportBundle(payload)) ? parsed.data as PublicDossier : undefined;
 }
 
 const str = z.string();
 const num = z.number();
 const publicDossierSchema = z.object({
+  ...dossierReportFields,
   schema: z.literal(PUBLIC_DOSSIER_SCHEMA),
   question: str,
   topic: z.object({ key: str.regex(TOPIC_KEY), name: str, other_names: z.array(str), related: z.array(str.regex(TOPIC_KEY)) }),
@@ -326,6 +333,8 @@ export const dossierPublicationSchema = z.object({
 export type DossierPublication = z.output<typeof dossierPublicationSchema>;
 
 export interface DossierPublicationRequest {
+  /** Server-resolved supplement on this exact version. The database rechecks it under lock. */
+  publicationEpoch?: string;
   publisher: ResearchDossierPublisher;
   accountKey: string;
   noticeVersion: string | null;
@@ -420,7 +429,11 @@ export async function compareWithShown(mine: PublicDossier, candidates: readonly
 
 /** Publishes a saved dossier's public part, shown or held, or says why not; it never throws. */
 export async function publishResearchDossier(request: DossierPublicationRequest): Promise<DossierPublication> {
-  if (!publicDossierNoticeCovered(request.noticeVersion, request.noticeCovering)) {
+  const stamp = request.stored.stamp as Record<string, unknown> | undefined;
+  if (request.publicationEpoch !== undefined
+    ? !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/u.test(request.publicationEpoch) ||
+      stamp?.publication_epoch !== request.publicationEpoch
+    : !publicDossierNoticeCovered(request.noticeVersion, request.noticeCovering)) {
     return { status: "not_published", reason: "notice_not_covering" };
   }
   return publishCheckedCopy(request);
@@ -538,6 +551,11 @@ async function publishCheckedCopy(request: Omit<DossierPublicationRequest, "noti
     }
     // After three comparisons against a set that kept changing, the copy is held for the check instead.
     const read = attempt < 3 && await compare(candidates);
+    // Keep the original immutable version queued if the comparison is transiently unavailable.
+    // Creating a public copy with a pending comparison here would make retries replay the same hold.
+    if (!read && request.publicationEpoch !== undefined) {
+      return { status: "unconfirmed", reason: "conflict_check_pending" };
+    }
     found = read ? candidates.flatMap((candidate) => compared.get(conflictCandidateId(candidate))!) : [];
     // Whether it shows, and why it is held, the publisher derives from the saved record (Codex's review, findings 1, 2
     // and 10): waiting for the privacy reading, not highly confident, names a living person or did not say; this
@@ -605,6 +623,7 @@ export const HOLD_REASON_WORDS: Readonly<Record<string, string>> = {
   living_people_undeclared: "its researching AI did not say whether a claim names a living person",
   important_conflict: conflictReadWords("important", 1, "a shown dossier"),
   conflict_check_pending: "waiting for the conflict check",
+  safety_review_pending: "the paired safety claims need the quick-answer test",
   owner_hold: "held back by the owner's review",
 };
 

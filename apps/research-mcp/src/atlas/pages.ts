@@ -2,6 +2,9 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  ATLAS_CALLER_DATASET_NOTICE,
+  atlasMortalityDatasetLinks,
+  type AtlasMortalityDataset,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
@@ -52,8 +55,10 @@ import {
 import { checkedSourceEnding, checkedSourceGroups, checkedSourceSeparator, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
+import type { DossierMatches } from "./dossier-discovery.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
+import { researchNoteForFinding, researchNotePath, type CuratedResearchNote, type ResearchNoteBlock } from "./curated-research-notes.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -468,15 +473,19 @@ const count = (value: number) => value.toLocaleString("en-US");
 const searchPageHref = (text: string, page: number) =>
   `/atlas/search?q=${queryParameter(text)}${page === 1 ? "" : `&amp;page=${page}`}`;
 
-export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null },
+export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null;
+  dossiers?: DossierMatches },
   reader?: AtlasPageReader): string {
   const results = model.results;
   const family = atlasSearchFamily(model.text);
+  const dossiers = model.dossiers;
+  const pages = Math.max(results?.pages ?? 1, Math.min(ATLAS_SEARCH_MAX_PAGE,
+    Math.ceil((dossiers?.total ?? 0) / ATLAS_FINDINGS_PER_PAGE)));
   const pager: SafeHtml[] = [];
   if (results !== null && results.page > 1) {
-    pager.push(html`<a rel="prev" href="${new SafeHtml(searchPageHref(model.text, Math.min(results.page - 1, results.pages)))}">Previous results</a>`);
+    pager.push(html`<a rel="prev" href="${new SafeHtml(searchPageHref(model.text, Math.min(results.page - 1, pages)))}">Previous results</a>`);
   }
-  if (results !== null && results.page < results.pages) {
+  if (results !== null && results.page < pages) {
     pager.push(html`<a rel="next" href="${new SafeHtml(searchPageHref(model.text, results.page + 1))}">Next results</a>`);
   }
   // Search never carries account state, a canonical query URL, form tokens or a personalized header.
@@ -494,10 +503,16 @@ ${family === undefined ? "" : html`<p><strong>Related forms are included:</stron
 </ul>
 ${model.message === null ? "" : html`<p role="status">${model.message}</p>`}
 ${results === null ? "" : html`<h2>Results for “${queryText(model.text)}”</h2>
-<p role="status">${results.total === 0 ? "No findings match these words."
+${dossiers === undefined ? "" : html`<section aria-label="Research dossiers" data-nosnippet>
+<h3>Research dossiers (${count(dossiers.total)})</h3>
+${dossiers.partial || dossiers.total > LISTED_RESULTS ? html`<p>Some dossiers may be missing. Narrow your search or enter a dossier number.</p>` : ""}
+${dossiers.hits.length === 0 ? "" : html`<ul>${dossiers.hits.map((hit) => html`<li><a href="/atlas/dossiers/${hit.number}">${hit.number}</a> · ${hit.question}
+<span class="meta">${hit.accepted ? "Checked by supervisors" : NOT_CHECKED_LABEL} · version ${hit.version}, <a href="${topicPath(hit.topic.key)}">${hit.topic.name}</a></span></li>`)}</ul>`}
+</section>
+`}<p role="status">${results.total === 0 ? "No findings match these words."
     : results.total > LISTED_RESULTS ? html`${count(results.total)} findings match; the first ${count(LISTED_RESULTS)} are listed, page ${results.page} of ${results.pages}. Add words to narrow the search.`
       : html`${count(results.total)} ${results.total === 1 ? "finding matches" : "findings match"}${results.pages === 1 ? "" : html`, page ${results.page} of ${results.pages}`}.`}</p>
-${results.results.length === 0 ? (results.total === 0 ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
+${results.results.length === 0 ? (results.total === 0 || dossiers?.hits.length ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
     : html`<ul class="finding-list">
 ${results.results.map(({ finding, foundIn, relatedForm }) => findingItem(finding,
     html`<p class="meta">${relatedForm === true ? "Related inositol family form; " : ""}Found in ${joined(foundIn.map((field) => html`${FOUND_IN_WORDS[field]}`), ", ")}.</p>`))}</ul>`}
@@ -526,6 +541,7 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
 ${badge(finding)}
 ${questionLine(finding)}
 <p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.claim}</a></p>
+${finding.datasetEvidence === undefined ? "" : html`<p class="aside">Caller-computed dataset result; not independently verified.</p>`}
 ${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -829,7 +845,10 @@ ${INOSITOL_DOSSIER.comparisons.map((row) => html`<tr><th scope="row">${row.form}
  * when the topic has shown dossiers; the page is kept out of search engines only when nothing on it is checked.
  */
 export function renderAtlasTopic(model: AtlasTopicModel, reader?: AtlasPageReader,
-  dossiers?: { section: SafeHtml; anyChecked: boolean }): string {
+  dossiers?: { section: SafeHtml; anyChecked: boolean; excludeFromSearch?: boolean }): string {
+  // An accepted dossier may lift the all-unreviewed rule, never a restriction protecting a person.
+  const exclude = (findings: ShownFinding[]) => dossiers?.excludeFromSearch === true || personKeptOutOfSearch(findings) ||
+    (dossiers?.anyChecked !== true && unreviewedOnly(findings));
   // Substance-family dossiers collect source-bound claims previously filed under separate condition/topic names.
   // Unreviewed and research-only claims retain their original labels and never become accepted by being grouped.
   if (model.family !== undefined) {
@@ -854,7 +873,7 @@ ${group.findings.length === 0 ? html`<p class="meta">No separate Atlas finding i
 <ul>${model.topic.key === "inositol" ? INOSITOL_DOSSIER.generalNotes.map((note) => html`<li>${note}</li>`) : []}</ul>
 <h3>Research still to consolidate</h3>
 <p>${model.family.unfinishedResearch}</p></section>`;
-    return page({ path: topicPath(model.topic.key), noindex: unreviewedOnly(findings) && dossiers?.anyChecked !== true, reader,
+    return page({ path: topicPath(model.topic.key), noindex: exclude(findings), reader,
       title: `${model.topic.label} | AskRigor Atlas`,
       description: "A joined index of inositol forms, benefits, harms, and unfinished research.",
       body });
@@ -863,6 +882,10 @@ ${group.findings.length === 0 ? html`<p class="meta">No separate Atlas finding i
 <h1>${model.topic.label}</h1>
 <p class="lede">Findings about ${model.topic.label}. Within each part, findings checked by supervisors come first.</p>${dossiers === undefined ? "" : html`
 ${dossiers.section}`}
+${model.sections.flatMap((section) => section.findings).map((finding) => {
+  const note = researchNoteForFinding(finding);
+  return note === undefined ? "" : html`<p><a href="${researchNotePath(note)}">${note.title}</a> — related interim research note, not independently human-verified.</p>`;
+})}
 ${topicMap(model)}
 ${model.sections.map((section) => html`<section aria-labelledby="part-${section.id}">
 <h2 id="part-${section.id}">${section.heading}</h2>
@@ -872,7 +895,7 @@ ${findingList(section.findings)}
 `)}`;
   return page({
     path: topicPath(model.topic.key),
-    noindex: unreviewedOnly(model.sections.flatMap(({ findings }) => findings)) && dossiers?.anyChecked !== true,
+    noindex: exclude(model.sections.flatMap(({ findings }) => findings)),
     reader,
     title: `${model.topic.label} | AskRigor Atlas`,
     description: `Findings about ${model.topic.label} in the AskRigor Atlas.`,
@@ -1078,6 +1101,25 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 <p><a href="${CHALLENGES_PATH}">See the findings that challenge the usual view</a></p>
 </section>
 `;
+}
+
+function mortalityDatasetSection(dataset: AtlasMortalityDataset | undefined): SafeHtml | "" {
+  if (dataset === undefined) return "";
+  const links = atlasMortalityDatasetLinks(dataset);
+  const integer = (n: number) => n.toLocaleString("en-US");
+  return html`<section aria-labelledby="dataset">
+<h2 id="dataset">Public mortality archive and aggregate query</h2>
+<p role="note"><strong>${ATLAS_CALLER_DATASET_NOTICE}</strong></p>
+<p>NCHS multiple-cause mortality public-use data, year ${dataset.year}; declared revision ${dataset.revision_date}.</p>
+<ul><li><a href="${links.archive}">Official archive (ZIP)</a></li>
+<li><a href="${links.layout}">Official record layout (PDF)</a></li></ul>
+<p>Declared archive SHA-256: <code>${dataset.archive_sha256}</code></p>
+${dataset.analysis_script_sha256 === undefined ? "" : html`<p>Declared analysis script SHA-256: <code>${dataset.analysis_script_sha256}</code></p>`}
+<p>For each row, count certificates matching every listed criterion; within a criterion, any listed code is sufficient. The denominator is certificates in the specified scope, not vaccinations.</p>
+<ul>${dataset.metrics.map((metric) => html`<li>
+<p><strong>${integer(metric.matching_records)} of ${integer(metric.records_in_scope)} certificates</strong> — ${metric.residency === "us_residents" ? "US residents" : "all occurrences"}; ${metric.age_years === null ? "all ages" : html`ages ${metric.age_years.minimum}–${metric.age_years.maximum}`}.</p>
+${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${criterion.cause_field === "underlying" ? "Underlying cause" : criterion.cause_field === "entity_axis" ? "Entity-axis fields" : criterion.cause_field === "record_axis" ? "Record-axis fields" : "Any underlying, entity-axis or record-axis field"}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
+</li>`)}</ul></section>`;
 }
 
 function statusBlock(finding: ShownFinding): SafeHtml {
@@ -1428,10 +1470,55 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
+
+/** Curated, public report text is not part of the finding's supervisor-checked wording. */
+function noteInline(text: string): SafeHtml {
+  // A deliberately small set of inline constructs for source-controlled notes. No raw HTML or arbitrary URL schemes.
+  const token = /\[([^\]\n]+)\]\((#[a-z0-9-]+|https:\/\/[^\s()]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`|(https:\/\/[^\s()]+)/gu;
+  const parts: HtmlValue[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(token)) {
+    const start = match.index!;
+    parts.push(text.slice(cursor, start));
+    const [, label, href, bold, italic, code, url] = match;
+    if (href !== undefined && label !== undefined) parts.push(html`<a href="${href}">${label}</a>`);
+    else if (bold !== undefined) parts.push(html`<strong>${bold}</strong>`);
+    else if (italic !== undefined) parts.push(html`<em>${italic}</em>`);
+    else if (code !== undefined) parts.push(html`<code>${code}</code>`);
+    else if (url !== undefined) parts.push(html`<a href="${url}">${url}</a>`);
+    cursor = start + match[0].length;
+  }
+  parts.push(text.slice(cursor));
+  return html`${parts}`;
+}
+
+function researchNoteBlock(block: ResearchNoteBlock): SafeHtml {
+  switch (block.kind) {
+    case "heading": return html`<h2 id="${block.id}">${block.heading}</h2>`;
+    case "paragraph": return html`<p>${noteInline(block.text)}</p>`;
+    case "list": return html`<ol>${block.items.map((item) => html`<li>${noteInline(item)}</li>`)}</ol>`;
+    case "table": return html`<div class="atlas-dossier-table"><table><thead><tr>${block.head.map((cell) => html`<th scope="col">${noteInline(cell)}</th>`)}</tr></thead><tbody>${block.rows.map((row) => html`<tr>${row.map((cell, index) => index === 0 ? html`<th scope="row">${noteInline(cell)}</th>` : html`<td>${noteInline(cell)}</td>`)}</tr>`)}</tbody></table></div>`;
+    case "code": return html`<pre class="research-note-code"><code>${block.text}</code></pre>`;
+  }
+}
+
+export function renderCuratedResearchNote(note: CuratedResearchNote, reader?: AtlasPageReader): string {
+  return page({
+    path: researchNotePath(note), noindex: true, reader,
+    title: `${note.title} | AskRigor Atlas`,
+    description: "Interim reproducible research note, not independently human-verified.",
+    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${topicPath(note.topicKey)}">Topic</a> › <a href="${findingPath(note.publicationNumber)}">Related checked finding ${note.atlasNumber}</a></p>
+<h1>${note.title}</h1>
+<p class="notice-line" role="note">Interim research note: not independently human-verified or peer reviewed. The related checked finding concerns a clinical paper, not this original data analysis or individual death-certificate linkage.</p>
+${note.blocks.map(researchNoteBlock)}`,
+  });
+}
+
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
   const finding = model.finding;
   const status = finding.status;
+  const researchNote = researchNoteForFinding(finding);
   const facts: SafeHtml[] = [];
   if (finding.certainty !== null) {
     facts.push(html`<dt>How sure</dt><dd>${CERTAINTY_WORDS[finding.certainty]} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
@@ -1486,7 +1573,8 @@ ${challengeBox(finding)}${question}
 ${facts.length === 0 ? "" : html`<dl class="facts">
 ${joined(facts, "\n")}
 </dl>`}
-${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
+${researchNote === undefined ? "" : html`<section aria-labelledby="related-research-note"><h2 id="related-research-note">Related research note</h2><p><a href="${researchNotePath(researchNote)}">${researchNote.title}</a> — interim original data analysis, not independently human-verified.</p></section>`}
+${mortalityDatasetSection(finding.datasetEvidence)}${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
@@ -1640,6 +1728,7 @@ export interface AtlasAccountView {
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
   readings?: SafeHtml;
+  dossierConsent?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1729,6 +1818,7 @@ ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option
 <button type="submit" class="quiet">Save preference</button>
 </form>`}
 ${view.readings}
+${view.dossierConsent}
 ${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">
@@ -2055,6 +2145,7 @@ p, li, dd { max-width: 72ch; }
 .figure figcaption { margin-bottom: 0.5rem; }
 table { width: 100%; border-collapse: collapse; }
 .atlas-dossier-table { max-width: 100%; overflow-x: auto; }
+.research-note-code { max-width: 100%; overflow-x: auto; padding: 0.75rem; }
 .atlas-dossier-table table { min-width: 680px; margin: 0.75rem 0 1.2rem; }
 .atlas-dossier-table th, .atlas-dossier-table td { padding: 0.65rem; vertical-align: top; border-bottom: 1px solid var(--border, #d1d5db); }
 .atlas-dossier-table th { text-align: left; }

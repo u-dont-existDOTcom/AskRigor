@@ -2,6 +2,7 @@ import type { AtlasPublishedFinding } from "@askrigor/evidence-repository";
 import { createHash } from "node:crypto";
 
 import {
+  atlasMortalityDatasetSchema,
   ATLAS_FINDING_DIRECTIONS,
   ATLAS_FINDING_KINDS,
   ATLAS_NAMED_VIDEO_LINK,
@@ -340,6 +341,10 @@ export const laterFindingSchema = findingsCardSchema.shape.findings.element.exte
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
       "here, or the ID of a video audited here; empty for a finding that rests on its forum_signal alone or a " +
       "descriptive nothing_found finding with complete zero-record receipts for every declared search."),
+  dataset_evidence: atlasMortalityDatasetSchema.optional().describe(
+    "Separate, caller-computed aggregate mortality archive data; no study identifier or reviewed evidence is implied. " +
+    "Only a descriptive correction with low certainty, no paper or community sources, and archive and layout links " +
+    "in the answer. Use distinct findings for clinical studies and for archive counts."),
   numbers: z.array(laterFindingNumberEntrySchema).max(20).optional()
     .describe("For an effect, harm or overlooked_option, required: each two-group yes-or-no figure the claim gives, " +
       "an empty list if none, each with the source it comes from."),

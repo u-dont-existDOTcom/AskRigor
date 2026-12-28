@@ -1,3 +1,5 @@
+import { dossierReportBinding, datasetEvidenceDigest } from "../apps/research-mcp/src/findings/dossier-report.js";
+import { atlasMortalityDatasetSchema } from "@askrigor/evidence-repository";
 import { expectPassingLimits, advisoryNotes as allAdvisoryNotes, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract, copiedLimitsNote, fixtureStudyLinks } from "./helpers/finalize-next-steps-contract.js";
 import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -3809,6 +3811,32 @@ describe("findings card at the final gate", () => {
     expect(basesClaim(carded.finalization_receipt)).toEqual(["full_text_audit.comment_audit"]);
     expect(findingsClaim(plain.finalization_receipt)).toBeUndefined();
     expect(basesClaim(plain.finalization_receipt)).toBeUndefined();
+  });
+
+  it("binds caller-computed dataset values to the receipt without signing a verified study basis", () => {
+    const data = { family: "nchs_multiple_cause_mortality_public_use", year: 2020, revision_date: "2022-02-12",
+      archive_sha256: "a".repeat(64), analysis: "caller_computed", metrics: [{
+        residency: "us_residents", age_years: null, all_of: [{ cause_field: "underlying",
+          any_of: [{ mode: "exact", code: "A123" }] }], records_in_scope: 1000, matching_records: 2,
+      }] };
+    const quote = "Two certificates matched the synthetic query.";
+    const card = withFinding({ claim: quote, answer_quote: quote, tags: [], sources: [], certainty: "low",
+      kind: "correction", direction: "descriptive", draws_on_youtube_comments: false, dataset_evidence: data });
+    const archive = "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/DVS/mortality/mort2020us.zip";
+    const layout = "https://www.cdc.gov/nchs/data/dvs/multiple-cause-record-layout-2020.pdf";
+    const report = {research_report:{executive_summary:quote,methods:["Count matching certificates."],checks:["Check denominator."],interpretation:"Descriptive finding only.",limitations:["No causal inference."],source_refs:[]},dataset_reports:[{id:"data",evidence:data,reproduction_steps:["Read public layout."]}]};
+    const draft = `${quote} Caller-computed, not independently verified. [Archive](${archive}) and [Layout](${layout}).`;
+    const result = finalizeResearch({ ...READY, later_inputs: { findings_card: card, research_dossier: report },
+      answer_draft: draft }, options);
+    expect(verifyResearchReceipt(result.finalization_receipt!,options)).toMatchObject({ok:true,claims:{
+      dossier_report:dossierReportBinding(report,draft),dossier_data_required:[datasetEvidenceDigest(atlasMortalityDatasetSchema.parse(data))]}});
+    expect(result.findings_card).toMatchObject({ status: "checked", beyond_quick_answer: 0 });
+    expect(basesClaim(result.finalization_receipt)).toEqual(["none"]);
+    expect(findingsClaim(result.finalization_receipt)).toBe(findingsCardDigest(laterFindingsCardSchema.parse(card)));
+    const missingLink = finalizeResearch({ ...READY, later_inputs: { findings_card: card },
+      answer_draft: `${quote} [Archive](${archive}).` }, options);
+    expect(missingLink.findings_card).toMatchObject({ status: "rejected",
+      problems: expect.arrayContaining([expect.stringContaining("both archive and record layout links")]) });
   });
 
   // Owner answer 139c (2026-10-20): what a quick answer can't do, derived exactly from the call's own receipts.

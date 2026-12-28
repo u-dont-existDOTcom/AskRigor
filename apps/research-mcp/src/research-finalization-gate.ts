@@ -1,3 +1,5 @@
+import { atlasMortalityDatasetLinks } from "@askrigor/evidence-repository";
+import { dossierReportBinding, datasetEvidenceDigest } from "./findings/dossier-report.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
@@ -2049,6 +2051,8 @@ export interface FinalizeResearchOptions {
    * proposal, item 3). Advice only: no check reads it.
    */
   researchDossierAsk?: boolean;
+  /** Server decision. Bind it into the receipt so a later card-only call cannot undo a hold or a privacy choice. */
+  automaticArchive?: "private" | "paired";
   now?: () => Date;
   // Rule, module and case names from the canonical protocols, which the answer
   // must not show (the rerun's answer headed its prompt with one).
@@ -2174,7 +2178,7 @@ export function finalizeResearch(
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
   const callerReads = options.aiReadings === "caller";
-  const savingOff = findingsSaveOff(rawInput);
+  const savingOff = options.automaticArchive === "private" || findingsSaveOff(rawInput);
   const cardSavingOff = savingOff || options.undeclaredDevReadings === true;
   if (options.secret === undefined) {
     const nextSteps: RuleInput[] = [];
@@ -4925,7 +4929,11 @@ export function finalizeResearch(
           threadCapacity: (url) => threadCapacity(readsOf(url)),
           literatureSearched: (query) => verified.some(({ kind, claims }) => kind === "literature_search" &&
             text(claims.q) === discoveryQueryDigest([query])),
-          zeroResultSearch
+          zeroResultSearch,
+          datasetLinksShown: (dataset) => {
+            const links = atlasMortalityDatasetLinks(dataset);
+            return draft.includes(links.archive) && draft.includes(links.layout);
+          }
         }
       });
       if (findingsCard.status === "checked") {
@@ -4937,6 +4945,7 @@ export function finalizeResearch(
         cardBases = work.map((evidence, index) => {
           const bases = basesOf(evidence);
           const finding = findingsInCard[index]!;
+          if (finding.dataset_evidence !== undefined) return [];
           if (bases.includes("bounded_absence") && finding.kind === "nothing_found" &&
             finding.direction === "descriptive" && finding.searches?.length && finding.searches.every(zeroResultSearch)) {
             bases.push("zero_record_search");
@@ -5914,8 +5923,12 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   if (passed && !fullResearchPending) {
+    const reportBinding = dossierReportBinding(input.research_dossier, draft);
+    const requiredData = findingsCard.status === "checked" ? [...new Set((input.findings_card?.findings ?? []).flatMap(f => f.dataset_evidence ? [datasetEvidenceDigest(f.dataset_evidence)] : []))] : [];
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,
+      ...(reportBinding === undefined ? {} : {dossier_report: reportBinding}),
+      ...(requiredData.length === 0 ? {} : {dossier_data_required: requiredData}),
       community: input.community_evidence,
       // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.
       receipts: verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "research_map" &&
@@ -5963,7 +5976,7 @@ export function finalizeResearch(
         ...(newsClaims.np === undefined ? {} : { np: newsClaims.np }) }),
       // Both an explicitly saving-off call and an unmarked dev reading sign the existing save refusal. An older build
       // refuses these receipts too; there is no new stored provenance or false ar declaration.
-      ...(cardSavingOff ? { fs: "off" } : {}),
+      ...(cardSavingOff ? { fs: "off" } : options.automaticArchive === "paired" ? { da: "paired" } : {}),
       // Owner answer 310a: the check's AI readings were made by the call's caller, not by the server.
       ...(callerReads ? { ar: "caller" } : {})
     }, {

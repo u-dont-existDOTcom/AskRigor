@@ -35,6 +35,9 @@ export {
   type ResearchUserCountsSource,
 } from "./research-user-counts.js";
 export {
+  DOSSIER_SUPPLEMENT_NOTICE_VERSION,
+  type OwnDossierStatus,
+  type DossierPublicationConsent,
   InMemoryResearchDossierStore,
   PostgresResearchDossierEraser,
   PostgresResearchDossierStore,
@@ -48,6 +51,7 @@ export {
   type ResearchDossierStore,
   type ResearchDossierVersionRead,
 } from "./research-dossiers.js";
+export * from "./dossier-publication-jobs.js";
 export {
   InMemoryResearchDossierPublications,
   PUBLIC_DOSSIER_NOTICE_VERSIONS,
@@ -753,3 +757,5 @@ export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignIn
 export * from "./research-full-call-log.js";
 export * from "./research-stored-result.js";
 export * from "./research-record.js";
+
+export * from "./atlas-dataset.js";

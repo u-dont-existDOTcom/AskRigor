@@ -1,4 +1,5 @@
 import type {
+  AtlasMortalityDataset,
   AtlasForumSignalStudies,
   AtlasPublishedRetraction,
   AtlasQuoteText,
@@ -170,6 +171,8 @@ export interface ShownFinding {
   searches: ShownSearch[];
   /** Each source by its identifiers, parsed by exact patterns (anything else is left out), with its title and year. */
   sources: ShownSource[];
+  /** Only provisional, owner-published caller-computed data; not a reviewed source. */
+  datasetEvidence?: AtlasMortalityDataset;
   whyNotUsual: string | null;
   whatWouldChangeIt: string | null;
   verifiedBases: AtlasVerifiedBasis[];
@@ -532,6 +535,7 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
       const shown = shownSource(source);
       return shown === null ? [] : [shown];
     }),
+    ...(published.dataset_evidence === undefined ? {} : { datasetEvidence: published.dataset_evidence }),
     whyNotUsual: published.why_not_usual,
     whatWouldChangeIt: published.what_would_change_it,
     verifiedBases: [...published.verified_bases],
@@ -701,6 +705,7 @@ function fromCanonical(
       dateRange: search.dateRange === undefined ? null : { start: search.dateRange.start, end: search.dateRange.end },
     })),
     sources,
+    ...(content.research?.dataset_evidence === undefined ? {} : { datasetEvidence: content.research.dataset_evidence }),
     whyNotUsual: content.whyNotUsual,
     whatWouldChangeIt: content.whatWouldChangeIt,
     verifiedBases: [...content.verifiedBases],

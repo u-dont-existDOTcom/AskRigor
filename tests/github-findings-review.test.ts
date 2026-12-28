@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { findingsCardDigest, findingsCardFingerprint, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
 import {
   DECISION_MARKER,
   GitHubFindingsReview,
@@ -13,9 +13,9 @@ import {
   type FindingsCardRead,
   type StoredCardDecision,
 } from "../apps/research-mcp/src/findings/github-findings-review.js";
-import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
+import { cardIssueBody, GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
-import { FindingsSaveService } from "../apps/research-mcp/src/findings/service.js";
+import { FindingsSaveService, type PendingPairedCard } from "../apps/research-mcp/src/findings/service.js";
 import { GitHubApiError } from "../apps/research-mcp/src/lessons/github-app.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
@@ -29,8 +29,9 @@ const SECRET = "github-findings-review-test-secret-0123456789";
 const NOW = new Date("2026-11-04T09:00:00.000Z");
 const tokenProvider = { getToken: async () => "findings-token-fixture" };
 
-function library(github: FakeGitHub) {
+function library(github: FakeGitHub, withdrawReplaced?: (cards: number[]) => Promise<void>) {
   return new FindingsSaveService({
+    ...(withdrawReplaced ? { publisher: { accountPublishes: () => false, afterSave: async () => {}, withdrawReplaced } } : {}),
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
     queue: new GitHubFindingsQueue({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -60,6 +61,162 @@ async function readFound(github: FakeGitHub, number: number): Promise<FindingsCa
   if (lookup.status !== "found") throw new Error(`card ${number}: ${lookup.status}`);
   return lookup.card;
 }
+
+describe("a findings card bound to a research dossier", () => {
+  const first = "1".repeat(64);
+  const second = "2".repeat(64);
+  const checked = findingsCardSchema.parse(LOW_DOSE_CARD);
+  const digest = findingsCardDigest(checked);
+  const fingerprint = findingsCardFingerprint(checked);
+  const changed = { ...LOW_DOSE_CARD, findings: [{ ...LOW_DOSE_CARD.findings[0]!, certainty: "moderate" }] };
+
+  function submit(github: FakeGitHub, contributor: string, options: {
+    withdrawReplaced?: (cards: number[]) => Promise<void>;
+    paired?: boolean; standalone?: boolean; receipts?: number; card?: object; onPairedCard?: (sha: string) => void; onPairedCardPrepared?: (binding: PendingPairedCard) => void;
+  } = {}) {
+    const card = options.card ?? LOW_DOSE_CARD;
+    const paired = options.paired !== false;
+    return library(github, options.withdrawReplaced).save({
+      findings_card: card, contributor,
+      finalization_receipt: issueResearchReceipt("finalization", {
+        status: "ready", target: "a".repeat(12), findings: findingsCardDigest(findingsCardSchema.parse(card)),
+        bases: ["full_text_audit"], receipts: options.receipts ?? 3, ...(paired ? { da: "paired" } : {}),
+      }, { secret: SECRET, now: () => NOW }),
+    }, {
+      surface: "/mcp", toolCatalogSha256: "c".repeat(64), deferToDossier: paired && !options.standalone,
+      // Both lanes require supervisor review. That bit alone cannot keep them apart.
+      account: { mode: "FREE_CONTRIBUTOR", noticeVersion: null, requiresSupervisorReview: true },
+      ...(options.onPairedCard ? { onPairedCard: options.onPairedCard } : {}),
+      ...(options.onPairedCardPrepared ? { onPairedCardPrepared: options.onPairedCardPrepared } : {}),
+    });
+  }
+
+  it("will not save a paired receipt through the standalone service", async () => {
+    const github = new FakeGitHub();
+    expect(await submit(github, first, { standalone: true })).toMatchObject({
+      status: "paired_receipt", retryable: false,
+    });
+    expect(github.issues).toHaveLength(0);
+  });
+
+  it("preserves the canonical fingerprint in the review reader and binds the marker to the checked digest", async () => {
+    const github = new FakeGitHub();
+    expect(await submit(github, first)).toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    const body = github.issue(42).body;
+    const parsed = parseFindingsRecordBody(body, "card");
+    expect(parsed).toMatchObject({
+      metadata: { fingerprint, paired_card_sha256: digest, supervisor_review_required: true },
+      record: { card_sha256: digest },
+    });
+    if (parsed === "tampered" || parsed === undefined) throw new Error("missing paired card");
+    expect(parsed.record.stored_without).toBeUndefined();
+    expect(parsed.metadata.atlas_publish).toBeUndefined();
+    expect((await readFound(github, 42)).record.card_sha256).toBe(digest);
+    for (const edit of [{ fingerprint: "b".repeat(64) }, { paired_card_sha256: "b".repeat(64) },
+      { paired_card_sha256: "invalid" }, { thread: undefined }, { atlas_publish: true }]) {
+      const changedBody = cardIssueBody(parsed.record, { ...parsed.metadata, ...edit } as typeof parsed.metadata);
+      expect(parseFindingsRecordBody(changedBody, "card")).toBe("tampered");
+    }
+  });
+
+  it("locates only the unique checked, unchanged and unmoderated commit for this receipt", async () => {
+    const github = new FakeGitHub();
+    let binding!: PendingPairedCard;
+    await submit(github, first, { onPairedCardPrepared: (prepared) => { binding = prepared; } });
+    const inbox = review(github);
+    expect(binding.cardSha256).toBe(digest);
+    expect(await inbox.findPendingPairedCard(binding)).toBe(42);
+    for (const wrong of [{ thread: "a".repeat(64) }, { receiptSha256: "a".repeat(64) },
+      { cardSha256: "a".repeat(64) }, { recordSha256: "a".repeat(64) }]) {
+      expect(await inbox.findPendingPairedCard({ ...binding, ...wrong })).toBeUndefined();
+    }
+    const issue = github.issue(42);
+    const original = issue.body;
+    const parsed = parseFindingsRecordBody(original, "card");
+    if (!parsed || parsed === "tampered") throw new Error("fixture missing");
+    issue.body = cardIssueBody({ ...parsed.record, stamp: { ...parsed.record.stamp, askrigor_build: "changed" } }, parsed.metadata);
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.body = original;
+    github.issues.push({ ...issue, number: 43 });
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    github.issues.pop();
+    issue.state = "closed";
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.state = "open";
+    issue.labels.push({name: "set-aside"});
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.labels.pop();
+    // Even an unrecognized comment is ambiguous; don't infer absence of a moderator decision.
+    const comments = github.comments.get(42) ?? [];
+    github.comments.set(42, [...comments, { id: 999, body: "Synthetic comment" }]);
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+  });
+
+  it("keeps the paired save and retries withdrawal of the old card across queue instances", async () => {
+    const github = new FakeGitHub();
+    await submit(github, first);
+    const attempts: number[][] = [];
+    const bound: string[] = [];
+    const correction = {
+      card: changed,
+      onPairedCard: (sha: string) => { bound.push(sha); },
+      withdrawReplaced: async (cards: number[]) => {
+        attempts.push(cards);
+        if (attempts.length === 1) throw new Error("temporary withdrawal failure");
+      },
+    };
+    const saved = { status: "saved", card_id: "ARF-0043" };
+    const correctedDigest = findingsCardDigest(findingsCardSchema.parse(changed));
+    expect(await submit(github, first, correction)).toMatchObject(saved);
+    expect(bound).toEqual([correctedDigest]);
+    expect(attempts).toEqual([[42]]);
+    expect(github.issue(42).state).toBe("open");
+    expect(await submit(github, first, correction)).toMatchObject({ ...saved, replaced_count: 1 });
+    expect(attempts).toEqual([[42], [42]]);
+    expect(bound).toEqual([correctedDigest, correctedDigest]);
+    expect(github.issue(42).state).toBe("closed");
+    expect(await submit(github, first, correction)).toMatchObject(saved);
+    expect(attempts).toHaveLength(2);
+    expect(github.issues).toHaveLength(2);
+  });
+
+  it("deduplicates a retry across queue instances by exact thread and digest, keeping later saves separate", async () => {
+    const github = new FakeGitHub();
+    const confirmed: string[] = [];
+    const onPairedCard = (sha: string) => { confirmed.push(sha); };
+    await submit(github, first, { onPairedCard });
+    expect(await submit(github, first, { onPairedCard })).toMatchObject({ card_id: "ARF-0042", occurrence_count: 1 });
+    expect(await submit(github, first, { receipts: 4, onPairedCard })).toMatchObject({
+      card_id: "ARF-0042", occurrence_count: 1,
+    });
+    expect(confirmed).toEqual([digest, digest, digest]);
+    // Same target, digest and signed receipt, but another research thread.
+    expect(await submit(github, second)).toMatchObject({ card_id: "ARF-0043" });
+    expect(await submit(github, first, { paired: false })).toMatchObject({ card_id: "ARF-0044" });
+    expect(await submit(github, second, { paired: false, receipts: 5 })).toMatchObject({
+      card_id: "ARF-0044", occurrence_count: 2,
+    });
+    expect(await submit(github, first)).toMatchObject({ card_id: "ARF-0042" });
+    expect(github.issues).toHaveLength(3);
+    for (const number of [42, 43]) {
+      expect(await readFound(github, number)).toMatchObject({ state: "open", occurrences: [] });
+    }
+    const later = parseFindingsRecordBody(github.comments.get(44)![0]!.body, "occurrence");
+    expect(later).toMatchObject({ metadata: { fingerprint, occurrence_count: 2 }, record: { card_sha256: digest } });
+    expect(later).not.toHaveProperty("metadata.paired_card_sha256");
+    expect((await readFound(github, 44)).occurrences).toHaveLength(1);
+
+    // The same question and claims with different evidence details replace only the earlier paired card.
+    const updated = findingsCardSchema.parse(changed);
+    expect(findingsCardFingerprint(updated)).toBe(fingerprint);
+    expect(findingsCardDigest(updated)).not.toBe(digest);
+    expect(await submit(github, first, { card: changed })).toMatchObject({ card_id: "ARF-0045", replaced_count: 1 });
+    expect(github.issue(42).state).toBe("closed");
+    expect(github.issue(43).state).toBe("open");
+    expect(github.issue(44).state).toBe("open");
+    expect((await readFound(github, 45)).record.card_sha256).toBe(findingsCardDigest(updated));
+  });
+});
 
 describe("reading a card and its later saves", () => {
   it("reads a card with its later saves, as the library wrote them, and hashes them", async () => {
