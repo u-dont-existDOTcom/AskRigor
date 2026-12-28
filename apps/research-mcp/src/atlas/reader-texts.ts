@@ -987,8 +987,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "about 27 more in 100",
   },
   "P-1168": {
-    findingDigest: "1b143177123462d11fbc006ed597bf44a7bcfa7e303cb528e1ab9d1a0d44b01d",
-    evidenceDigest: "4ce42b261056768205b0eacb66957b00c6b2171c8df683837eba20b7545cce6b",
+    findingDigest: "078057639c8b6138bf6b8be313ec5d92b87c444bdc08e5b6418c98ab86b1c927",
+    evidenceDigest: "303a973d4a144bcc0fdfae246d1e3154904d7e84f587da1b2cfd4242a3432eed",
     title: "Small ME/CFS trial: lying-down yoga group reported less fatigue",
     question: "Can yoga done lying down ease fatigue in people with ME/CFS?",
     howMuch: "On a fatigue questionnaire (0 to 33, higher is worse), the planned main result, scores fell 5.1 points with yoga, 1.8 with usual care alone; the paper doesn't say if people notice such a gap. Doctors who knew the groups rated daily functioning (0 healthy, 9 worst): it improved 1.1 against 0.3, not a planned main result. Those rated severe (7 or 8) went from 14 to 9 of 24 with yoga, 13 to 12 without: maybe chance.",
@@ -1466,8 +1466,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Fatigue in the week after a session: 12 of 13 on MDMA (at least 4 of the 5 with no jaw report), 3 of 5 on a dummy drug"
   },
   "P-1342": {
-    findingDigest: "0427f7cba051c1660d8ceaa262966f0b8ec4943f5b917a60fcdc115bdce13806",
-    evidenceDigest: "fb300e3ace5e0a969ed737013005db1c38b322989a33296bdd108f74301a4a04",
+    findingDigest: "8d461fba083f78031b5946f6c1e59b364baf02f4e20a79685d3936be51e8c3da",
+    evidenceDigest: "673a3d33d0dbdda72f6a60dfc6550aee0fb419a772fddcb4678682511bff4d1c",
     title: "No reported jaw clenching on MDMA doesn't rule out later fatigue",
     question: "If someone on MDMA (ecstasy) reports no jaw clenching, does that rule out fatigue in the week after?",
     howMuch: "In this trial, 13 of 26 people reported no jaw trouble in the sessions. In the week after, all but 3 of the 26 reported fatigue, so at least 10 of those 13 did; the trial doesn't say who had both. On 30 mg (a low dose, for comparison), none of 7 reported jaw trouble and 6 fatigue; on 75 mg, 4 of 7 jaw trouble and all 7 fatigue; on 125 mg, 9 of 12 jaw trouble and 10 fatigue.",
