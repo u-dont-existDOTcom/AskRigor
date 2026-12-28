@@ -56,7 +56,11 @@ describe("the reader Health tree reaches the approved places", () => {
       AtlasReachSnapshot & { readerTree: AtlasReachSnapshot["pages"] };
     const reader = await atlasReachSnapshot(true);
     expect(Object.keys(reader.pages)).toEqual([...REACH_READER_TREE_PATHS]);
-    expect(reader.pages).toEqual(main.readerTree);
+    expect(reader.pages).toEqual({ ...main.readerTree,
+      // W291's reader-only home sentence is recognized separately; its other exact words are normalized
+      // in the fixture helper. All other routes, status, noindex and research/lookup bytes stay unchanged.
+      "/atlas": { ...main.readerTree["/atlas"], homeSentence: 2 },
+    });
     expect(reader.publications).toEqual(main.publications);
     expect(reader.lookup).toEqual(main.lookup);
   });
