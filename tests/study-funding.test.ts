@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStudyFunding, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
+import { checkStudyFunding, FUNDING_INPUT_GUIDANCE, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
 import type { z } from "zod";
 
 type Source = Parameters<typeof checkStudyFunding>[0]["sources"][number];
@@ -15,7 +15,7 @@ describe("declared direction of study funding", () => {
   it.each(["no_stake_found", "not_checked", "paper_doesnt_say", "funder_stake_unclear", undefined] as const)(
     "does not recognize against-interest direction for %s", status => {
       const result = check([source("a", "interested_party"), source("b", status)], ["b"]);
-      expect(result.hasAgainstInterest(["b"])).toBe(false);
+      expect(result.allAgainstInterest(["b"])).toBe(false);
       expect(result.limits.join(" ")).toContain("direction of the result");
       if (status !== "no_stake_found") {
         expect(result.limits.join(" ")).toContain("No study cited for synthetic recommendation was shown to be independent.");
@@ -24,7 +24,7 @@ describe("declared direction of study funding", () => {
     });
   it.each(["interested_party", "lesser_tie"] as const)("recognizes a declared %s result against interest", status => {
     const result = check([source("a", status)], ["a"]);
-    expect(result.hasAgainstInterest(["a"])).toBe(true);
+    expect(result.allAgainstInterest(["a"])).toBe(true);
     expect(result.notes).toEqual([]);
   });
 });
@@ -36,30 +36,51 @@ it("keeps unreadable direction and trial count as panel-only limits, not AI note
   expect(result.notes).toEqual([]);
   expect(result.limits).toEqual([
     "The direction of the result for synthetic recommendation could not be read from the declaration.",
-    "No study cited for synthetic recommendation was shown to be independent. All the cited studies were by parties who gain from the result. The search found no study shown to be independent.",
+    "No study cited for synthetic recommendation was shown to be independent. The AI counted all the cited studies as by parties who gain from the result. The AI reports finding no study shown to be independent.",
     "The trial count supplied for synthetic recommendation could not be verified.",
   ]);
   expect(result.limits.every(isFundingLimit)).toBe(true);
 });
 
-it("R8: the panel and the Atlas flag agree on a cited against-interest result with other lesser ties", () => {
+it("W263 A1: every interested source must be declared against interest in every recommendation citing it", () => {
   const studies = [source("seller", "interested_party"), source("separate", "lesser_tie")];
   const findings = [{ sources: ["seller", "separate"] }];
-  for (const direction of [["seller"], ["separate"], [], ["missing"]]) {
+  for (const direction of [["seller"], ["separate"], [], ["missing"], ["seller", "separate"]]) {
     const result = check(studies, direction);
-    const flags = signedFundingFlags(findings, result.statusesFor, result.hasAgainstInterest);
-    if (direction[0] === "seller" || direction[0] === "separate") {
-      expect(result.limits.join(" ")).not.toContain("No study cited for");
-      expect(flags).toEqual([]);
-    } else {
-      expect(flags).toEqual(["1:independence_unconfirmed"]);
-    }
+    const flags = signedFundingFlags(findings, result.statusesFor, result.allAgainstInterest);
+    expect(flags).toEqual(direction.length === 2 ? [] : ["1:independence_unconfirmed"]);
   }
-  // Not having checked a study's funding remains a factual limit, even with an against-interest study.
-  const mixed = check([...studies, source("unchecked", "not_checked")], ["seller"]);
+  // Not having checked a study's funding remains a factual limit, even with against-interest studies.
+  const mixed = check([...studies, source("unchecked", "not_checked")], ["seller", "separate"]);
   expect(mixed.limits.join(" ")).toContain("Who paid was not checked");
   expect(signedFundingFlags([{ sources: ["seller", "separate", "unchecked"] }],
-    mixed.statusesFor, mixed.hasAgainstInterest)).toEqual(["1:funding_not_checked"]);
+    mixed.statusesFor, mixed.allAgainstInterest)).toEqual(["1:funding_not_checked"]);
+});
+
+it("W263 A1: benefit and harm citing the same study retain both flags regardless of recommendation order", () => {
+  const favorable = { ...recommendation(["seller"]), recommendation: "benefit" };
+  const adverse = { ...recommendation(["seller"], ["seller"]), recommendation: "harm" };
+  for (const recommendations of [[favorable, adverse], [adverse, favorable]]) {
+    const result = checkStudyFunding({ sources: [source("seller", "interested_party")], recommendations,
+      normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+    expect(signedFundingFlags([{ sources: ["seller"] }, { sources: ["seller"] }],
+      result.statusesFor, result.allAgainstInterest)).toEqual(["1:interested_party_only", "2:interested_party_only"]);
+  }
+});
+
+it("W263 A1: an unreadable or absent direction cannot clear a funding caution", () => {
+  const adverse = recommendation(["seller"], ["seller"]);
+  for (const recommendations of [[], [recommendation(["other"], ["other"])],
+    [adverse, recommendation(["seller"], null)], [recommendation(["seller"], null), adverse]]) {
+    const result = checkStudyFunding({ sources: [source("seller", "interested_party"), source("other", "lesser_tie")],
+      recommendations, normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+    expect(signedFundingFlags([{ sources: ["seller"] }], result.statusesFor, result.allAgainstInterest))
+      .toEqual(["1:interested_party_only"]);
+  }
+  const clean = checkStudyFunding({ sources: [source("seller", "interested_party"), source("other", "lesser_tie")],
+    recommendations: [adverse, recommendation(["seller", "other"], ["seller", "other"])],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(signedFundingFlags([{ sources: ["seller", "other"] }], clean.statusesFor, clean.allAgainstInterest)).toEqual([]);
 });
 
 it("small 3: names each unverified trial count rather than collapsing two recommendations", () => {
@@ -82,4 +103,20 @@ it("keeps an uncheckable declared trial count panel-only and identifies the part
   expect(result.limits).toContain(message);
   expect(isFundingLimit(message)).toBe(true);
   expect(result.limits.join(" ")).not.toContain("receipt");
+});
+
+it("W263 A5: attributes both absent-funding statements to the AI and classifies them as funding limits", () => {
+  const result = check([source("synthetic-paper", "paper_doesnt_say")], []);
+  expect(result.limits).toContain("The AI found no statement of who paid in synthetic-paper.");
+  expect(result.limits).toContain("The AI found no statement of who paid in some of the papers behind synthetic recommendation.");
+  expect(result.limits.every(isFundingLimit)).toBe(true);
+});
+
+it("W263 A7: report-only conclusions need no funding recommendation input", () => {
+  expect(FUNDING_INPUT_GUIDANCE).toContain("For each recommendation or main conclusion that rests on a key study give later_inputs.funding_recommendations");
+  expect(FUNDING_INPUT_GUIDANCE).toContain("Give an empty list if none does.");
+  const result = checkStudyFunding({ sources: [], recommendations: [], normalizeId: id => id,
+    textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  expect(result.limits).toEqual([]);
 });

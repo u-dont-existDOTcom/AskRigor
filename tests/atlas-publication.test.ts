@@ -443,12 +443,23 @@ describe("publishing at the save", () => {
       expect(JSON.stringify(rows.map(row => row.published))).not.toContain(omitted);
     }
     const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
-    for (const [number, expected] of [["P-1001", "Only studies from people or organizations with a stake in the result"], ["P-1002", "Who paid wasn't checked"]]) {
+    for (const [number, expected] of [["P-1001", "Only studies from interested parties, by the AI's own count"], ["P-1002", "Who paid wasn't checked"]]) {
       const finding = (await loadAtlasFinding(source, number!))!;
       const html = renderAtlasFinding(finding);
       expect(html).toContain(expected!.replaceAll("'", "&#39;"));
       for (const value of [privateQuote, privateRegistry.search_query, privateRegistry.party]) expect(html).not.toContain(value);
     }
+  });
+
+  it("W263 A5: Atlas uses the declaration-aware missing-funding label", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:funding_not_reported"] }))
+      .resolves.toMatchObject({ status: "saved" });
+    await h.service.publicationsSettled();
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    const finding = (await loadAtlasFinding(source, "P-1001"))!;
+    expect(renderAtlasFinding(finding)).toContain("No statement of who paid found in some papers");
   });
 
   it("shows that independence was not established for a finding signed independence_unconfirmed", async () => {

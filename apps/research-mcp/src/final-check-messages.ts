@@ -44,7 +44,7 @@ export const SOURCE_LINE_SHAPE_NOTE = `source_lines: a line was left out because
   "again, and AskRigor looks the lines up.";
 // Owner answers 193a, 195 and 217b. Sent at runtime; the published tool catalog remains fixed (189a).
 // Owner answer 237a: keep the full declaration shape in the tool description and relevant results.
-const SOURCE_LINE_RUNTIME_GUIDANCE = `A key claim can carry a source line: later_inputs.source_lines, a list of lines such as ${SOURCE_LINE_EXAMPLE}, ` +
+const SOURCE_LINE_RUNTIME_GUIDANCE = `A key claim that rests on a key study can carry a source line: later_inputs.source_lines, a list of lines such as ${SOURCE_LINE_EXAMPLE}, ` +
   `each with these five fields and no others: ${SOURCE_LINE_FIELDS}; all are shown beside the claim. AskRigor then ` +
   "looks both quotes up in the text it fetched; this is optional and holds nothing back.";
 export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer before it is given. " +
@@ -68,7 +68,7 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
 // first call and on all relevant or unsuccessful calls. Keep the seven-check scope and continuity intact.
 export const FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION = FINAL_CHECK_RUNTIME_DESCRIPTION
   .replace(FUNDING_INPUT_GUIDANCE + " ", "")
-  .replace(SOURCE_LINE_RUNTIME_GUIDANCE, "A key claim can use optional later_inputs.source_lines; see the tool description.");
+  .replace(SOURCE_LINE_RUNTIME_GUIDANCE, "A key claim that rests on a key study can use optional later_inputs.source_lines; see the tool description.");
 // A passing check is the turn's last unless the draft itself changes, and then once more (11 November 2026). In the 10
 // Nov timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, 0 to 6 a turn, invited by
 // "to change anything in it, call finalize_research again" on every pass and by notes about later inputs. HRP asks for

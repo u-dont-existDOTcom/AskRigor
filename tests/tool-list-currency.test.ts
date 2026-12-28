@@ -123,7 +123,7 @@ describe("telling the user when the app's copy of AskRigor's tools is out of dat
   it("asks the model to tell the user when the final check misses a field the app's tools may lack", () => {
     expect(TOOL_LIST_REFRESH_HINT).toContain("tell the user, in their language");
     expect(TOOL_LIST_REFRESH_HINT).toContain("refreshing AskRigor in the app's settings and starting a new chat");
-    expect(TOOL_LIST_REFRESH_HINT).toContain("If it has the field, this step needs no refresh: give the field");
+    expect(TOOL_LIST_REFRESH_HINT).toContain("If it has the field, this step needs no refresh: give the field.");
   });
 
   it("asks for a refresh on a missing declaration only when the app's tool list is older or its version unknown", () => {

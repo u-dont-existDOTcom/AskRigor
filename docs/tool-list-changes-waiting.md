@@ -26,11 +26,9 @@ The forum-reader build included the unified `description_only` spelling, PMID/PM
 
 ## Later agreement words — not part of this change
 
-The Terms and the accepted free-use agreement both say “everything that ties it to you is removed” when a findings
-card is deleted. Revisit the pair together: the Privacy page says “everything in the card system that ties it to you”
-and separately explains that logs or research records may still hold copies. A new agreement text asks every person
-to agree again; that deletion sentence remains unchanged in both here. The Roadmap's paid-use sentence is already right.
-(#861 review, 27 Dec 2026)
+The Terms deletion sentence is corrected in this draft; the accepted free-use agreement still promises
+“everything that ties it to you is removed”. A separate edition draft will correct that sentence too.
+The owner chose 593a on 28 December 2026 at 00:26 UTC: correct the Terms in the big release and the agreement in the third release, without asking existing users to agree again. Neither correction has been released. The Roadmap's paid-use sentence is already right.
 
 | W146: `audit_youtube_video_community` optional `comment_search_words`, separate per-step sought counts and last-step deliberately sought comments, compact `next_call` arguments in the form supplied by the caller (including its signed run if present) and situation-first guidance; open published output unions as `anyOf`. | The inputs, result fields, guidance and open-union shape are published; all four frozen lists (MCP, Claude, Gemini enabled and lean) change from the prior accepted integration. Batch with the next release: one refresh per app. | Older lists can use `later_inputs.comment_search_words` where they have `later_inputs`; the Gemini enabled list has the direct field. Wordless steps remain blind and explicitly not searched. A searched step with unread comments gives counts only; up to 24 selected IDs are carried for refetch alongside the blind sample on the terminal step (up to one additional normal provider batch). Runtime parsing stays strict; a client retaining the draft’s exclusive output union can still reject a searched result until refreshed. No release or refresh has been made here. | W146, review of #859, 26 December 2026 |
 
