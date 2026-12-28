@@ -1,10 +1,11 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type { getYoutubeComments, YoutubeCommentData } from "@askrigor/sources";
+import type { getYoutubeComments } from "@askrigor/sources";
+import { numberYoutubeCommentAuthors, type NumberedYoutubeCommentEnvelope, type NumberedYoutubeCommentData } from "./youtube-comment-authors.js";
 import type { YoutubeMcpAuditScope } from "./youtube-mcp-audit-handle-store.js";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
 
-type Envelope = Awaited<ReturnType<typeof getYoutubeComments>>;
+type Envelope = NumberedYoutubeCommentEnvelope;
 // Soft retrieval target; finish the provider page (including its independent replies) before stopping.
 export const RAW_COMMENT_SNAPSHOT_TARGET = 4 * 1024 * 1024;
 const TTL = 10 * 60_000;
@@ -70,10 +71,12 @@ export function createRawCommentPageStore(options: { now?: () => number; maxByte
     } else timer = undefined;
   }
   return {
-    start(binding: Binding, start: string | undefined, result: Envelope, render: RawCommentRender,
+    start(binding: Binding, start: string | undefined, source: Awaited<ReturnType<typeof getYoutubeComments>>, render: RawCommentRender,
       sign: (envelope: Envelope, snapshot: string, records: number) => string | undefined, measure: (candidate: CallToolResult) => number): RawCommentPage | undefined {
       prune();
       const id = randomBytes(24).toString("base64url");
+      // No candidate measurement, serialization or replay sees a named source row.
+      const result = numberYoutubeCommentAuthors(source);
       const first = buildPages(result, index => cursorFor(binding, id, index, start), render, (envelope, records) => sign(envelope, id, records), measure, Math.min(maxSnapshot, maxBytes));
       if (first === undefined) return undefined;
       // An empty result has no replay cursor; nonempty pages, even a one-page retrieval, can be replayed.
@@ -117,7 +120,7 @@ function buildPages(result: Envelope, cursor: (index: number) => string, render:
   if (!("comments" in result.data) || !Array.isArray(result.data.comments) || result.data.comments.length === 0) {
     return { pages: [Buffer.from(JSON.stringify({ envelope: result, sentence: result.error !== undefined ? "" : "This retrieval shows 0 records; none are held in this snapshot. " + (result.pagination.next_cursor !== undefined ? "The next cursor starts a new YouTube retrieval; the number still unread is unknown." : result.pagination.exhausted ? "No further API-visible records were reported." : "YouTube coverage is incomplete.") }))] };
   }
-  const data = result.data as YoutubeCommentData;
+  const data = result.data as NumberedYoutubeCommentData;
   const records = data.comments, manifest = data.manifest;
   const mismatch = new Map(manifest.reply_count_mismatches.map(row => [row.parent_comment_id, row]));
   const providerCursor = result.pagination.next_cursor;

@@ -323,6 +323,7 @@ import {
   isYoutubeMcpAuditHandle, youtubeMcpAuditHandles, YoutubeAuditHandleUnavailableError,
   type YoutubeMcpAuditHandleStore, type YoutubeMcpAuditScope
 } from "./youtube-mcp-audit-handle-store.js";
+import { numberYoutubeCommentAuthors, NUMBERED_COMMENT_AUTHORS, numberedYoutubeCommentDataSchema } from "./youtube-comment-authors.js";
 import { isRawCommentCursor, rawCommentPageStore, RAW_COMMENT_SNAPSHOT_TARGET,
   type RawCommentPage, type RawCommentPageStore } from "./youtube-raw-comment-pages.js";
 import type {
@@ -1080,6 +1081,14 @@ const youtubeCommentEnvelopeSchema = z.object({
 const youtubeCommentSearchOutputSchema = youtubeCommentEnvelopeSchema.extend({
   absence_inference_permitted: z.literal(false)
 }).strict();
+// The fixed MCP catalog retains the older optional author fields. The actual
+// comment tools have a strict, separate row contract; legacy full audits do not change.
+export const numberedYoutubeCommentEnvelopeSchema = youtubeCommentEnvelopeSchema.extend({
+  data: z.union([numberedYoutubeCommentDataSchema, youtubeCommentFailureDataSchema])
+}).strict();
+export const numberedYoutubeCommentSearchOutputSchema = numberedYoutubeCommentEnvelopeSchema.extend({
+  absence_inference_permitted: z.literal(false)
+}).strict();
 const COMMENT_SEARCH_NON_EVIDENCE =
   "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence that " +
   "commenters do not report something; read the full comments with audit_youtube_video_community before saying so.";
@@ -1128,8 +1137,8 @@ const VIDEO_COMMENT_MAP_REMINDER =
   "success rate. When the answer audits several videos for one problem, rank them by the share who said it " +
   "helped, only among videos with at least 20 such people, giving each video's counts.";
 
-function commentSearchOutput(result: object): z.output<typeof youtubeCommentSearchOutputSchema> {
-  return youtubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false,
+function commentSearchOutput(result: object): z.output<typeof numberedYoutubeCommentSearchOutputSchema> {
+  return numberedYoutubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false,
     comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE });
 }
 
@@ -2409,7 +2418,7 @@ function defineResearchOperations(
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
         }, youtubeConfig(), { budgets: youtubeCommentBudgets(), snapshotTargetBytes: RAW_COMMENT_SNAPSHOT_TARGET });
-        if (binding === undefined) return renderRawCommentPage({ envelope: result, sentence: "" });
+        if (binding === undefined) return renderRawCommentPage({ envelope: numberYoutubeCommentAuthors(result), sentence: "" });
         const page = store.start(binding, cursor, result, renderRawCommentPage, youtubeCommentsReadReceipt, candidate => {
           // House budget: text plus one structured copy, including delivery guidance where needed.
           // Gemini run-receipted pages keep their exact serialized wire measurement.
@@ -2439,15 +2448,15 @@ function defineResearchOperations(
     },
     async ({ video_id_or_url, query, include_replies, cursor }) => {
       try {
-        const result = await searchYoutubeComments({
+        const result = numberYoutubeCommentAuthors(await searchYoutubeComments({
           video: video_id_or_url,
           query,
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
-        }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
+        }, youtubeConfig(), { budgets: youtubeCommentBudgets() }));
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            " " + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+            (result.pagination.returned > 0 ? " " + NUMBERED_COMMENT_AUTHORS : "") + " " + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
               // A query-bounded search reads only the comments it matched (the review of W55's first build).
               ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           commentSearchOutput(result)
@@ -2456,7 +2465,7 @@ function defineResearchOperations(
         const result = youtubeCommentsFailure(query);
         return sourceCallFailureGuidance(youtubeToolResult(
           `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}`,
-          commentSearchOutput(result)
+          commentSearchOutput(numberYoutubeCommentAuthors(result))
         ), "youtube_targeted_comments", _error);
       }
     }
@@ -5689,10 +5698,14 @@ function commentLeadsGuidance(result: { error?: unknown; pagination: { returned:
 const rawCommentFallbackSecret = randomBytes(32).toString("hex");
 
 function renderRawCommentPage(page: RawCommentPage): CallToolResult {
-  const result = page.envelope;
+  // Fail closed rather than render an unexpected (for example legacy named) page.
+  // Never include validation issues or the rejected value in the failure.
+  const checked = numberedYoutubeCommentEnvelopeSchema.safeParse(page.envelope);
+  if (!checked.success) return youtubeToolResult("Comment page unavailable; no records shown.", youtubeCommentsFailure());
+  const result = checked.data;
   const shownResult = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
   const summary = "YouTube comment retrieval returned " + result.pagination.returned + " comment/reply record(s); access status " +
-    result.access_status + ". " + (page.sentence ? page.sentence + " " : "") + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") +
+    result.access_status + ". " + (page.sentence ? page.sentence + " " : "") + (result.pagination.returned > 0 ? NUMBERED_COMMENT_AUTHORS + " " : "") + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") +
     (result.pagination.returned > 0 ? commentLeadsGuidance({ pagination: result.pagination }) +
       videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : "");
   // Partial retrievals still deliver their actual records, with the provider failure preserved in structured output
@@ -6876,8 +6889,9 @@ function collectResearchOperations(
         : name === "search_research_frontiers" ? atlasLookupRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
-        : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"
-          ? publishedOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "get_youtube_comments" ? numberedYoutubeCommentEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "search_youtube_comments" ? numberedYoutubeCommentSearchOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "get_youtube_video" ? publishedOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
         // Owner answer 456 1a: a checked candidate list (later input candidate_list), or what kept it from being read.
         : name === "search_youtube" ? publishedOutputSchema.extend({
           candidate_list: callerListOutputSchema.optional(),

@@ -28,6 +28,8 @@ import { withObservedToolResult } from "../apps/research-mcp/src/research-error-
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { ResearchRecordCapture, researchRecordGrouping } from "../apps/research-mcp/src/research-record-capture.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { createRawCommentPageStore } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
 import { isYoutubeResearchTool, storedResearchResult } from "../packages/evidence-repository/src/research-stored-result.js";
 import { backfillResearchRecord } from "../packages/evidence-repository/src/research-record-backfill.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
@@ -391,6 +393,56 @@ it.each(Object.entries(tokenByTool))("projects %s before the SQL writes and the 
       ["full", entry.account_key, "2026-12-03T00:00:00Z", "2026-12-04T00:00:00Z"], true), print);
     expectSafe(print.mock.calls, token);
     if (payload !== oldCut) expect(print.mock.calls[0]![0]).toContain(tokenLine);
+  }
+});
+
+it.each(["get_youtube_comments", "search_youtube_comments"])("%s sends numbered comments but no original names or IDs to either log", async tool => {
+  const display = "Invented-Metadata-Only-Name-Aster";
+  const channelId = "UC" + "k".repeat(22);
+  const words = "@An-Invented-Name-In-Text is part of the report";
+  const originalFetch = globalThis.fetch;
+  let fail = false;
+  vi.stubEnv("YOUTUBE_API_KEY", "invented-author-fixture-key");
+  vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    if (url.hostname === "127.0.0.1") return originalFetch(input, init);
+    if (url.hostname !== "www.googleapis.com" || !url.pathname.endsWith("/commentThreads")) {
+      throw new Error("Unexpected fixture request");
+    }
+    if (fail) return Response.json({ error: { message: display + channelId, errors: [{ reason: "forbidden" }] } }, { status: 403 });
+    return Response.json({ kind: "youtube#commentThreadListResponse", pageInfo: { totalResults: 1, resultsPerPage: 1 },
+      items: [{ kind: "youtube#commentThread", id: "invented-thread-fixture",
+        snippet: { videoId: video, totalReplyCount: 0, topLevelComment: { kind: "youtube#comment", id: "invented-comment-fixture",
+          snippet: { videoId: video, textDisplay: words, authorDisplayName: display, authorChannelId: { value: channelId },
+            likeCount: 0, publishedAt: "2025-01-01T00:00:00Z", updatedAt: "2025-01-01T00:00:00Z" } } } }] });
+  }));
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const warnings = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const diagnostics = vi.spyOn(console, "log").mockImplementation(() => {});
+  const f = await openTransport("/mcp", tool, async () => { throw new Error("fixture must use real tool"); },
+    mcp => registerTools(mcp, { rawCommentPageStore: createRawCommentPageStore() }));
+  try {
+    const args = { video_id_or_url: video, ...(tool === "search_youtube_comments" ? { query: "invented query" } : {}) };
+    const { result } = await f.call(undefined, args);
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent?.data).toMatchObject({ comments: [{ author: 1, text: words }] });
+    fail = true;
+    const refused = await f.call(undefined, args);
+    expect(refused.result.isError).toBe(true);
+    await vi.waitFor(() => { expect(f.rows).toHaveLength(2); expect(f.full).toHaveLength(2); });
+    const wire = JSON.stringify([result, refused]);
+    const saved = JSON.stringify([f.rows, f.full, errors.mock.calls, warnings.mock.calls, diagnostics.mock.calls]);
+    for (const value of [display, channelId, "author_display_name", "author_channel_id"]) {
+      expect(wire).not.toContain(value);
+      expect(saved).not.toContain(value);
+    }
+    expect(wire).toContain(words);
+    expect(saved).not.toContain(words);
+    expect(f.rows[0]?.result).toEqual({ omitted: "youtube_result" });
+    expect(JSON.parse(f.full[0]!.payload).result).toEqual(f.rows[0]?.result);
+  } finally {
+    await f.close();
+    errors.mockRestore(); warnings.mockRestore(); diagnostics.mockRestore(); vi.unstubAllGlobals();
   }
 });
 

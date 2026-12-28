@@ -1,4 +1,5 @@
 import { TARGETED_WORDS_GUIDANCE, VIDEO_PEOPLE_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
+import { NUMBERED_COMMENT_AUTHORS } from "../apps/research-mcp/src/youtube-comment-authors.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
@@ -2263,7 +2264,7 @@ describe("AskRigor MCP tools", () => {
           "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence " +
           "that commenters do not report something; read the full comments with audit_youtube_video_community before " +
           // The review of W55's first build: a query-bounded search read only the comments it matched.
-          `saying so. ${VIDEO_PEOPLE_GUIDANCE} ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
+          `saying so. ${NUMBERED_COMMENT_AUTHORS} ${VIDEO_PEOPLE_GUIDANCE} ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
       expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       // No count from a query-bounded search, zero included, may be read as absence.
