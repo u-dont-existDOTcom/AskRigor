@@ -251,6 +251,68 @@ describe("raw YouTube delivery pages", () => {
     expect(JSON.stringify(source)).toContain(firstChannel);
   });
 
+  it("W341: gives the counting boundary on every page, a fresh reading and a targeted search", async () => {
+    const sentence = "Count each person once within a retrieval, across its pages; never add people counts across retrievals, and use audit_youtube_video_community when video-wide counts matter.";
+    const oneThreadProvider = (text: string) => {
+      const row = (i: number) => ({ kind: "youtube#comment", id: "fixture-comment-" + i,
+        snippet: { videoId: video, ...(i === 0 ? {} : { parentId: "fixture-comment-0" }),
+          textDisplay: text + i, ...plantedAuthor(i), likeCount: 0,
+          publishedAt: "2025-01-01T00:00:00Z", updatedAt: "2025-01-01T00:00:00Z" } });
+      return vi.fn(async (input: URL | RequestInfo) => new URL(String(input)).pathname.endsWith("/comments")
+        ? Response.json({ kind: "youtube#commentListResponse", pageInfo: { totalResults: 4, resultsPerPage: 4 },
+            items: [1, 2, 3, 4].map(row) })
+        : Response.json({ kind: "youtube#commentThreadListResponse", pageInfo: { totalResults: 1, resultsPerPage: 1 },
+            items: [{ kind: "youtube#commentThread", id: "fixture-thread-0",
+              snippet: { videoId: video, topLevelComment: row(0), totalReplyCount: 4 } }] }));
+    };
+    const provider = oneThreadProvider(insideText + "x".repeat(13_000));
+    vi.stubGlobal("fetch", provider);
+    const call = await clientForTest();
+    const instruction = (result: CallToolResult) => {
+      expect(result.isError).not.toBe(true);
+      expect(result.content.some(block => block.type === "text" && block.text.includes(sentence))).toBe(true);
+      expect(result.structuredContent?.limitations).toContain(NUMBERED_COMMENT_AUTHORS);
+    };
+    const first = await call();
+    const sourceCalls = provider.mock.calls.length;
+    let result = first;
+    const comments: NumberedYoutubeCommentData["comments"] = [];
+    let pages = 0;
+    for (;;) {
+      instruction(result);
+      if (pages > 0) expect(JSON.stringify(result)).toContain("Continues the preceding thread");
+      comments.push(...getData(result).comments);
+      pages++;
+      expect(pages).toBeLessThanOrEqual(5);
+      const next = pagination(result).next_cursor;
+      if (next === undefined) break;
+      expect(next).toMatch(/^ycp1\./);
+      result = await call(next);
+    }
+    expect(pages).toBeGreaterThan(1);
+    expectPlantedNumbers(comments);
+    expect(comments.map(comment => comment.is_reply)).toEqual([false, true, true, true, true]);
+    expect(provider.mock.calls).toHaveLength(sourceCalls);
+
+    // The same provider thread fetched again is a different retrieval, not another snapshot page.
+    const again = await call();
+    instruction(again);
+    expect(pagination(again).cursor).not.toBe(pagination(first).cursor);
+    expect(getData(again).comments).toEqual(getData(first).comments);
+    expect(provider.mock.calls.length).toBeGreaterThan(sourceCalls);
+
+    // A targeted search may return the very same comment and author; the numbers are not cross-retrieval keys.
+    const searchProvider = oneThreadProvider(insideText);
+    vi.stubGlobal("fetch", searchProvider);
+    const search = await clients.at(-1)!.client.callTool({
+      name: "search_youtube_comments", arguments: { video_id_or_url: video, query: "invented query" }
+    }) as CallToolResult;
+    instruction(search);
+    expect(searchProvider).toHaveBeenCalled();
+    expect(search.structuredContent?.absence_inference_permitted).toBe(false);
+    expect(getData(search).comments[0]).toMatchObject({ comment_id: comments[0]!.comment_id, author: comments[0]!.author });
+  });
+
   it("refuses an unexpected named page on replay without exposing its row or receipt", async () => {
     vi.stubEnv("YOUTUBE_API_KEY", key);
     vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);

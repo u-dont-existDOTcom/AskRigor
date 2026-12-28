@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { youtubeCommentDataSchema, youtubeCommentSchema, type getYoutubeComments, type YoutubeComment } from "@askrigor/sources";
 
-export const NUMBERED_COMMENT_AUTHORS = "Author numbers group comments from the same channel in this reading only (an unknown author gets a separate number, not proof of a separate person); they start again in each new retrieval, including when a long thread is read further, and names written inside comments stay.";
+export const NUMBERED_COMMENT_AUTHORS = "Author numbers group comments from the same channel in this reading only (an unknown author gets a separate number, not proof of a separate person); they start again in each new retrieval, including when a long thread is read further, and names written inside comments stay. " +
+  "Count each person once within a retrieval, across its pages; never add people counts across retrievals, and use audit_youtube_video_community when video-wide counts matter.";
 
 // Construct a fresh row schema so the provider row's retained publication
 // metadata cannot be inherited by the numbered Action or runtime contract.
