@@ -1548,6 +1548,46 @@ describe("evidence explorer switch and text fallback", () => {
     checkNoticeGuidance(revised);
   });
 
+  it("W268: a missing material funding limit is added to the checked panel draft and rechecked once", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, { signIn: { state: "accepted" } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading(fixture({
+      key_sources: [{ ...fixture().key_sources[0]!, funding: "not_checked" }],
+      later_inputs: { ai_readings: "caller" },
+    }), { check: { secret: SECRET } });
+    const lead = "Study funding limits. The panel lists them. If one changes what this person should believe or do and the checked draft doesn't say it yet, add that sentence to the draft and check it again:";
+    const oldLead = "this needs no further check:";
+    const oldFunding = "Funding quote notes and evidence limits need no further call.";
+    const ordinary = await finish(input, "dev", true);
+    expect(ordinary.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+    expect(JSON.stringify(ordinary.content)).toContain(oldLead);
+    expect(JSON.stringify(ordinary.content)).toContain(oldFunding);
+    expect(JSON.stringify(ordinary.content)).not.toContain(lead);
+
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const missing = await finish(input, "dev", true);
+    expect(missing.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+      limits: expect.arrayContaining([expect.stringContaining("Who paid wasn't checked")]),
+      panel_answer: { state: "checked" }, checked_answer: input.answer_draft });
+    const sentence = "Le financement de cette étude n'a pas été vérifié; son indépendance reste donc incertaine.";
+    expect(input.answer_draft).not.toContain(sentence);
+    const checkGuidance = (result: CallToolResult) => {
+      const text = JSON.stringify(result.content);
+      expect(text).toContain(lead);
+      expect(text).not.toContain(oldLead);
+      expect(text).not.toContain(oldFunding);
+    };
+    checkGuidance(missing);
+
+    const revisedDraft = input.answer_draft + "\n\n" + sentence;
+    const revised = await finish({ ...input, answer_draft: revisedDraft,
+      round_token: missing.structuredContent!.round_token, carried_state: missing.structuredContent!.carry_forward }, "dev", true);
+    expect(revised.structuredContent).toMatchObject({ status: "ready_with_limits", turn_already_passed: true, next_steps: [],
+      panel_answer: { state: "checked" }, checked_answer: revisedDraft });
+    checkGuidance(revised); // Its condition is now false: the checked draft already contains the material limit.
+    expect(revised.structuredContent?.notes ?? []).not.toContainEqual(expect.stringContaining("Study funding limits."));
+  });
+
   // W150 B7: the three C branches use the exact same delivery machinery as ordinary checks.
   async function panelDirections(call: () => Promise<CallToolResult>, inspect?: (declared: readonly string[]) => void) {
     let observed = false;

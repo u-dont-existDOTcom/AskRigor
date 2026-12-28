@@ -315,7 +315,7 @@ panel names the recommendation and reports the declared search outcome. A study 
 still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
 the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
 which assessment it left out. It reports when the count lacks a matching receipt, gives the remainder outside the three named groups, and reports inconsistent numbers only when those groups exceed the declared total. The model judges the stake and declares the counts.
-These limits need no extra check. An Atlas finding loses the `interested_party_only` or
+These limits need no extra check on their own; in the full checked-answer panel, check the draft again if its text changes. An Atlas finding loses the `interested_party_only` or
 `independence_unconfirmed` flag only if every source it cites declared `interested_party` or `lesser_tie` is
 cited by at least one readable recommendation, and every recommendation citing that source is readable and
 names it in `against_interest`. Funding-not-checked or funding-not-reported flags can still apply.

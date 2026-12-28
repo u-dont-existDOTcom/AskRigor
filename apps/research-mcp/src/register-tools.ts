@@ -4237,7 +4237,9 @@ function defineResearchOperations(
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
-      const fundingLimitLead = passing
+      const fundingLimitLead = panelAnswer !== undefined
+        ? "Study funding limits. The panel lists them. If one changes what this person should believe or do and the checked draft doesn't say it yet, add that sentence to the draft and check it again:"
+        : displayPassing
         ? "Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:"
         : "Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:";
       // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
@@ -4253,6 +4255,10 @@ function defineResearchOperations(
         result.source_reading?.filter(reading => !result.user_file_readings!.some(file => file.source === reading.source) ||
           reading.reading === "full_text_read" || reading.reading === "full_text_audited" ||
           reading.reading === "search_copy_read" || reading.reading === "search_copy_audited");
+      const runtimeDescription = noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION;
+      const checkedPanelDescription = panelAnswer === undefined ? runtimeDescription : runtimeDescription.replace(
+        "Funding quote notes and evidence limits need no further call.",
+        "Funding quote notes and evidence limits need no call by themselves; check the draft again if you change it.");
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s); `) +
@@ -4262,7 +4268,7 @@ function defineResearchOperations(
             result.status === "not_ready" && result.next_steps.length > 0
             ? guidanceField("\nRequired next steps (fix these before checking again):\n", "next_steps") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           (result.repair_plan === undefined ? "" : "\n" + guidancePart(repairGuidance(result.repair_plan))) +
-          `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
+          `\n${guidancePart(checkedPanelDescription)}` +
           (panelState === undefined ? "" : `\n${guidancePart(panelState.guidance)}`) +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (${guidancePart("For the panel; no further check.", "The count in `study_funding_count` is for the panel; no further check.")})`) +
           (fundingLimits.length === 0 ? "" :
