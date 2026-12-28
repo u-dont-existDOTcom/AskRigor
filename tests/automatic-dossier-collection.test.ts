@@ -212,7 +212,10 @@ describe("prospective research collection before publication", () => {
 
   it("never replays an earlier private version through a newer grant", async () => {
     const store = new InMemoryResearchDossierStore();
-    const first = await saveResearchDossier(store, request({ automatic: undefined, prepareOwnerCopy: true }));
+    const unconsented = await saveResearchDossier(store, request({automatic:undefined,prepareOwnerCopy:true}));
+    expect(unconsented?.disposition).toMatchObject({status:"consent_blocked",reason:"notice_not_current"});
+    const {research_report: _report, ...legacy} = dossier();
+    const first = await saveResearchDossier(store, request({ automatic: undefined, prepareOwnerCopy: true, dossier:{given:true,value:legacy} }));
     expect(first?.disposition).toMatchObject({ status: "saved", version: 1 });
     expect(store.versionPayload(versionId)).not.toHaveProperty("scope");
     const second = await saveResearchDossier(store, request({ newVersionId: () => deterministicUuid("next") }));
