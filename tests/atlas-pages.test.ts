@@ -495,7 +495,8 @@ describe("the finding pages", () => {
 
     const lead = await text(base, `/atlas/findings/${shown.lead}`);
     expect(lead.body).toContain('<p class="status-label">Lead</p>');
-    expect(lead.body).toContain("kept it as a lead: no verified basis backs it yet.");
+    expect(lead.body).toContain("AskRigor kept this finding as a lead on <time");
+    expect(lead.body).toContain("Its review process uses AI. No verified basis backs it yet.");
     expect(lead.body).toContain(`Atlas number ${numbers.lead}`);
   });
 

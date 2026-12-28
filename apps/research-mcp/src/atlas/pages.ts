@@ -1156,12 +1156,17 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 }
 
 /** The date is the finding's recorded acceptance/review date, not the reader summary's date. */
+function findingReviewLine(status: Exclude<ShownFinding["status"], { kind: "unreviewed" }>): SafeHtml {
+  return status.kind === "lead"
+    ? html`AskRigor kept this finding as a lead on ${day(status.checkedOn)}. Its review process uses AI.`
+    : html`AskRigor accepted this finding on ${day(status.checkedOn)}. Its review process uses AI.`;
+}
+
 function readerReviewLine(status: Exclude<ShownFinding["status"], { kind: "unreviewed" }>): SafeHtml {
-  const reviewers = html`AskRigor’s reviewers, AI included,`;
-  const accepted = html`${reviewers} accepted this finding on ${day(status.checkedOn)}.`;
+  const accepted = findingReviewLine(status);
   switch (status.kind) {
     case "checked": return html`${accepted} That doesn’t make the result certain.`;
-    case "lead": return html`${reviewers} looked at this finding on ${day(status.checkedOn)} and kept it as a lead.`;
+    case "lead": return accepted;
     case "superseded": return html`${accepted} A newer finding replaces it.`;
     case "contested": return html`${accepted} Another accepted finding disagrees.`;
   }
@@ -1178,7 +1183,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}</p>
 </div>`;
   }
-  const checked = readerLayout ? readerReviewLine(status) : html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
+  const checked = readerLayout ? readerReviewLine(status) : findingReviewLine(status);
   let detail: SafeHtml;
   let label = statusWords(status.kind, readerLayout);
   switch (status.kind) {
@@ -1194,7 +1199,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     }
     case "lead":
       if (!readerLayout) {
-        detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+        detail = html`${checked} No verified basis backs it yet.`;
       } else {
         const missing = finding.verifiedBases.length === 0;
         label = missing ? "Lead: finding reviewed, no AskRigor research check on record" : "Lead: finding reviewed";

@@ -1057,7 +1057,7 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     const html = readerPage(finding({ status }));
     expect(html).toContain("Lead: finding reviewed, no AskRigor research check on record");
     expect(html).not.toContain("research not yet verified");
-    expect(html).toContain("AskRigor’s reviewers, AI included, looked at this finding on <time");
+    expect(html).toContain("AskRigor kept this finding as a lead on <time");
     expect(html).toContain(missing);
     expect(html).not.toContain("no verified basis backs it yet");
     for (const words of ["full text", "something is absent", "correction", "forum threads", "search that found no records"]) {
@@ -1074,7 +1074,7 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     expect(older).not.toContain(missing);
     expect(older).not.toContain("no AskRigor research check on record");
     const off = renderAtlasFinding({ finding: finding({ status, research }), siblings: [], participation: null });
-    expect(off).toContain("kept it as a lead: no verified basis backs it yet.");
+    expect(off).toContain("Its review process uses AI. No verified basis backs it yet.");
     expect(off).not.toContain(missing);
     expect(off).not.toContain("no AskRigor research check on record");
   });
@@ -1173,7 +1173,7 @@ it("W76 point 4: a checked page does not mean a certain result", () => {
   const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
   const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
   expect(on).toContain('<span class="badge badge-page-checked">Finding checked</span>');
-  expect(on).toContain('AskRigor’s reviewers, AI included, accepted this finding on <time datetime="2026-11-20">20 Nov 2026</time>. That doesn’t make the result certain.');
+  expect(on).toContain('AskRigor accepted this finding on <time datetime="2026-11-20">20 Nov 2026</time>. Its review process uses AI. That doesn’t make the result certain.');
   expect(on).not.toContain("Checked by supervisors");
   expect(on).toContain("<strong>Low</strong>");
   expect(off).toContain("Checked by supervisors");
@@ -1182,10 +1182,11 @@ it("W76 point 4: a checked page does not mean a certain result", () => {
 
 it("W291: each reviewed finding state gives the same finding-level line above and in How this page was made", () => {
   const date = '<time datetime="2026-11-20">20 Nov 2026</time>';
-  const accepted = `AskRigor’s reviewers, AI included, accepted this finding on ${date}.`;
+  const accepted = `AskRigor accepted this finding on ${date}. Its review process uses AI.`;
+  const lead = `AskRigor kept this finding as a lead on ${date}. Its review process uses AI.`;
   const states = [
     ["checked", `${accepted} That doesn’t make the result certain.`],
-    ["lead", `AskRigor’s reviewers, AI included, looked at this finding on ${date} and kept it as a lead.`],
+    ["lead", lead],
     ["superseded", `${accepted} A newer finding replaces it.`],
     ["contested", `${accepted} Another accepted finding disagrees.`],
   ] as const;
@@ -1213,12 +1214,15 @@ it("W291: each reviewed finding state gives the same finding-level line above an
       }
       const off = renderAtlasFinding({ ...model, readerLayout: false });
       expect(off).not.toContain("AI included");
-      expect(off).toContain(kind === "lead" ? "AskRigor’s owner reviewed it on" : "AskRigor’s owner checked it on");
+      expect(off).toContain(kind === "lead" ? lead : accepted);
+      expect(off).not.toContain("AskRigor’s owner checked it on");
+      expect(off).not.toContain("AskRigor’s owner reviewed it on");
     }
   }
   const unreviewed = renderAtlasFinding({ finding: finding(), siblings: [], participation: null, readerLayout: true });
   expect(unreviewed).toContain("Written by an AI, not yet reviewed by a person");
   expect(unreviewed).not.toContain("AI included");
+  expect(unreviewed).not.toContain("Its review process uses AI.");
 });
 
 it("W76 point 4: list, map and history use the same finding-review label only with the switch on", () => {
