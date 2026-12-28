@@ -2465,7 +2465,8 @@ function defineResearchOperations(
         const result = youtubeCommentsFailure(query);
         return sourceCallFailureGuidance(youtubeToolResult(
           `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}`,
-          commentSearchOutput(numberYoutubeCommentAuthors(result))
+          // This is our own empty failure envelope, not a provider result.
+          commentSearchOutput(result)
         ), "youtube_targeted_comments", _error);
       }
     }
