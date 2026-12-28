@@ -1227,7 +1227,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "paper also reports milder daytime sleepiness, not enough to stop, in about 5 in 100 on the herb " +
       "and 22 in 100 on alprazolam.",
     howSureWhy: "One 10-week trial; side effects weren't defined in advance (patients got examples), and the " +
-      "paper names only one, daytime sleepiness, so rare or long-term harms can't be judged.",
+      "paper names only one, daytime sleepiness, so rare or long-term harms can't be judged. " +
+      "Five on the extract and one on alprazolam left because of other health problems; the paper doesn't say whether treatment caused them.",
     who: "Adults over 35 with moderate or severe generalized anxiety disorder, on these doses for 10 weeks " +
       "and asked about side effects every 2 weeks. Silent on rare harms, longer use or dropouts.",
     studied: "A trial that assigned 167 Mexican outpatients at random to Galphimia extract capsules (0.374 mg " +
