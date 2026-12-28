@@ -14,6 +14,7 @@ export { parseRobotsTxt, robotsTxtAllows, robotsResponseAllows, type RobotsGroup
 export {
   fetchPubmedRecord,
   pubmedAbstractSections,
+  pubmedRegistryByline,
   searchPubmed,
   type PubmedAbstractSection,
   type PubmedConfig,
@@ -112,6 +113,7 @@ export {
   checkCrossrefPublicationIntegrity,
   checkRetractionStatus,
   resolveDoi,
+  crossrefRegistryByline,
   type CrossrefConfig,
   type CrossrefPublicationIntegrityData,
   type CrossrefCandidate,
@@ -340,3 +342,5 @@ export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateU
 export * from "./product-identity.js";
 export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
 export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUIDANCE } from "./study-checks.js";
+
+export type { RegistryByline } from "./registry-byline.js";

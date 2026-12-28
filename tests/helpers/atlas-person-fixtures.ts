@@ -80,3 +80,16 @@ export function scriptedClient(messages: Array<Record<string, unknown>>): Meanin
     },
   };
 }
+
+/** W68 review: invented folded names with at least four UTF-16 units, even when fewer than four graphemes.
+ * Every matching path must preserve the old substring rule; these examples have attached endings.
+ */
+export const legacyCodeUnitNameCases = [
+  { name: "ழூபே", text: "ழூபேவின் அறிக்கை.", match: true }, // Tamil
+  { name: "ഴൂബേ", text: "ഴൂബേയുടെ റിപ്പോർട്ട്.", match: true }, // Malayalam
+  { name: "ঝূবে", text: "ঝূবের প্রতিবেদন।", match: true }, // Bengali
+  { name: "ఝూబే", text: "ఝూబేకి నివేదిక.", match: true }, // Telugu
+  { name: "झूबे", text: "झूबेच्या अहवालात.", match: true }, // Marathi
+  { name: "किरा", text: "किराला ने रिपोर्ट लिखी।", match: true },
+  { name: "क्षि", text: "क्षि ने रिपोर्ट लिखी।", match: true }, // One grapheme, but four units.
+] as const;

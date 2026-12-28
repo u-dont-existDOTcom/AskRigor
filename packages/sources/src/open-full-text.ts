@@ -104,6 +104,7 @@ export async function acquireOpenFullText(
   const suppliedTexts = rawInput.candidate_texts === undefined ? [] : candidateTextsSchema.parse(rawInput.candidate_texts);
   const search = rawInput.public_copy_search === undefined ? undefined : publicCopySearchSchema.parse(rawInput.public_copy_search);
   const attempts: OpenFullTextAcquisitionData["discovery_attempts"] = [];
+  const identityDiagnostics: string[] = [];
   let identity: FrozenArticleIdentity = { doi, pmcid, pmid };
   let licenseBasis: PublicBasis | undefined;
   let abstractText: string | undefined;
@@ -188,6 +189,7 @@ export async function acquireOpenFullText(
         return indexed(requested, attempts, result.data.document_index, undefined, checkPublicCopySearch(identity, search),
           undefined, runtime.tableFacts === true ? noMarkupTableFacts(result.data.document_index) : undefined);
       }
+      identityDiagnostics.push(...result.data.identity_diagnostics ?? []);
       licenseBasis = result.data.public_basis;
       const state = result.data.acquisition_state;
       const resultState = state === "PARTIAL_TEXT_READABLE" ? "partial_text" : state === "ABSTRACT_ONLY" ? "abstract_only"
@@ -252,7 +254,8 @@ export async function acquireOpenFullText(
         const index = await (runtime.candidateRuntime?.extractPdf ?? extractAuditablePdf)({
           doi, title: frozenIdentity.title, identity: frozenIdentity,
           canonicalUrl: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
-          bytes: pdf.bytes, allowVerifiedPdfBody: true, onInspection: (value) => { inspection = value; }
+          bytes: pdf.bytes, allowVerifiedPdfBody: true, onInspection: (value) => { inspection = value; },
+          onIdentityLimit: (note) => { identityDiagnostics.push(note); }
         });
         const admission = index === undefined ? inspection : admitFullText(index.blocks);
         if (index !== undefined && (index.pdf_body_review === true || admission?.state === "FULL_TEXT_READABLE")) {
@@ -315,11 +318,17 @@ export async function acquireOpenFullText(
       " Check separately whether the document lacks material or the extraction missed it." +
       (namesCopyInputs ? "" : " A different public copy can be passed as candidate_urls or candidate_texts.")
     : "";
+  // The MCP text reads access_boundary; its structured candidate entries retain the same per-copy diagnostics.
+  const candidateIdentityNotes = candidates.flatMap((candidate, index) => (candidate.limitations ?? [])
+    .filter((note) => note.startsWith("Identity checks in "))
+    .map((note) => `Candidate ${index + 1}: ${note}`));
   const boundary = (librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`
     : state === "PRIMARY_OA_ROUTES_EXHAUSTED"
     ? `The primary open-access routes ended without an admitted copy. ${discovery}${missing}`
-    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance;
+    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance +
+    (identityDiagnostics.length === 0 ? "" : " " + [...new Set(identityDiagnostics)].slice(0, 5).join(" ")) +
+    (candidateIdentityNotes.length === 0 ? "" : " " + candidateIdentityNotes.join(" "));
   const failed = hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state });
   return errorEnvelope({
     provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,

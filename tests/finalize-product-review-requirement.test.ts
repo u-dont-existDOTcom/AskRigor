@@ -205,9 +205,9 @@ describe("finalize_research product review requirement", () => {
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([]);
     expect(result.limits).toContain(
-      "A community that needs a login to read: Local Health Reviews. Reports there are not included."
+      "A community not read here: Local Health Reviews. Reports there are not included."
     );
-    expect(result.limits).toContain("A community that needs a login to read: Local Health Reviews. Reports there are not included.");
+    expect(result.limits).toContain("A community not read here: Local Health Reviews. Reports there are not included.");
     expect(finalizeResearch(input, OPTIONS).status).toBe("ready_with_limits");
     expect(finalizeResearch(input, OPTIONS).next_steps).toEqual([]);
   });

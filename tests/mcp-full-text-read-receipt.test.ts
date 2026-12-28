@@ -13,6 +13,7 @@ const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
   ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
 }));
+const { invokeOpenFullTextMcp } = await import("../apps/research-mcp/src/register-tools.js");
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const SECRET = "full-text-reading-test-secret-0123456789ab";
 const DOI = "10.1234/reading";
@@ -174,6 +175,31 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
       discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" }],
       unseen_content_used_as_evidence: false
     });
+  });
+});
+
+describe("W74 full-text refusals and the next call", () => {
+  it("names the invalid identifier and recovers with a real acquisition", async () => {
+    const first = await invokeOpenFullTextMcp("acquire_open_full_text", { doi: "not-a-doi" });
+    console.log("W74 action_input_invalid bytes", Buffer.byteLength(JSON.stringify(first)));
+    const text = (first.content as Array<{ text: string }>)[0]!.text;
+    expect(first.isError).toBe(true);
+    expect(text).toContain("action_input_invalid");
+    expect(text).toContain("doi, pmcid or pmid");
+    expect(text).toContain("acquire_open_full_text");
+    const next = await readEuropePmcArticle(await readFile(EUROPE_PMC_FIXTURE, "utf8"));
+    expect(next.isError).not.toBe(true);
+  });
+  it("names an invalid document_handle and reacquires instead of retrying it", async () => {
+    const first = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: "aft1_" + "x".repeat(32) } });
+    console.log("W74 invalid handle bytes", Buffer.byteLength(JSON.stringify(first)));
+    const text = (first.content as Array<{ text: string }>)[0]!.text;
+    expect(first.isError).toBe(true);
+    expect(text).toContain("open_full_text_handle_invalid_or_expired");
+    expect(text).toContain("document_handle");
+    expect(text).toContain("acquire_open_full_text");
+    const next = await readEuropePmcArticle(await readFile(EUROPE_PMC_FIXTURE, "utf8"));
+    expect(next.isError).not.toBe(true);
   });
 });
 

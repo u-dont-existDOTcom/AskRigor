@@ -1,3 +1,4 @@
+import type { RegistryByline } from "@askrigor/sources";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 
@@ -289,6 +290,31 @@ export function issueResearchReceipt(
   if (payload.length > budget) throw new Error("Research receipt exceeds its size limit");
   const body = `${header}${payload}${SEPARATOR}${issuedSeconds}`;
   return `${body}${SEPARATOR}${mac(options.secret, body)}`;
+}
+
+/** Optional registry metadata may never displace the evidence already signed by a paper resolution. */
+export function issueRegistryPaperReceipt(
+  kind: "pubmed_record" | "doi_resolution",
+  claims: ResearchReceiptClaims,
+  byline: RegistryByline | undefined,
+  options: ResearchReceiptOptions
+): string {
+  const year = byline?.year !== undefined && /^\d{4}$/u.test(byline.year) ? { ay: byline.year } : {};
+  const family = byline?.family;
+  const name = family !== undefined && family !== "" && family.isWellFormed() &&
+    !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(family) && Buffer.byteLength(family) <= 120 ? family : undefined;
+  const author = byline?.group === true ? { ag: "1" } : name === undefined ? {} : { af: name };
+  const more = (byline?.group === true || name !== undefined) && byline?.more !== undefined
+    ? { am: byline.more ? "1" : "0" } : {};
+  // The base must still fit. Reuse the ordinary issuer and its current limit; don't suppress any unrelated error.
+  for (const extra of [{ ...year, ...author, ...more }, year]) {
+    try {
+      return issueResearchReceipt(kind, { ...claims, ...extra }, options);
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== "Research receipt exceeds its size limit") throw error;
+    }
+  }
+  return issueResearchReceipt(kind, claims, options);
 }
 
 export function verifyResearchReceipt(

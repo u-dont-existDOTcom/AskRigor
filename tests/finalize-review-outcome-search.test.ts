@@ -110,7 +110,7 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
     expect(result.status).toBe("ready_with_limits");
     expect(result.next_steps).toEqual([]);
     expect(result.must_report).toEqual(expect.arrayContaining([expect.stringContaining("10 reviews read")]));
-    expect(result.limits).toContain("Some pages of a community I read could not be retrieved: iHerb. Reports on those pages are not included.");
+    expect(result.limits).toContain("Some pages of a community were not read here: iHerb. Reports on those pages are not included.");
     expect(result.limits).not.toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
   });
 
@@ -136,9 +136,11 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
           continue;
         }
         if (input === failed) {
-          expect(output.limits).toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
+          expect(output.limits).toContain("A community not read here: iHerb. Reports there are not included.");
         }
         expect(instruction).toBeDefined();
+        if (input === failed) expect(output.notes?.filter((note) => note ===
+          "If you tried a place through your own search or reader, report what happened as your own report.")).toHaveLength(1);
         expect(textOnly(result)[0]).toContain(instruction!);
         expect(instruction).toContain("Unknown tool response (MCP -32601) means the connector could not call that tool");
         expect(instruction).toContain("HTTP 404 means the review page returned 404");

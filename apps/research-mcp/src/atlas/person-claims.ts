@@ -288,6 +288,29 @@ export function personContextKeys(finding: ShownFinding): string[] {
   return [...new Set([...(finding.topic === null ? [] : [`topic:${finding.topic.key}`]), ...ids])].sort().slice(0, 40);
 }
 
+const nameSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const foldedNameLength = (name: string): number => Array.from(nameSegmenter.segment(name)).length;
+
+// Scripts whose ordinary words can run together, plus Korean names with attached particles/endings.
+// Use Unicode script properties, not capitalization or a name/word list. Marks and punctuation do not
+// change the script of the letters in a name; a mixed name with letters of a spaced script uses boundaries.
+const joinedNameScript = /[\p{Script_Extensions=Han}\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}\p{Script_Extensions=Hangul}\p{Script_Extensions=Thai}\p{Script_Extensions=Lao}\p{Script_Extensions=Khmer}\p{Script_Extensions=Myanmar}\p{Script_Extensions=Tibetan}]/u;
+
+/** Both inputs have already had atlasSearchFold applied. A name match initiates reading, not a removal. */
+export function foldedPersonNameMatches(text: string, name: string): boolean {
+  if (!name || !text.includes(name)) return false;
+  // Preserve every legacy match, including names with vowel signs and attached endings.
+  // Only names the old UTF-16 length rule dropped are subject to the new grapheme and script rules.
+  if (name.length >= 4) return true;
+  if (foldedNameLength(name) < 2) return false;
+  const letters = Array.from(name).filter((character) => /\p{L}/u.test(character));
+  if (letters.length > 0 && letters.every((character) => joinedNameScript.test(character))) return true;
+  // A whole word in any spaced script: letters, marks, numbers, connectors and joiners continue a word.
+  // An apostrophe or comma is a boundary, including the apostrophe in a possessive.
+  const literal = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  return new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}\p{Pc}\u200c\u200d])${literal}(?![\p{L}\p{M}\p{N}\p{Pc}\u200c\u200d])`, "u").test(text);
+}
+
 export interface PersonRemovalMemory { removalNumber: number; foldedNames: readonly string[]; contextKeys?: readonly string[] }
 
 /**
@@ -299,7 +322,7 @@ export function relevantRemovalNumbers(finding: ShownFinding, memory: readonly P
   const folded = personFoldedText(finding);
   const context = new Set(personContextKeys(finding));
   return memory.filter(({ foldedNames, contextKeys }) =>
-    foldedNames.some((name) => name.length >= 4 && folded.includes(name)) ||
+    foldedNames.some((name) => foldedPersonNameMatches(folded, name)) ||
     (contextKeys ?? []).some((key) => context.has(key)))
     .map(({ removalNumber }) => removalNumber);
 }
@@ -455,7 +478,7 @@ export function parsePersonReply(reply: unknown, finding: ShownFinding, bundle: 
       repeats = removedRefs.get(repeatsRef!)!;
     }
     const foldedNames = [...new Set(who.split(";").map((name) => atlasSearchFold(name).trim())
-      .filter((name) => name.length >= 4 && name.length <= 120))].slice(0, 10);
+      .filter((name) => name.length <= 120 && foldedPersonNameMatches(name, name)))].slice(0, 10);
     parsed.push({ key: sentence.key, evidence, label, kind, origin, backing, support, everyClaimSupported: YES_NO[all!]!,
       favourable: YES_NO[fav!]!, privateIndividual: YES_NO[priv!]!, repeats, foldedNames });
   }
@@ -695,7 +718,7 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
     entry.label === "none" || entry.evidence === evidence).map((entry) => [entry.key, entry]));
   const removals = new Map(context.removals.filter(({ publicationNumber }) => publicationNumber === finding.publicationNumber)
     .map((removal) => [removal.sentenceKey, removal]));
-  const removedNames = state === "unread" ? context.removedNames.filter((name) => name.length >= 4) : [];
+  const removedNames = state === "unread" ? context.removedNames : [];
   // First pass: each sentence's verdict, so a title that is itself an unverified claim is never quoted in a line.
   const sentences = personSentencesOf(finding);
   const verdicts = new Map<string, PersonVerdict>();
@@ -705,7 +728,7 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
     if (removal?.state === "taken_off") return { kind: "taken_off", day: removal.changedAt.slice(0, 10) };
     if (state === "unread") {
       const folded = atlasSearchFold(sentence.text);
-      return removedNames.some((name) => folded.includes(name)) ? { kind: "waiting" } : { kind: "plain" };
+      return removedNames.some((name) => foldedPersonNameMatches(folded, name)) ? { kind: "waiting" } : { kind: "plain" };
     }
     const entry = entries.get(sentence.key);
     if (entry === undefined) return { kind: "waiting" };

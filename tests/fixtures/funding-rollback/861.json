@@ -1,0 +1,557 @@
+{
+  "producer": "0db7bede461d74b02d55a644645456f6f01dc830",
+  "groups": [
+    {
+      "flags": [
+        "interested_party_only",
+        "funding_not_checked"
+      ],
+      "first": {
+        "status": "saved",
+        "retryable": false,
+        "card_id": "ARF-0042",
+        "occurrence_count": 1
+      },
+      "second": {
+        "status": "existing_card",
+        "retryable": false,
+        "card_id": "ARF-0042",
+        "occurrence_count": 2
+      },
+      "issue": {
+        "number": 42,
+        "title": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+        "body": "## Question\n\nDoes zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\n\n## Usual answer\n\nZentarine is a gentle supplement that eases the tremor and is well tolerated\\.\n\n## Public value, as the AI declared it\n\n- Scope: public\n- Who else faces it: Adults with Velmor syndrome weighing zentarine\n- What it could change for them: It gives the trial's numbers, harms included, instead of calling it gentle\\.\n\n## Topic, as the AI declared it\n\nVelmor syndrome \\(velmor\\-syndrome\\)\n\n## Finding 1\n\n- Claim: In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20\\.\n- Certainty: moderate\n- Applies to: Adults with Velmor syndrome\n- In the answer: In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo\\.\n- Sources: 10\\.0000/synthetic\\-velmor\\-a\n- Why the usual answer misses it: Quick answers call it gentle and miss the trial's numbers, harms included\\.\n- Tags: full\\_text\\_read\n- Beyond a quick answer, as the receipts show: full\\_text\\_audit\n- What would change it: A second trial of similar size with a different result\\.\n- Kind: effect\n- Subject: zentarine \\(supplement\\)\n- Direction: benefit\n- Numbers: tremor score halved at 12 weeks: 60 of 240 with zentarine 20 mg \\(25%\\) against 36 of 240 with placebo \\(15%\\), more is better, NNT 10; nausea at 12 weeks: 24 of 240 with zentarine 20 mg \\(10%\\) against 12 of 240 with placebo \\(5%\\), fewer is better, NNH 20\n\n## Finding 2\n\n- Claim: Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it\\.\n- Certainty: very\\_low\n- Applies to: Adults with Velmor syndrome and a voice tremor\n- In the answer: Whether it helps the voice tremor is untested\\.\n- Sources: 10\\.0000/synthetic\\-velmor\\-b\n- Why the usual answer misses it: Quick answers do not tell the hand tremor from the voice tremor\\.\n- Tags: none\n- Beyond a quick answer, as the receipts show: full\\_text\\_audit\n- What would change it: A trial that measures the voice tremor\\.\n- Kind: nothing\\_found\n- Subject: zentarine \\(supplement\\)\n- Direction: descriptive\n- Searches that found nothing: pubmed: zentarine voice tremor\n\n## Open leads\n\n- Doses above 20 mg\n\n## Version stamp\n\n- Saved at: 2026-11-04T09:00:00.000Z\n- AskRigor: version 0\\.1\\.0, build 0db7bede4\n- Protocol: HRP 20\\.6\\.32 \\(sha256 05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\\)\n- Tool catalog sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n- Surface: /mcp/claude\n- Model, as the app reported it \\(not verified\\): not given\n- Research: standard, ready; finalized at 2026-11-04T09:00:00.000Z\n\n## Review\n\nPending the owner's review: nothing in this card is accepted until then.\n\n## Full record\n\n```json\n{\n  \"schema\": \"askrigor.findings-card.v1\",\n  \"card\": {\n    \"question\": \"Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\",\n    \"usual_answer\": \"Zentarine is a gentle supplement that eases the tremor and is well tolerated.\",\n    \"findings\": [\n      {\n        \"claim\": \"In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.\",\n        \"certainty\": \"moderate\",\n        \"applies_to\": \"Adults with Velmor syndrome\",\n        \"answer_quote\": \"In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo.\",\n        \"why_not_usual\": \"Quick answers call it gentle and miss the trial's numbers, harms included.\",\n        \"tags\": [\n          \"full_text_read\"\n        ],\n        \"what_would_change_it\": \"A second trial of similar size with a different result.\",\n        \"kind\": \"effect\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"benefit\",\n        \"numbers\": [\n          {\n            \"outcome\": \"tremor score halved\",\n            \"better\": \"more\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 60,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 36,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnt\": 10\n          },\n          {\n            \"outcome\": \"nausea\",\n            \"better\": \"fewer\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 24,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 12,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnh\": 20\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-a\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"interested_party_only\"\n      },\n      {\n        \"claim\": \"Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.\",\n        \"certainty\": \"very_low\",\n        \"applies_to\": \"Adults with Velmor syndrome and a voice tremor\",\n        \"answer_quote\": \"Whether it helps the voice tremor is untested.\",\n        \"why_not_usual\": \"Quick answers do not tell the hand tremor from the voice tremor.\",\n        \"tags\": [],\n        \"what_would_change_it\": \"A trial that measures the voice tremor.\",\n        \"kind\": \"nothing_found\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"descriptive\",\n        \"searches\": [\n          {\n            \"database\": \"pubmed\",\n            \"query\": \"zentarine voice tremor\"\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-b\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"funding_not_checked\"\n      }\n    ],\n    \"public_value\": {\n      \"scope\": \"public\",\n      \"who_else\": \"Adults with Velmor syndrome weighing zentarine\",\n      \"what_it_changes\": \"It gives the trial's numbers, harms included, instead of calling it gentle.\"\n    },\n    \"topic\": {\n      \"key\": \"velmor-syndrome\",\n      \"label\": \"Velmor syndrome\"\n    },\n    \"open_leads\": [\n      \"Doses above 20 mg\"\n    ]\n  },\n  \"card_sha256\": \"0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9\",\n  \"stamp\": {\n    \"saved_at\": \"2026-11-04T09:00:00.000Z\",\n    \"askrigor_version\": \"0.1.0\",\n    \"askrigor_build\": \"0db7bede4\",\n    \"protocols\": [\n      {\n        \"name\": \"HRP\",\n        \"version\": \"20.6.32\",\n        \"sha256\": \"05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\"\n      }\n    ],\n    \"tool_catalog_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"surface\": \"/mcp/claude\",\n    \"research\": {\n      \"finalized_at\": \"2026-11-04T09:00:00.000Z\",\n      \"depth\": \"standard\",\n      \"status\": \"ready\"\n    }\n  }\n}\n```\n\n<!-- askrigor-findings-card:eyJmaW5nZXJwcmludCI6ImY2YzE5ZWFhMmY5ODI4NTM4NDM1OTU5ODAzZTVhNTdiMTk0Y2I1ZWQ5ZWEzZWVjZTYwMmY3NmZiYmUxZDAxMDIiLCJyZWNlaXB0X3NoYTI1NiI6ImI1Y2ZjMTU3NWFmNTIwZmUyMjg2YzJmNmNiMGFiNGJmMDk1N2VjOWM1NTJkZmIzMzk2ZGUyNzY0Mzk2NWZhZDQiLCJzYXZlZF9hdCI6IjIwMjYtMTEtMDRUMDk6MDA6MDAuMDAwWiIsInRocmVhZCI6ImNjMTNhNTFkMTgzZTM4OWE2MWFlZDZlZTM2ZTkyNjQxODIzM2VhZGE3ZmQ0YTcyNjgzNWM1MDcwY2VjNDQ3ZWIiLCJxdWVzdGlvbiI6ImI3Y2M3ZjEyMTJlY2UwMWYwZDg3ZjRlNTVhOTRhZjAzYjNiMzY3ZDZlZTFhODYwNjVkMzA2YTZhMWJiNDU0ZDUiLCJhdGxhc19wdWJsaXNoIjp0cnVlfQ -->",
+        "state": "open",
+        "labels": [
+          {
+            "name": "findings-card"
+          },
+          {
+            "name": "pending-review"
+          },
+          {
+            "name": "beyond-quick-answer"
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": 1,
+          "body": "## Saved again\n\nOccurrence 2: the same question and claims, saved again after another checked answer.\n\n## Beyond a quick answer, as this save's receipts show\n\n- Finding 1: full\\_text\\_audit\n- Finding 2: full\\_text\\_audit\n\n## Public value, as this save declares it\n\n- Scope: public\n- Who else faces it: Adults with Velmor syndrome weighing zentarine\n- What it could change for them: It gives the trial's numbers, harms included, instead of calling it gentle\\.\n\n## Version stamp\n\n- Saved at: 2026-11-04T09:00:00.000Z\n- AskRigor: version 0\\.1\\.0, build 0db7bede4\n- Protocol: HRP 20\\.6\\.32 \\(sha256 05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\\)\n- Tool catalog sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n- Surface: /mcp/claude\n- Model, as the app reported it \\(not verified\\): not given\n- Research: standard, ready; finalized at 2026-11-04T09:00:00.000Z\n\n## Full record\n\n```json\n{\n  \"schema\": \"askrigor.findings-card.v1\",\n  \"card\": {\n    \"question\": \"Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\",\n    \"usual_answer\": \"Zentarine is a gentle supplement that eases the tremor and is well tolerated.\",\n    \"findings\": [\n      {\n        \"claim\": \"In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.\",\n        \"certainty\": \"moderate\",\n        \"applies_to\": \"Adults with Velmor syndrome\",\n        \"answer_quote\": \"In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo.\",\n        \"why_not_usual\": \"Quick answers call it gentle and miss the trial's numbers, harms included.\",\n        \"tags\": [\n          \"full_text_read\"\n        ],\n        \"what_would_change_it\": \"A second trial of similar size with a different result.\",\n        \"kind\": \"effect\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"benefit\",\n        \"numbers\": [\n          {\n            \"outcome\": \"tremor score halved\",\n            \"better\": \"more\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 60,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 36,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnt\": 10\n          },\n          {\n            \"outcome\": \"nausea\",\n            \"better\": \"fewer\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 24,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 12,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnh\": 20\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-a\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"funding_not_checked\"\n      },\n      {\n        \"claim\": \"Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.\",\n        \"certainty\": \"very_low\",\n        \"applies_to\": \"Adults with Velmor syndrome and a voice tremor\",\n        \"answer_quote\": \"Whether it helps the voice tremor is untested.\",\n        \"why_not_usual\": \"Quick answers do not tell the hand tremor from the voice tremor.\",\n        \"tags\": [],\n        \"what_would_change_it\": \"A trial that measures the voice tremor.\",\n        \"kind\": \"nothing_found\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"descriptive\",\n        \"searches\": [\n          {\n            \"database\": \"pubmed\",\n            \"query\": \"zentarine voice tremor\"\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-b\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"interested_party_only\"\n      }\n    ],\n    \"public_value\": {\n      \"scope\": \"public\",\n      \"who_else\": \"Adults with Velmor syndrome weighing zentarine\",\n      \"what_it_changes\": \"It gives the trial's numbers, harms included, instead of calling it gentle.\"\n    },\n    \"topic\": {\n      \"key\": \"velmor-syndrome\",\n      \"label\": \"Velmor syndrome\"\n    },\n    \"open_leads\": [\n      \"Doses above 20 mg\"\n    ]\n  },\n  \"card_sha256\": \"0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9\",\n  \"stamp\": {\n    \"saved_at\": \"2026-11-04T09:00:00.000Z\",\n    \"askrigor_version\": \"0.1.0\",\n    \"askrigor_build\": \"0db7bede4\",\n    \"protocols\": [\n      {\n        \"name\": \"HRP\",\n        \"version\": \"20.6.32\",\n        \"sha256\": \"05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\"\n      }\n    ],\n    \"tool_catalog_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"surface\": \"/mcp/claude\",\n    \"research\": {\n      \"finalized_at\": \"2026-11-04T09:00:00.000Z\",\n      \"depth\": \"standard\",\n      \"status\": \"ready\"\n    }\n  }\n}\n```\n\n<!-- askrigor-findings-occurrence:eyJmaW5nZXJwcmludCI6ImY2YzE5ZWFhMmY5ODI4NTM4NDM1OTU5ODAzZTVhNTdiMTk0Y2I1ZWQ5ZWEzZWVjZTYwMmY3NmZiYmUxZDAxMDIiLCJyZWNlaXB0X3NoYTI1NiI6Ijg3NWU0MWMwZDgxMjk2ZjVlNTRkNjUyZjBkYmE4M2VhNzYyZTdhODcxMWVlMjg1MjM1ZTNkM2NmNDg2YmJiOGIiLCJzYXZlZF9hdCI6IjIwMjYtMTEtMDRUMDk6MDA6MDAuMDAwWiIsInRocmVhZCI6ImY1MGFlYWY3Mjk4NTBkMTVlOTg1NDFmZDJkNzZlOGM5Yzk3YzU5MzU3MDk0OTlkYzk2OWM3NjA2OWJhOTU4ODciLCJvY2N1cnJlbmNlX2NvdW50IjoyfQ -->"
+        }
+      ],
+      "rows": [
+        {
+          "publicationNumber": "P-1002",
+          "cardNumber": 42,
+          "cardSha256": "0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9",
+          "findingNumber": 2,
+          "state": "unreviewed",
+          "atlasNumber": null,
+          "heldBecause": null,
+          "withdrawnBecause": null,
+          "ownerReason": null,
+          "published": {
+            "schema": "askrigor.atlas-publication.v2",
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "claim": "Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.",
+            "certainty": "very_low",
+            "applies_to": "Adults with Velmor syndrome and a voice tremor",
+            "kind": "nothing_found",
+            "subject": "zentarine",
+            "subject_type": "supplement",
+            "direction": "descriptive",
+            "numbers": null,
+            "searches": [
+              {
+                "database": "pubmed",
+                "query": "zentarine voice tremor"
+              }
+            ],
+            "sources": [
+              "10.0000/synthetic-velmor-b"
+            ],
+            "why_not_usual": "Quick answers do not tell the hand tremor from the voice tremor.",
+            "what_would_change_it": "A trial that measures the voice tremor.",
+            "verified_bases": [
+              "full_text_audit"
+            ],
+            "saved_on": "2026-11-04",
+            "askrigor_version": "0.1.0",
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "usual_answer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+            "funding_flag": "funding_not_checked"
+          },
+          "publishedAt": "2026-11-04T09:00:00.000Z",
+          "stateChangedAt": "2026-11-04T09:00:00.000Z",
+          "cardForgottenAt": null,
+          "textsErasedAt": null
+        },
+        {
+          "publicationNumber": "P-1001",
+          "cardNumber": 42,
+          "cardSha256": "0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9",
+          "findingNumber": 1,
+          "state": "unreviewed",
+          "atlasNumber": null,
+          "heldBecause": null,
+          "withdrawnBecause": null,
+          "ownerReason": null,
+          "published": {
+            "schema": "askrigor.atlas-publication.v2",
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "claim": "In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.",
+            "certainty": "moderate",
+            "applies_to": "Adults with Velmor syndrome",
+            "kind": "effect",
+            "subject": "zentarine",
+            "subject_type": "supplement",
+            "direction": "benefit",
+            "numbers": [
+              {
+                "outcome": "tremor score halved",
+                "better": "more",
+                "option": "zentarine 20 mg",
+                "option_events": 60,
+                "option_total": 240,
+                "comparator": "placebo",
+                "comparator_events": 36,
+                "comparator_total": 240,
+                "follow_up": "12 weeks"
+              },
+              {
+                "outcome": "nausea",
+                "better": "fewer",
+                "option": "zentarine 20 mg",
+                "option_events": 24,
+                "option_total": 240,
+                "comparator": "placebo",
+                "comparator_events": 12,
+                "comparator_total": 240,
+                "follow_up": "12 weeks"
+              }
+            ],
+            "searches": null,
+            "sources": [
+              "10.0000/synthetic-velmor-a"
+            ],
+            "why_not_usual": "Quick answers call it gentle and miss the trial's numbers, harms included.",
+            "what_would_change_it": "A second trial of similar size with a different result.",
+            "verified_bases": [
+              "full_text_audit"
+            ],
+            "saved_on": "2026-11-04",
+            "askrigor_version": "0.1.0",
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "usual_answer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+            "funding_flag": "interested_party_only"
+          },
+          "publishedAt": "2026-11-04T09:00:00.000Z",
+          "stateChangedAt": "2026-11-04T09:00:00.000Z",
+          "cardForgottenAt": null,
+          "textsErasedAt": null
+        }
+      ],
+      "intents": [
+        {
+          "intentId": "264aa8e4-8b22-4410-a966-8212b64a54ff",
+          "queuePosition": 1,
+          "intentKind": "accept",
+          "publicNumber": "F-1001",
+          "payload": {
+            "schema": "askrigor.atlas-finding-intent.v1",
+            "kind": "accept",
+            "entryKind": "finding",
+            "leadOrigin": null,
+            "editedAtAcceptance": false,
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "content": {
+              "wording": "In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.",
+              "appliesTo": "Adults with Velmor syndrome",
+              "certainty": "moderate",
+              "usualAnswer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+              "whyNotUsual": "Quick answers call it gentle and miss the trial's numbers, harms included.",
+              "whatWouldChangeIt": "A second trial of similar size with a different result.",
+              "whoElse": "Adults with Velmor syndrome weighing zentarine",
+              "whatItChanges": "It gives the trial's numbers, harms included, instead of calling it gentle.",
+              "tags": [
+                "full_text_read"
+              ],
+              "verifiedBases": [
+                "full_text_audit"
+              ],
+              "numbers": [
+                {
+                  "outcome": "tremor score halved",
+                  "better": "more",
+                  "option": "zentarine 20 mg",
+                  "option_events": 60,
+                  "option_total": 240,
+                  "comparator": "placebo",
+                  "comparator_events": 36,
+                  "comparator_total": 240,
+                  "follow_up": "12 weeks",
+                  "nnt": 10
+                },
+                {
+                  "outcome": "nausea",
+                  "better": "fewer",
+                  "option": "zentarine 20 mg",
+                  "option_events": 24,
+                  "option_total": 240,
+                  "comparator": "placebo",
+                  "comparator_events": 12,
+                  "comparator_total": 240,
+                  "follow_up": "12 weeks",
+                  "nnh": 20
+                }
+              ],
+              "kind": "effect",
+              "subject": "zentarine",
+              "subjectType": "supplement",
+              "direction": "benefit"
+            },
+            "sources": [
+              {
+                "kind": "study",
+                "identifiers": [
+                  {
+                    "scheme": "doi",
+                    "value": "10.0000/synthetic-velmor-a"
+                  }
+                ],
+                "check": {
+                  "provider": "crossref",
+                  "title": "Recorded work without an update marker",
+                  "publishedYear": 2022,
+                  "retractionStatus": "none_found",
+                  "notices": [],
+                  "ownerConfirmed": false,
+                  "envelopeSha256": "b46a53edcab5337a7cef006071ef691e67d2c77bbbff7d2975abb3f09b7b8e8b",
+                  "checkedAt": "2026-11-04T09:00:00.000Z"
+                }
+              }
+            ],
+            "wordingKeys": {
+              "card": "74d6d05ac8776c6f909879abb7f48c8aac16a2ab218a6375f1e6ecadcfe494e8",
+              "accepted": "74d6d05ac8776c6f909879abb7f48c8aac16a2ab218a6375f1e6ecadcfe494e8"
+            },
+            "researchCheckedOn": "2026-11-04",
+            "madeWith": {
+              "askrigorVersion": "0.1.0",
+              "build": "0db7bede4",
+              "protocols": [
+                {
+                  "name": "HRP",
+                  "version": "20.6.32",
+                  "sha256": "05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951"
+                }
+              ],
+              "depth": "standard",
+              "status": "ready"
+            }
+          },
+          "payloadSha256": "67f2b6d94d0fb3b65b58278f36511112161dbdfe96e0e12c0ed1639944294125",
+          "ownerReason": null,
+          "status": "PENDING",
+          "createdAt": "2026-11-04T09:00:00.000Z",
+          "completedAt": null,
+          "receipt": null,
+          "receiptSha256": null,
+          "failureCode": null,
+          "failedAt": null,
+          "retryOfIntentId": null,
+          "textsErasedAt": null
+        }
+      ],
+      "acceptOutcome": "finding_queued"
+    },
+    {
+      "flags": [
+        "funding_not_reported",
+        "independence_unconfirmed"
+      ],
+      "first": {
+        "status": "saved",
+        "retryable": false,
+        "card_id": "ARF-0042",
+        "occurrence_count": 1
+      },
+      "second": {
+        "status": "existing_card",
+        "retryable": false,
+        "card_id": "ARF-0042",
+        "occurrence_count": 2
+      },
+      "issue": {
+        "number": 42,
+        "title": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+        "body": "## Question\n\nDoes zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\n\n## Usual answer\n\nZentarine is a gentle supplement that eases the tremor and is well tolerated\\.\n\n## Public value, as the AI declared it\n\n- Scope: public\n- Who else faces it: Adults with Velmor syndrome weighing zentarine\n- What it could change for them: It gives the trial's numbers, harms included, instead of calling it gentle\\.\n\n## Topic, as the AI declared it\n\nVelmor syndrome \\(velmor\\-syndrome\\)\n\n## Finding 1\n\n- Claim: In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20\\.\n- Certainty: moderate\n- Applies to: Adults with Velmor syndrome\n- In the answer: In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo\\.\n- Sources: 10\\.0000/synthetic\\-velmor\\-a\n- Why the usual answer misses it: Quick answers call it gentle and miss the trial's numbers, harms included\\.\n- Tags: full\\_text\\_read\n- Beyond a quick answer, as the receipts show: full\\_text\\_audit\n- What would change it: A second trial of similar size with a different result\\.\n- Kind: effect\n- Subject: zentarine \\(supplement\\)\n- Direction: benefit\n- Numbers: tremor score halved at 12 weeks: 60 of 240 with zentarine 20 mg \\(25%\\) against 36 of 240 with placebo \\(15%\\), more is better, NNT 10; nausea at 12 weeks: 24 of 240 with zentarine 20 mg \\(10%\\) against 12 of 240 with placebo \\(5%\\), fewer is better, NNH 20\n\n## Finding 2\n\n- Claim: Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it\\.\n- Certainty: very\\_low\n- Applies to: Adults with Velmor syndrome and a voice tremor\n- In the answer: Whether it helps the voice tremor is untested\\.\n- Sources: 10\\.0000/synthetic\\-velmor\\-b\n- Why the usual answer misses it: Quick answers do not tell the hand tremor from the voice tremor\\.\n- Tags: none\n- Beyond a quick answer, as the receipts show: full\\_text\\_audit\n- What would change it: A trial that measures the voice tremor\\.\n- Kind: nothing\\_found\n- Subject: zentarine \\(supplement\\)\n- Direction: descriptive\n- Searches that found nothing: pubmed: zentarine voice tremor\n\n## Open leads\n\n- Doses above 20 mg\n\n## Version stamp\n\n- Saved at: 2026-11-04T09:00:00.000Z\n- AskRigor: version 0\\.1\\.0, build 0db7bede4\n- Protocol: HRP 20\\.6\\.32 \\(sha256 05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\\)\n- Tool catalog sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n- Surface: /mcp/claude\n- Model, as the app reported it \\(not verified\\): not given\n- Research: standard, ready; finalized at 2026-11-04T09:00:00.000Z\n\n## Review\n\nPending the owner's review: nothing in this card is accepted until then.\n\n## Full record\n\n```json\n{\n  \"schema\": \"askrigor.findings-card.v1\",\n  \"card\": {\n    \"question\": \"Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\",\n    \"usual_answer\": \"Zentarine is a gentle supplement that eases the tremor and is well tolerated.\",\n    \"findings\": [\n      {\n        \"claim\": \"In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.\",\n        \"certainty\": \"moderate\",\n        \"applies_to\": \"Adults with Velmor syndrome\",\n        \"answer_quote\": \"In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo.\",\n        \"why_not_usual\": \"Quick answers call it gentle and miss the trial's numbers, harms included.\",\n        \"tags\": [\n          \"full_text_read\"\n        ],\n        \"what_would_change_it\": \"A second trial of similar size with a different result.\",\n        \"kind\": \"effect\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"benefit\",\n        \"numbers\": [\n          {\n            \"outcome\": \"tremor score halved\",\n            \"better\": \"more\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 60,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 36,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnt\": 10\n          },\n          {\n            \"outcome\": \"nausea\",\n            \"better\": \"fewer\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 24,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 12,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnh\": 20\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-a\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"funding_not_reported\"\n      },\n      {\n        \"claim\": \"Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.\",\n        \"certainty\": \"very_low\",\n        \"applies_to\": \"Adults with Velmor syndrome and a voice tremor\",\n        \"answer_quote\": \"Whether it helps the voice tremor is untested.\",\n        \"why_not_usual\": \"Quick answers do not tell the hand tremor from the voice tremor.\",\n        \"tags\": [],\n        \"what_would_change_it\": \"A trial that measures the voice tremor.\",\n        \"kind\": \"nothing_found\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"descriptive\",\n        \"searches\": [\n          {\n            \"database\": \"pubmed\",\n            \"query\": \"zentarine voice tremor\"\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-b\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"independence_unconfirmed\"\n      }\n    ],\n    \"public_value\": {\n      \"scope\": \"public\",\n      \"who_else\": \"Adults with Velmor syndrome weighing zentarine\",\n      \"what_it_changes\": \"It gives the trial's numbers, harms included, instead of calling it gentle.\"\n    },\n    \"topic\": {\n      \"key\": \"velmor-syndrome\",\n      \"label\": \"Velmor syndrome\"\n    },\n    \"open_leads\": [\n      \"Doses above 20 mg\"\n    ]\n  },\n  \"card_sha256\": \"0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9\",\n  \"stamp\": {\n    \"saved_at\": \"2026-11-04T09:00:00.000Z\",\n    \"askrigor_version\": \"0.1.0\",\n    \"askrigor_build\": \"0db7bede4\",\n    \"protocols\": [\n      {\n        \"name\": \"HRP\",\n        \"version\": \"20.6.32\",\n        \"sha256\": \"05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\"\n      }\n    ],\n    \"tool_catalog_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"surface\": \"/mcp/claude\",\n    \"research\": {\n      \"finalized_at\": \"2026-11-04T09:00:00.000Z\",\n      \"depth\": \"standard\",\n      \"status\": \"ready\"\n    }\n  }\n}\n```\n\n<!-- askrigor-findings-card:eyJmaW5nZXJwcmludCI6ImY2YzE5ZWFhMmY5ODI4NTM4NDM1OTU5ODAzZTVhNTdiMTk0Y2I1ZWQ5ZWEzZWVjZTYwMmY3NmZiYmUxZDAxMDIiLCJyZWNlaXB0X3NoYTI1NiI6IjU5NmM5ODE2M2FlZmM0MGU4YzU0MGZiNDQ3NjRhNTA0OWIyOWI3YWRlZDg3ODAwMjcyOGFkMGJjMjJhMDk1NzIiLCJzYXZlZF9hdCI6IjIwMjYtMTEtMDRUMDk6MDA6MDAuMDAwWiIsInRocmVhZCI6ImNjMTNhNTFkMTgzZTM4OWE2MWFlZDZlZTM2ZTkyNjQxODIzM2VhZGE3ZmQ0YTcyNjgzNWM1MDcwY2VjNDQ3ZWIiLCJxdWVzdGlvbiI6ImI3Y2M3ZjEyMTJlY2UwMWYwZDg3ZjRlNTVhOTRhZjAzYjNiMzY3ZDZlZTFhODYwNjVkMzA2YTZhMWJiNDU0ZDUiLCJhdGxhc19wdWJsaXNoIjp0cnVlfQ -->",
+        "state": "open",
+        "labels": [
+          {
+            "name": "findings-card"
+          },
+          {
+            "name": "pending-review"
+          },
+          {
+            "name": "beyond-quick-answer"
+          }
+        ]
+      },
+      "comments": [
+        {
+          "id": 1,
+          "body": "## Saved again\n\nOccurrence 2: the same question and claims, saved again after another checked answer.\n\n## Beyond a quick answer, as this save's receipts show\n\n- Finding 1: full\\_text\\_audit\n- Finding 2: full\\_text\\_audit\n\n## Public value, as this save declares it\n\n- Scope: public\n- Who else faces it: Adults with Velmor syndrome weighing zentarine\n- What it could change for them: It gives the trial's numbers, harms included, instead of calling it gentle\\.\n\n## Version stamp\n\n- Saved at: 2026-11-04T09:00:00.000Z\n- AskRigor: version 0\\.1\\.0, build 0db7bede4\n- Protocol: HRP 20\\.6\\.32 \\(sha256 05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\\)\n- Tool catalog sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n- Surface: /mcp/claude\n- Model, as the app reported it \\(not verified\\): not given\n- Research: standard, ready; finalized at 2026-11-04T09:00:00.000Z\n\n## Full record\n\n```json\n{\n  \"schema\": \"askrigor.findings-card.v1\",\n  \"card\": {\n    \"question\": \"Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?\",\n    \"usual_answer\": \"Zentarine is a gentle supplement that eases the tremor and is well tolerated.\",\n    \"findings\": [\n      {\n        \"claim\": \"In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.\",\n        \"certainty\": \"moderate\",\n        \"applies_to\": \"Adults with Velmor syndrome\",\n        \"answer_quote\": \"In the invented trial, zentarine 20 mg halved the tremor score for 1 in 10 more adults than placebo.\",\n        \"why_not_usual\": \"Quick answers call it gentle and miss the trial's numbers, harms included.\",\n        \"tags\": [\n          \"full_text_read\"\n        ],\n        \"what_would_change_it\": \"A second trial of similar size with a different result.\",\n        \"kind\": \"effect\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"benefit\",\n        \"numbers\": [\n          {\n            \"outcome\": \"tremor score halved\",\n            \"better\": \"more\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 60,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 36,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnt\": 10\n          },\n          {\n            \"outcome\": \"nausea\",\n            \"better\": \"fewer\",\n            \"option\": \"zentarine 20 mg\",\n            \"option_events\": 24,\n            \"option_total\": 240,\n            \"comparator\": \"placebo\",\n            \"comparator_events\": 12,\n            \"comparator_total\": 240,\n            \"follow_up\": \"12 weeks\",\n            \"nnh\": 20\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-a\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"independence_unconfirmed\"\n      },\n      {\n        \"claim\": \"Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.\",\n        \"certainty\": \"very_low\",\n        \"applies_to\": \"Adults with Velmor syndrome and a voice tremor\",\n        \"answer_quote\": \"Whether it helps the voice tremor is untested.\",\n        \"why_not_usual\": \"Quick answers do not tell the hand tremor from the voice tremor.\",\n        \"tags\": [],\n        \"what_would_change_it\": \"A trial that measures the voice tremor.\",\n        \"kind\": \"nothing_found\",\n        \"subject\": \"zentarine\",\n        \"subject_type\": \"supplement\",\n        \"direction\": \"descriptive\",\n        \"searches\": [\n          {\n            \"database\": \"pubmed\",\n            \"query\": \"zentarine voice tremor\"\n          }\n        ],\n        \"sources\": [\n          \"10.0000/synthetic-velmor-b\"\n        ],\n        \"verified_bases\": [\n          \"full_text_audit\"\n        ],\n        \"funding_flag\": \"funding_not_reported\"\n      }\n    ],\n    \"public_value\": {\n      \"scope\": \"public\",\n      \"who_else\": \"Adults with Velmor syndrome weighing zentarine\",\n      \"what_it_changes\": \"It gives the trial's numbers, harms included, instead of calling it gentle.\"\n    },\n    \"topic\": {\n      \"key\": \"velmor-syndrome\",\n      \"label\": \"Velmor syndrome\"\n    },\n    \"open_leads\": [\n      \"Doses above 20 mg\"\n    ]\n  },\n  \"card_sha256\": \"0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9\",\n  \"stamp\": {\n    \"saved_at\": \"2026-11-04T09:00:00.000Z\",\n    \"askrigor_version\": \"0.1.0\",\n    \"askrigor_build\": \"0db7bede4\",\n    \"protocols\": [\n      {\n        \"name\": \"HRP\",\n        \"version\": \"20.6.32\",\n        \"sha256\": \"05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951\"\n      }\n    ],\n    \"tool_catalog_sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"surface\": \"/mcp/claude\",\n    \"research\": {\n      \"finalized_at\": \"2026-11-04T09:00:00.000Z\",\n      \"depth\": \"standard\",\n      \"status\": \"ready\"\n    }\n  }\n}\n```\n\n<!-- askrigor-findings-occurrence:eyJmaW5nZXJwcmludCI6ImY2YzE5ZWFhMmY5ODI4NTM4NDM1OTU5ODAzZTVhNTdiMTk0Y2I1ZWQ5ZWEzZWVjZTYwMmY3NmZiYmUxZDAxMDIiLCJyZWNlaXB0X3NoYTI1NiI6IjAwMTIwNTQ4YTk3MDg4NTg2MjNmOWIyY2Y1MzI2YzY2OWI2YjQzOGY5YmY2NDVjYTVmOTBmMzU0OWE1OTE2MzYiLCJzYXZlZF9hdCI6IjIwMjYtMTEtMDRUMDk6MDA6MDAuMDAwWiIsInRocmVhZCI6ImY1MGFlYWY3Mjk4NTBkMTVlOTg1NDFmZDJkNzZlOGM5Yzk3YzU5MzU3MDk0OTlkYzk2OWM3NjA2OWJhOTU4ODciLCJvY2N1cnJlbmNlX2NvdW50IjoyfQ -->"
+        }
+      ],
+      "rows": [
+        {
+          "publicationNumber": "P-1002",
+          "cardNumber": 42,
+          "cardSha256": "0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9",
+          "findingNumber": 2,
+          "state": "unreviewed",
+          "atlasNumber": null,
+          "heldBecause": null,
+          "withdrawnBecause": null,
+          "ownerReason": null,
+          "published": {
+            "schema": "askrigor.atlas-publication.v2",
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "claim": "Zentarine may also ease the voice tremor of Velmor syndrome, though no trial measured it.",
+            "certainty": "very_low",
+            "applies_to": "Adults with Velmor syndrome and a voice tremor",
+            "kind": "nothing_found",
+            "subject": "zentarine",
+            "subject_type": "supplement",
+            "direction": "descriptive",
+            "numbers": null,
+            "searches": [
+              {
+                "database": "pubmed",
+                "query": "zentarine voice tremor"
+              }
+            ],
+            "sources": [
+              "10.0000/synthetic-velmor-b"
+            ],
+            "why_not_usual": "Quick answers do not tell the hand tremor from the voice tremor.",
+            "what_would_change_it": "A trial that measures the voice tremor.",
+            "verified_bases": [
+              "full_text_audit"
+            ],
+            "saved_on": "2026-11-04",
+            "askrigor_version": "0.1.0",
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "usual_answer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+            "funding_flag": "independence_unconfirmed"
+          },
+          "publishedAt": "2026-11-04T09:00:00.000Z",
+          "stateChangedAt": "2026-11-04T09:00:00.000Z",
+          "cardForgottenAt": null,
+          "textsErasedAt": null
+        },
+        {
+          "publicationNumber": "P-1001",
+          "cardNumber": 42,
+          "cardSha256": "0aa1f46e204a215152f28f29552aed076311cc1695f0b0cbb69fef77311d3ad9",
+          "findingNumber": 1,
+          "state": "unreviewed",
+          "atlasNumber": null,
+          "heldBecause": null,
+          "withdrawnBecause": null,
+          "ownerReason": null,
+          "published": {
+            "schema": "askrigor.atlas-publication.v2",
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "claim": "In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.",
+            "certainty": "moderate",
+            "applies_to": "Adults with Velmor syndrome",
+            "kind": "effect",
+            "subject": "zentarine",
+            "subject_type": "supplement",
+            "direction": "benefit",
+            "numbers": [
+              {
+                "outcome": "tremor score halved",
+                "better": "more",
+                "option": "zentarine 20 mg",
+                "option_events": 60,
+                "option_total": 240,
+                "comparator": "placebo",
+                "comparator_events": 36,
+                "comparator_total": 240,
+                "follow_up": "12 weeks"
+              },
+              {
+                "outcome": "nausea",
+                "better": "fewer",
+                "option": "zentarine 20 mg",
+                "option_events": 24,
+                "option_total": 240,
+                "comparator": "placebo",
+                "comparator_events": 12,
+                "comparator_total": 240,
+                "follow_up": "12 weeks"
+              }
+            ],
+            "searches": null,
+            "sources": [
+              "10.0000/synthetic-velmor-a"
+            ],
+            "why_not_usual": "Quick answers call it gentle and miss the trial's numbers, harms included.",
+            "what_would_change_it": "A second trial of similar size with a different result.",
+            "verified_bases": [
+              "full_text_audit"
+            ],
+            "saved_on": "2026-11-04",
+            "askrigor_version": "0.1.0",
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "usual_answer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+            "funding_flag": "funding_not_reported"
+          },
+          "publishedAt": "2026-11-04T09:00:00.000Z",
+          "stateChangedAt": "2026-11-04T09:00:00.000Z",
+          "cardForgottenAt": null,
+          "textsErasedAt": null
+        }
+      ],
+      "intents": [
+        {
+          "intentId": "264aa8e4-8b22-4410-a966-8212b64a54ff",
+          "queuePosition": 1,
+          "intentKind": "accept",
+          "publicNumber": "F-1001",
+          "payload": {
+            "schema": "askrigor.atlas-finding-intent.v1",
+            "kind": "accept",
+            "entryKind": "finding",
+            "leadOrigin": null,
+            "editedAtAcceptance": false,
+            "topic": {
+              "key": "velmor-syndrome",
+              "label": "Velmor syndrome"
+            },
+            "question": "Does zentarine ease the hand tremor of Velmor syndrome in adults, and what are its side effects?",
+            "content": {
+              "wording": "In one invented trial of 480 adults with Velmor syndrome, zentarine 20 mg halved the tremor score in 60 of 240 against 36 of 240 on placebo over 12 weeks, a number needed to treat of 10; nausea affected 24 of 240 against 12 of 240, a number needed to harm of 20.",
+              "appliesTo": "Adults with Velmor syndrome",
+              "certainty": "moderate",
+              "usualAnswer": "Zentarine is a gentle supplement that eases the tremor and is well tolerated.",
+              "whyNotUsual": "Quick answers call it gentle and miss the trial's numbers, harms included.",
+              "whatWouldChangeIt": "A second trial of similar size with a different result.",
+              "whoElse": "Adults with Velmor syndrome weighing zentarine",
+              "whatItChanges": "It gives the trial's numbers, harms included, instead of calling it gentle.",
+              "tags": [
+                "full_text_read"
+              ],
+              "verifiedBases": [
+                "full_text_audit"
+              ],
+              "numbers": [
+                {
+                  "outcome": "tremor score halved",
+                  "better": "more",
+                  "option": "zentarine 20 mg",
+                  "option_events": 60,
+                  "option_total": 240,
+                  "comparator": "placebo",
+                  "comparator_events": 36,
+                  "comparator_total": 240,
+                  "follow_up": "12 weeks",
+                  "nnt": 10
+                },
+                {
+                  "outcome": "nausea",
+                  "better": "fewer",
+                  "option": "zentarine 20 mg",
+                  "option_events": 24,
+                  "option_total": 240,
+                  "comparator": "placebo",
+                  "comparator_events": 12,
+                  "comparator_total": 240,
+                  "follow_up": "12 weeks",
+                  "nnh": 20
+                }
+              ],
+              "kind": "effect",
+              "subject": "zentarine",
+              "subjectType": "supplement",
+              "direction": "benefit"
+            },
+            "sources": [
+              {
+                "kind": "study",
+                "identifiers": [
+                  {
+                    "scheme": "doi",
+                    "value": "10.0000/synthetic-velmor-a"
+                  }
+                ],
+                "check": {
+                  "provider": "crossref",
+                  "title": "Recorded work without an update marker",
+                  "publishedYear": 2022,
+                  "retractionStatus": "none_found",
+                  "notices": [],
+                  "ownerConfirmed": false,
+                  "envelopeSha256": "704228cfd9215716a3ae0a4665346ae2fba339947ebb2314a3d9a73373edc619",
+                  "checkedAt": "2026-11-04T09:00:00.000Z"
+                }
+              }
+            ],
+            "wordingKeys": {
+              "card": "74d6d05ac8776c6f909879abb7f48c8aac16a2ab218a6375f1e6ecadcfe494e8",
+              "accepted": "74d6d05ac8776c6f909879abb7f48c8aac16a2ab218a6375f1e6ecadcfe494e8"
+            },
+            "researchCheckedOn": "2026-11-04",
+            "madeWith": {
+              "askrigorVersion": "0.1.0",
+              "build": "0db7bede4",
+              "protocols": [
+                {
+                  "name": "HRP",
+                  "version": "20.6.32",
+                  "sha256": "05f369aca7855d8d3d3ea84bd8d481f5aea7d86d7fdbec8931f174ced1d40951"
+                }
+              ],
+              "depth": "standard",
+              "status": "ready"
+            }
+          },
+          "payloadSha256": "215ea2c7763a443f5f2738506bb8ed95bcbe1cfe733ef5b1c03aa27a908fd730",
+          "ownerReason": null,
+          "status": "PENDING",
+          "createdAt": "2026-11-04T09:00:00.000Z",
+          "completedAt": null,
+          "receipt": null,
+          "receiptSha256": null,
+          "failureCode": null,
+          "failedAt": null,
+          "retryOfIntentId": null,
+          "textsErasedAt": null
+        }
+      ],
+      "acceptOutcome": "finding_queued"
+    }
+  ]
+}

@@ -902,16 +902,16 @@ describe("finalize_research gate", () => {
     };
     const bounded = gate({ principal_communities: facebook, community_searches: [gated] });
     expect(bounded.status).toBe("ready_with_limits");
-    expect(bounded.limits).toContain("A community that needs a login to read: TRT Facebook group. Reports there are " +
+    expect(bounded.limits).toContain("A community not read here: TRT Facebook group. Reports there are " +
       "not included.");
     // A failed fetch is not a site's refusal, and its caveat says what happened (the 2026-10-15 owner regressions).
     const failed = gate({ principal_communities: facebook, community_searches: [{ ...gated, access_boundary: "retrieval_failed" }] });
     expect(failed.status).toBe("ready_with_limits");
-    expect(failed.limits).toContain("A community whose pages could not be retrieved: TRT Facebook group. Reports there " +
+    expect(failed.limits).toContain("A community not read here: TRT Facebook group. Reports there " +
       "are not included.");
     expect(failed.limits.join(" ")).not.toContain("blocked access");
     const blocked = gate({ principal_communities: facebook, community_searches: [{ ...gated, access_boundary: "blocked" }] });
-    expect(blocked.limits).toContain("A community that blocked access: TRT Facebook group. Reports there are not " +
+    expect(blocked.limits).toContain("A community not read here: TRT Facebook group. Reports there are not " +
       "included.");
     // A search that turned up nothing relevant says so, and nothing more.
     const empty = gate({ principal_communities: facebook, community_searches: [{ ...gated, access_boundary: "no_relevant_results" }] });
@@ -1578,7 +1578,7 @@ describe("finalize_research gate", () => {
     const withoutDraft = finalizeResearchRaw(request, options);
     expect(withoutDraft).toMatchObject({ status: "not_ready", answer_checked: false });
     expect(withoutDraft.next_steps.filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
-      "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered."
+      "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again."
     ]);
     expect(withoutDraft.finalization_receipt).toBeUndefined();
 

@@ -22,7 +22,7 @@ import { reconstructResearchStep, renderResearchRecordStep } from
   "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { issueRegistryPaperReceipt, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 
 const accountKey = "a".repeat(64);
 const secondAccount = "b".repeat(64);
@@ -68,6 +68,26 @@ describe("durable research record capture", () => {
     expect(preference).not.toHaveBeenCalled();
     expect(append).not.toHaveBeenCalled();
     expect(noteFailure).not.toHaveBeenCalled();
+  });
+
+  it("keeps a public registry cue and signed token under the same account-controlled recording rules", async () => {
+    const token = issueRegistryPaperReceipt("pubmed_record", { pmid: "12349999" },
+      { family: "Vale", more: true, year: "2024" }, { secret: signing, now: () => new Date(receivedAt) });
+    const cue = { source: "12349999", name: "Synthetic paper", family: "Vale", more_authors: true, year: "2024" };
+    const call = { ...base, tool: "finalize_research", arguments: { receipts: [token] },
+      result: { content: [], structuredContent: { reading_summary: { bylines: [cue] } } } };
+    const entries: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({
+      preference: async (key) => key === accountKey,
+      append: async (row) => { entries.push(row); return true; }, noteFailure: vi.fn()
+    }, { env: environment });
+    await record.finished(call, {}, []);
+    await record.finished({ ...call, accountKey: secondAccount }, {}, []);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ accountKey, arguments: { receipts: [token] },
+      result: { structuredContent: { reading_summary: { bylines: [cue] } } } });
+    expect(JSON.parse(fullCallLogPayload(call.arguments, call.result, [], { tool: call.tool })))
+      .toMatchObject({ arguments: { receipts: [token] }, result: { structuredContent: { reading_summary: { bylines: [cue] } } } });
   });
 
   it("keeps every result field and scrubs credentials and the raw conversation hint from all columns", async () => {
