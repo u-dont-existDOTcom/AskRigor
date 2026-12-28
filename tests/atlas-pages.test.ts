@@ -2815,3 +2815,22 @@ describe("findings that challenge the usual view", () => {
     expect(select.values).toEqual([null, null, null, null, 20, null, false, true, false]);
   });
 });
+
+it("links the curated interim report only from its checked finding and topic, without changing the checked claim", async () => {
+  const { source, shown } = await fixture();
+  const model = (await loadAtlasFinding(source, shown.edited))!;
+  const topic = { key: "vaccine-death-certificate-coding", label: "Vaccine death-certificate coding" };
+  const finding = { ...model.finding, publicationNumber: "P-1361", topic,
+    status: { kind: "checked" as const, atlasNumber: "F-1097", checkedOn: "2026-12-28" } };
+  const path = "/atlas/research-notes/2021-janssen-tts-mortality-coding";
+  const page = renderAtlasFinding({ ...model, finding });
+  expect(page).toContain('href="' + path + '"');
+  expect(page).toContain(escapeHtml(model.finding.claim));
+  expect(renderAtlasFinding(model)).not.toContain(path);
+  expect(renderAtlasFinding({ ...model, finding: { ...finding, kept: true } })).not.toContain(path);
+  const topicModel = (await loadAtlasTopic(source, "velmor-syndrome"))!;
+  expect(renderAtlasTopic({ ...topicModel, topic: { ...topicModel.topic, ...topic },
+    sections: topicModel.sections.map((section, index) => ({ ...section, findings: index === 0 ? [finding] : [] })) }))
+    .toContain('href="' + path + '"');
+  expect(renderAtlasTopic(topicModel)).not.toContain(path);
+});
