@@ -80,9 +80,13 @@ export const PRIVACY_OMISSION_GUIDANCE = "If a correction is invited, leave that
 
 export const TERMINAL_PRIVACY_GUIDANCE = "Do not resubmit this card in this turn.";
 
-export const COUNT_FORM_GUIDANCE = "If this is a genuine aggregate count supported by the evidence, words such as " +
-  "500 million can express it without changing the value. Do not disguise a phone number or other private detail as a " +
-  "count. Keep exact quotes verbatim; choose a different exact supporting sentence if one exists.";
+// Advice only: never an exception to the screen or permission to re-express a contact.
+export const STUDY_FIGURE_GUIDANCE = "Only for study figures checked against their public source, preserve meaning, value, units and precision. " +
+  "Group counts as usual for the answer's language; if refused, use apostrophes as thousands separators or exact place-value words. " +
+  "Write range separators as words. Resubmit the whole field. Omit contacts and private details; never rewrite them. " +
+  "Keep quotations verbatim and identifier digits unchanged. If still refused, hold.";
+
+export const COUNT_FORM_GUIDANCE = "If the checked count is exactly 500 million, use that form. " + STUDY_FIGURE_GUIDANCE;
 
 export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsPrivacyProblem): boolean {
   if (problem.reasonCode !== "direct_identifier" || problem.field.includes(".record_citations[")) return false;
