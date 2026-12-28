@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 /** Event decoding and gate decisions only: no process, filesystem or network IO. */
 // A passing check gives closing lines for the answer's end (its plain-answer note and saved line when it gives them,
 // then its check line, then the offer to share a de-identified copy when it gives one, owner answer 200a) after reading
@@ -136,7 +138,7 @@ function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
 }
 
 /** Decode one complete JSON line; no raw event content is included in errors. */
-export function parseEventLine(turn: ParsedTurn, line: string): void {
+export function parseEventLine(turn: ParsedTurn, line: string, archiveOnly?: FinalizeCall): void {
   if (!line.trim()) return;
   let event: unknown;
   try { event = JSON.parse(line); } catch {
@@ -150,6 +152,10 @@ export function parseEventLine(turn: ParsedTurn, line: string): void {
   if ((event.type === "item.started" || event.type === "item.updated" || event.type === "item.completed")
     && object(event.item) && typeof event.item.type === "string"
     && ["mcp_tool_call", "command_execution", "web_search", "file_change"].includes(event.item.type)) {
+    if (archiveOnly && (event.item.type !== "mcp_tool_call" || turn.tools.length > 0 ||
+      event.item.server !== archiveOnly.server || event.item.tool !== archiveOnly.tool)) {
+      throw new Error("Unexpected archive operation");
+    }
     turn.usedTools = true;
   }
   if (event.type === "thread.started" && typeof event.thread_id === "string") {
@@ -421,6 +427,76 @@ export interface StrictRunOptions {
   rounds: number;
   showUnchecked: boolean;
   secondReading?: boolean;
+}
+
+/** A fixed continuation, never constructed from a field path, a diagnostic, a web page or an answer. */
+export const ARCHIVE_REPAIR_PROMPT = automated(
+  "The checked answer has already been delivered. Use only the approved evidence from this run. " +
+  "If the public dossier can be completed accurately, call that same AskRigor finalize_research once, changing " +
+  "only later_inputs.research_dossier. Preserve the exact answer_draft, target, receipts, findings and every " +
+  "other argument. Keep the original privacy choices and evidence limits. Never add personal information, " +
+  "invent evidence or inflate the work saved. Do not seek consent, call other tools, use paid services or " +
+  "start new research. If a repair requires any of these, stop. After the check, " + CHECKED_FINAL + ".");
+
+const repairable = new Set([
+  "shape", "duplicate_id", "identifier_not_recognized", "set_aside_reason_missing", "form_not_listed",
+  "identifiers_not_one_paper", "duplicate_paper", "unknown_reference", "provenance_missing", "calculation_missing",
+  "calculation_mismatch", "calculation_unexpected", "group_sizes_mismatch", "counts_exceed_total",
+  "nnt_and_nnh", "no_difference_no_nnt", "nnt_mismatch", "nnh_mismatch", "form_mismatch",
+  "card_finding_undeclared", "coverage_search_missing", "coverage_reason_missing", "coverage_community_missing",
+  "value_incomplete", "outcome_larger_than_study", "comparison_sizes_missing", "finding_sizes_missing",
+]);
+
+/** Only live structured tool output can request work. The answer gate's JSON-in-text fallback is display-only here. */
+function archiveReceipt(call: FinalizeCall) {
+  if (call.failed || !object(call.result)) return undefined;
+  const receipt = call.result.structured_content ?? call.result.structuredContent;
+  return object(receipt) && typeof receipt.finalization_receipt === "string" && receipt.finalization_receipt.trim() &&
+    object(receipt.research_dossier) ? { disposition: receipt.research_dossier, line: receipt.saved_line } : undefined;
+}
+
+function archiveInputs(args: unknown) {
+  if (!object(args) || args.findings_save !== undefined ||
+    typeof args.research_target !== "string" || !args.research_target.trim() || !Array.isArray(args.receipts) ||
+    !args.receipts.length || args.receipts.some(token => typeof token !== "string" || !token.trim())) return undefined;
+  const later = args.later_inputs ?? {};
+  if (!object(later) || later.findings_save !== undefined || args.research_dossier !== undefined) return undefined;
+  const { research_dossier: dossier, ...rest } = later;
+  if (dossier !== undefined && (!object(dossier) || dossier.scope !== "public")) return undefined;
+  const card = args.findings_card ?? rest.findings_card;
+  if (object(card) && object(card.public_value) && card.public_value.scope !== "public") return undefined;
+  return { dossier, unchanged: { ...args, later_inputs: rest } };
+}
+
+/** After the normal gate and optional second reading, reserve at most one unused fix round. */
+export function requestedArchiveRepair(outcome: StrictOutcome, rounds: number): FinalizeCall | undefined {
+  if (outcome.kind !== "passed" || outcome.fixes >= rounds || !outcome.turn.threadId) return undefined;
+  const call = outcome.turn.finalizations.at(-1);
+  if (!call || !archiveInputs(call.arguments)) return undefined;
+  const response = archiveReceipt(call);
+  if (!response || typeof response.line !== "string" ||
+      !/(?:^|\s)Automatic dossier repair requested\.(?:\s|$)/u.test(response.line)) return undefined;
+  const d = response.disposition;
+  if (d.publication !== undefined || d.visibility !== undefined || !Array.isArray(d.problems) || !d.problems.length) {
+    return undefined;
+  }
+  const missing = d.status === "not_sent" && d.reason === "dossier_missing";
+  if (!missing && !(d.status === "insufficient" && (d.reason === "checks_failed" || d.reason === "dossier_incomplete"))) {
+    return undefined;
+  }
+  return d.problems.every(p => object(p) && typeof p.rule === "string" && typeof p.path === "string" &&
+    (missing ? p.rule === "dossier_missing" : repairable.has(p.rule))) ? call : undefined;
+}
+
+/** Never substitute the continuation's answer, state, or closing lines for those that already passed. */
+export function archiveSaveConfirmed(original: FinalizeCall, repair: ParsedTurn): boolean {
+  const next = repair.finalizations[0];
+  if (repair.tools.length !== 1 || repair.commandCount || !next || next.tool !== original.tool ||
+    next.server !== original.server || gate(repair, original.carriedState).kind !== "passed") return false;
+  const inputs = archiveInputs(next.arguments);
+  if (!inputs?.dossier || !isDeepStrictEqual(inputs.unchanged, archiveInputs(original.arguments)?.unchanged)) return false;
+  const d = archiveReceipt(next)?.disposition;
+  return d?.status === "saved" || d?.status === "duplicate";
 }
 
 /** IO is injected; the same gate/round orchestration runs with fixture logs. */

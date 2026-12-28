@@ -17,6 +17,7 @@ import {
   type StoredBacking,
 } from "./research-behind.js";
 import {
+  canonicalJson,
   findingBasesFromReceipt,
   findingsCardDigest,
   findingsCardFingerprint,
@@ -54,6 +55,15 @@ import {
   type UnsavedCardWhy,
 } from "./unsaved-card.js";
 
+/** Immutable metadata for reconciling a checked card whose queue acknowledgement is lost. */
+export interface PendingPairedCard {
+  cardSha256: string;
+  recordSha256: string;
+  receiptSha256: string;
+  thread: string;
+  safety?: readonly number[];
+}
+
 /** Where and with what the save was made, known to the server at registration. */
 export interface FindingsSaveContext {
   /** The MCP endpoint finalize_research was called on (/mcp or /mcp/claude), or "unknown". */
@@ -65,6 +75,10 @@ export interface FindingsSaveContext {
    * is saved when the account accepted the current notice. Never stored with the card.
    */
   account?: FindingsSaveAccount;
+  /** The publication worker will read this card only after verifying the exact dossier. */
+  deferToDossier?: boolean;
+  onPairedCard?: (digest: string, safety: readonly number[] | undefined, replaced: readonly number[]) => void;
+  onPairedCardPrepared?: (binding: PendingPairedCard) => void;
   /** Only for this final check. Never serialized with a card or its receipt. */
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
@@ -106,6 +120,7 @@ export interface SavedFindingsCard {
    * waits. Read from the receipt at the save and never stored with the card.
    */
   safetyClaimFindings?: readonly number[];
+  verifiedDossier?: { versionId: string; lease: string; publicVersion: number };
   /** Receives committed rows only. The save never waits for publication. */
   onPublished?: (rows: readonly AtlasPublicationView[]) => void;
   onNotPublished?: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => void;
@@ -115,6 +130,8 @@ export interface SavedFindingsCard {
 export interface FindingsCardPublisher {
   /** Whether a card this account saves is published as soon as it is saved: the account checks alone. */
   accountPublishes(account: FindingsSaveAccount | undefined): boolean;
+  /** A correction can replace older published rows even when its new dossier needs repair. */
+  withdrawReplaced?(cards: number[]): Promise<void>;
   /** After a confirmed save: publishes what is eligible. It may throw; the save has already been answered. */
   afterSave(saved: SavedFindingsCard): Promise<void>;
 }
@@ -298,6 +315,10 @@ export class FindingsSaveService {
       if (receipt.kind !== "finalization") return notChecked("receipt_invalid");
       // A test run's check, marked findings_save "off": nothing from it is saved, whoever asks.
       if (receipt.claims.fs === "off") return result({ status: "call_saving_off", retryable: false });
+      // A dossier-bound receipt can only enter the queue through the same protected publication path.
+      if (receipt.claims.da === "paired" && !context.deferToDossier) {
+        return result({ status: "paired_receipt", retryable: false });
+      }
       const signed = receipt.claims.findings;
       if (typeof signed !== "string" || signed === "") return notChecked("card_not_in_receipt");
       const cardSha256 = findingsCardDigest(input.findings_card);
@@ -430,16 +451,29 @@ export class FindingsSaveService {
           research: researchStamp(receipt.issued_at, receipt.claims),
         },
       };
-      const publisher = this.options.publisher;
+      const publisher = context.deferToDossier ? undefined : this.options.publisher;
+      if (context.deferToDossier) {
+        const safety = safetyClaimPlaces === undefined ? undefined
+          : stored.kept.flatMap((original, index) => safetyClaimPlaces.has(original) ? [index + 1] : []);
+        context.onPairedCardPrepared?.({
+          cardSha256, recordSha256: createHash("sha256").update(canonicalJson(record)).digest("hex"),
+          receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
+          thread: findingsThreadKey(secret, input.contributor, target),
+          ...(safety === undefined ? {} : { safety }),
+        });
+      }
       const queued = await this.options.queue.submit({
         record,
         fingerprint: findingsCardFingerprint(input.findings_card),
+        ...(context.deferToDossier ? { paired: true as const } : {}),
+        ...(context.deferToDossier && this.options.publisher?.withdrawReplaced
+          ? { withdrawReplaced: this.options.publisher.withdrawReplaced.bind(this.options.publisher) } : {}),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
         question: findingsQuestionKey(input.findings_card.question),
         ...(publisher?.accountPublishes(context.account) === true ? { atlasPublish: true } : {}),
         ...(context.account?.mode === "PAID_PRIVATE" ? { paidPrivate: true } : {}),
-        ...(context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
+        ...(context.deferToDossier || context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
       });
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
@@ -448,6 +482,11 @@ export class FindingsSaveService {
         const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
         try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
         catch { /* Reporting can never undo a confirmed save. */ }
+      }
+      if (context.deferToDossier && (queued.kind === "created" || queued.ownExistingCard)) {
+        const safety = safetyClaimPlaces === undefined ? undefined
+          : stored.kept.flatMap((original, index) => safetyClaimPlaces.has(original) ? [index + 1] : []);
+        context.onPairedCard?.(cardSha256, safety, queued.replacedCards);
       }
       // Decision 171, section 4B: the card's findings are published right after the confirmed save. The answer never
       // waits for it, and a failure never changes the save's result: the owner retries it with publish_cards. The

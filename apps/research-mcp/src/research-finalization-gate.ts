@@ -2051,6 +2051,8 @@ export interface FinalizeResearchOptions {
    * proposal, item 3). Advice only: no check reads it.
    */
   researchDossierAsk?: boolean;
+  /** Server decision. Bind it into the receipt so a later card-only call cannot undo a hold or a privacy choice. */
+  automaticArchive?: "private" | "paired";
   now?: () => Date;
   // Rule, module and case names from the canonical protocols, which the answer
   // must not show (the rerun's answer headed its prompt with one).
@@ -2176,7 +2178,7 @@ export function finalizeResearch(
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
   const callerReads = options.aiReadings === "caller";
-  const savingOff = findingsSaveOff(rawInput);
+  const savingOff = options.automaticArchive === "private" || findingsSaveOff(rawInput);
   const cardSavingOff = savingOff || options.undeclaredDevReadings === true;
   if (options.secret === undefined) {
     const nextSteps: RuleInput[] = [];
@@ -5974,7 +5976,7 @@ export function finalizeResearch(
         ...(newsClaims.np === undefined ? {} : { np: newsClaims.np }) }),
       // Both an explicitly saving-off call and an unmarked dev reading sign the existing save refusal. An older build
       // refuses these receipts too; there is no new stored provenance or false ar declaration.
-      ...(cardSavingOff ? { fs: "off" } : {}),
+      ...(cardSavingOff ? { fs: "off" } : options.automaticArchive === "paired" ? { da: "paired" } : {}),
       // Owner answer 310a: the check's AI readings were made by the call's caller, not by the server.
       ...(callerReads ? { ar: "caller" } : {})
     }, {
