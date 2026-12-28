@@ -31,6 +31,7 @@ function fields(number: string, d: PublicDossier): AtlasSearchText[] {
     { field: "wording", text: d.question },
     { field: "topic", text: [d.topic.name, d.topic.key, ...d.topic.other_names].join(" ") },
     { field: "subject", text: d.forms.join(" ") },
+    ...(d.research_report ? [{field:"research" as const,text:[d.research_report.executive_summary,d.research_report.interpretation,...d.research_report.methods,...d.research_report.limitations].join(" ")}, ...d.research_report.source_refs.map(ref=>({field:"sources" as const,text:[ref.label,ref.value,ref.locator].join(" ")}))] : []),
     ...d.findings.map((f) => ({ field: "research" as const, text: [f.claim, f.applies_to, f.form].join(" ") })),
     ...d.studies.map((s) => ({ field: "sources" as const, text: [s.population, s.form, s.comparator,
       ...s.identifiers.map(({ scheme, value }) => `${scheme} ${value}`)].join(" ") })),

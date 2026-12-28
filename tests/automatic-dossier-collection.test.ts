@@ -1,3 +1,4 @@
+import { dossierReportBinding } from "../apps/research-mcp/src/findings/dossier-report.js";
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -37,7 +38,7 @@ const evidence = [
   sign("pubmed_record", { pmid: "11111111", abs: "1" }, 10),
 ];
 const finish = (overrides: ResearchReceiptClaims = {}) =>
-  sign("finalization", { target, answer: "e".repeat(64), status: "ready", validated: 1, ...overrides });
+  sign("finalization", { target, answer: "e".repeat(64), status: "ready", validated: 1, dossier_report: dossierReportBinding(dossier(), "Synthetic checked answer")!, ...overrides });
 
 function dossier() {
   const gap = { status: "not_researched", reason: "Outside this comparison." };
@@ -63,6 +64,7 @@ function dossier() {
     coverage: { benefits: { status: "entries" }, null_results: { status: "entries" }, harms: gap,
       conflicts: gap, mainstream_options: gap, people_reports: gap },
     open_trails: ["Longer follow-up."],
+    research_report: {executive_summary:"No clear difference in attention was detected.",methods:["Compare the measured result."],checks:["Check group sizes."],interpretation:"No clear difference was detected.",limitations:["Incomplete follow-up."],source_refs:[]},
   };
 }
 

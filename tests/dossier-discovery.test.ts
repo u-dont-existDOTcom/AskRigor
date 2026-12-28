@@ -1,3 +1,4 @@
+import { atlasMortalityDatasetLinks, ATLAS_CALLER_DATASET_NOTICE, sha256 } from "@askrigor/evidence-repository";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -81,8 +82,9 @@ describe("public dossier discovery and readback", () => {
         {kind: "doi", value: "10.1234/synthetic", label: "Paper", locator: "Table 1"},
         {kind: "cdc_stacks", value: "12345", label: "Dataset"},
         {kind: "cdc_mmwr", value: "73/mm7301a1", label: "Methods"}]};
-    const evidence = { rows: [{ interval: "synthetic", count: 7 }], note: "<checked>" };
     const script = "\nprint(\"synthetic < result\")\n".replaceAll("\\n", "\n");
+    const evidence = {family:"nchs_multiple_cause_mortality_public_use",year:2022,revision_date:"2023-01-01",archive_sha256:"a".repeat(64),analysis_script_sha256:sha256(script),analysis:"caller_computed",metrics:[{residency:"all_occurrences",age_years:null,all_of:[{cause_field:"underlying",any_of:[{mode:"exact",code:"U071"}]}],records_in_scope:10,matching_records:7}]};
+    const links = atlasMortalityDatasetLinks(evidence);
     const dataset_reports = [{id: "data", evidence, reproduction_steps: ["Use row A", "Check total"],
       original_script: {language: "python", filename: "synthetic.py", source: script}}];
     const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -97,7 +99,7 @@ describe("public dossier discovery and readback", () => {
       '<ul id="report-sources"><li><a href="https://doi.org/10.1234/synthetic">Paper</a><span>Table 1</span></li>' +
         '<li><a href="https://stacks.cdc.gov/view/cdc/12345">Dataset</a></li>' +
         '<li><a href="https://www.cdc.gov/mmwr/volumes/73/wr/mm7301a1.htm">Methods</a></li></ul>',
-      '<section id="dataset-data"><pre id="dataset-json-data">\n' + escape(JSON.stringify(evidence, null, 2)) + '</pre>' +
+      '<section id="dataset-data"><p>' + ATLAS_CALLER_DATASET_NOTICE + '</p><a href="' + links.archive + '">Archive</a><a href="' + links.layout + '">Layout</a><pre id="dataset-json-data">\n' + escape(JSON.stringify(evidence, null, 2)) + '</pre>' +
         '<p id="dataset-filename-data">synthetic.py</p><pre id="dataset-script-data">\n' + escape(script) + '</pre>' +
         '<ol id="dataset-steps-data"><li>Use row A</li><li>Check total</li></ol></section>',
       '</section>',
@@ -113,7 +115,7 @@ describe("public dossier discovery and readback", () => {
     for (const bad of [
       "", section.replace("Step B", "Different"), section.replace("Table 1", "Table 2"),
       section.replace("https://stacks.cdc.gov/view/cdc/12345", "https://example.org/source"),
-      section.replace('"count": 7', '"count": 8'), section.replace("synthetic &lt; result", "different"),
+      section.replace('"matching_records": 7', '"matching_records": 8'), section.replace(links.archive, "https://example.org/archive"), section.replace(ATLAS_CALLER_DATASET_NOTICE, "Claimed verified"), section.replace("synthetic &lt; result", "different"),
       section.replace('id="dataset-script-data"', 'id="wrong"'), section.replace('synthetic.py', 'wrong.py'),
       section.replace('id="report-sources"', 'id="report-sources" hidden'),
       section.replace('id="report-executive-summary"', 'id="report-executive-summary" hidden'),

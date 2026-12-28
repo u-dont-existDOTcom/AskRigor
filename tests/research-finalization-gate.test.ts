@@ -1,3 +1,5 @@
+import { dossierReportBinding, datasetEvidenceDigest } from "../apps/research-mcp/src/findings/dossier-report.js";
+import { atlasMortalityDatasetSchema } from "@askrigor/evidence-repository";
 import { expectPassingLimits, advisoryNotes as allAdvisoryNotes, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract, copiedLimitsNote, fixtureStudyLinks } from "./helpers/finalize-next-steps-contract.js";
 import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -3822,8 +3824,12 @@ describe("findings card at the final gate", () => {
       kind: "correction", direction: "descriptive", draws_on_youtube_comments: false, dataset_evidence: data });
     const archive = "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/DVS/mortality/mort2020us.zip";
     const layout = "https://www.cdc.gov/nchs/data/dvs/multiple-cause-record-layout-2020.pdf";
-    const result = finalizeResearch({ ...READY, later_inputs: { findings_card: card },
-      answer_draft: `${quote} Caller-computed, not independently verified. [Archive](${archive}) and [Layout](${layout}).` }, options);
+    const report = {research_report:{executive_summary:quote,methods:["Count matching certificates."],checks:["Check denominator."],interpretation:"Descriptive finding only.",limitations:["No causal inference."],source_refs:[]},dataset_reports:[{id:"data",evidence:data,reproduction_steps:["Read public layout."]}]};
+    const draft = `${quote} Caller-computed, not independently verified. [Archive](${archive}) and [Layout](${layout}).`;
+    const result = finalizeResearch({ ...READY, later_inputs: { findings_card: card, research_dossier: report },
+      answer_draft: draft }, options);
+    expect(verifyResearchReceipt(result.finalization_receipt!,options)).toMatchObject({ok:true,claims:{
+      dossier_report:dossierReportBinding(report,draft),dossier_data_required:[datasetEvidenceDigest(atlasMortalityDatasetSchema.parse(data))]}});
     expect(result.findings_card).toMatchObject({ status: "checked", beyond_quick_answer: 0 });
     expect(basesClaim(result.finalization_receipt)).toEqual(["none"]);
     expect(findingsClaim(result.finalization_receipt)).toBe(findingsCardDigest(laterFindingsCardSchema.parse(card)));

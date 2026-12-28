@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import {
-  researchUseNoticeCovered,
+  researchUseNoticeCovered, publicDossierNoticeCovered,
   atlasMortalityDatasetSchema,
   stableJson,
   type ResearchDossierIdentifierScheme,
@@ -323,6 +323,7 @@ const DOSSIER_CHECK_PROBLEMS = {
   shape: "not in the form the shape gives (its type, its allowed values, its length or the list's size); an id, and " +
     "each reference to one in adds, rests_on, study or search, is a lower-case letter then up to 31 lower-case " +
     "letters, digits, - or _",
+  report_missing: "include a complete research_report (summary, methods, checks, interpretation, limits, and source references) before automatic publication",
   report_not_bound: "the complete report must be part of this final check and cite its canonical dataset sources",
   dataset_report_missing: "include every dataset declaration signed on the checked card in dataset_reports",
   dataset_not_linked: "link every dataset to a finding by its id in rests_on",
@@ -1297,6 +1298,7 @@ export function automaticDossierRequest(mode: AutomaticDossierMode): string {
     "Compare with a strong ordinary single answer. Write that baseline afresh in value.quick_answer, give a short " +
     "reason in value.reason and link it through value.adds to supported finding IDs. Judge confidence honestly. " +
     "Only high confidence can qualify automatically. Neither length, elapsed time nor paper count decides. " +
+    "Include a standalone public research_report with the complete methods, checks, interpretation, limitations and reproduction materials, not merely a list of findings. " +
     "Keep each search and exclusion, actual reading depth, results, uncertainty, harms, null findings, disagreements, " +
     "mainstream alternatives and unanswered questions. Separate each full sample from the people measured for each " +
     "outcome. Count people separately from posts. Selected reports cannot give incidence. Preserve forms, populations " +
@@ -1340,8 +1342,15 @@ function prospectiveRegistration(request: ResearchDossierSaveRequest, final: Ver
   const since = Date.parse(request.publicationSince ?? "");
   if (!Number.isFinite(since)) return undefined;
   const binding = plainAnswerAccountBinding(request.secret, request.account.accountKey);
-  const firstRead = Math.min(...receipts.filter(({ kind }) =>
+  let firstRead = Math.min(...receipts.filter(({ kind }) =>
     kind !== "plain_answer" && kind !== "finalization" && kind !== "protocol_core").map(receiptIssueOrder));
+  // External public aggregate calculations may have no literature receipt. Bind to the exact
+  // final-checked dataset report, and require registration before finalization. The caller's
+  // calculation time itself is not independently attested; never claim that it is.
+  if (!Number.isFinite(firstRead) && request.dossier.given) {
+    const report = dossierReportBundle(request.dossier.value);
+    if (report?.dataset_reports?.length && final.claims.dossier_report === reportDigest(report)) firstRead = receiptIssueOrder(final);
+  }
   if (!Number.isFinite(firstRead) || firstRead >= Date.parse(final.issued_at) + 1000) return undefined;
   const before = receipts.filter(({ kind, claims }) => kind === "plain_answer" &&
     claims.acct === binding && claims.target === final.claims.target && list(claims.claims).length > 0)
@@ -1352,6 +1361,7 @@ function prospectiveRegistration(request: ResearchDossierSaveRequest, final: Ver
 function automaticProblems(checked: CheckedDossier): DossierProblem[] {
   const { input } = checked;
   const problems: DossierProblem[] = [];
+  if (!input.research_report) problems.push({path:"research_report",rule:"report_missing"});
   for (const field of ["quick_answer", "reason", "adds", "confidence"] as const) {
     if (!input.value[field]?.length) problems.push({ path: "value." + field, rule: "value_incomplete" });
   }
@@ -1457,7 +1467,7 @@ export async function saveResearchDossier(
   }
   const signedReport = typeof receipt.claims.dossier_report === "string" ? receipt.claims.dossier_report : undefined;
   const requiredDatasets = Array.isArray(receipt.claims.dossier_data_required) ? receipt.claims.dossier_data_required.filter((v): v is string => typeof v === "string") : [];
-  researched ||= !request.shortLookup && (signedReport !== undefined || requiredDatasets.length > 0);
+  researched ||= !request.shortLookup && (requiredDatasets.length > 0 || (signedReport !== undefined && request.dossier.given && !!dossierReportBundle(request.dossier.value)?.dataset_reports?.length));
   if (request.callSavingOff || receipt.claims.fs === "off") return quiet({ status: "consent_blocked", reason: "call_saving_off" });
   if (account === undefined) return quiet({ status: "private", reason: "no_research_account" });
   if (account.mode !== "FREE_CONTRIBUTOR") return quiet({ status: "consent_blocked", reason: "paid_private" });
@@ -1634,6 +1644,10 @@ export async function saveResearchDossier(
   };
   if (checked === undefined) {
     return recordRefusal(refusalMarks, insufficient(problems, "checks_failed", final, shapeHints));
+  }
+  if (hasDossierReport(checked.input) && automatic === undefined &&
+      !publicDossierNoticeCovered(account.noticeVersion, request.publication?.noticeCovering)) {
+    return {disposition:{status:"consent_blocked",reason:"notice_not_current"},note:"Full public report fields require a current publication grant. No full report was stored."};
   }
   if (automatic !== undefined) {
     const missing = automaticProblems(checked);

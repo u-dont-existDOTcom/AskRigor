@@ -1113,7 +1113,7 @@ ${dataset.analysis_script_sha256 === undefined ? "" : html`<p>Declared analysis 
 <p>For each row, count certificates matching every listed criterion; within a criterion, any listed code is sufficient. The denominator is certificates in the specified scope, not vaccinations.</p>
 <ul>${dataset.metrics.map((metric) => html`<li>
 <p><strong>${integer(metric.matching_records)} of ${integer(metric.records_in_scope)} certificates</strong> — ${metric.residency === "us_residents" ? "US residents" : "all occurrences"}; ${metric.age_years === null ? "all ages" : html`ages ${metric.age_years.minimum}–${metric.age_years.maximum}`}.</p>
-${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${criterion.cause_field === "underlying" ? "Underlying cause" : "Any underlying, entity-axis or record-axis field"}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
+${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${criterion.cause_field === "underlying" ? "Underlying cause" : criterion.cause_field === "entity_axis" ? "Entity-axis fields" : criterion.cause_field === "record_axis" ? "Record-axis fields" : "Any underlying, entity-axis or record-axis field"}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
 </li>`)}</ul></section>`;
 }
 

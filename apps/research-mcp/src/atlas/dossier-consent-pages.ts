@@ -81,7 +81,7 @@ ${current.withdrawalOnly ? html`<p>You can remove unreviewed automatic copies. A
 without their private version link.</p>` : html`<details open>
 <summary>Optional publication notice, version 7</summary>
 <p>If you opt in, anyone can find eligible write-ups on the Atlas for research you start afterward.
-Each includes the question in general terms, searches, sources, results, uncertainties, disagreements and open questions.
+Each includes the question in general terms, searches, sources, full public-facing research report, methods, checks, results, uncertainties, disagreements and open questions. Public aggregate datasets may include exact aggregate declarations and a bounded, inert reproduction script authored for public research, never private uploads or individual records.
 Later research can use it as a lead.</p>
 <p>The public copy excludes your identity, private details, chat, answer, uploads, source passages and individual comments.
 AskRigor keeps which app did the research privately with the dossier.</p>

@@ -66,7 +66,7 @@ export function screenReportScript(path: string, value: string, bundle: DossierR
   const dataset = match && bundle?.dataset_reports?.[Number(match[1])];
   if (!dataset || dataset.original_script?.source !== value) return value;
   const links = Object.values(atlasMortalityDatasetLinks(dataset.evidence));
-  return value.replace(/https:\/\/[^\s"'<>]+/gu, uri => links.includes(uri) ? "[public archive reference]" : uri);
+  return value.replace(/[\r\n\t]+/gu, " ").replace(/https:\/\/[^\s"'<>]+/gu, uri => links.includes(uri) ? "[public archive reference]" : uri);
 }
 export function privateReportScript(source: string): boolean {
   return /(?:\/(?:home|Users|root|mnt|workspace)\/|[A-Za-z]:\\Users\\|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|(?:api[_-]?key|password|access[_-]?token)\s*=\s*["'][^"'\s]{8,}["'])/iu.test(source);

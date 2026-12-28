@@ -1,3 +1,9 @@
+import { researchDossierKey } from "../apps/research-mcp/src/findings/dossier.js";
+import { runDossierPublicationJob } from "../apps/research-mcp/src/findings/dossier-publication-jobs.js";
+import { verifyPublicDossier } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
+import { plainAnswerAccountBinding } from "../apps/research-mcp/src/research-receipts.js";
+import { atlasMortalityDatasetLinks } from "@askrigor/evidence-repository";
+import { dossierReportBinding, datasetEvidenceDigest } from "../apps/research-mcp/src/findings/dossier-report.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { Server as HttpServer } from "node:http";
@@ -360,7 +366,7 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
         { path: "findings[1]", rule: "shape" }, { path: "findings[4]", rule: "shape" },
         { path: "research_dossier", rule: "shape" }]);
       const saved = await saveResearchDossier(dossiers, request({ value: stage1Dossier() }));
-      expect(saved?.disposition?.status).toBe("saved");
+      expect(saved?.disposition?.status, JSON.stringify(saved)).toBe("saved");
       const [version] = dossiers.snapshot();
       const stored = await dossiers.readVersion(ACCOUNT, version!.versionId);
       expect(Object.keys((stored!.payload as { stamp: Record<string, unknown> }).stamp)).not.toContain("origin");
@@ -2128,5 +2134,84 @@ describe("the dossier actions through review_research_contribution", () => {
     expect((await call({ action: "list_dossiers", later_inputs: { dossier: "D-1001" } })).isError).toBe(true);
     expect((await call({ action: "keep_for_research", reason: "x", later_inputs: { dossierState: "held" } })).isError)
       .toBe(true);
+  });
+});
+
+
+describe("complete public aggregate reports", () => {
+  const script = "print(7)\n";
+  function full() {
+    return dossier(v => {
+      v.question = "How many public mortality records match a code?";
+      v.topic = {key:"aggregate-mortality-fixture",name:"Aggregate mortality fixture",other_names:[]};
+      v.forms = []; v.studies = []; v.searches = []; v.results = [];
+      v.findings = [{id:"f1",claim:"Seven records match the declared filter.",kind:"correction",certainty:"low",
+        applies_to:"Public mortality records",rests_on:["data1"],what_would_change_it:"A replicated calculation",importance:"important"}];
+      v.value = {saves_work:"substantial",quick_answer:"A count of records.",adds:["f1"],reason:"Exact declared calculation and reproduction steps.",confidence:"high"};
+      v.coverage = Object.fromEntries(Object.keys(v.coverage).map(k => [k,{status:"not_researched",reason:"This is an aggregate data analysis."}]));
+      v.open_trails = [];
+      v.research_report = {executive_summary:"Seven public records match.",methods:["Count each matching record once."],
+        checks:["Check against the scope denominator."],interpretation:"The result counts recorded codes.",
+        limitations:["This is not a causal estimate."],next_steps:["Repeat the calculation."],
+        source_refs:[{kind:"cdc_mmwr",value:"71/mm7103a4",label:"Public source",locator:"Methods"}]};
+      v.dataset_reports = [{id:"data1",evidence:{family:"nchs_multiple_cause_mortality_public_use",year:2022,
+        revision_date:"2023-01-01",archive_sha256:"a".repeat(64),analysis_script_sha256:sha256(script),analysis:"caller_computed",
+        metrics:[{residency:"all_occurrences",age_years:null,all_of:[{cause_field:"entity_axis",any_of:[{mode:"exact",code:"U071"}]}],
+          records_in_scope:10,matching_records:7}]},reproduction_steps:["Read the public layout."],original_script:{language:"python",filename:"repeat.py",source:script}}];
+    });
+  }
+  const signed = (value: Record<string,any>) => {
+    const evidence = value.dataset_reports[0].evidence;
+    const {archive,layout} = atlasMortalityDatasetLinks(evidence);
+    const report = dossierReportBinding(value, archive + "\n" + layout);
+    expect(report).toBeDefined();
+    return receipt("finalization",{status:"ready",target:researchTargetDigest(TARGET),answer:ANSWER_DIGEST,
+      dossier_report:report!,dossier_data_required:[datasetEvidenceDigest(evidence)]});
+  };
+  it("saves a signed dataset-only dossier, publishes, and serves every section anonymously", async () => {
+    const {dossiers,publications,publication} = stores(); const value = full();
+    const epoch = deterministicUuid("full-report-grant");
+    const registration = issueResearchReceipt("plain_answer",{target:researchTargetDigest(TARGET),acct:plainAnswerAccountBinding(SECRET,ACCOUNT),claims:["registered"]},
+      {secret:SECRET,now:()=>new Date(NOW.getTime()-30000)});
+    const saved = await saveResearchDossier(dossiers,request({value,publication,validatedSources:0,receipts:[registration],
+      automatic:"owner",publicationEpoch:epoch,publicationSince:new Date(NOW.getTime()-40000).toISOString(),finalizationReceipt:signed(value),cardId:undefined}));
+    expect(saved?.disposition?.status, JSON.stringify(saved)).toBe("saved");
+    const [copy] = await publications.listShown({limit:1});
+    expect(copy?.payload).toMatchObject({research_report:value.research_report,dataset_reports:value.dataset_reports});
+    const base = await serve(createAtlasPagesHandler({enabled:true,source:new InMemoryAtlasPageSource({publications:new InMemoryAtlasPublicationStore()}),
+      signal:new AtlasChangeSignal(),dossiers:publications}));
+    const response = await get(base,"/atlas/dossiers/"+copy!.publicNumber);
+    expect(response.status).toBe(200);
+    for (const text of ["Full research report","Seven public records match.","Count each matching record once.","This is not a causal estimate.",
+      "dataset-json-data1","entity_axis","matching_records","dataset-script-data1","print(7)","Repeat the calculation.","Public source","Not checked by supervisors yet"])
+      expect(response.body).toContain(text);
+    const [version] = dossiers.snapshot();
+    const stored = (await dossiers.readVersion(ACCOUNT,version!.versionId))!;
+    const job = {lease:deterministicUuid("full-report-worker"),versionId:version!.versionId,versionNumber:version!.versionNumber,
+      publicationEpoch:epoch,dossierNumber:stored.dossierNumber,accountKey:ACCOUNT,dossierKey:researchDossierKey(SECRET,ACCOUNT,researchTargetDigest(TARGET),value.question),
+      payloadSha256:stored.payloadSha256,route:"owner" as const,noticeVersion:RESEARCH_USE_NOTICE_VERSION,
+      cardNumber:null,cardSha256:null,holdReasons:[],publicNumber:copy!.publicNumber,publicVersion:copy!.versionNumber,
+      publicState:"shown" as const,topicKey:value.topic.key,accepted:false};
+    const finish=vi.fn(async()=>true);
+    const verify=async (options:Parameters<typeof verifyPublicDossier>[0]) => verifyPublicDossier({...options,
+      fetch:async (url,init)=>{const fetched=await fetch(base+new URL(String(url)).pathname+new URL(String(url)).search,init);
+        return new Response(await fetched.text(),{status:fetched.status,headers:fetched.headers});}});
+    expect(await runDossierPublicationJob({jobs:{claim:async()=>job,confirm:async()=>true,finish,summary:async()=>[]},store:dossiers,
+      enabled:()=>true,publish:async()=>{throw new Error("unexpected duplicate publication")},verify})).toBe("verified");
+    expect(finish).toHaveBeenCalledWith(job,"verified");
+  });
+  it("rejects an omitted, altered or private report rather than saving only the findings", async () => {
+    for (const mode of ["omit","mutate","private","missing-script"]) {
+      const value = full();
+      if (mode === "private") { value.dataset_reports[0].original_script.source = "read('/home/private/sensitive')"; value.dataset_reports[0].evidence.analysis_script_sha256=sha256(value.dataset_reports[0].original_script.source); }
+      const token = signed(value);
+      if (mode==="omit") { delete value.dataset_reports; delete value.research_report; }
+      if (mode==="mutate") value.dataset_reports[0].evidence.metrics[0].matching_records=8;
+      if (mode==="missing-script") delete value.dataset_reports[0].original_script;
+      const {dossiers,publication} = stores();
+      const result=await saveResearchDossier(dossiers,request({value,publication,validatedSources:0,receipts:[],finalizationReceipt:token,cardId:undefined}));
+      expect(result?.disposition?.status,mode).toBe("insufficient");
+      expect(dossiers.snapshot(),mode).toHaveLength(0);
+    }
   });
 });

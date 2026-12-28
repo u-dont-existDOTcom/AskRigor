@@ -1059,6 +1059,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
         mainstream_options: { status: "entries" },
         people_reports: { status: "not_researched", reason: "No community reports were evaluated." } },
       open_trails: ["Longer follow-up"],
+      research_report:{executive_summary:"Synthetic trial compared irritation.",methods:["Compare the actual groups."],checks:["Count measured participants."],interpretation:"The warning remains relevant.",limitations:["A fictional trial."],source_refs:[{kind:"doi",value:doi,label:"Synthetic trial"}]},
     });
 
     async function runFixture(route: "off" | "owner" | "contributor", safety = false, delay = 0) {
@@ -1165,7 +1166,8 @@ describe("finalize_research saves the dossier of a free contributor's research",
       const fixture = await runFixture(route);
       vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", fixture.accountKey);
       try {
-        const result = await fixture.run(complete());
+        const {research_report: _report, ...legacyDossier} = complete();
+        const result = await fixture.run(route === "contributor" ? legacyDossier : complete());
         expect(result.research_dossier.status).toBe("saved");
         const [version] = fixture.store.snapshot();
         const payload = fixture.store.versionPayload(version!.versionId);
@@ -1228,7 +1230,8 @@ describe("finalize_research saves the dossier of a free contributor's research",
 
     it("keeps a legacy contributor's dossier private and retains the standalone finding rule for routine work", async () => {
       const legacy = await runFixture("off");
-      const saved = await legacy.run(complete());
+      const {research_report: _report, ...legacyDossier} = complete();
+      const saved = await legacy.run(legacyDossier);
       expect(saved.research_dossier).toMatchObject({ status: "saved", visibility: "private_review",
         publication: { status: "not_published" } });
       expect(legacy.publications.snapshot()).toEqual([]);
@@ -1250,6 +1253,11 @@ describe("finalize_research saves the dossier of a free contributor's research",
       expect(missing.saved_line).toContain("Automatic dossier repair requested.");
       expect(missing.saved_line).not.toContain("https://");
       expect(await fixture.positions()).toEqual([]);
+      const noReport = complete();
+      Reflect.deleteProperty(noReport,"research_report");
+      const incomplete = await fixture.run(noReport);
+      expect(incomplete.research_dossier.problems).toContainEqual({path:"research_report",rule:"report_missing"});
+      expect(fixture.publications.snapshot()).toEqual([]);
       const partial = complete();
       Reflect.deleteProperty(partial.results[0]!, "group_sizes");
       const sizes = await fixture.run(partial);
