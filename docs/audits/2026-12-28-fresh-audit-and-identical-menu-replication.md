@@ -1,0 +1,7 @@
+# Fresh audit and identical-menu workflow replication (in progress)
+
+See [prospective plan](../superpowers/plans/2026-12-28-fresh-audits-identical-menu-replication.md). No deployment, merge, paid inference, Atlas reuse or findings saving. All eight prompts and four full source packets frozen before inference (manifest SHA256 71602a896a4f37762b7e15ba6673ad629210584f9bd8df4688de0d9701c7f47d). PMC6530136, PMC6045928, PMC8406733, PMC8835599; retrieval exhausted. One retry S2 and verified lossless table rejoining R2.
+
+S1 ordinary 196.851s rejected schema and actual local MCP validator (numeric string); compact 97.704s accepted both, but two numerical-consistency warnings. Cached input differed (0 vs 25,984). No repair. Blind S1 packet frozen SHA256 52b65b87ad8da9d72507436c68c8dbb741fa2408bc19dc423ac6420e21ef38fb; semantic review pending. R1 compact 72.356s passed actual review validator; ordinary running.
+
+Actual live experimental connector first workflows H2 ordinary 648.012s, 15 receipts, one review audited, two finalizer calls; M3 structured 606.623s, 17 receipts, three sources audited, one finalizer call. Both ready_with_limits, exact checked draft and no findings card. H2 named RCT and Philadelphia full text could not be retrieved, other public excerpts only. Both second arms selected all five same substantive menu tasks in same order/kinds; generated phrasing/source-count suggestions differ. Explicitly not byte-identical. Both second arms running; no paired workflow latency or blind key score yet.
