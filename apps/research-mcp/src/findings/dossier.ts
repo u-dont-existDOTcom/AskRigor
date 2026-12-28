@@ -2,6 +2,7 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import {
   researchUseNoticeCovered,
+  atlasMortalityDatasetSchema,
   stableJson,
   type ResearchDossierIdentifierScheme,
   type ResearchDossierPublisher,
@@ -26,6 +27,7 @@ import { findingsQuestionKey, findingsThreadKey } from "./service.js";
 import {
   dossierPublicationNote, dossierPublicationSentence, OWN_READER, publishResearchDossier, type PublicDossier,
 } from "./dossier-publication.js";
+import { dossierReportFields, dossierReportBundle, hasDossierReport, reportDigest, datasetEvidenceDigest, privateReportScript, screenReportScript, reportSourceSchema, DOSSIER_REPORT_SHAPE } from "./dossier-report.js";
 import type { DossierConflictReader } from "./dossier-conflict-reading.js";
 
 /**
@@ -218,7 +220,8 @@ export const researchDossierInputSchema = z.object({
   topic: topicSchema,
   forms: z.array(text(L.form)).max(L.forms).default([]),
   searches: z.array(searchSchema).max(L.searches).default([]),
-  studies: z.array(studySchema).min(1).max(L.studies),
+  studies: z.array(studySchema).max(L.studies),
+  ...dossierReportFields,
   results: z.array(resultSchema).max(L.results).default([]),
   findings: z.array(findingSchema).min(1).max(L.findings),
   coverage: z.object(Object.fromEntries(DOSSIER_COVERAGE_AREAS.map((area) => [area, coverageEntrySchema])) as
@@ -237,7 +240,7 @@ export type ResearchDossierInput = z.output<typeof researchDossierInputSchema>;
 
 /** Stage 1's dossier as released under notice 6: none of stage 2's declarations, each refused by name if sent. */
 export const RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA = researchDossierInputSchema
-  .omit({ names_living_people: true, run: true })
+  .omit({ names_living_people: true, run: true, research_report: true, dataset_reports: true })
   .extend({
     value: valueSchema.omit({ confidence: true }),
     topic: topicSchema.omit({ related: true }),
@@ -300,7 +303,7 @@ export const RESEARCH_DOSSIER_PUBLIC_DECLARATIONS = "Also give, wherever they ap
 
 /** The shape the AI is given: stage 1's, and stage 2's declarations after it while public dossiers are on. */
 export function researchDossierShape(publicDossiers: boolean): string {
-  return publicDossiers ? `${RESEARCH_DOSSIER_SHAPE} ${RESEARCH_DOSSIER_PUBLIC_DECLARATIONS}` : RESEARCH_DOSSIER_SHAPE;
+  return publicDossiers ? `${RESEARCH_DOSSIER_SHAPE} ${RESEARCH_DOSSIER_PUBLIC_DECLARATIONS} ${DOSSIER_REPORT_SHAPE}` : RESEARCH_DOSSIER_SHAPE;
 }
 
 export interface DossierProblem {
@@ -318,6 +321,11 @@ const DOSSIER_CHECK_PROBLEMS = {
   shape: "not in the form the shape gives (its type, its allowed values, its length or the list's size); an id, and " +
     "each reference to one in adds, rests_on, study or search, is a lower-case letter then up to 31 lower-case " +
     "letters, digits, - or _",
+  report_not_bound: "the complete report must be part of this final check and cite its canonical dataset sources",
+  dataset_report_missing: "include every dataset declaration signed on the checked card in dataset_reports",
+  dataset_not_linked: "link every dataset to a finding by its id in rests_on",
+  no_evidence: "a dossier must include studies or a public aggregate dataset",
+  report_script_private: "remove private local paths or credentials from the public reproduction script",
   reserved_id: "community stands for people's reports in rests_on, so it is no entry's id",
   duplicate_id: "each search, study, result and finding has an id of its own",
   search_not_in_receipts: "no search this call's receipts show has this database, this query exactly as searched and " +
@@ -578,6 +586,8 @@ export function checkResearchDossier(
   input: ResearchDossierInput,
   context: {
     receipts: readonly DossierReceipt[];
+    reportDigest?: string;
+    requiredDatasetDigests?: readonly string[];
     /** Server-configured reading that must pass the exact text before storage. */
     privacyReading?: DossierPrivacyReader;
     atlasSources: ReadonlySet<string>;
@@ -596,9 +606,19 @@ export function checkResearchDossier(
   // Every rule a check names has its explanation (DOSSIER_CHECK_PROBLEMS, DOSSIER_PRIVACY_PROBLEMS).
   const problem = (path: string, rule: DossierCheckRule | DossierPrivacyRule) => problems.push({ path, rule });
 
+  const bundle = dossierReportBundle(input);
+  if (hasDossierReport(input) && (!bundle || context.reportDigest !== reportDigest(bundle))) problem("research_report", "report_not_bound");
+  const datasets = bundle?.dataset_reports ?? [];
+  const digests = new Set(datasets.map(({evidence}) => datasetEvidenceDigest(evidence)));
+  if (context.requiredDatasetDigests?.some(digest => !digests.has(digest))) problem("dataset_reports", "dataset_report_missing");
+  if (input.studies.length === 0 && datasets.length === 0) problem("studies", "no_evidence");
+  datasets.forEach((dataset,index) => {
+    if (!input.findings.some(finding => finding.rests_on.includes(dataset.id))) problem(`dataset_reports[${index}].id`, "dataset_not_linked");
+    if (dataset.original_script && privateReportScript(dataset.original_script.source)) problem(`dataset_reports[${index}].original_script.source`, "report_script_private");
+  });
   // Identities: one id per entry, across every list.
-  const ids = new Map<string, "search" | "study" | "result" | "finding">();
-  const claimId = (id: string, kind: "search" | "study" | "result" | "finding", path: string) => {
+  const ids = new Map<string, "search" | "study" | "result" | "finding" | "dataset">();
+  const claimId = (id: string, kind: "search" | "study" | "result" | "finding" | "dataset", path: string) => {
     if (id === "community") problem(path, "reserved_id");
     else if (ids.has(id)) problem(path, "duplicate_id");
     else ids.set(id, kind);
@@ -607,6 +627,7 @@ export function checkResearchDossier(
   input.studies.forEach(({ id }, index) => claimId(id, "study", `studies[${index}].id`));
   input.results.forEach(({ id }, index) => claimId(id, "result", `results[${index}].id`));
   input.findings.forEach(({ id }, index) => claimId(id, "finding", `findings[${index}].id`));
+  datasets.forEach(({id}, index) => claimId(id, "dataset", `dataset_reports[${index}].id`));
 
   // Searches: each one this call's literature-search receipt signed, by its database, query and date range.
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
@@ -817,6 +838,7 @@ export function checkResearchDossier(
         problem(path, "unknown_reference");
         return;
       }
+      if (kind === "dataset") { backing = true; return; }
       if (kind === "search") {
         if (finding.kind === "not_known" && searches.has(reference)) backing = true;
         return;
@@ -872,7 +894,7 @@ export function checkResearchDossier(
   for (const [path, value] of dossierScreenTexts(input)) {
     // Confine record-number exemptions to exact signed operands in the right database and only a paper a receipt
     // confirms. The original stays intact for the privacy reader, storage, and replay.
-    const { screened, unconfirmed } = screenSearchIdentifiers(value, signedQueryDatabases.get(path), (id) => {
+    const { screened, unconfirmed } = screenSearchIdentifiers(screenReportScript(path, value, bundle), signedQueryDatabases.get(path), (id) => {
       const key = identifierKey({ scheme: "pmid", value: id });
       if (!paperOf.has(key) && !found.has(key)) return false;
       verifiedSearchPmids.add(id);
@@ -918,9 +940,14 @@ function dossierTexts(value: unknown, path = "", slug = false, idsToo = true, ra
   if (typeof value === "string") return [[path, !raw && slug ? value.replace(/[-_.]+/gu, " ") : value]];
   if (Array.isArray(value)) return value.flatMap((item, index) => dossierTexts(item, `${path}[${index}]`, slug, idsToo, raw));
   if (value === null || typeof value !== "object") return [];
-  return Object.entries(value).flatMap(([key, item]) =>
-    (!raw && NOT_TEXT_KEYS.has(key)) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
-      : dossierTexts(item, path === "" ? key : `${path}.${key}`, SLUG_KEYS.has(key), idsToo, raw));
+  return Object.entries(value).flatMap(([key, item]) => {
+    const child = path === "" ? key : `${path}.${key}`;
+    if (!raw && /^dataset_reports\[\d+\]\.evidence$/u.test(child) && atlasMortalityDatasetSchema.safeParse(item).success) return [];
+    if (!raw && idsToo && /^research_report\.source_refs\[\d+\]\.value$/u.test(child) && reportSourceSchema.safeParse(value).success && typeof item === "string")
+      return [[child, item.replace(/[0-9]+/gu, " ").replace(/[-_/()]+/gu, " ")] as [string,string]];
+    return (!raw && NOT_TEXT_KEYS.has(key)) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
+      : dossierTexts(item, child, SLUG_KEYS.has(key), idsToo, raw);
+  });
 }
 
 export function dossierScreenTexts(input: ResearchDossierInput): Array<[string, string]> {
@@ -958,7 +985,7 @@ export function passesOwnReaderScreen(dossier: PublicDossier, stamp: Record<stri
     }
   }
   return dossierTexts(shown).every(([path, value]) => {
-    const { screened, unconfirmed } = screenSearchIdentifiers(value, queries.get(path), id => pmids.has(id));
+    const { screened, unconfirmed } = screenSearchIdentifiers(screenReportScript(path, value, dossierReportBundle(shown)), queries.get(path), id => pmids.has(id));
     return !unconfirmed && dossierPrivacyRule(screened, referrals.has(path)) === undefined;
   });
 }
@@ -996,6 +1023,7 @@ export function storedResearchDossier(checked: CheckedDossier, stamp: Record<str
       },
     }),
     open_trails: input.open_trails,
+    ...(dossierReportBundle(input) ?? {}),
     // Stage 2: the AI's declaration on named living people decides only whether a public copy waits for the owner.
     ...(input.names_living_people === undefined ? {} : { names_living_people: input.names_living_people }),
     value: { ...input.value, judged_by: "researching_ai" },
@@ -1178,7 +1206,7 @@ export async function saveResearchDossier(
   // look-up and validated a source.
   const account = request.account;
   const allowed = researchDossierAllowed(true, account, request.callSavingOff);
-  const researched = !request.shortLookup && request.validatedSources > 0;
+  let researched = !request.shortLookup && request.validatedSources > 0;
   // Stage 2's declarations, its guidance and its connector record only while public dossiers are on (a publisher is
   // given); otherwise stage 1 exactly as released under notice 6 (Codex's review of stage 2, finding 6).
   const publicDossiers = request.publication !== undefined || request.prepareOwnerCopy === true;
@@ -1194,6 +1222,9 @@ export async function saveResearchDossier(
   if (!receipt.ok || receipt.kind !== "finalization") {
     return quiet({ status: "insufficient", reason: "final_check_not_passed" });
   }
+  const signedReport = typeof receipt.claims.dossier_report === "string" ? receipt.claims.dossier_report : undefined;
+  const requiredDatasets = Array.isArray(receipt.claims.dossier_data_required) ? receipt.claims.dossier_data_required.filter((v): v is string => typeof v === "string") : [];
+  researched ||= !request.shortLookup && (signedReport !== undefined || requiredDatasets.length > 0);
   if (request.callSavingOff || receipt.claims.fs === "off") return quiet({ status: "consent_blocked", reason: "call_saving_off" });
   if (account === undefined) return quiet({ status: "private", reason: "no_research_account" });
   if (account.mode !== "FREE_CONTRIBUTOR") return quiet({ status: "consent_blocked", reason: "paid_private" });
@@ -1302,6 +1333,7 @@ export async function saveResearchDossier(
   const { problems, checked, final, refusalMarks, shapeHints } = !parsed.success ? invalidShape(parsed.error, request.dossier.value)
     : { ...checkResearchDossier(parsed.data, {
       receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces, youtubeSources,
+      ...(signedReport === undefined ? {} : {reportDigest: signedReport}), requiredDatasetDigests: requiredDatasets,
       ...(request.discussionThreadsRead === undefined ? {} : { discussionThreadsRead: request.discussionThreadsRead }),
       ...(enrolled ? { privacyReading: async () => ({ status: "unavailable" as const, reason: "off" as const }) }
         : privacyReading === undefined ? {} : { privacyReading }),
@@ -1335,6 +1367,7 @@ export async function saveResearchDossier(
 
   // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse
   // an earlier pass on a new one, even when the store might later return a duplicate.
+  if (hasDossierReport(checked.input) && !enrolled && privacyReading === undefined) return quiet({status:"unavailable",reason:"privacy_reading_off"});
   let privacyPassed = false;
   if (!enrolled && privacyReading !== undefined) {
     let reading: DossierPrivacyReading;
@@ -1391,8 +1424,8 @@ export async function saveResearchDossier(
     finalized_at: receipt.issued_at,
     receipts_checked: receipts.length,
     checks: ["receipts", "papers", "searches", "arithmetic", "references", "coverage", "forms", "forum_reads",
-      "youtube_comments", "privacy_screen"],
-    not_checked: ["papers_support_claims", "figures_match_papers", "value_judgement"],
+      "youtube_comments", "privacy_screen", ...(hasDossierReport(checked.input) ? ["report_binding"] : [])],
+    not_checked: ["papers_support_claims", "figures_match_papers", "value_judgement", ...(checked.input.dataset_reports ? ["dataset_archive_and_calculation"] : [])],
     ...(cardNumber === null || !Number.isSafeInteger(cardNumber) ? {} : { card_number: cardNumber }),
     ...(receipt.claims.ar === "caller" ? { ai_readings: "caller" } : {}),
     // Owner answer 332a: where the research ran, the plugin, ChatGPT or the runner; private, never on a page. Recorded

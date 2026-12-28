@@ -1,4 +1,5 @@
 import { atlasMortalityDatasetLinks } from "@askrigor/evidence-repository";
+import { dossierReportBinding, datasetEvidenceDigest } from "./findings/dossier-report.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
@@ -5920,8 +5921,12 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   if (passed && !fullResearchPending) {
+    const reportBinding = dossierReportBinding(input.research_dossier, draft);
+    const requiredData = findingsCard.status === "checked" ? [...new Set((input.findings_card?.findings ?? []).flatMap(f => f.dataset_evidence ? [datasetEvidenceDigest(f.dataset_evidence)] : []))] : [];
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,
+      ...(reportBinding === undefined ? {} : {dossier_report: reportBinding}),
+      ...(requiredData.length === 0 ? {} : {dossier_data_required: requiredData}),
       community: input.community_evidence,
       // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.
       receipts: verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "research_map" &&

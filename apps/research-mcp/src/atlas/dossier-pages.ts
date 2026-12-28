@@ -1,5 +1,6 @@
 import {
   PUBLIC_DOSSIERS_MAX_OFFSET,
+  atlasMortalityDatasetLinks, ATLAS_CALLER_DATASET_NOTICE,
   PUBLIC_DOSSIERS_PER_READ,
   publicDossierTopicOrder,
   readConflictFinding,
@@ -30,6 +31,7 @@ import {
   type DossierRankItem,
   type DossierRankKey,
 } from "./dossier-ranking.js";
+import { reportSourceUrl } from "../findings/dossier-report.js";
 import { NOT_CHECKED_LABEL } from "./page-data.js";
 import { rowPassesPageGuard } from "./page-guard.js";
 import { AI_LABEL, html, page, sourceLink, topicPath, type AtlasPageReader, type SafeHtml } from "./pages.js";
@@ -652,6 +654,8 @@ ${facts.length === 0 ? "" : html`<p class="meta">${joined(facts, html` · `)}</p
 function glanceItem(item: DossierRankItem, showDossier: boolean, compact = false): SafeHtml {
   const { dossier, finding } = item;
   const evidence = item.evidence.parts.map(evidencePart);
+  const datasets = (dossier.dataset_reports ?? []).filter(dataset => finding.rests_on.includes(dataset.id));
+  if (datasets.length) evidence.push(`${datasets.length} caller-computed public dataset${datasets.length === 1 ? "" : "s"}`);
   if (compact) {
     return html`<li class="dossier-finding dossier-${finding.importance}"><span class="dossier-importance">${
       IMPORTANCE_WORDS[finding.importance]}</span>${finding.hard_to_find ? html` <span class="dossier-hard">Hard to find</span>`
@@ -675,6 +679,7 @@ function glanceItem(item: DossierRankItem, showDossier: boolean, compact = false
     : html` · ${finding.form}`}</span></summary>
 <div class="dossier-detail">
 <p>For: ${finding.applies_to}</p>
+${datasets.length === 0 ? "" : html`<h4>Public aggregate datasets</h4><ul>${datasets.map(dataset => html`<li><a href="${dossierPagePath(item.publicNumber)}#dataset-${dataset.id}">${dataset.evidence.year} dataset, exact data and reproduction steps</a></li>`)}</ul>`}
 ${results.length === 0 ? "" : html`<h4>Results it rests on</h4><ul>${results.map((result) => resultItem(dossier, result))}</ul>`}
 ${studies.length === 0 ? "" : html`<h4>Studies</h4><ul>${studies.map((study) => studyItem(dossier, study))}</ul>`}
 ${community === undefined ? "" : html`<h4>People’s reports</h4>${communityText(community)}`}
@@ -830,6 +835,37 @@ ${dossierTopicSection(model, size)}`,
   });
 }
 
+function fullReport(dossier: PublicDossier): SafeHtml {
+  const report = dossier.research_report;
+  if (!report) return html``;
+  const list = (id: string, items: string[]) => html`<ol id="${id}">${items.map(item => html`<li>${item}</li>`)}</ol>`;
+  return html`<section id="research-report" aria-labelledby="report-title">
+<h2 id="report-title">Full research report</h2>
+<h3>Executive summary</h3><p id="report-executive-summary">${report.executive_summary}</p>
+<h3>Methods</h3>${list("report-methods", report.methods)}
+<h3>Checks and diagnostics</h3>${list("report-checks", report.checks)}
+<h3>Interpretation</h3><p id="report-interpretation">${report.interpretation}</p>
+<h3>Limitations</h3>${list("report-limitations", report.limitations)}
+${report.next_steps ? html`<h3>Next steps</h3>${list("report-next-steps",report.next_steps)}` : ""}
+<h3>Supplemental source references</h3><p>These are public locators supplied by the researching AI, not independently verified paper receipts.</p>
+<ol id="report-sources">${report.source_refs.map(ref => html`<li><a href="${reportSourceUrl(ref)}">${ref.label}</a>${ref.locator ? html` <span>${ref.locator}</span>` : ""}</li>`)}</ol>
+${(dossier.dataset_reports ?? []).map(dataset => {
+    const links = atlasMortalityDatasetLinks(dataset.evidence);
+    return html`<section id="dataset-${dataset.id}">
+<h3>Public aggregate dataset: ${dataset.evidence.year}</h3>
+<p>${ATLAS_CALLER_DATASET_NOTICE}</p>
+<p><a href="${links.archive}">Public archive</a> · <a href="${links.layout}">Record layout and codebook</a></p>
+<h4>Exact aggregate declarations</h4><pre id="dataset-json-${dataset.id}">
+${JSON.stringify(dataset.evidence,null,2)}</pre>
+<h4>Reproduction steps</h4>${list("dataset-steps-" + dataset.id,dataset.reproduction_steps)}
+${dataset.original_script ? html`<h4>Original reproduction script</h4><p id="dataset-filename-${dataset.id}">${dataset.original_script.filename}</p>
+<p>Review before running. This code is displayed as text and was not executed by Atlas.</p><pre id="dataset-script-${dataset.id}">
+${dataset.original_script.source}</pre>` : ""}
+</section>`;
+  })}
+</section>`;
+}
+
 function checkedSection(dossier: PublicDossier): SafeHtml {
   const reads = new Map<string, number>();
   for (const study of dossier.studies) reads.set(study.read, (reads.get(study.read) ?? 0) + 1);
@@ -890,6 +926,7 @@ ${formSections(model.forms, false, "dossier", size.findingBytes ?? DOSSIER_FINDI
 </details>` : ""}
 ${disagreementList(model.disagreements, copy.accepted, size.listBytes)}
 ${model.comparedAll || model.disagreements.length === 0 ? "" : html`<p class="meta">Compared with the newest ${TOPIC_COMPARED} dossiers on its topic.</p>`}
+${fullReport(dossier)}
 ${checkedSection(dossier)}
 ${((list) => html`<details class="dossier-more"><summary>Every study (${studies.length})</summary>
 <ul class="dossier-studies-list">${list.entries}</ul>${list.more}</details>`)(boundedList(studies,

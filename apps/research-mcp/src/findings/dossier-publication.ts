@@ -9,6 +9,7 @@ import {
   stableJson,
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
+import { dossierReportFields, dossierReportBundle, hasDossierReport, type ResearchReport, type DatasetReport } from "./dossier-report.js";
 
 import { atlasChanges } from "../atlas/change-signal.js";
 import { rowPassesPageGuard } from "../atlas/page-guard.js";
@@ -113,6 +114,8 @@ export interface PublicDossier {
     people: { better: number; no_change: number; worse: number; mixed: number };
     report_quality: { detailed: number; measured: number; bare: number } };
   open_trails: string[];
+  research_report?: ResearchReport;
+  dataset_reports?: DatasetReport[];
   value: { quick_answer?: string; reason?: string; confidence?: "high" | "moderate" | "low"; judged_by: "researching_ai" };
   /** What was checked and how deeply, from the server's stamp. */
   checked: { on: string; askrigor_version: string; hrp?: string; receipts_checked: number; checks: string[];
@@ -135,8 +138,11 @@ export function publicDossierOf(stored: Stored): PublicDossier {
   const related = [...new Set<string>((stored.topic.related ?? []) as string[])]
     .filter((key) => key !== topicKey && TOPIC_KEY.test(key)).slice(0, 10);
   const stamp: Stored = stored.stamp ?? {};
+  const report = dossierReportBundle(stored);
+  if (hasDossierReport(stored) && !report) throw new Error("invalid saved report");
   return {
     schema: PUBLIC_DOSSIER_SCHEMA,
+    ...(report ?? {}),
     question: stored.question,
     topic: { key: topicKey, name: stored.topic.name, other_names: [...(stored.topic.other_names ?? [])], related },
     forms: [...(stored.forms ?? [])],
@@ -179,12 +185,13 @@ export function publicDossierOf(stored: Stored): PublicDossier {
 /** The public dossier as a page reads it back: the shape publicDossierOf writes, checked, or undefined. */
 export function readPublicDossier(payload: unknown): PublicDossier | undefined {
   const parsed = publicDossierSchema.safeParse(payload);
-  return parsed.success ? parsed.data as PublicDossier : undefined;
+  return parsed.success && (!hasDossierReport(payload) || dossierReportBundle(payload)) ? parsed.data as PublicDossier : undefined;
 }
 
 const str = z.string();
 const num = z.number();
 const publicDossierSchema = z.object({
+  ...dossierReportFields,
   schema: z.literal(PUBLIC_DOSSIER_SCHEMA),
   question: str,
   topic: z.object({ key: str.regex(TOPIC_KEY), name: str, other_names: z.array(str), related: z.array(str.regex(TOPIC_KEY)) }),
