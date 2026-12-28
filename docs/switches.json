@@ -1025,15 +1025,16 @@
       "setting": "ASKRIGOR_PUBLIC_DOSSIERS",
       "modes": [
         "owner",
-        "enabled"
+        "enabled",
+        "automatic"
       ],
       "who": "everyone_by_setting",
-      "gates": "Owner mode exposes pages and the explicit action for a designated reviewer’s own version. Enabled mode requires a covering contributor notice.",
+      "gates": "Automatic mode keeps explicit owner review and admits future eligible versions under an active owner designation or separate contributor consent. Owner mode is limited to explicit review. Enabled requires a covering notice.",
       "owner_answer": "Owner answers 561a, 566a and 568 1a, 23 and 24 Dec 2026: owner mode, with one designated account",
       "since": "docs/audits/2026-12-24-owner-answers-561a-563a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no",
-      "next_step": "Publish one real dossier of the owner after a yes to that exact version. General publication needs a covering notice.",
+      "next_step": "Owner mode remains deployed; before automatic mode, verify prospective grants, withdrawal and signed-out verification.",
       "next_step_due": null,
       "note": "Owner mode since 24 Dec 2026. Records from 21 Nov to then read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts#publicDossiersEnabledFromEnv).",
       "code": [
@@ -1059,6 +1060,25 @@
       "code": [
         "apps/research-mcp/src/findings/dossier.ts#ASKRIGOR_OWN_DOSSIER_READER",
         "apps/research-mcp/src/server.ts#readerRequest"
+      ]
+    },
+    {
+      "id": "blind-evaluation",
+      "setting": "ASKRIGOR_BLIND_EVALUATION",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "A dedicated evaluation process excludes Atlas access, reuse, background publication and saving.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Verify isolation with a synthetic run before any blind evaluation.",
+      "next_step_due": null,
+      "note": "Requested 20 December 2026 for improvement trials. Isolate the process before its first request.",
+      "code": [
+        "apps/research-mcp/src/blind-evaluation.ts#blindEvaluationEnabled"
       ]
     },
     {

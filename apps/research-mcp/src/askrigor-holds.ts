@@ -2,10 +2,11 @@ import { ATLAS_NAMED_VIDEOS_PER_FINDING, type AtlasPageSource } from "@askrigor/
 import { z } from "zod";
 
 import { ATLAS_NEAR, nearAtlasMatches } from "./atlas/near-match.js";
-import { loadAtlasSearchIndex, NOT_CHECKED_LABEL, type AtlasSearchIndex, type ShownFinding } from "./atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasSearchIndex, NOT_CHECKED_LABEL, type AtlasSearchIndex, type ShownFinding } from "./atlas/page-data.js";
 import { machineFinding } from "./atlas/person-claims.js";
 import { atlasPageUrl } from "./atlas/reuse.js";
 import { ownerPointersFor, type OwnerPointer } from "./owner-pointers.js";
+import { withinDeadline } from "./deadline.js";
 
 /**
  * What AskRigor already holds for a question, handed over when its plain answer is registered (the owner, 14 November
@@ -117,6 +118,8 @@ export function atlasNearFinder(source: AtlasPageSource, settings: {
    * or gets none.
    */
   fresh?: boolean;
+  /** A dossier can withdraw a paired card on another server. Re-read each match before sharing it. */
+  confirmMatches?: { generation?: () => Promise<string> };
 } = {}): (text: string) => Promise<HeldAtlasFinding[]> {
   const origin = settings.origin ?? "https://askrigor.com";
   const now = settings.now ?? Date.now;
@@ -181,7 +184,26 @@ export function atlasNearFinder(source: AtlasPageSource, settings: {
         // Never one that began keepMs ago or more, even if it ended during this wait.
         if (fresh && now() - firstBegan >= keepMs) return [];
       }
-      return nearAtlasMatches(index, text).map(({ finding, words }) => heldFinding(finding, words, origin));
+      const matches = nearAtlasMatches(index, text);
+      const confirm = settings.confirmMatches;
+      if (!confirm || !matches.length) return matches.map(({ finding, words }) => heldFinding(finding, words, origin));
+      // Keep ranking in the cached index, but never return its text. The page reader checks current
+      // visibility and person marks for at most three candidates. A withdrawal during the read
+      // invalidates the whole set, including a page read before the transaction committed.
+      const remaining = waitMs - (now() - current);
+      if (remaining <= 0) return [];
+      const check = async () => {
+        const before = await confirm.generation?.();
+        const pages = await Promise.all(matches.map(({ finding }) => loadAtlasFinding(source, finding.publicationNumber)));
+        if (confirm.generation && (!before || before !== await confirm.generation())) return [];
+        return matches.flatMap(({ finding, words }, i) => {
+          const visible = pages[i]?.finding;
+          if (!visible || visible.publicationNumber !== finding.publicationNumber || visible.status.kind === "superseded" ||
+            visible.subject !== finding.subject || visible.topic?.label !== finding.topic?.label) return [];
+          return [heldFinding(visible, words, origin)];
+        });
+      };
+      return await withinDeadline(check(), remaining, []);
     } catch {
       return [];
     }
