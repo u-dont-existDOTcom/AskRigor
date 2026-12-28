@@ -59,7 +59,7 @@ import {
 import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
-  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, COUNT_FORM_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, findingsCardReminder,
+  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, COUNT_FORM_GUIDANCE, STUDY_FIGURE_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, findingsCardReminder,
 } from "../apps/research-mcp/src/findings/card-reminder.js";
 import type { LessonAttemptLimiter } from "../apps/research-mcp/src/lessons/rate-limit.js";
 import {
@@ -2214,7 +2214,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       const one = refused.structuredContent as unknown as FinalizeResearchOutput;
       expect(one.findings_card.status).toBe("rejected");
       expect(one.findings_card.problems).toContainEqual(expect.stringContaining("findings_card.open_leads[0]"));
-      expect(one.findings_card.problems).toContainEqual(expect.stringContaining(PRIVACY_OMISSION_GUIDANCE));
+      expect(one.findings_card.problems).toContainEqual(expect.stringContaining(STUDY_FIGURE_GUIDANCE));
       expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
       expect(resultText(refused)).not.toMatch(/synthetic@example\.test|word that differently|rewrite it in general/u);
       const second = await finalize({ ...base, findings_card: corrected,
@@ -2279,6 +2279,25 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toEqual([]);
   });
 
+  it("W335: a refused year range receives checked-figure advice and a single whole-card retry", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const card = { ...CHECKED_CARD, open_leads: ["Follow-up ran from 2004–2012."] };
+    const first = await finalize(request({ findings_card: card }), "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.findings_card.status).toBe("rejected");
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining("Only for study figures checked against their public source"));
+    expect(resultText(first)).toContain("Resubmit the whole field.");
+    expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(calls).toEqual([]);
+    const second = await finalize(request({ findings_card: { ...card, open_leads: ["Follow-up ran from 2004 to 2012."] },
+      round_token: one.round_token, carried_state: one.carry_forward }), "auth0|free");
+    expect(second.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+  });
+
   it("W171 A: a genuine ambiguous grouped count gets a field-specific safe form, not a phone exemption", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
@@ -2305,10 +2324,33 @@ describe("finalize_research, save_research_findings and the findings library", (
       open_leads: ["Contact 601 234 567 for the record."] } }), "auth0|free");
     const phone = (phoneResult.structuredContent as unknown as FinalizeResearchOutput).findings_card;
     expect(phone.status).toBe("rejected");
-    expect(phone.problems).toContainEqual(expect.stringContaining(PRIVACY_OMISSION_GUIDANCE));
+    expect(phone.problems).toContainEqual(expect.stringContaining(STUDY_FIGURE_GUIDANCE));
     expect(phone.problems).not.toContainEqual(expect.stringContaining(COUNT_FORM_GUIDANCE));
     expect(resultText(phoneResult)).not.toContain("500 million");
     expect(calls).toHaveLength(1);
+  });
+
+  it("W335B: the rounded-count advice preserves the checked count, not a fixed example", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const card = { ...CHECKED_CARD, open_leads: ["The invented registry covers 234 000 000 people."] };
+    const first = await finalize(request({ findings_card: card }), "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.findings_card.status).toBe("rejected");
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining(
+      "For a verified rounded count, write its own exact value in place-value words."));
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining(COUNT_FORM_GUIDANCE));
+    expect(resultText(first)).not.toContain("500 million");
+    expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(calls).toEqual([]);
+    const corrected = { ...card, open_leads: ["The invented registry covers 234 million people."] };
+    const second = await finalize(request({ findings_card: corrected,
+      round_token: one.round_token, carried_state: one.carry_forward }), "auth0|free");
+    expect(second.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toMatchObject({ open_leads: corrected.open_leads });
   });
 
   it("W171 B: a public page in sources or identifier gets the right field names, not a request to invent a citation", async () => {

@@ -709,6 +709,25 @@ describe("problems the AI can act on: the ids' and the forms' rules, said in the
     expect(read?.payload?.searches).toEqual(expect.arrayContaining([expect.objectContaining({ query: correctQuery })]));
   });
 
+  it("W335: the refused dossier explains both numeric privacy diagnostics, but still refuses the whole input", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const refused = await saveResearchDossier(store, withDossier((dossier) => {
+      dossier.open_trails = ["Follow-up ran from 2004–2012.", "The ratio was 0.515 (0.321-0.814)."];
+    }));
+    expect(refused?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed",
+      problems: expect.arrayContaining([{ path: "open_trails[0]", rule: "direct_identifier" },
+        { path: "open_trails[1]", rule: "contact_details" }]) });
+    for (const rule of ["direct_identifier", "contact_details"]) {
+      expect(refused?.disposition?.explanations?.[rule]).toContain("Only for study figures checked against their public source");
+      expect(refused?.note).toContain("Resubmit the whole field.");
+    }
+    expect(store.snapshot()).toEqual([]);
+    const corrected = await saveResearchDossier(store, withDossier((dossier) => {
+      dossier.open_trails = ["Follow-up ran from 2004 to 2012.", "The ratio was 0.515 (0.321 to 0.814)."];
+    }));
+    expect(corrected?.disposition?.status).toBe("saved");
+  });
+
   it("explains every rule the checks name, once, however many problems break it", async () => {
     const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), withDossier((dossier) => {
       dossier.findings[0].rests_on = ["r9", "community"];

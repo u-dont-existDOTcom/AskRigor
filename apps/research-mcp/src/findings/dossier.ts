@@ -15,6 +15,7 @@ import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { devAccountKeysFromEnv, DEV_ACCOUNT_REFERENCE_CHARACTERS } from "../config.js";
 import { discoveryQueryDigest, verifyResearchReceipt, RESEARCH_RECEIPT_MAX_AGE_MS } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
+import { STUDY_FIGURE_GUIDANCE } from "./card-reminder.js";
 import { dossierYouTubeSources, YOUTUBE_SOURCES, type YouTubeSource } from "./dossier-youtube.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
@@ -386,7 +387,8 @@ type DossierCheckRule = keyof typeof DOSSIER_CHECK_PROBLEMS;
 export function dossierProblemExplanation(rule: string): string | undefined {
   if (Object.hasOwn(DOSSIER_CHECK_PROBLEMS, rule)) return DOSSIER_CHECK_PROBLEMS[rule as DossierCheckRule];
   if (Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) {
-    return `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which blocks this submission`;
+    const refusal = `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which blocks this submission`;
+    return rule === "direct_identifier" || rule === "contact_details" ? refusal + ". " + STUDY_FIGURE_GUIDANCE : refusal;
   }
   const reading = /^privacy_reading_([a-z_]+)$/u.exec(rule)?.[1];
   return reading !== undefined && (DOSSIER_PRIVACY_REFUSALS as readonly string[]).includes(reading)
