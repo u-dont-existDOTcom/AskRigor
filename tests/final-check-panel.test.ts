@@ -1582,8 +1582,13 @@ describe("evidence explorer switch and text fallback", () => {
     const revisedDraft = input.answer_draft + "\n\n" + sentence;
     const revised = await finish({ ...input, answer_draft: revisedDraft,
       round_token: missing.structuredContent!.round_token, carried_state: missing.structuredContent!.carry_forward }, "dev", true);
-    expect(revised.structuredContent).toMatchObject({ status: "ready_with_limits", turn_already_passed: true, next_steps: [],
-      panel_answer: { state: "checked" }, checked_answer: revisedDraft });
+    // The checked-panel trial counts each pass and deliberately never sets the ordinary turn's last-check flag.
+    expect(missing.structuredContent?.round).toEqual({ number: 1, limit: 10 });
+    expect(revised.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+      round: { number: 2, limit: 10 }, panel_answer: { state: "checked", guidance: PANEL_ANSWER_GUIDANCE },
+      checked_answer: revisedDraft });
+    expect(revised.structuredContent).not.toHaveProperty("turn_already_passed");
+    expect(JSON.stringify(revised.content)).toContain("Only when the latest draft passes unchanged, write at most three sentences in chat");
     checkGuidance(revised); // Its condition is now false: the checked draft already contains the material limit.
     expect(revised.structuredContent?.notes ?? []).not.toContainEqual(expect.stringContaining("Study funding limits."));
   });
