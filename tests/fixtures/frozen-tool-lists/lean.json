@@ -16897,7 +16897,7 @@
                 ]
               },
               "sources_searched": {
-                "description": "The kinds of source searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (trials' serious adverse events and withdrawals), case_reports and community (firsthand reports); needed for every state except not_checked."
+                "description": "The kinds of source read or searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (serious events and withdrawals in clinical trials, observational studies or their reviews), case_reports and community (firsthand reports); needed for every state except not_checked."
               },
               "answer_quote": {
                 "type": "string"

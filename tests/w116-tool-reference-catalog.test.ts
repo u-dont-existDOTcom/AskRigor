@@ -69,8 +69,47 @@ const W219_PMC_NEW = "Without a DOI, uses Europe PMC and NCBI PMC by PMCID, reso
 const W219_CARRY_OLD = "observations, retractions, outcomes";
 const W219_CARRY_NEW = "observations, statements taken back earlier in this conversation, outcomes";
 
+// W299 is a words-only refresh; retain W116/W134/W146's historical catalog receipts.
+const W299_REVERSE: readonly (readonly [string, string])[] = [
+  [
+    "the serious harms plausible for this exposure, apart from its common side effects, screened by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found",
+    "the serious harms plausible for this exposure, apart from its common side effects, each searched by name, with what the search found"
+  ],
+  [
+    "One serious harm plausible or reported more often with this exposure,",
+    "One serious harm plausible for this exposure,"
+  ],
+  [
+    "post-marketing reports, serious events in clinical studies or reviews, case reports or community reports describe it,",
+    "post-marketing reports, trials' serious adverse events, case reports or community reports describe it,"
+  ],
+  [
+    "The kinds of source read or searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (serious events and withdrawals in clinical trials, observational studies or their reviews), case_reports and community (firsthand reports); needed for every state except not_checked.",
+    "The kinds of source searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (trials' serious adverse events and withdrawals), case_reports and community (firsthand reports); needed for every state except not_checked."
+  ],
+  [
+    "With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft. For an excess reported in a study, give the comparison, population and uncertainty.",
+    "With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft."
+  ],
+  [
+    "the serious harms plausible for the exposure, apart from its common side effects, screened by name, and serious outcomes including deaths from any cause reported more often with it in studies or reviews read (including studies within reviews); qualify indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, population and uncertainty for a study's excess,",
+    "the serious harms plausible for the exposure, apart from its common side effects, each screened by name (harm_screen: label_warning or reported_signal with the answer's sentence reporting it,"
+  ]
+];
+function undoW299(node: unknown): void {
+  if (node === null || typeof node !== "object") return;
+  const value = node as Record<string, unknown>;
+  if (typeof value.description === "string") {
+    let text = value.description;
+    for (const [current, previous] of W299_REVERSE) text = text.replace(current, previous);
+    value.description = text;
+  }
+  for (const child of Object.values(value)) undoW299(child);
+}
+
 function undoW214(tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) {
   const copy = structuredClone(tools);
+  undoW299(copy.find(t => t.name === "finalize_research"));
   const replaceOnce = (text: string, current: string, previous: string) => {
     expect(text.split(current)).toHaveLength(2);
     return text.replace(current, previous);

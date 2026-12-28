@@ -3404,9 +3404,12 @@ function defineResearchOperations(
         "number needed to treat the sentence on harms over the same follow-up, harms_quote), whether the question " +
         "is about safety (safety_question, required), with safety statements (safety_claims), a safety question or a " +
         "medicine put forward or ranked for long-term use (recommendations) the serious harms plausible for the " +
-        "exposure, apart from its common side effects, each screened by name " +
-        "(harm_screen: label_warning or " +
-        "reported_signal with the answer's sentence reporting it, not_found with the exact query of a PubMed, Europe " +
+        "exposure, apart from its common side effects, screened by name, and serious outcomes including deaths from " +
+        "any cause reported more often with it in studies or reviews read (including studies within reviews); qualify " +
+        "indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a " +
+        "result already read (harm_screen: label_warning or " +
+        "reported_signal with the answer's sentence reporting it, comparison, population and uncertainty for a " +
+        "study's excess, not_found with the exact query of a PubMed, Europe " +
         "PMC or ClinicalTrials.gov search passed here, or not_checked, which the answer states in the caveat " +
         `"${HARM_NOT_CHECKED_CAVEAT_START} [harm]."), visible links to ` +
         "each key study, and the caveats, " +
