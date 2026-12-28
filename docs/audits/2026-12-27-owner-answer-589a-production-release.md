@@ -81,6 +81,8 @@ Two settings still stand in the settings file and do nothing: `ASKRIGOR_RESEARCH
 
 The owner approved filling it in tonight. It was left empty on purpose: a review of the step found that the proxy block of askrigor.com's Atlas pages passes a caller's own address header on, so with the setting filled a visitor could have chosen the address that is counted. A local test confirmed it. #830 overwrites that header, and the setting is to be filled in that release's own restart. The owner was told.
 
+28 December 2026: the small release (#830, owner answer 591a) filled the address setting in its own restart after the proxy repair; both the runtime file and the running container were checked. See the 28 December production release record.
+
 ## Acceptance
 
 - **Database:** 64 migrations; the new tables, functions and triggers are there; the 289 grants on the other objects are the ones from before.
@@ -114,7 +116,7 @@ These two runs also found faults. None is a reason to go back; the repairs are i
 
 ## Follow-ups
 
-- #830: the proxy line, the address setting, and the word "retractions" on the home page, which reads as a look for withdrawn papers; the final check looks at statements the AI took back.
+- #830: the proxy line, the address setting, and the word "retractions" on the home page, which reads as a look for withdrawn papers; the final check looks at statements the AI took back. Done 28 December; see the new release record.
 - Eleven marked claims on the Atlas have checked sources ready to enter, each after one more reading.
 - The DMSO test above.
 - The four faults the two real questions found.

@@ -21,3 +21,5 @@ The first allows up to five questions; the second requires a pause for many choi
 ## Verification and release
 
 Tests fail before each changed behavior is built. Test fitting and non-fitting details, the overlong-only byte-for-byte case, the corrected-menu round trip and the preserved paths (298b, 297c, 399b, #467, marks and paid planner). Verify hosted checks at the final head. The reviewer runs the seven live AI trials; none are run by the builder. This changes default recommendation and when choices count as steerable, so the release question must name it and await the owner's yes.
+
+Outcome, 28 Dec 2026: the owner chose the menu rule for everyone (590 1a, 27 Dec) and the small release first (591a). W75 went live with #830; the earlier question steps and RO5 remain unchanged.
