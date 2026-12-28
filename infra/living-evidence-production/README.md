@@ -387,7 +387,7 @@ account's way of acceptance reads as "not recorded".
 real PostgreSQL in Docker, including v1 to v5 accounts, an account the standing
 instruction accepted, and what becomes of the acceptance record.
 
-### Candidate notice v7 (27 December 2026; built, not released; waits for 593)
+### Candidate notice v7 (27 December 2026; built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC)
 
 Migration 0092 admits v7 without adding public dossier consent. For a rollback
 to the preceding v6 image, stop research-mcp and any account writers first.

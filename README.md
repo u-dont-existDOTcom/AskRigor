@@ -586,11 +586,10 @@ accepts it by the owner's standing instruction of 6 November 2026. The privacy
 page and terms say the same; the v6 hold and restore scripts support image
 rollback.
 
-27 December 2026 (built, not released; waits for 593): candidate free
+27 December 2026 (built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC): candidate free
 contributor notice `free-contributor-v7-2026-12-27` clarifies card deletion and
 separately saved research or full call logs. No new collection or publication.
-The draft carries a v6 yes forward without rewriting it; if the owner chooses
-to ask again, the materiality flag changes. Migration 0092 admits both
+The owner chose to carry a v6 yes forward without rewriting it or asking again. Migration 0092 admits both
 editions for private dossiers; the public dossier notice list stays empty.
 The v7 hold and restore preserve the exact recorded acceptance on image rollback.
 

@@ -53,14 +53,13 @@ usage itself is scientific evidence.
 ## Exact notice
 
 The candidate version is `free-contributor-v7-2026-12-27` (27 December 2026;
-built, not released; waits for 593). It changes only the card deletion sentence:
+built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC). It changes only the card deletion sentence:
 
 > If you ask to delete a findings card, the card and everything in the card system that ties it to you are removed, and it leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed. If your account holds saved research or a full call log, copies can stay there until you delete them or they expire; the Privacy page says how.
 
 Nothing new is collected or published. The draft declares v7 non-material,
 so a v6 yes remains active with the original edition, time and way of
-acceptance. If the owner chooses reacceptance, only the materiality flag
-changes. Migration `0092_research_use_notice_v7` admits v7 and centrally admits
+acceptance. The owner chose not to ask existing users again. Migration `0092_research_use_notice_v7` admits v7 and centrally admits
 v6 and v7 for private dossiers, never for public publication. The app gates
 new saves, owner publication requests and paired reader operations on the
 current notice coverage. The v7 hold and restore scripts preserve the
@@ -136,7 +135,7 @@ annoying". Released 9 November 2026:
 - **Each version declares whether it is material.** `RESEARCH_USE_NOTICE_CHANGES`
   (`packages/evidence-repository/src/research-use-notice-changes.ts`) lists every version, oldest first, with
   `material` (it collects or publishes more than the version before it) and what changed. The change that adds a
-  version adds its entry, and its review checks the declaration: no code can tell from the words. Versions 1 through 6 are material; the candidate v7 declaration awaits the owner. Tests hold the list to the versions the access schema admits.
+  version adds its entry, and its review checks the declaration: no code can tell from the words. Versions 1 through 6 are material; v7 is non-material (owner answer 593a, 28 December 2026 at 00:26 UTC). Tests hold the list to the versions the access schema admits.
 - **A wording-only version carries a yes forward.** An account's yes covers the current notice when every version
   after the one it accepted is not material (`researchUseNoticeCovered`, exact on versions). Such an account is
   active; nothing is written, so its row still says what the person accepted, when and how, and `inspect` returns
