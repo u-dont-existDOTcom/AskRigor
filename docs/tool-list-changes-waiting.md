@@ -26,11 +26,9 @@ The forum-reader build included the unified `description_only` spelling, PMID/PM
 
 ## Later agreement words — not part of this change
 
-The Terms and the accepted free-use agreement both say “everything that ties it to you is removed” when a findings
-card is deleted. Revisit the pair together: the Privacy page says “everything in the card system that ties it to you”
-and separately explains that logs or research records may still hold copies. A new agreement text asks every person
-to agree again; that deletion sentence remains unchanged in both here. The Roadmap's paid-use sentence is already right.
-(#861 review, 27 Dec 2026)
+The Terms deletion sentence is corrected in this draft; the accepted free-use agreement still promises
+“everything that ties it to you is removed”. A separate edition draft will correct that sentence too.
+Both wait for the owner's answer; neither has been released. The Roadmap's paid-use sentence is already right.
 
 ## W116 — candidate only, not released
 
