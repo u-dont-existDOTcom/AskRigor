@@ -773,8 +773,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Blood sugar control unproven: HbA1c 7.8% to 7.5% on IP6, 7.9% to 8.0% without; less clear in the trial's later report"
   },
   "P-1219": {
-    findingDigest: "8f689e5dc28bafeeb991d95b884ec988f12a7809a0447f915ec5708e1d3d4aa7",
-    evidenceDigest: "c9a111d67debd043ce42943adceb7ed9796522f4d53aae8065f95a681d684b9e",
+    findingDigest: "0b3a577d21ec25c0b537c4aca496c615fcae4cd7b6a461ea5229d0340c383621",
+    evidenceDigest: "b9ca338ae8886f158e661af138973918e15150601dfa1eebba852d710a02a139",
     title: "Phytate-rich meals cut iron or zinc absorption in most studies lasting days",
     question: "Does phytate (IP6), found in grains and beans, reduce how much iron and zinc the body absorbs?",
     howMuch: "One review lists less iron or zinc absorbed in 10 of 14 studies, no change in 3 and more in 1; at least 2 of those verdicts are wrong. Of the 8 shortest (8 days or less) it lists 7 as less; of the other 6, only 3. It gives no average. An older review of zinc studies in adults does: with meals or diets high in phytate for their zinc, people absorbed about half as much zinc, 14 fewer of every 100 units.",
@@ -1314,8 +1314,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "dummy drink; 4 grams, 90% less",
   },
   "P-1006": {
-    findingDigest: "9145adcefb5b85c9832d107455854fb9d2d01ba0870ab2998c4223c6c4c2ad71",
-    evidenceDigest: "c294c74765214a4fea1b913affc1465241fee3a234176ecaef317710b1a57e6f",
+    findingDigest: "a96b06d112209464c12bad2556783e0a3a1c69ad0f547f487ebbbbf34435eebb",
+    evidenceDigest: "f83884673af08d2f715423bc3e5c1b1a0bb11452da9272f0ec86f4cf80f64931",
     held: "Pending grade decision: rating of whether the tablet itself improves erections.",
     title: "One small company-linked trial reports better erections with herb tablet",
     question: "Does an eight-herb tablet with Tribulus and ashwagandha improve men's erections?",
@@ -1425,8 +1425,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "One unchecked report of lasting trouble (18–24 g a day); others tell of weeks or months; how common is unknown"
   },
   "P-1233": {
-    findingDigest: "f379598f9a2d35b36c1759925b19276071726b355f0196c67009a2a696514b6c",
-    evidenceDigest: "4e474b1d87be561a280d63fe92a97c43d8b99bc95b42d502c5409db690cfffb7",
+    findingDigest: "5f9977de6adafa55e48043f5ae9fafdc1cf35afdd1fa656c957da149d060ac96",
+    evidenceDigest: "76f44a4aac7e6a96bb9384ada504a7f7a3182eb705248befdf1d1af5c0f72a5e",
     title: "Fibre powder \"ur gut\": no clear extra IBS benefit over psyllium",
     question: "Does ur gut fibre (psyllium seed husk plus resistant, or hard-to-digest, starch) ease irritable bowel syndrome (IBS)? Would a home-made mix?",
     howMuch: "Both groups took the same psyllium; ur gut adds a special starch, the other ordinary maize flour. On a 0 to 500 symptom score (higher is worse), the average fell 6 with ur gut, 8 with the other. Improving meant a fall over 50; the paper doesn't say how many did. In a daily diary, where the groups started apart, ur gut went from 139 to 173 (worse), the other from 186 to 181. Only 26 people: both gaps may be chance.",
@@ -1506,8 +1506,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "Jaw clenching reported on session days, one MDMA trial: 18 of 28 by the table's total, 15 by its dose groups; not settled"
   },
   "P-1347": {
-    findingDigest: "2f70d037046fa888ed749edcd389230245df47a3e4e00d680440dcf8a1f28f55",
-    evidenceDigest: "3f58fd55572282c1447f8944ef9204abcc4b93847994ff9ea9d076cea2f492ec",
+    findingDigest: "d01eac31da7476add008e1d25529b480c66114eab44295c0c3560a9296327340",
+    evidenceDigest: "f0a3f4dc2ea5c5ccf878a019cc8607bbbc0fd32e220309819b124afc4ebbdf2f",
     title: "Cramp relief with magnesium spray isn't proof magnesium got through the skin",
     question: "If a magnesium spray eases cramps, does that show the magnesium got into the body?",
     howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, which the study counted as a clear rise. That isn't the same as a normal level: below 0.66 counts as low. In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
