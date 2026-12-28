@@ -1251,6 +1251,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "review_research_contribution": {
     input: {
       keep: [
+        "rating", "ratingDecidedByOwner", "later_inputs.rating", "later_inputs.ratingDecidedByOwner",
         "later_inputs.official_warnings",
         "later_inputs.official_warnings.chosen_by",
         "later_inputs.official_warnings.entries.*.agency",

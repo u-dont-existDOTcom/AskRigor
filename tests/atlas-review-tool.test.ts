@@ -713,8 +713,17 @@ describe("W357: an owner rating correction after acceptance", () => {
     const [row] = await h.publications!.inspect({});
     expect(row).toBeDefined();
     const publication = row!.publicationNumber;
+    // This older-form receipt deliberately has no signed safety-claim map. The publication is held for
+    // the quick-answer test even after acceptance; the owner must show it before it can be on the list.
+    expect(h.publications!.isKept(publication)).toBe(true);
+    const shown = await h.callWire({ action: "show_on_pages", later_inputs: { items: [publication], shown_by: "owner" } });
+    expect(shown.structured.outcome, shown.text).toBe("shown_on_pages");
+    expect(h.publications!.isKept(publication)).toBe(false);
     const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
     const before = (await loadAtlasFinding(pages, publication))!.finding;
+    expect((await loadAtlasChanges(pages)).entries).toContainEqual(expect.objectContaining({
+      kind: "accepted", atlasNumber: "F-1001",
+    }));
     expect(before.certainty).toBe("moderate");
     const inspectedFinding = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
     expect(inspectedFinding.text).toContain("The owner decides ratings, not the AI.");
@@ -766,7 +775,11 @@ describe("W357: an owner rating correction after acceptance", () => {
       expect(readerFindingDigest(after)).not.toBe(bound.findingDigest);
       expect(readerEvidenceDigest(after, text)).not.toBe(bound.evidenceDigest);
       expect(atlasReaderText(after)).toBeUndefined();
-      expect(renderAtlasChanges(await loadAtlasChanges(pages))).toContain("Rating: Moderate to Low. " + note);
+      const firstChanges = await loadAtlasChanges(pages);
+      expect(firstChanges.entries).toContainEqual(expect.objectContaining({
+        kind: "corrected", atlasNumber: "F-1001", at: h.clock().toISOString(), note: "Rating: Moderate to Low. " + note,
+      }));
+      expect(renderAtlasChanges(firstChanges)).toContain("Rating: Moderate to Low. " + note);
 
       h.later(1);
       const wording = original.wording + " A second trial is needed.";
@@ -776,7 +789,14 @@ describe("W357: an owner rating correction after acceptance", () => {
       expect((await h.promote()).result.status).toBe("promoted");
       const last = (await loadAtlasFinding(pages, publication))!.finding;
       expect(last).toMatchObject({ claim: wording, certainty: "very_low" });
-      expect(renderAtlasChanges(await loadAtlasChanges(pages))).toContain("Rating: Low to Very low. The owner corrected the wording and rating.");
+      const finalChanges = await loadAtlasChanges(pages);
+      expect(finalChanges.entries).toContainEqual(expect.objectContaining({
+        kind: "corrected", atlasNumber: "F-1001", at: h.clock().toISOString(),
+        note: "Rating: Low to Very low. The owner corrected the wording and rating.",
+      }));
+      const changesHtml = renderAtlasChanges(finalChanges);
+      expect(changesHtml).toContain("Rating: Moderate to Low. " + note);
+      expect(changesHtml).toContain("Rating: Low to Very low. The owner corrected the wording and rating.");
       expect(atlasReaderText(last)).toBeUndefined();
     } finally {
       if (savedText === undefined) delete catalog[publication];
