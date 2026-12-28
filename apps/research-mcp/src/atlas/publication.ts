@@ -159,6 +159,9 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
   ownerTopic?: NonNullable<AtlasPublishedFinding["topic"]>): AtlasPublishedFinding | undefined {
   const finding = record.card.findings[findingNumber - 1];
   if (!Number.isSafeInteger(findingNumber) || findingNumber < 1 || finding === undefined) return undefined;
+  // Never silently discard the dataset provenance and publish the claim as a paper-based finding.
+  // The separate public dataset renderer and supervisor decision path are built in the next slice.
+  if (finding.dataset_evidence !== undefined) return undefined;
   const topic = record.card.topic ?? ownerTopic;
   const plain = withoutDirectionControls;
   const named = namedVideosOf(finding);

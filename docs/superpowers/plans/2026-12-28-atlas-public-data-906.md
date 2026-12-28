@@ -13,7 +13,7 @@ Publish reproducible, deidentified aggregate analyses of official primary data w
 
 ## Checkpoints
 - [x] Typed adapter/schema + focused adversarial tests (structured version/hash, counts, code matching, and no arbitrary URLs).
-- [ ] Card admission and receipt binding; distinguish computation from verified paper basis; reject mixed/impostor source claims.
+- [x] Card carrier, admission and digest binding; distinguish caller computation from verified paper basis; reject mixed/impostor source claims. Gate now requires the two deterministic official source links in the answer; publishes nothing until provenance can be displayed. Verified typecheck and 184 focused tests (dataset, finalization, publication). Explicit final gate regression and saved-record roundtrip remain in the next slice.
 - [ ] Storage/publication/owner-review/dossier support including explicit provisional status, privacy and public readback; no hidden fallback losing provenance.
 - [ ] End-to-end synthetic regression: original client declaration -> saved record -> checked public projection with provenance; negative tests for missing or fabricated evidence, wrong hash, unsupported URL, privacy, changed data, and prior source behavior.
 - [ ] Applicable complete gate, review, integration/release verification; then refile the real research with authorized public findings and verify links.

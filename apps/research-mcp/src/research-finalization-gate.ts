@@ -1,3 +1,4 @@
+import { atlasMortalityDatasetLinks } from "@askrigor/evidence-repository";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
@@ -4925,7 +4926,11 @@ export function finalizeResearch(
           threadCapacity: (url) => threadCapacity(readsOf(url)),
           literatureSearched: (query) => verified.some(({ kind, claims }) => kind === "literature_search" &&
             text(claims.q) === discoveryQueryDigest([query])),
-          zeroResultSearch
+          zeroResultSearch,
+          datasetLinksShown: (dataset) => {
+            const links = atlasMortalityDatasetLinks(dataset);
+            return draft.includes(links.archive) && draft.includes(links.layout);
+          }
         }
       });
       if (findingsCard.status === "checked") {
@@ -4937,6 +4942,7 @@ export function finalizeResearch(
         cardBases = work.map((evidence, index) => {
           const bases = basesOf(evidence);
           const finding = findingsInCard[index]!;
+          if (finding.dataset_evidence !== undefined) return [];
           if (bases.includes("bounded_absence") && finding.kind === "nothing_found" &&
             finding.direction === "descriptive" && finding.searches?.length && finding.searches.every(zeroResultSearch)) {
             bases.push("zero_record_search");

@@ -63,3 +63,70 @@ describe("typed public mortality archive provenance", () => {
     expect(atlasMortalityDatasetSchema.safeParse({ ...input, metrics: [row, { ...row, records_in_scope: 999 }] }).success).toBe(false);
   });
 });
+
+import { findingsCardDigest, laterFindingsCardSchema, withoutYouTubeData } from "../apps/research-mcp/src/findings/card.js";
+import { researchBehindProblems, type ResearchBehindContext } from "../apps/research-mcp/src/findings/research-behind.js";
+import { publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
+import type { FindingsRecord } from "../apps/research-mcp/src/findings/service.js";
+
+const syntheticCard = () => laterFindingsCardSchema.parse({
+  question: "How many records matched the code combination?",
+  usual_answer: "The archive requires a calculation.",
+  public_value: { scope: "public", who_else: "Mortality researchers", what_it_changes: "Shows the scope of the coding result." },
+  topic: { key: "record-coding", label: "Record coding" },
+  findings: [{
+    claim: "The synthetic archive contains two matching certificates.",
+    answer_quote: "The synthetic archive contains two matching certificates.",
+    certainty: "low", applies_to: "The specified archive and age range",
+    why_not_usual: "The aggregate requires filtering the archive.",
+    what_would_change_it: "An independent rerun.", kind: "correction",
+    subject: "Certificate coding", subject_type: "test", direction: "descriptive",
+    tags: [], sources: [], dataset_evidence: fixture(),
+  }],
+});
+const researchBehindContext: ResearchBehindContext = {
+  sameSource: (a, b) => a === b, keySource: () => false,
+  threadRead: () => false, comparableThread: (url) => url, threadCapacity: () => undefined,
+  literatureSearched: () => false, zeroResultSearch: () => false,
+  datasetLinksShown: () => true,
+};
+
+describe("dataset finding carrier and admission boundary", () => {
+  it("preserves the dataset in the card and binds it to the checked digest", () => {
+    const card = syntheticCard();
+    expect(researchBehindProblems(card, researchBehindContext)).toEqual([]);
+    const stored = withoutYouTubeData(card).card;
+    expect(stored.findings[0]?.dataset_evidence).toEqual(card.findings[0]?.dataset_evidence);
+    expect(stored.findings[0]?.verified_bases).toBeUndefined();
+    const changed = structuredClone(card);
+    changed.findings[0]!.dataset_evidence!.metrics[0]!.matching_records = 3;
+    expect(findingsCardDigest(changed)).not.toBe(findingsCardDigest(card));
+  });
+
+  it("requires the declarations and refuses mixing study, forum, and dataset evidence", () => {
+    const card = syntheticCard();
+    expect(researchBehindProblems(card, { ...researchBehindContext, datasetLinksShown: () => false }))
+      .toEqual([expect.stringContaining("both archive and record layout links")]);
+    for (const patch of [
+      { sources: ["10.0000/synthetic"] }, { certainty: "high" as const },
+      { direction: "harm" as const }, { tags: ["full_text_read" as const] },
+      { draws_on_youtube_comments: true }, { named_videos: ["https://www.youtube.com/watch?v=aaaaaaaaaaa"] },
+    ]) {
+      const changed = { ...card, findings: [{ ...card.findings[0]!, ...patch }] };
+      expect(researchBehindProblems(changed, researchBehindContext)).toContainEqual(expect.stringContaining("separate low-certainty"));
+    }
+    const { dataset_evidence: _dataset, ...finding } = card.findings[0]!;
+    expect(researchBehindProblems({ findings: [finding] }, researchBehindContext))
+      .toContainEqual(expect.stringContaining("sources is empty"));
+  });
+
+  it("does not silently publish a source-free claim while the public renderer is absent", () => {
+    const card = syntheticCard();
+    const record = {
+      schema: "askrigor.findings-card.v1", card: withoutYouTubeData(card).card,
+      card_sha256: findingsCardDigest(card),
+      stamp: { saved_at: "2026-12-28T00:00:00Z", askrigor_version: "fixture" },
+    } as FindingsRecord;
+    expect(publishedFindingOf(record, 1)).toBeUndefined();
+  });
+});

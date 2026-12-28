@@ -1,4 +1,6 @@
 import {
+  atlasMortalityDatasetLinks,
+  type AtlasMortalityDataset,
   ATLAS_FORUM_SIGNAL_STUDIES,
   ATLAS_SEARCH_KIND,
   ATLAS_OTHER_WEBSITE,
@@ -457,6 +459,24 @@ export interface ResearchBehindContext {
   literatureSearched(query: string): boolean;
   /** Exact query, database and range bound to a complete zero-record search receipt. */
   zeroResultSearch(search: FindingSearch): boolean;
+  /** These are caller-declared links in the answer, not independently verified receipts. */
+  datasetLinksShown?(dataset: AtlasMortalityDataset): boolean;
+}
+
+/** A separate dataset finding is descriptive evidence declared by a caller, never a verified study or forum claim. */
+export function isSeparateDatasetFinding(finding: {
+  kind?: string | undefined; direction?: string | undefined; certainty?: string | undefined;
+  sources: readonly string[]; numbers?: readonly unknown[] | null | undefined;
+  searches?: readonly unknown[] | null | undefined; backing?: readonly unknown[] | undefined;
+  tags?: readonly string[] | undefined; forum_signal?: unknown;
+  draws_on_youtube_comments?: boolean | undefined; named_videos?: readonly string[] | undefined;
+}): boolean {
+  return finding.kind === "correction" && finding.direction === "descriptive" &&
+    (finding.certainty === "low" || finding.certainty === "very_low") &&
+    finding.sources.length === 0 && (finding.numbers ?? []).length === 0 &&
+    (finding.searches ?? []).length === 0 && (finding.backing ?? []).length === 0 &&
+    (finding.tags ?? []).length === 0 && finding.forum_signal === undefined &&
+    finding.draws_on_youtube_comments !== true && (finding.named_videos ?? []).length === 0;
 }
 
 /** Each problem with the card's backing lines, figure sources and forum signals, naming the field and what to change. */
@@ -470,6 +490,11 @@ export function researchBehindProblems(
       backing?: readonly FindingBacking[] | undefined;
       numbers?: ReadonlyArray<{ source?: string | undefined }> | undefined;
       forum_signal?: ForumSignal | undefined;
+      dataset_evidence?: AtlasMortalityDataset | undefined;
+      certainty?: string | undefined;
+      tags?: readonly string[] | undefined;
+      draws_on_youtube_comments?: boolean | undefined;
+      named_videos?: readonly string[] | undefined;
     }>;
   },
   context: ResearchBehindContext,
@@ -477,6 +502,17 @@ export function researchBehindProblems(
   const problems: string[] = [];
   card.findings.forEach((finding, index) => {
     const at = `findings_card.findings[${index}]`;
+    if (finding.dataset_evidence !== undefined) {
+      const dataset = finding.dataset_evidence;
+      if (!isSeparateDatasetFinding(finding)) {
+        problems.push(`${at}.dataset_evidence must be a separate low-certainty descriptive correction, without study sources, study numbers, research tags, searches, backing, forum signal or videos.`);
+      }
+      if (context.datasetLinksShown?.(dataset) !== true) {
+        const links = atlasMortalityDatasetLinks(dataset);
+        problems.push(`${at}.dataset_evidence requires both archive and record layout links in answer_draft: ${links.archive} and ${links.layout}. These links are not source verification.`);
+      }
+      return;
+    }
     const ownSource = (source: string) => finding.sources.some((cited) => context.sameSource(cited, source));
     const lines = new Set<string>();
     (finding.backing ?? []).forEach((line, place) => {

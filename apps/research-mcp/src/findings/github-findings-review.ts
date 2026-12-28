@@ -1,4 +1,4 @@
-import { atlasFundingFlagSchema } from "@askrigor/evidence-repository";
+import { atlasFundingFlagSchema, atlasMortalityDatasetSchema } from "@askrigor/evidence-repository";
 import { createHash } from "node:crypto";
 
 import {
@@ -107,6 +107,7 @@ const storedFindingSchema = z.object({
   applies_to: text(300),
   answer_quote: text(1_000),
   sources: z.array(text(300)).max(10),
+  dataset_evidence: atlasMortalityDatasetSchema.optional(),
   why_not_usual: text(300),
   tags: z.array(z.enum(FINDING_TAGS)).max(FINDING_TAGS.length),
   what_would_change_it: text(300),
