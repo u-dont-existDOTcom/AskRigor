@@ -14,6 +14,7 @@ import {
 
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { STUDY_FIGURE_GUIDANCE } from "../apps/research-mcp/src/findings/card-reminder.js";
 import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
 import {
@@ -713,7 +714,7 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     expect(refused?.disposition).toMatchObject({ status: "insufficient",
       problems: [{ path: "open_trails[1]", rule: "direct_identifier" }],
       explanations: { direct_identifier: "it looks like it holds contact details, an address or a number shaped like a " +
-        "phone number, which blocks this submission" } });
+        "phone number, which blocks this submission. " + STUDY_FIGURE_GUIDANCE } });
     expect(refused?.note).toContain("Never disguise or resubmit personal details");
   });
 });
