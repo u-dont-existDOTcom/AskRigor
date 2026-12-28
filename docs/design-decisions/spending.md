@@ -89,3 +89,6 @@ Decided: 17 Oct 2026 (owner question 118); 2 Nov (221).
 **Free users are told what a paid feature would add, only where the paid version really does it on their app; ChatGPT answers say what they couldn't check and link a page, without naming another app or plan.**\
 Why: the owner, 2 Oct: free users should "know that they are missing out on paid features whenever they are", and OpenAI's rules cover what the plugin itself says.\
 Not done: silently dropping paid features; a line about anything nobody can buy or use there. · Decided: 2 Oct 2026 (owner question 22); 3 Oct (32: B).
+
+<a id="openalex-credit-monitor"></a>
+**OpenAlex archive access: five attempts per UTC day per linked free non-developer AskRigor account, no AskRigor attempt cap for developers or customers using purchased credits.** Provider quotas remain. The owner-only credit monitor can display a fresh sanitized OpenAlex provider snapshot; it is not a wallet. A shared InfoAccess credential cannot identify individual users, so its temporary migration allowance must be labeled shared and must not issue individual wallet debits. Production paid-credit settlement requires verified account linkage and a durable, idempotent credit ledger, with pricing approved before charging. · Decided: 28 Dec 2026.
