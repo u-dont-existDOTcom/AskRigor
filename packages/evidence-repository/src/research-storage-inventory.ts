@@ -917,6 +917,9 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     output: {
       omit_result: [
         "comment_reading_guidance",
+        "data.comments.*.author", "data.comments.*.author_identity_unknown",
+        "data.comments.*.comment_found", "data.comments.*.content_read", "data.comments.*.content_verified",
+        "data.comments.*.source_modality", "data.comments.*.audio_available", "data.comments.*.transcript_read",
         "access_status", "data", "data.comments.*.author_channel_id", "data.comments.*.author_display_name", "data.comments.*.comment_id", "data.comments.*.is_reply",
         "data.comments.*.like_count", "data.comments.*.parent_id", "data.comments.*.product_class", "data.comments.*.published_at", "data.comments.*.text", "data.comments.*.top_level_comment_id",
         "data.comments.*.updated_at", "data.comments.*.video_id", "data.manifest.expected_replies", "data.manifest.extraction_coverage", "data.manifest.pages.comment_threads", "data.manifest.pages.replies",
@@ -1898,6 +1901,9 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     output: {
       omit_result: [
         "comment_reading_guidance",
+        "data.comments.*.author", "data.comments.*.author_identity_unknown",
+        "data.comments.*.comment_found", "data.comments.*.content_read", "data.comments.*.content_verified",
+        "data.comments.*.source_modality", "data.comments.*.audio_available", "data.comments.*.transcript_read",
         "absence_inference_permitted", "access_status", "data", "data.comments.*.author_channel_id", "data.comments.*.author_display_name", "data.comments.*.comment_id",
         "data.comments.*.is_reply", "data.comments.*.like_count", "data.comments.*.parent_id", "data.comments.*.product_class", "data.comments.*.published_at", "data.comments.*.text",
         "data.comments.*.top_level_comment_id", "data.comments.*.updated_at", "data.comments.*.video_id", "data.manifest.expected_replies", "data.manifest.extraction_coverage", "data.manifest.pages.comment_threads",

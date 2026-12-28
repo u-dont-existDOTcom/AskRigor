@@ -47,9 +47,12 @@ it("retains the audit continuation and discloses the separate raw-comment store"
   const html = readFileSync(new URL("../site/privacy/index.html", import.meta.url), "utf8");
   const section = html.match(/<section id="youtube-retention">([\s\S]*?)<\/section>/u)?.[1] ?? "";
   expect(section).toContain("A continuation may resume the same bounded retrieval. Further pages of comments your AI has already fetched come from a temporary copy in AskRigor's server memory, not from a new request to YouTube.");
-  expect(section).toContain("When your AI reads a video's comments and replies directly, AskRigor keeps a nonempty result that fits its limits in server memory for up to ten minutes");
+  expect(section).toContain("For the direct comment reader, AskRigor keeps a nonempty result that fits its limits in server memory for up to ten minutes");
+  expect(section).toContain("AskRigor replaces the authors' display names and channel IDs with numbers before returning the records or keeping a copy.");
+  expect(section).toContain("Names written inside comments stay, and the text and public comment IDs may still reveal who wrote them.");
+  expect(section).toContain("The separate Custom GPT comment audit can still return public author details.");
   expect(section).toContain("at most two such copies per account or address fingerprint and 32 in all per server process.");
   expect(section).toContain("A copy is deleted ten minutes after it is stored, or sooner if the space is needed or the server restarts; reading it again doesn't extend the time.");
-  expect(section.indexOf("at most one hour from the start of the audit")).toBeLessThan(section.indexOf("When your AI reads a video's comments and replies directly"));
-  expect(section.indexOf("When your AI reads a video's comments and replies directly")).toBeLessThan(section.indexOf("During an active controlled research session"));
+  expect(section.indexOf("at most one hour from the start of the audit")).toBeLessThan(section.indexOf("For the direct comment reader"));
+  expect(section.indexOf("For the direct comment reader")).toBeLessThan(section.indexOf("During an active controlled research session"));
 });

@@ -138,10 +138,11 @@ state—including bounded comment/reply identifiers and reply-reconciliation
 counts. Direct MCP clients normally carry a short handle pointing to that signed
 state in bounded process memory, or the full state when there is no room. The
 Custom GPT Action keeps its own bounded map and returns only a short handle;
-the secret itself is never returned by a tool or Action. The separate raw comment
-display-page store retains normalized public comments and replies, including
-author names and channel IDs where provided, for up to ten minutes in bounded
-process memory.
+the secret itself is never returned by a tool or Action. The direct comment reader and comment search replace author display names
+and channel IDs with numbers within each retrieval before returning records.
+Names written in the comments stay, and the text and public comment IDs may
+still reveal identity. The direct reader's display-page store retains these
+numbered comments and replies for up to ten minutes in bounded process memory.
 
 ## Run the local MCP server
 
