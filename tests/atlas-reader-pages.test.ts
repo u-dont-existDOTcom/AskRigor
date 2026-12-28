@@ -664,7 +664,7 @@ describe("a finding's page in the reader layout", () => {
   it("keeps the whole status block for a contested finding", () => {
     const html = page(finding({ reader: READER, status: { kind: "contested", atlasNumber: "F-1001", checkedOn: "2026-11-20" } }));
     expect(html).toContain('<div class="status status-contested">');
-    expect(html).toContain("Another checked finding disagrees with it.");
+    expect(html).toContain("Another accepted finding disagrees.");
   });
 });
 
