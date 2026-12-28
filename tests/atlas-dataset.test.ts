@@ -66,7 +66,16 @@ describe("typed public mortality archive provenance", () => {
 
 import { findingsCardDigest, laterFindingsCardSchema, withoutYouTubeData } from "../apps/research-mcp/src/findings/card.js";
 import { researchBehindProblems, type ResearchBehindContext } from "../apps/research-mcp/src/findings/research-behind.js";
-import { publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
+import { canonicalResearchOf, researchKeeping, planCardPublication, publishedFindingOf, decidedPublicationDraft } from "../apps/research-mcp/src/atlas/publication.js";
+import { findingsCardFingerprint } from "../apps/research-mcp/src/findings/card.js";
+import { cardIssueBody } from "../apps/research-mcp/src/findings/github-findings.js";
+import { parseFindingsRecordBody } from "../apps/research-mcp/src/findings/github-findings-review.js";
+import { communityState } from "../apps/research-mcp/src/findings/acceptance-checks.js";
+import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, RESEARCH_USE_NOTICE_VERSION, atlasPublishedFindingSchema,
+  InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore, InMemoryAtlasPromotionStore, AtlasFindingPromotionRunner,
+  prepareAtlasFindingIntent, atlasAcceptIntentSchema, atlasRevisionConflict, deterministicUuid, sha256 } from "@askrigor/evidence-repository";
+import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasFinding, atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
 import type { FindingsRecord } from "../apps/research-mcp/src/findings/service.js";
 
 const syntheticCard = () => laterFindingsCardSchema.parse({
@@ -120,13 +129,115 @@ describe("dataset finding carrier and admission boundary", () => {
       .toContainEqual(expect.stringContaining("sources is empty"));
   });
 
-  it("does not silently publish a source-free claim while the public renderer is absent", () => {
+  it("round trips the stored record, and publishes only a provisional owner-approved result", async () => {
     const card = syntheticCard();
-    const record = {
+    const savedAt = "2026-12-28T00:00:00Z";
+    const record: FindingsRecord = {
       schema: "askrigor.findings-card.v1", card: withoutYouTubeData(card).card,
       card_sha256: findingsCardDigest(card),
-      stamp: { saved_at: "2026-12-28T00:00:00Z", askrigor_version: "fixture" },
-    } as FindingsRecord;
-    expect(publishedFindingOf(record, 1)).toBeUndefined();
+      stamp: { saved_at: savedAt, askrigor_version: "fixture", askrigor_build: "0123456",
+        protocols: [{ name: "HRP", version: "fixture", sha256: "b".repeat(64) }],
+        tool_catalog_sha256: "c".repeat(64), surface: "/mcp/claude",
+        research: { finalized_at: savedAt, depth: "standard", status: "ready" } },
+    };
+    const metadata = { fingerprint: findingsCardFingerprint(record.card), receipt_sha256: "d".repeat(64),
+      saved_at: savedAt };
+    const checked = parseFindingsRecordBody(cardIssueBody(record, metadata), "card");
+    expect(typeof checked).toBe("object");
+    if (checked === undefined || checked === "tampered") throw new Error("stored card did not round-trip");
+    expect(checked.record.card.findings[0]?.dataset_evidence).toEqual(card.findings[0]?.dataset_evidence);
+    expect(publishedFindingOf(checked.record, 1)).toBeUndefined(); // v1 cannot hide dataset provenance.
+    const plan = planCardPublication({ record: checked.record, setAside: false,
+      route: { route: "owner", paidPrivate: false } });
+    expect(plan.problems).toEqual([]);
+    expect(plan.drafts).toHaveLength(1);
+    const draft = plan.drafts[0]!;
+    expect(draft).toMatchObject({ state: "unreviewed", atlasNumber: null, published: {
+      schema: "askrigor.atlas-publication.v3", verified_bases: [], sources: [], dataset_evidence: card.findings[0]?.dataset_evidence,
+    } });
+    expect(planCardPublication({ record: checked.record, setAside: false,
+      route: { route: "save", account: { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION } } }).drafts)
+      .toEqual([]);
+    expect(planCardPublication({ record: checked.record, setAside: false,
+      route: { route: "owner", paidPrivate: true } }).drafts).toEqual([]);
+    expect(planCardPublication({ record: checked.record, setAside: false,
+      route: { route: "owner", paidPrivate: false, supervisorReviewRequired: true } }).drafts).toEqual([]);
+    const stored = checked.record.card.findings[0]!;
+    expect(communityState({ ...stored, sources: ["10.0000/invented"] })).toMatchObject({
+      state: "caller_dataset_unverified", refused: true,
+    });
+    expect(communityState(stored)).toMatchObject({ state: "caller_dataset_unverified", refused: false });
+    expect(decidedPublicationDraft(checked.record, 1, { state: "accepted", atlasNumber: "F-1001" }))
+      .toMatchObject({ published: { dataset_evidence: stored.dataset_evidence } });
+    expect(atlasPublishedFindingSchema.safeParse({ ...draft.published, sources: ["10.0000/invented"] }).success).toBe(false);
+    expect(atlasPublishedFindingSchema.safeParse({ ...draft.published, verified_bases: ["full_text_audit"] }).success).toBe(false);
+
+    const store = new InMemoryAtlasPublicationStore();
+    const input = { cardNumber: 42, cardSha256: checked.record.card_sha256,
+      findings: [draft], publishedAt: savedAt, revive: true };
+    await expect(store.publish(input)).rejects.toThrow();
+    await expect(store.publish({ ...input, findings: [{ ...draft, state: "accepted", atlasNumber: "F-1001" }] })).rejects.toThrow();
+    const [row] = await store.publish({ ...input, findings: [{ ...draft, shownBy: "owner_action" }] });
+    const page = await loadAtlasFinding(new InMemoryAtlasPageSource({ publications: store }), row!.publicationNumber);
+    expect(page).toBeDefined();
+    const html = renderAtlasFinding(page!);
+    for (const text of ["Caller-computed", "not independently verified", "2 of 1,000 certificates",
+       "A123 (exact code)", "B23 (category)", "C456 (exact code)", "mort2020us.zip",
+       "multiple-cause-record-layout-2020.pdf", fixture().archive_sha256]) expect(html).toContain(text);
+    expect(html).toContain("noindex");
+    expect(atlasPageProblems(html)).toEqual([]);
+
+    // A hash-bound supervisor decision may retain the dataset as a canonical lead, never as a checked finding.
+    const canonical = new InMemoryAtlasCanonicalStore();
+    const review = new InMemoryAtlasReviewStore();
+    const runner = new AtlasFindingPromotionRunner(new InMemoryAtlasPromotionStore(review, canonical), { now: () => savedAt });
+    const research = canonicalResearchOf(stored, []);
+    expect(research?.dataset_evidence).toEqual(stored.dataset_evidence);
+    expect(researchKeeping(research!, () => false)?.dataset_evidence).toEqual(stored.dataset_evidence);
+    const wordingKey = sha256("synthetic-dataset-wording");
+    const content = {
+      wording: stored.claim, appliesTo: stored.applies_to, certainty: stored.certainty,
+      usualAnswer: checked.record.card.usual_answer, whyNotUsual: stored.why_not_usual,
+      whatWouldChangeIt: stored.what_would_change_it, whoElse: null, whatItChanges: null,
+      tags: [], verifiedBases: [], numbers: [], kind: "correction", direction: "descriptive",
+      subject: stored.subject, subjectType: stored.subject_type, research,
+    };
+    const payload = { schema: "askrigor.atlas-finding-intent.v1", kind: "accept",
+      entryKind: "lead", leadOrigin: "unverified_finding", editedAtAcceptance: false,
+      topic: { key: "record-coding", label: "Record coding" }, question: checked.record.card.question,
+      content, sources: [], wordingKeys: { card: wordingKey, accepted: wordingKey },
+      researchCheckedOn: savedAt.slice(0,10), madeWith: {
+        askrigorVersion: "fixture", build: "0123456", depth: "standard", status: "ready",
+        protocols: [{ name: "HRP", version: "fixture", sha256: "b".repeat(64) }],
+      },
+    };
+    expect(atlasAcceptIntentSchema.safeParse({ ...payload, entryKind: "finding", leadOrigin: null,
+      content: { ...content, verifiedBases: ["full_text_audit"] } }).success).toBe(false);
+    const decision = await review.decide({ reviewerRole: "primary", cardNumber: 42, itemKind: "finding",
+      itemNumber: 1, decision: "accepted_as_lead", cardSha256: checked.record.card_sha256,
+      ownerReason: null, decidedAt: savedAt, intent: {
+        intentId: deterministicUuid("synthetic-dataset-lead"), ...prepareAtlasFindingIntent(payload)
+      }, recheckedPublicNumber: null });
+    const promoted = await runner.promoteAccepted();
+    expect(promoted.failed).toEqual([]);
+    const state = await canonical.readAtlasState({ publicNumbers: [decision.publicNumber!] });
+    expect(state.findings[0]?.versions.at(-1)?.content.research?.dataset_evidence).toEqual(stored.dataset_evidence);
+    expect(state.findings[0]?.entryKind).toBe("lead");
+    expect(atlasRevisionConflict(state.findings[0]!, { ...state.findings[0]!.versions.at(-1)!.content,
+      research: { ...research!, dataset_evidence: { ...research!.dataset_evidence!, year: 2021 } } }, 0)).toBe("sources");
+    // A fresh publication from an accepted lead has reviewed status but must retain the explicit warning.
+    const reviewedStore = new InMemoryAtlasPublicationStore();
+    const [reviewedRow] = await reviewedStore.publish({ ...input, findings: [{
+      ...decidedPublicationDraft(checked.record, 1, { state: "accepted", atlasNumber: decision.publicNumber })!,
+      shownBy: "owner_action",
+    }] });
+    const reviewed = await loadAtlasFinding(new InMemoryAtlasPageSource({
+      publications: reviewedStore, canonical, review }), reviewedRow!.publicationNumber);
+    expect(reviewed?.finding.status.kind).toBe("lead");
+    const reviewedHtml = renderAtlasFinding(reviewed!);
+    expect(reviewedHtml).toContain("not independently verified");
+    expect(reviewedHtml).toContain("2 of 1,000 certificates");
+    expect(reviewedHtml).not.toContain('content="noindex');
+
   });
 });

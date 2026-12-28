@@ -95,7 +95,7 @@ export function atlasBasesOf(
   return { from: "card", record: card, finding: own, bases: [], entryKind: "lead" };
 }
 
-export const ATLAS_COMMUNITY_STATES = ["none", "mixed", "community_only", "forum_only", "zero_record_proof_missing"] as const;
+export const ATLAS_COMMUNITY_STATES = ["none", "mixed", "community_only", "forum_only", "zero_record_proof_missing", "caller_dataset_unverified"] as const;
 export type AtlasCommunityState = typeof ATLAS_COMMUNITY_STATES[number];
 
 export interface AtlasCommunityCheck {
@@ -114,8 +114,13 @@ export interface AtlasCommunityCheck {
  * answers 252a and 254a). Pass the sources the accept would keep when the owner keeps fewer than the finding's own.
  */
 export function communityState(
-  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" | "kind" | "direction" | "searches">
+  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" | "kind" | "direction" | "searches" | "dataset_evidence">
 ): AtlasCommunityCheck {
+  if (finding.dataset_evidence !== undefined) {
+    // The existing hash-bound supervisor accept records a lead only; never cite a paper as verification of a caller calculation.
+    return { state: "caller_dataset_unverified", refused: finding.sources.length !== 0 ||
+      (finding.verified_bases ?? []).length !== 0, needsConfirmation: false };
+  }
   if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined)) {
     const noComments = (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");

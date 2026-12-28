@@ -238,6 +238,35 @@ async function acceptedLowDose(h: Harness) {
 }
 
 describe("the findings actions' calls", () => {
+  it("saves and accepts a caller-computed mortality dataset as a lead without inventing a study source", async () => {
+    const h = harness();
+    const claim = "Two certificates matched the invented mortality query.";
+    const dataset = { family: "nchs_multiple_cause_mortality_public_use", year: 2020,
+      revision_date: "2022-02-12", archive_sha256: "a".repeat(64), analysis: "caller_computed",
+      metrics: [{ residency: "us_residents", age_years: null, all_of: [{ cause_field: "underlying",
+        any_of: [{ mode: "exact", code: "A123" }] }], records_in_scope: 1000, matching_records: 2 }] };
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim,
+      sources: [], tags: [], numbers: [], certainty: "low", kind: "correction", direction: "descriptive",
+      dataset_evidence: dataset }] };
+    await h.save(card, ["none"]);
+    const target = { card: "ARF-0042", finding: 1 };
+    const inspect = await h.call({ action: "inspect_finding", ...target });
+    expect(inspect.structured.checks, inspect.text).toMatchObject({ wouldBecome: "lead",
+      community: "caller_dataset_unverified", problems: [] });
+    const accepted = await h.call({ action: "accept_finding", ...target, cardSha256: inspect.structured.card.cardSha256 });
+    expect(accepted.isError, accepted.text).toBe(false);
+    expect((await h.promote()).failed).toEqual([]);
+    const state = await h.canonical.readAtlasState({ publicNumbers: ["F-1001"] });
+    expect(state.findings[0]?.entryKind).toBe("lead");
+    expect(state.findings[0]?.versions.at(-1)?.content).toMatchObject({
+      research: { dataset_evidence: dataset }, verifiedBases: [],
+    });
+    await h.save({ ...card, findings: [{ ...card.findings[0]!,
+      dataset_evidence: { ...dataset, archive_sha256: "b".repeat(64) } }] }, ["none"]);
+    const later = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    expect(later.structured.checks, later.text).toMatchObject({ wouldBecome: "held_dataset_recheck" });
+  });
+
   it("keeps earlier search-only decisions readable through inspection, lists, removal and forgetting", async () => {
     const config = { connectionString: "postgres://review@127.0.0.1/synthetic" };
     const intents = new PostgresAtlasReviewStore(config);

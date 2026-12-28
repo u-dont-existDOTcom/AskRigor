@@ -3,6 +3,7 @@ import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./ru
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
+import { atlasMortalityDatasetSchema } from "./atlas-dataset.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
@@ -326,6 +327,7 @@ export type AtlasSearch = z.infer<typeof atlasSearchSchema>;
  */
 const canonicalResearch = atlasResearchSchemas(atlasText);
 export const atlasResearchSchema = z.object({
+  dataset_evidence: atlasMortalityDatasetSchema.optional(),
   backing: z.array(canonicalResearch.backing).min(1).max(ATLAS_PUBLISHED_BACKING_PER_FINDING).optional(),
   source_reading: z.array(canonicalResearch.reading).min(1).max(10).optional(),
   figure_sources: z.array(atlasText(300).nullable()).min(1).max(20).optional(),
@@ -362,6 +364,17 @@ export const atlasVersionContentSchema = z.object({
   searchScope: z.array(atlasSearchSchema).min(1).max(ATLAS_SEARCHES_PER_FINDING).optional(),
   research: atlasResearchSchema.optional(),
 }).strict().superRefine((content, context) => {
+  if (content.research?.dataset_evidence !== undefined &&
+      (content.kind !== "correction" || content.direction !== "descriptive" ||
+      (content.certainty !== "low" && content.certainty !== "very_low") ||
+      content.verifiedBases.length !== 0 || content.tags.length !== 0 ||
+      content.numbers.length !== 0 || content.searchScope !== undefined ||
+      content.research.backing !== undefined || content.research.source_reading !== undefined ||
+      content.research.figure_sources !== undefined || content.research.forum_signal !== undefined ||
+      content.research.named_videos !== undefined)) {
+    context.addIssue({ code: "custom", path: ["research", "dataset_evidence"],
+      message: "caller-computed dataset evidence is a separate descriptive lead with no verified basis" });
+  }
   // Each figure's source goes with a figure of the version's own numbers.
   if (content.research?.figure_sources !== undefined && content.research.figure_sources.length !== content.numbers.length) {
     context.addIssue({ code: "custom", path: ["research", "figure_sources"], message: "one source or null a figure" });
@@ -442,6 +455,10 @@ const storedAcceptIntentSchema = z.object({
   if ((intent.entryKind === "lead") !== (intent.leadOrigin !== null)) {
     issue(["leadOrigin"], "a lead names its origin; a finding has none");
   }
+  const dataset = intent.content.research?.dataset_evidence !== undefined;
+  if (dataset && (intent.entryKind !== "lead" || intent.leadOrigin !== "unverified_finding" || intent.sources.length !== 0)) {
+    issue(["content", "research", "dataset_evidence"], "a dataset result can be accepted only as an unverified lead without study sources");
+  }
   const bases = intent.content.verifiedBases.length;
   if (intent.entryKind === "finding" && bases === 0) {
     issue(["content", "verifiedBases"], "a finding without a verified basis is accepted as a lead (3b)");
@@ -463,7 +480,7 @@ const storedAcceptIntentSchema = z.object({
       intent.content.verifiedBases.includes("forum_read");
     const searchOnly = hasStoredAtlasSearchScope({ kind: intent.content.kind, direction: intent.content.direction,
       searches: intent.content.searchScope, verifiedBases: intent.content.verifiedBases });
-    if (intent.sources.length === 0 && !forumOnly && !searchOnly) {
+    if (intent.sources.length === 0 && !forumOnly && !searchOnly && !dataset) {
       issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, its verified forum signal, " +
         "or a verified bounded search absence (community_only is refused)");
     }
@@ -483,7 +500,7 @@ const storedAcceptIntentSchema = z.object({
 /** New evidence rules belong here, outside the versioned decoder. */
 export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((intent, context) => {
   const c = intent.content;
-  if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" &&
+  if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" && c.research?.dataset_evidence === undefined &&
       !(c.research?.forum_signal && c.verifiedBases.includes("forum_read")) &&
       !hasAtlasSearchOnlyBasis({ kind: c.kind, direction: c.direction, searches: c.searchScope, verifiedBases: c.verifiedBases })) {
     context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
@@ -495,6 +512,11 @@ export function atlasRevisionConflict(
   finding: AtlasStateFinding, content: AtlasVersionContent, sourceCount: number,
 ): "kind" | "sources" | undefined {
   const latest = finding.versions.at(-1)!;
+  const beforeDataset = latest.content.research?.dataset_evidence;
+  const afterDataset = content.research?.dataset_evidence;
+  // The original query is part of the reviewed evidence. A new or changed query needs a new finding and review.
+  if (stableJson(beforeDataset ?? null) !== stableJson(afterDataset ?? null) ||
+      (afterDataset !== undefined && sourceCount !== 0)) return "sources";
   const before = latest.content.kind;
   if (before !== undefined && (content.kind === undefined ||
       (before === ATLAS_SEARCH_KIND) !== (content.kind === ATLAS_SEARCH_KIND))) return "kind";
@@ -1582,6 +1604,8 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         throw new AtlasWriteConflict("ATLAS_RECHECK_KEY_MISMATCH");
       }
       const latest = latestOf(finding);
+      // A recheck must not attach study receipts to or renew a caller-computed dataset lead.
+      if (latest.content.research?.dataset_evidence !== undefined) throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
       if (latest.content.verifiedBases.includes("zero_record_search") &&
           !payload.verifiedBases.includes("zero_record_search")) {
         throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");

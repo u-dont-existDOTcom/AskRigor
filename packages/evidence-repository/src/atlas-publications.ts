@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { sha256 } from "./hash.js";
 import { z } from "zod";
+import { atlasMortalityDatasetSchema } from "./atlas-dataset.js";
 
 import {
   ATLAS_CERTAINTIES,
@@ -198,6 +199,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
   }).strict()).max(ATLAS_SEARCHES_PER_FINDING).nullable(),
   // At least one, except a verified search-only finding or a version 3 finding resting on its forum signal alone.
   sources: z.array(publishedText(300)).max(10),
+  dataset_evidence: atlasMortalityDatasetSchema.optional(),
   why_not_usual: publishedText(300),
   what_would_change_it: publishedText(300),
   verified_bases: z.array(z.enum(ATLAS_VERIFIED_BASES)).max(ATLAS_VERIFIED_BASES.length)
@@ -231,6 +233,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
     context.addIssue({ code: "custom", path: ["source_details"], message: "version 1 has no such field" });
   }
   const versionThree = [
+    ...(published.dataset_evidence === undefined ? [] : ["dataset_evidence"]),
     ...(published.backing === undefined ? [] : ["backing"]),
     ...(published.source_reading === undefined ? [] : ["source_reading"]),
     ...(published.forum_signal === undefined ? [] : ["forum_signal"]),
@@ -242,7 +245,18 @@ export const storedAtlasPublishedFindingSchema = z.object({
   }
   const searchOnly = hasStoredAtlasSearchScope({ kind: published.kind, direction: published.direction,
     searches: published.searches, verifiedBases: published.verified_bases });
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
+  const hasDataset = v3 && published.dataset_evidence !== undefined;
+  if (hasDataset && (published.sources.length !== 0 || published.verified_bases.length !== 0 ||
+      published.kind !== "correction" || published.direction !== "descriptive" ||
+      (published.certainty !== "low" && published.certainty !== "very_low") ||
+      (published.numbers ?? []).length > 0 || (published.searches ?? []).length > 0 ||
+      published.backing !== undefined || published.source_reading !== undefined ||
+      published.forum_signal !== undefined || published.named_videos !== undefined ||
+      (published.source_details ?? []).length > 0 || published.funding_flag !== undefined)) {
+    context.addIssue({ code: "custom", path: ["dataset_evidence"],
+      message: "caller-computed dataset findings remain separate from papers, forums and verified evidence" });
+  }
+  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly && !hasDataset) {
     context.addIssue({ code: "custom", path: ["sources"],
       message: "a source, unless it rests on its forum signal alone or a verified bounded search absence" });
   }
@@ -267,7 +281,8 @@ export const storedAtlasPublishedFindingSchema = z.object({
 /** Apply current admission only to new publication drafts. */
 export const atlasPublishedFindingSchema = storedAtlasPublishedFindingSchema.superRefine((published, context) => {
   if (published.sources.length === 0 &&
-      !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 && published.forum_signal !== undefined) &&
+      !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 &&
+        (published.forum_signal !== undefined || published.dataset_evidence !== undefined)) &&
       !hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
         searches: published.searches, verifiedBases: published.verified_bases })) {
     context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
@@ -625,6 +640,10 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
     }
     const parsed = atlasPublishedFindingSchema.safeParse(draft.published);
     if (!parsed.success) throw invalid();
+    if (parsed.data.dataset_evidence !== undefined &&
+        (draft.state !== "held" && draft.shownBy !== "owner_action")) {
+      throw invalid();
+    }
     try {
       assertNoProhibitedPersistentKeys(parsed.data);
     } catch {

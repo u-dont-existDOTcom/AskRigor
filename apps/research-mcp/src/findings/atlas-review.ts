@@ -316,6 +316,7 @@ export type AtlasReviewErrorCode = typeof ATLAS_REVIEW_ERROR_CODES[number] | "in
 export const ATLAS_CHECK_PROBLEM_CODES = [
   "community_only",
   "zero_record_proof_missing",
+  "caller_dataset_unverified",
   "source_refused",
   "source_not_on_finding",
   "source_conflict",
@@ -805,8 +806,8 @@ const publicNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 // The advertised open output schema exposes this as a string; these additional values are runtime-only.
-const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing",
-  "held_searches_differ", "held_zero_proof_missing", "held_queries_erased"]);
+const wouldBecomeSchema = z.enum(["checked", "lead", "recheck", "community_only", "zero_record_proof_missing", "caller_dataset_unverified",
+  "held_searches_differ", "held_zero_proof_missing", "held_queries_erased", "held_dataset_recheck"]);
 const failureCodeSchema = z.enum(ATLAS_FINDING_PROMOTION_FAILURE_CODES);
 const intentStatusSchema = z.enum(["PENDING", "COMPLETED", "FAILED"]);
 const topicViewSchema = z.object({ key: z.string(), label: z.string(), isNew: z.boolean() }).strict();
@@ -3400,7 +3401,7 @@ type WouldBecome = z.infer<typeof wouldBecomeSchema>;
 function wouldBecome(item: CardItem, match: RecheckMatch, community?: AtlasCommunityCheck): WouldBecome {
   if (match.kind === "held") return match.reason;
   const check = community ?? (item.finding === null ? undefined : communityState(item.finding));
-  if (check?.refused) return check.state === "zero_record_proof_missing" ? check.state : "community_only";
+  if (check?.refused) return check.state === "zero_record_proof_missing" || check.state === "caller_dataset_unverified" ? check.state : "community_only";
   if (match.kind === "recheck") return "recheck";
   return item.entryKind === "finding" ? "checked" : "lead";
 }
@@ -3412,9 +3413,11 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
     case "zero_record_proof_missing": return "held: missing proof that all declared searches returned zero records";
+    case "caller_dataset_unverified": return "caller-computed dataset result has incompatible study sources or bases";
     case "held_searches_differ":
     case "held_zero_proof_missing":
-    case "held_queries_erased": return heldRecheckWords(value, recheckOf!, state);
+    case "held_queries_erased":
+    case "held_dataset_recheck": return heldRecheckWords(value, recheckOf!, state);
   }
 }
 
@@ -3718,6 +3721,9 @@ function prepareOrProblems(
 }
 
 function evidenceProblem(name: string, check: AtlasCommunityCheck) {
+  if (check.state === "caller_dataset_unverified") {
+    return { code: check.state, message: `${name} contains caller-computed data with incompatible study sources or verified bases. Keep the dataset separate and accept only as an unverified lead.` };
+  }
   if (check.state === "zero_record_proof_missing") {
     return { code: check.state,
       message: `${name} lacks proof that all declared searches returned zero records. ` +
@@ -4028,7 +4034,7 @@ function unavailableSources(plan: SourcePlan): string {
 
 // Canonical state -------------------------------------------------------------------------------------------------------
 
-type HeldRecheckReason = "held_searches_differ" | "held_zero_proof_missing" | "held_queries_erased";
+type HeldRecheckReason = "held_searches_differ" | "held_zero_proof_missing" | "held_queries_erased" | "held_dataset_recheck";
 type RecheckMatch =
   | { kind: "new"; number?: undefined }
   | { kind: "recheck"; number: string }
@@ -4043,6 +4049,7 @@ function recheckMatch(state: AtlasState | undefined, item: CardItem): RecheckMat
   const latest = finding.versions.at(-1)!.content;
   const number = finding.publicNumber;
   const held = (reason: HeldRecheckReason): RecheckMatch => ({ kind: "held", number, reason });
+  if (latest.research?.dataset_evidence !== undefined || item.finding?.dataset_evidence !== undefined) return held("held_dataset_recheck");
   if (latest.searchScope?.some(({ query }) => query === ATLAS_ERASED_TEXT)) return held("held_queries_erased");
   const searchSet = (searches: readonly AtlasSearch[] = []) => [...new Set(searches.map(({ database, query, dateRange }) =>
     JSON.stringify([database, discoveryQueryDigest([query]), dateRange?.start ?? null, dateRange?.end ?? null])))].sort();
@@ -4056,6 +4063,7 @@ function recheckMatch(state: AtlasState | undefined, item: CardItem): RecheckMat
 }
 
 function heldRecheckWords(reason: HeldRecheckReason, number: string, state: AtlasState | undefined): string {
+  if (reason === "held_dataset_recheck") return `held because it matches ${number} and uses caller-computed data. A new calculation needs its own review, not a recheck that can change the basis. Withdraw it and accept the new card if the data changed.`;
   const stored = state?.findings.find(({ publicNumber }) => publicNumber === number)?.versions.at(-1);
   if (reason === "held_searches_differ" && stored !== undefined && (stored.content.searchScope?.length ?? 0) === 0) {
     return `held because it matches ${number}, but the stored finding names no searches, so this card cannot renew its date. ` +
