@@ -184,7 +184,7 @@ describe("finalize_research harm_screen: when it is required (owner answer 128b)
       status: "ready",
       notes: [
         "safety_question is missing: with answer_draft, say whether the question is about safety: true when the user asks whether something is safe, how risky it is or what harm it can do, or the answer compares options' safety; false otherwise.",
-        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
       ],
       next_steps: []
     });

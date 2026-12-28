@@ -3,7 +3,7 @@ import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { keySourcesSchema, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
 export { OTHER_ROUTE_VALUES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
-import { checkStudyFunding, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
+import { checkStudyFunding, fundingRecommendationsSchema, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
   signedFundingFlags, trialRegistryQueryDigest } from "./study-funding.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
@@ -255,7 +255,7 @@ export const FINALIZE_RESEARCH_CONTRACT = "2026-10-07";
 const TOOL_LIST_REFRESH_RULE = joinRules("If this chat's AskRigor tool has no such field, its tool list is outdated: ",
   "tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that ",
   "refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, ",
-  "its tool list is current: give the field, and say nothing to the user about refreshing.");
+  "this step needs no refresh: give the field.");
 export const TOOL_LIST_REFRESH_HINT = ruleText(TOOL_LIST_REFRESH_RULE);
 
 // acquire_open_full_text signs a lead receipt only when the exact public-copy searches are recorded with it
@@ -1255,7 +1255,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
-  droppedCarriedState?: true;
+  droppedCarriedState?: true; incompleteFundingRecommendations?: boolean;
   readingConflicts?: { normalized: ReadonlyMap<string, Set<string>>; exact: ReadonlyMap<string, Set<string>> };
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
@@ -1378,6 +1378,9 @@ export function parseFinalizeResearchInput(rawInput: unknown,
       ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
+    // A malformed recommendation may be dropped or shortened by salvage. Do not sign away any funding caution
+    // from the remaining recommendations unless the original effective list was readable.
+    incompleteFundingRecommendations: !fundingRecommendationsSchema.safeParse(normalized.funding_recommendations).success,
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
@@ -2237,6 +2240,9 @@ export function finalizeResearch(
       evidenceMatch: options.evidenceMatch === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
   const input = parsed.data;
+  const rawLater = rawInput !== null && typeof rawInput === "object"
+    ? (rawInput as Record<string, unknown>).later_inputs : undefined;
+  const suppliedLaterKeySources = rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources");
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -3663,6 +3669,8 @@ export function finalizeResearch(
     const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
       source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
     if (!threadRead && (source.funding === undefined || fundingNeedsFullRead)) {
+      // A connector without later_inputs cannot supply the missing declaration; use the existing version-aware refresh note.
+      if (source.funding === undefined && !suppliedLaterKeySources) missingDeclaration = true;
       const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
         " Send the complete list in later_inputs.key_sources, with id and status for each source.");
       addBlockingStep("funding", "declaration", fundingNeedsFullRead
@@ -3771,8 +3779,11 @@ export function finalizeResearch(
     const failedForSource = [...routeFailures].flatMap(([doi, failures]) =>
       ids.includes(doi) ? failures : failures.filter(({ pmcid }) => pmcid !== "" && ids.includes(normalizeIdentifier(pmcid))));
     if (source.status === "lead_only" && failedForSource.length > 0) {
+      // A matching completed reading supersedes failed acquisitions, even before the retry interval.
+      // Keep the existing PubMed-copy and other-route checks.
+      const completedReading = fullReads.length > 0 && source.other_route !== "read";
       const times = failedForSource.map(({ issued }) => issued);
-      if (Math.max(...times) - Math.min(...times) < 60_000) {
+      if (!completedReading && Math.max(...times) - Math.min(...times) < 60_000) {
         advise(read ? undefined : "retry_full_text_after_minute", "research", joinRules(rule`A full-text service failed for ${source.id}: call acquire_open_full_text again at least a minute `, "after the first attempt; if it fails again, pass the research_receipt from each attempt and cite it as a lead."));
         continue;
       }
@@ -3783,6 +3794,11 @@ export function finalizeResearch(
       if (source.other_route === "read") {
         readThroughOtherTool(source.id, id);
         readings[index] = "other_tool";
+        continue;
+      }
+      if (completedReading) {
+        addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: its full text was read, but its methods were not audited by AskRigor.`);
+        unreadStudies.set(id, FULL_READ_UNAUDITED);
         continue;
       }
       const note = joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `,
@@ -6077,7 +6093,8 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
-    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.hasAgainstInterest) : [];
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor,
+      (ids) => !parsed.incompleteFundingRecommendations && funding.allAgainstInterest(ids)) : [];
   let requestDigest: string | undefined;
   // Owner review of W136: no research-request offer or ineligibility note in a declared
   // pre-triage emergency or beside the correction question. The existing save priority
@@ -6284,7 +6301,7 @@ export function finalizeResearch(
       // review of 21 Nov 2026): the judge reads the answer, which says it, and a fixed line in the limit's place, so the
       // list keeps the numbering the check reads its verdicts by (Codex's recheck).
       limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE
-        : isFundingLimit(limit) ? "A study funding limit shown in the panel." : limit)
+        : isFundingLimit(limit) ? "A study funding limit." : limit)
     });
   }
   // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.

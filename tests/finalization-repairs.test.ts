@@ -102,7 +102,7 @@ describe("repairing a not_ready final check", () => {
     expect(actions(60)).not.toContain("retry_full_text_after_minute");
   });
 
-  it("keeps the retry note but does not label a source already fully read for another acquisition", () => {
+  it("does not ask for another acquisition after the same paper was fully read", () => {
     const failed = issueResearchReceipt("full_text_route_failure", {
       doi, pmcid: "PMC9990001", routes: ["europe_pmc"], http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1"
     }, { secret });
@@ -113,7 +113,8 @@ describe("repairing a not_ready final check", () => {
     expect(withoutRead.repair_plan?.advisory.map(({ action }) => action)).toContain("retry_full_text_after_minute");
     const withRead = check({ ...fields, receipts: [failed, read] });
     expect(withRead.status).toBe("not_ready");
-    expect(withRead.notes?.some(note => note.includes("call acquire_open_full_text again at least a minute"))).toBe(true);
+    expect(withRead.notes?.some(note => note.includes("call acquire_open_full_text again at least a minute"))).toBe(false);
+    expect(withRead.notes?.some(note => note.includes("its full text was read, but its methods were not audited by AskRigor."))).toBe(true);
     expect(withRead.repair_plan?.advisory.map(({ action }) => action)).not.toContain("retry_full_text_after_minute");
   });
 

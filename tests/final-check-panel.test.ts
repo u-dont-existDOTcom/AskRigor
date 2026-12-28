@@ -1073,7 +1073,15 @@ describe("evidence explorer switch and text fallback", () => {
   // Put the intentionally added seventh check aside when comparing with a base from before funding.
   // Use the same transformation for W55's exact wording pairs; the full runtime description changed in both
   // lanes, so its funding-normalized form must be matched before removing the older W55 difference.
-  const withBaseFundingWordings = (text: string) => baseFundingGuidance !== undefined
+  const withBaseFundingWordings = (text: string) => {
+    // W263 changes only these two source-line introductions and the last sentence of the refresh hint.
+    // Use the archived producer's actual wording, not its commit name. Every remaining byte is compared.
+    if (baseUsesUnscopedSourceLines) text = text
+      .replaceAll("A key claim that rests on a key study can carry a source line:", "A key claim can carry a source line:")
+      .replaceAll("A key claim that rests on a key study can use optional later_inputs.source_lines;", "A key claim can use optional later_inputs.source_lines;");
+    if (baseUsesOldRefreshHint) text = text.replaceAll("If it has the field, this step needs no refresh: give the field.",
+      "If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.");
+    return baseFundingGuidance !== undefined
     ? text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance)
     : text.replaceAll("Only seven checks can return", "Only six checks can return")
       .replaceAll("the seven blocking checks", "the six blocking checks")
@@ -1081,6 +1089,7 @@ describe("evidence explorer switch and text fallback", () => {
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
+  };
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),
       escaped(withBaseFundingWordings(main), times)), out), wire);
@@ -1215,8 +1224,8 @@ describe("evidence explorer switch and text fallback", () => {
     if (key === "against" || key === "independent") {
       expect(limits.join(" ")).not.toContain("No study cited for " + label);
     }
-    if (key === "unclear") expect(limits.join(" ")).toContain("couldn't be established");
-    if (key === "not-reported") expect(limits.join(" ")).toContain("didn't say who paid");
+    if (key === "unclear") expect(limits.join(" ")).toContain("but couldn't establish whether that funder had a stake in the result.");
+    if (key === "not-reported") expect(limits.join(" ")).toContain("The AI found no statement of who paid in ");
     if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
     expect(text).toContain(FUNDING_INPUT_GUIDANCE);
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("even if only to say that it didn't check who paid");
@@ -1431,6 +1440,8 @@ describe("evidence explorer switch and text fallback", () => {
   let baseDirectory: string | undefined;
   let baseFundingGuidance: string | undefined;
   let baseHasShortComparison = false;
+  let baseUsesUnscopedSourceLines = false;
+  let baseUsesOldRefreshHint = false;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     const baseRef = configuredBase !== undefined ? configuredBase || undefined
@@ -1454,6 +1465,9 @@ describe("evidence explorer switch and text fallback", () => {
     // W213: only a pre-W173 base needs the old full-note heading and provenance wording.
     // Decide from the archived base itself, not its SHA or the current candidate.
     baseHasShortComparison = typeof baseGate.comparisonClosingGuidanceOf === "function";
+    const baseMessages = await import(/* @vite-ignore */ join(source, "final-check-messages.ts"));
+    baseUsesUnscopedSourceLines = baseMessages.FINAL_CHECK_RUNTIME_DESCRIPTION.includes("A key claim can carry a source line:");
+    baseUsesOldRefreshHint = baseGate.TOOL_LIST_REFRESH_HINT.includes("If it has the field, its tool list is current:");
     const { finalizeResearchRuntimeInputSchema } = baseGate;
     const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
       { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },

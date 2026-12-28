@@ -220,7 +220,7 @@ The AI declares the funding relationship. A quote mismatch is a note. If at leas
 declared values, independently of the recommendations, search and direction declarations. This count is not a judgment
 of independence or a material limit, and needs no further check.
 
-In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
+In `later_inputs.funding_recommendations`, give each recommendation or main conclusion that rests on a key study as `recommendation` and
 list its key `sources`; an entry with no sources is omitted with a note. Name any of those cited sources declared
 `interested_party` or `lesser_tie` whose result goes against its backer's stake in `against_interest`
 (left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
@@ -232,15 +232,16 @@ panel names the recommendation and reports the declared search outcome. A study 
 still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
 the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
 which assessment it left out. It reports when the count lacks a matching receipt, gives the remainder outside the three named groups, and reports inconsistent numbers only when those groups exceed the declared total. The model judges the stake and declares the counts.
-These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
-interest does not receive the `interested_party_only` or `independence_unconfirmed` flag; factual funding-not-checked
-or funding-not-reported flags can still apply.
+These limits need no extra check. An Atlas finding loses the `interested_party_only` or
+`independence_unconfirmed` flag only if every source it cites declared `interested_party` or `lesser_tie` is
+cited by at least one readable recommendation, and every recommendation citing that source is readable and
+names it in `against_interest`. Funding-not-checked or funding-not-reported flags can still apply.
 
 Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
-recommendation they belong to. A source declared against interest in any recommendation loses either
-independence caution flag on every card finding that cites it, including a finding about another recommendation for
-which the same source's result favours its backer. If the direction supplied for a recommendation is unreadable,
-the flag stays on findings that cite its sources: only a readable declaration removes it. The panel's notes are worked out per
+recommendation they belong to. A favourable finding that the declaration does not name at all can still lose
+its caution if every recommendation naming its interested sources declares them against interest. Contradictory,
+unreadable or absent directions for an interested source keep the caution. If the recommendation list itself needs salvage,
+the caution stays rather than relying on an incomplete list. The panel's notes are worked out per
 recommendation and are not affected.
 
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
