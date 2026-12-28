@@ -358,6 +358,8 @@ describe("private credit monitoring, no provider calls", () => {
     for (const id of ["credit-apify", "credit-development", "credit-user-app", "credit-user-balance"]) expect(byId.has(id)).toBe(false);
     expect(byId.get("credit-claude-provider")?.limit).toContain("Anthropic Console");
     expect(byId.get("credit-youtube")?.forYou).toContain("Google Cloud Console");
+    expect(byId.get("credit-openalex")?.forYou).toContain("no fresh, valid");
+    expect(byId.get("credit-openalex")?.limit).toContain("Purchased-credit settlement is not active.");
     expect(byId.get("credit-claude-provider")?.forYou).toMatch(/unknown/i);
     expect(byId.get("credit-planner")?.forYou).toMatch(/low.*\$0\.20 remaining/i);
     expect(byId.get("credit-reviewer")?.forYou).toMatch(/exhausted.*\$0\.00 remaining/i);
