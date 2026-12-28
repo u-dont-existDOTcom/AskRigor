@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimCompletenessFor, validateClaimPacket, CLAIM_COMPLETENESS_GUIDANCE, type ClaimPacket } from "../apps/research-mcp/src/claim-completeness.js";
+import { claimCompletenessFor, validateClaimPacket, normalizeClaimPacketReferences, CLAIM_COMPLETENESS_GUIDANCE, type ClaimPacket } from "../apps/research-mcp/src/claim-completeness.js";
 import { subscriptionAuthOK, reviewWithClaude, CLAUDE_READER_ARGS } from "../scripts/lib/claim-completeness-claude.mjs";
 
 const packet = (): ClaimPacket => ({
@@ -32,6 +32,19 @@ describe("claim completeness local structural check", () => {
     ["unresolved missing reason", (p: ClaimPacket) => { p.claims[2]!.reason = ""; }],
     ["stale draft quotation", (p: ClaimPacket) => { p.review.rows[0]!.answer_quote = "Recovery improved."; }],
   ] as const)("%s stays incomplete", (_name, mutate) => { const p = packet(); mutate(p); expect(validateClaimPacket(p).status).toBe("incomplete"); });
+  it("normalizes unique ID typo explicitly without changing original or answer", () => {
+    const p=packet();p.claims[0]!.evidence[0]!.source_id="A-opaque-typo";const original=structuredClone(p);
+    expect(validateClaimPacket(p).status).toBe("incomplete");const n=normalizeClaimPacketReferences(p);
+    expect(n.status).toBe("normalized");expect(n.validation.status).toBe("structurally_complete");
+    expect(n.bindings[0]).toEqual({claim_index:0,reference_index:0,status:"remapped"});
+    expect(n.packet?.claims[0]!.evidence[0]!.source_id).toBe("A");expect(n.packet?.answer).toBe(original.answer);
+    expect(p).toEqual(original);expect(validateClaimPacket(p).status).toBe("incomplete");
+  });
+  it("leaves ambiguous and absent passages incomplete", () => {
+    const p=packet();p.claims[0]!.evidence[0]!.source_id="unknown";p.sources.push({id:"B",text:"Recovery was unchanged."});
+    let n=normalizeClaimPacketReferences(p);expect(n.status).toBe("incomplete");expect(n.bindings[0]).toMatchObject({status:"unresolved",reason:"ambiguous_passage"});
+    p.claims[0]!.evidence[0]!.passage="Invented quote.";n=normalizeClaimPacketReferences(p);expect(n.status).toBe("incomplete");expect(n.bindings[0]).toMatchObject({status:"unresolved",reason:"passage_not_found"});
+  });
   it("does not echo private packet text on a malformed input", () => expect(JSON.stringify(validateClaimPacket({ secret: "do not repeat" }))).not.toContain("do not repeat"));
   it("gates development instructions and does not assume an installed cross-provider reader", () => {
     expect(claimCompletenessFor(true, {})).toBe(false);

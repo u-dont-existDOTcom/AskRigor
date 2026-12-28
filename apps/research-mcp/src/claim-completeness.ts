@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveEvidenceReference } from "./targeted-claim-review.js";
 
 /** Experimental caller-owned evidence ledger. No server-side model, storage or new stopping rule. */
 export function claimCompletenessFor(devAccount: boolean, env = process.env): boolean {
@@ -16,7 +17,7 @@ export const CLAIM_COMPLETENESS_GUIDANCE = [
 ].join("\n\n");
 
 export const CLAIM_COMPLETENESS_PLAN_REMINDER =
-  "Claim completeness trial: maintain individual source-bound material claim IDs as you research, including newly discovered findings and unresolved claims. Before the first final check, do the structured source-to-draft and draft-to-source ChatGPT review from inspect; if it was not received, use the same explicit ledger-to-answer reconciliation yourself. Keep the ledger in your own context. Review before, never after, submitting the revised exact draft. Claude CLI is optional only with specific transfer permission and verified subscription (including no paid overage); no extra tool call or paid fallback.";
+  "Claim completeness trial: maintain individual source-bound material claim IDs as you research, including newly discovered findings and unresolved claims. Before the first final check, do the structured source-to-draft and draft-to-source ChatGPT review from inspect, or the optional targeted omission/contradiction alternative for a sound frozen direct draft; if an independent reader is unavailable, do the applicable structured check yourself. Keep the ledger in your own context. Review before, never after, submitting the revised exact draft. Claude CLI is optional only with specific transfer permission and verified subscription (including no paid overage); no extra tool call or paid fallback.";
 
 // Local structural validation only. The model—not this code—judges meaning, relevance and completeness of the source set.
 const id = z.string().min(1).max(80);
@@ -78,4 +79,22 @@ export function validateClaimPacket(raw: unknown): { status: "structurally_compl
   }
   if (review.rows.some(r => !claimMap.has(r.id))) problems.push("Review contains an unknown claim ID.");
   return { status: problems.length ? "incomplete" : "structurally_complete", problems };
+}
+
+/** Explicit opt-in binds only unchanged exact source passages. The supplied raw packet is never mutated. */
+export function normalizeClaimPacketReferences(raw: unknown) {
+  const parsed = claimPacketSchema.safeParse(raw);
+  if (!parsed.success) return { status: "invalid_packet" as const, bindings: [], validation: validateClaimPacket(raw) };
+  const packet = parsed.data;
+  const bindings: { claim_index: number; reference_index: number; status: "exact" | "remapped" | "unresolved"; reason?: string }[] = [];
+  for (const [claim_index, claim] of packet.claims.entries()) for (const [reference_index, ref] of claim.evidence.entries()) {
+    const result = resolveEvidenceReference(packet.sources, ref);
+    if (result.status === "unresolved") bindings.push({ claim_index, reference_index, status: result.status, reason: result.reason });
+    else {
+      bindings.push({ claim_index, reference_index, status: result.status });
+      claim.evidence[reference_index] = { ...result.reference };
+    }
+  }
+  const validation = validateClaimPacket(packet);
+  return { status: validation.status === "structurally_complete" && !bindings.some(b => b.status === "unresolved") ? "normalized" as const : "incomplete" as const, packet, bindings, validation };
 }
