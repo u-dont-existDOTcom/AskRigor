@@ -2330,6 +2330,29 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toHaveLength(1);
   });
 
+  it("W335B: the rounded-count advice preserves the checked count, not a fixed example", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const card = { ...CHECKED_CARD, open_leads: ["The invented registry covers 234 000 000 people."] };
+    const first = await finalize(request({ findings_card: card }), "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.findings_card.status).toBe("rejected");
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining(
+      "For a verified rounded count, write its own exact value in place-value words."));
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining(COUNT_FORM_GUIDANCE));
+    expect(resultText(first)).not.toContain("500 million");
+    expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(calls).toEqual([]);
+    const corrected = { ...card, open_leads: ["The invented registry covers 234 million people."] };
+    const second = await finalize(request({ findings_card: corrected,
+      round_token: one.round_token, carried_state: one.carry_forward }), "auth0|free");
+    expect(second.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toMatchObject({ open_leads: corrected.open_leads });
+  });
+
   it("W171 B: a public page in sources or identifier gets the right field names, not a request to invent a citation", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();

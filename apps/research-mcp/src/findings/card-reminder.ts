@@ -86,7 +86,7 @@ export const STUDY_FIGURE_GUIDANCE = "Only for study figures checked against the
   "Write range separators as words. Resubmit the whole field. Omit contacts and private details; never rewrite them. " +
   "Keep quotations verbatim and identifier digits unchanged. If still refused, hold.";
 
-export const COUNT_FORM_GUIDANCE = "If the checked count is exactly 500 million, use that form. " + STUDY_FIGURE_GUIDANCE;
+export const COUNT_FORM_GUIDANCE = "For a verified rounded count, write its own exact value in place-value words. " + STUDY_FIGURE_GUIDANCE;
 
 export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsPrivacyProblem): boolean {
   if (problem.reasonCode !== "direct_identifier" || problem.field.includes(".record_citations[")) return false;
