@@ -1111,7 +1111,7 @@ export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outda
       ? `This account has no recorded acceptance covering the current free contributor notice (${RESEARCH_USE_NOTICE_VERSION}). ` +
         "It needs to accept the current notice before free research can continue. "
       : `AskRigor's free contributor notice has changed from ${outdatedNoticeVersion} to ${RESEARCH_USE_NOTICE_VERSION}. ` +
-        "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+        "The account needs to accept the current notice before free research can continue. ";
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the notice and the optional question go word for word
   // as before, with why: they are what the person agrees to; the yes is said as what accept_free_contributor records.
   if (plain) {

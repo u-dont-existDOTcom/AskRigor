@@ -290,7 +290,7 @@ function researchAccess(account: AtlasResearchAccount): Pick<AtlasFeatureRow, "o
     forYou: account.status === "REVOKED"
       ? `You turned research access off. Before you research again, your AI app asks you to choose free contributor ` +
         `use, under the free-use notice (${notice}), or paid private use.`
-      : `Not chosen yet, or AskRigor's free-use notice now collects or publishes more than the one you accepted. ` +
+      : `Not chosen yet, or you need to accept AskRigor's current free-use notice. ` +
         "Before research, your AI app " +
         `shows you the current notice (${notice}) and asks you to choose free contributor use or paid private use.`,
     whoPays: "Free contributor use costs nothing: it is reciprocal. Paid private use needs a paid private entitlement, " +

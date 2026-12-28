@@ -1279,7 +1279,7 @@ export interface RegisterToolsOptions {
    */
   researchDossierPublisher?: ResearchDossierPublisher;
   ownerDossiers?: OwnerDossierPublisher;
-  /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7). */
+  /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v8). */
   publicDossierNotices?: readonly string[];
   /**
    * AskRigor#477 stage 1, off by default: every dossier read for personal details before it is stored, on the research

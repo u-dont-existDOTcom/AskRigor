@@ -39,7 +39,7 @@ Auth0 Actions keep their settings as secrets. The Action sends no one to the pag
 | --- | --- |
 | `TERMS_SECRET` | The same value as the research server's `ASKRIGOR_AUTH0_TERMS_SECRET`: 43 or more base64url characters, for example `openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '='`. Both sides sign and check with the text itself. Never committed, never pasted into a chat. |
 | `TERMS_PAGE_URL` | `https://mcp.askrigor.com/account/terms` (or a test server's page). |
-| `NOTICE_VERSION` | `free-contributor-v6-2026-11-15`, the server's `RESEARCH_USE_NOTICE_VERSION`. |
+| `NOTICE_VERSION` | `free-contributor-v7-2026-12-27`, the server's `RESEARCH_USE_NOTICE_VERSION`. |
 | `APPLY_TO` | The client ID of the dev application the first test uses; `*` (every application) only after the owner's yes (below). |
 
 ## Why `APPLY_TO` stays the dev application until a dev round trip passes

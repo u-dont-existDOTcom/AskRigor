@@ -23,6 +23,8 @@ Not done: arguments, results, IP addresses, user agents or tokens; calls without
 Why: the owner, 6 Nov: "can we make it so that i don't have to keep accepting the askrigor notice every time you update? that's annoying". Each version declares in code, reviewed with it, whether it is material; the record keeps what was accepted, when and how (by the person, carried forward, or by the owner's instruction).\
 Not done: treating dev accounts or any login but the one the owner's review admits as the owner's; enrolling, reactivating or switching a login for the owner; judging materiality from the notice's words; writing over a revoke or a switch to paid made at the same moment (the acceptance saves only onto the row as read). · Decided: 6 Nov 2026 (the owner); built 7 Nov, released 9 Nov.
 
+Candidate clarification of card deletion: card-system copies tied to the person are removed; accepted Atlas findings may remain, and separately saved research and full call logs follow their own deletion and expiry rules. No new collection or publication. The draft carries v6 forward; the owner may instead require a fresh yes. · Built 27 Dec 2026, not released, waits for 593.
+
 <a id="notice-after-sign-in"></a>
 
 **The free-use notice is accepted on AskRigor's own page right after a person's first sign-in, from any app: Accept records the yes as accepting in an AI app does, noted as given on that page; Decline ends the sign-in and keeps nothing.**\
