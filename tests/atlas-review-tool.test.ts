@@ -1,5 +1,8 @@
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { EventEmitter } from "node:events";
 import { createServer } from "node:net";
 import { Pool, type Client } from "pg";
@@ -29,8 +32,10 @@ import {
 } from "@askrigor/evidence-repository";
 
 import type { ForumPage } from "@askrigor/sources";
-import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
-import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { loadAtlasChanges, loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasChanges, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { ATLAS_READER_TEXTS, atlasReaderText, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { tagsOf } from "../apps/research-mcp/src/atlas/classification.js";
@@ -150,12 +155,12 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore; warnings?: boolean } = {}) {
+  publish?: boolean; readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore; warnings?: boolean } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
   const tokenProvider = { getToken: async () => "synthetic-findings-token" };
-  const publications = options.readRecordPage === undefined ? undefined : new InMemoryAtlasPublicationStore();
+  const publications = options.readRecordPage === undefined && !options.publish ? undefined : new InMemoryAtlasPublicationStore();
   const library = new FindingsSaveService({
     ...(publications === undefined ? {} : { publisher: new AtlasCardPublisher({ store: publications, showOnPages: true, now: clock }) }),
     ...(options.readRecordPage === undefined ? {} : { readRecordPage: options.readRecordPage }),
@@ -199,6 +204,8 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
       providers: () => PROVIDERS,
     },
   });
+  const wire = withLaterInputs("review_research_contribution", researchContributionReviewInputSchema, handler,
+    undefined, { handler: "validates" }).execute;
   let contributor = 0;
   return {
     github,
@@ -208,6 +215,12 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     publicationsSettled: () => library.publicationsSettled(),
     canonical,
     later: (minutes: number) => { instant += minutes * 60_000; },
+    async callWire(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
+      const result = await wire(input, auth as never);
+      return { isError: result.isError === true,
+        text: (result.content as Array<{ text: string }>).map(({ text }) => text).join("\n"),
+        structured: (result.structuredContent ?? {}) as Record<string, any> };
+    },
     async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
@@ -662,6 +675,151 @@ async function acceptedLowDose(h: Harness) {
   expect((await h.promote()).result.status).toBe("promoted");
   return cardSha256;
 }
+
+describe("W357: an owner rating correction after acceptance", () => {
+  it("refuses rating at acceptance, records dated old and new ratings, unbinds reader text and reads on #861", async () => {
+    await stubProviders();
+    const helper = "auth0|atlas-review-helper";
+    const h = harness({ publish: true, additionalReviewer: helper });
+    await expect(h.save({ ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, certainty: "moderate" }] }))
+      .resolves.toMatchObject({ status: "saved" });
+    await h.publicationsSettled();
+    const card = { card: "ARF-0042", finding: 1 };
+    const cardSha256 = await inspected(h, card.card, card.finding);
+    const acceptance = { ...card, cardSha256, topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] };
+    const correction = { rating: "low", ratingDecidedByOwner: true };
+    const refusal = "Accept the finding first, then correct its rating with edit_finding and a public note.";
+    for (const input of [
+      { action: "accept_finding", ...acceptance, later_inputs: correction },
+      { action: "accept_finding", ...acceptance, later_inputs: { rating: "not_a_rating" } },
+      { action: "edit_finding", ...acceptance, wording: DOI_CARD.findings[0]!.claim, later_inputs: correction },
+      { action: "edit_finding", ...card, version: 1, note: "A public note.", later_inputs: correction },
+    ]) {
+      const result = await h.callWire(input);
+      expect(result.isError).toBe(true);
+      expect(result.text).toBe(refusal);
+    }
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+    expect(h.canonical.snapshot().versions).toEqual([]);
+
+    const accepted = await h.callWire({ action: "accept_finding", ...acceptance });
+    expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+    const edit = { action: "edit_finding", atlasNumber: "F-1001", version: 1 };
+    const waiting = await h.callWire({ ...edit, note: "A public note.", later_inputs: correction });
+    expect(waiting.structured.ok, waiting.text).toBe(false);
+    expect(await h.review.inspectIntents(null)).toHaveLength(1);
+    expect((await h.promote()).result.status).toBe("promoted");
+
+    const [row] = await h.publications!.inspect({});
+    expect(row).toBeDefined();
+    const publication = row!.publicationNumber;
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const before = (await loadAtlasFinding(pages, publication))!.finding;
+    expect(before.certainty).toBe("moderate");
+    const inspectedFinding = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(inspectedFinding.text).toContain("The owner decides ratings, not the AI.");
+    const original = h.canonical.snapshot().versions[0]!.content;
+    const note = "The owner judged the evidence less certain.";
+    const priorIntents = await h.review.inspectIntents(null);
+    for (const [input, auth] of [
+      [{ ...edit, later_inputs: correction }, owner()],
+      [{ ...edit, correction: false, later_inputs: correction }, owner()],
+      [{ ...edit, note, later_inputs: { rating: "low" } }, owner()],
+      [{ ...edit, note, later_inputs: correction }, owner(helper)],
+      [{ ...edit, note, later_inputs: { ...correction, rating: "extreme" } }, owner()],
+      [{ ...edit, note, later_inputs: { ...correction, rating: "moderate" } }, owner()],
+      [{ ...edit, note, later_inputs: { ratingDecidedByOwner: true } }, owner()],
+      [{ ...edit, version: 2, note, later_inputs: correction }, owner()],
+      [{ ...edit, note: "x".repeat(600), later_inputs: correction }, owner()],
+      [{ ...edit, note: "Please contact person@example.invalid.", later_inputs: correction }, owner()],
+    ] as const) {
+      const result = await h.callWire(input, auth);
+      expect(result.structured.ok, result.text).toBe(false);
+      expect(await h.review.inspectIntents(null)).toEqual(priorIntents);
+    }
+    expect(h.canonical.snapshot().versions).toHaveLength(1);
+
+    const text: AtlasReaderText = {
+      title: "The lower dose made little difference to tremor",
+      question: "Does the lower dose help?",
+      howMuch: "In the invented trial, tremor scores halved for 20 in 100 on zentarine and 19 in 100 on placebo.",
+      howSureWhy: "One invented trial.", who: "Adults with Velmor syndrome.",
+      studied: "A trial of 200 adults.", means: "The measured difference was small.",
+      wouldChange: "Another trial with a clear result.", numbersFrom: ["doi:10.0000/synthetic-velmor-c"],
+      written: "2026-11-04", checkedBy: "Synthetic regression."
+    };
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const savedText = catalog[publication];
+    try {
+      const bound = { ...text, findingDigest: readerFindingDigest(before), evidenceDigest: readerEvidenceDigest(before, text) };
+      catalog[publication] = bound;
+      expect(atlasReaderText(before)).toEqual(bound);
+      h.later(1);
+      const revised = await h.callWire({ ...edit, correction: false, note, later_inputs: correction });
+      expect(revised.structured.outcome, revised.text).toBe("finding_queued");
+      expect(h.canonical.snapshot().versions).toHaveLength(1);
+      expect((await h.promote()).result.status).toBe("promoted");
+      const after = (await loadAtlasFinding(pages, publication))!.finding;
+      expect(after.claim).toBe(before.claim);
+      expect(after.certainty).toBe("low");
+      expect(h.canonical.snapshot().versions[1]!.content).toEqual({ ...original, certainty: "low" });
+      expect(readerFindingDigest(after)).not.toBe(bound.findingDigest);
+      expect(readerEvidenceDigest(after, text)).not.toBe(bound.evidenceDigest);
+      expect(atlasReaderText(after)).toBeUndefined();
+      expect(renderAtlasChanges(await loadAtlasChanges(pages))).toContain("Rating: Moderate to Low. " + note);
+
+      h.later(1);
+      const wording = original.wording + " A second trial is needed.";
+      const combined = await h.callWire({ ...edit, version: 2, wording,
+        note: "The owner corrected the wording and rating.", later_inputs: { ...correction, rating: "very_low" } });
+      expect(combined.structured.outcome, combined.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      const last = (await loadAtlasFinding(pages, publication))!.finding;
+      expect(last).toMatchObject({ claim: wording, certainty: "very_low" });
+      expect(renderAtlasChanges(await loadAtlasChanges(pages))).toContain("Rating: Low to Very low. The owner corrected the wording and rating.");
+      expect(atlasReaderText(last)).toBeUndefined();
+    } finally {
+      if (savedText === undefined) delete catalog[publication];
+      else catalog[publication] = savedText;
+    }
+
+    // Use the actual old schemas, writer and reader, not an approximation of their accepted JSON.
+    const archiveRoot = mkdtempSync(resolve(".w357-rollback-"));
+    try {
+      const archive = join(archiveRoot, "release.tar");
+      execFileSync("git", ["archive", "--output", archive, "a16b947aefffa45e53c007514e781806f7de869b",
+        "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
+      execFileSync("tar", ["-xf", archive, "-C", archiveRoot]);
+      const old: typeof import("../packages/evidence-repository/src/atlas-findings.js") =
+        await import(/* @vite-ignore */ join(archiveRoot, "packages/evidence-repository/src/atlas-findings.ts"));
+      const oldCanonical = new old.InMemoryAtlasCanonicalStore({ now: () => h.clock().toISOString() });
+      const intents = (await h.review.inspectIntents(["F-1001"])).sort((a, b) => a.queuePosition - b.queuePosition);
+      expect(intents.map(i => i.intentKind)).toEqual(["accept", "revise", "revise"]);
+      for (const i of intents) {
+        expect(i.status).toBe("COMPLETED");
+        const stored = { intentId: i.intentId, intentKind: i.intentKind, publicNumber: i.publicNumber,
+          payload: JSON.parse(JSON.stringify(i.payload)) as unknown, payloadSha256: i.payloadSha256, createdAt: i.createdAt };
+        expect(old.prepareStoredAtlasIntent(stored).payload).toEqual(stored.payload);
+        await oldCanonical.contributeAtlasFinding(stored);
+      }
+      const state = await oldCanonical.readAtlasState({ publicNumbers: ["F-1001"] });
+      expect(state.findings[0]!.versions.map(v => v.content)).toEqual(
+        h.canonical.snapshot().versions.map(v => v.content));
+      expect(state.findings[0]!.versions.map(v => v.content.certainty)).toEqual(["moderate", "low", "very_low"]);
+      expect(oldCanonical.snapshot().changes).toEqual(h.canonical.snapshot().changes);
+      const oldPages: typeof import("../packages/evidence-repository/src/atlas-pages.js") =
+        await import(/* @vite-ignore */ join(archiveRoot, "packages/evidence-repository/src/atlas-pages.ts"));
+      const oldProjection: typeof import("../apps/research-mcp/src/atlas/page-data.js") =
+        await import(/* @vite-ignore */ join(archiveRoot, "apps/research-mcp/src/atlas/page-data.ts"));
+      const oldSource = new oldPages.InMemoryAtlasPageSource({ publications: h.publications!, canonical: oldCanonical });
+      expect((await oldProjection.loadAtlasFinding(oldSource, publication))!.finding).toMatchObject({
+        certainty: "very_low", claim: original.wording + " A second trial is needed.",
+      });
+    } finally {
+      rmSync(archiveRoot, { recursive: true, force: true });
+    }
+  }, 30_000);
+});
 
 describe("the findings actions' calls", () => {
   it("keeps earlier search-only decisions readable through inspection, lists, removal and forgetting", async () => {

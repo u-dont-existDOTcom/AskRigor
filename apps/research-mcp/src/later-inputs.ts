@@ -2,7 +2,7 @@ import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { traditionItemSchema } from "@askrigor/evidence-repository";
 import { traditionEditSchema } from "./atlas/traditions-review.js";
 import { splitAtlasClassificationCall } from "./atlas/classification.js";
-import { reviewerOfficialWarningsSchema } from "@askrigor/evidence-repository";
+import { ATLAS_CERTAINTIES, reviewerOfficialWarningsSchema } from "@askrigor/evidence-repository";
 import { visualAuditSchema } from "./actions/visual-audit.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
@@ -484,6 +484,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
     official_warnings: reviewerOfficialWarningsSchema.nullable().optional()
       .describe("edit_finding with the accepted finding's latest version: replace the declaration, or null to remove it; attribute reading and choosing separately. Review the finding first, then add the warnings."),
+    rating: z.enum(ATLAS_CERTAINTIES).optional()
+      .describe("edit_finding after acceptance only: the new rating the owner decided, with the public note."),
+    ratingDecidedByOwner: z.literal(true).optional()
+      .describe("With rating: true only after the owner personally chose this exact rating; never choose it yourself."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),

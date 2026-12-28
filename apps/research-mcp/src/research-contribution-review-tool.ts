@@ -29,6 +29,7 @@ import {
   atlasYoutubeFindingsSchema,
   isAtlasReviewAction,
   refineAtlasReviewInput,
+  RATING_ACCEPT_FIRST,
   type AtlasProviderConfig,
   type AtlasReview,
   type AtlasReviewRequest,
@@ -486,6 +487,11 @@ export function createResearchContributionReviewHandler(
   ): Promise<CallToolResult> => {
     const initial = authorizeOwnerReview(extra, options, input);
     if (typeof initial !== "string") return initial;
+    // This is a different step from acceptance, even if a malformed rating was sent with the accepting call.
+    if ((Object.hasOwn(input, "rating") || Object.hasOwn(input, "ratingDecidedByOwner")) &&
+        (input.action !== "edit_finding" || input.version === undefined || input.lead !== undefined)) {
+      return reviewError("invalid_request", RATING_ACCEPT_FIRST);
+    }
     if (!officialWarningsEnabledFromEnv() && Object.hasOwn(input, "official_warnings")) {
       return reviewError("invalid_request", OFFICIAL_WARNINGS_REVIEW_REFUSAL);
     }
