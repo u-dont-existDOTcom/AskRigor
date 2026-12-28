@@ -20,7 +20,7 @@ Small numbers alone pass: a sample of 400 or 20 people is ordinary code. A table
 results holds many numbers; three matching ones among them are not a map, which is what the 60% share is for.
 
 Limits. It compares digits. Words ("four hundred"), rounded or derived figures (a rate, "about 1,200") and paraphrases
-pass. A merge commit's own conflict resolution is not read. Percentages are not compared. A coincidence is possible,
+pass. Two-parent merge changes are read against Git's reconstructed merge; unsupported merges, shallow history and unreadable merge differences are refused. Percentages are not compared. A coincidence is possible,
 mostly among invented two-digit numbers in a fixture; the fix is to change an invented number, as the owner's rule for
 fixtures asks (invent numbers that match no private map).
 
