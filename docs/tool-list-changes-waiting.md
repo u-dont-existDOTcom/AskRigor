@@ -28,7 +28,7 @@ The forum-reader build included the unified `description_only` spelling, PMID/PM
 
 The Terms deletion sentence is corrected in this draft; the accepted free-use agreement still promises
 “everything that ties it to you is removed”. A separate edition draft will correct that sentence too.
-Both wait for the owner's answer; neither has been released. The Roadmap's paid-use sentence is already right.
+The owner chose 593a on 28 December 2026 at 00:26 UTC: correct the Terms in the big release and the agreement in the third release, without asking existing users to agree again. Neither correction has been released. The Roadmap's paid-use sentence is already right.
 
 ## W116 — candidate only, not released
 
