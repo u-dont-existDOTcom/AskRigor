@@ -551,7 +551,7 @@ describe("AskRigor public site", () => {
         "bodies, or credentials. Those two keep the AI’s search words, and never what YouTube returned to a YouTube tool. The research record also keeps the AI’s research notes. " +
         "Where a structured input calls for a YouTube video or channel ID, video address, page marker or YouTube receipt, AskRigor keeps a fingerprint instead of the original value. " +
         "The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value. " +
-        "If the AI includes an address or ID in its search words or a note, that text stays. Earlier daily research-record copies can retain the original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
+        "If the AI includes an address or ID in its search words or a note, that text stays. The research record can still hold original values from steps saved before this change on 29 December 2026 until those steps are deleted. The full call log can keep original values from earlier calls for up to 30 days after the call. After a step is deleted from the research record, daily copies can keep its original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");
