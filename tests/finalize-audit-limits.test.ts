@@ -58,11 +58,11 @@ function audited(study: Study): { status: string; marks: AuditLimitMarks } {
  * The study_audit receipt the real route signs for it: its identifiers, status, figures check and order, and with this
  * build the marks (`withBuild: false` signs it as a receipt from before this build, without them).
  */
-function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study_audit" as "study_audit" | "review_audit" } = {}) {
+function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study_audit" as "study_audit" | "review_audit", htmlGaps = {} as Record<string, number> } = {}) {
   const { status, marks } = audited(study);
   return issueResearchReceipt(kind, {
     id: study.pmcid, doi: study.doi, pmcid: study.pmcid, status, fig: "none_reported", t: String(T0 + order),
-    ...(withBuild ? auditLimitClaims(marks) : {}),
+    ...(withBuild ? auditLimitClaims(marks) : {}), ...htmlGaps,
   }, { secret: SECRET });
 }
 
@@ -138,6 +138,20 @@ const GUIDANCE = "Beside the result, explain in your own words the marked areas 
   "answer's language explaining why it does not affect that result.";
 const entryGuidance = (id: string) => ` In later_inputs.audit_limits, use source ${id} and the area name shown above. ` +
   "Give each marked area either a quote copied from answer_draft or your reason.";
+
+it("reports missing web components of an audited key source without a new next step", () => {
+  const study: Study = {doi:"10.5555/invented.components", pmcid:"PMC7000118",marker:"Invented study"};
+  const draft = `The ${link(study)} compares two programs.`;
+  const before = check({receipts:[auditReceipt(study)],keySources:[study],draft});
+  const result = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1,hfig:2,hpdf:1}})],keySources:[study],draft});
+  expect(added(result,before).limits.join(" ")).toContain("1 table body was unavailable");
+  expect(added(result,before).limits.join(" ")).toContain("2 figures were not inspected");
+  expect(added(result,before).limits.join(" ")).toContain("alternate PDF was selected");
+  expectSameCheck(result,before);
+  const later = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1},order:1}),auditReceipt(study,{order:2})],
+    keySources:[study],draft});
+  expect(added(later,before).limits).toEqual([]);
+});
 
 describe("bug report 119, invented: a room scent nobody was asked about, and a comparison group given another drink", () => {
   const SCENT: Study = {

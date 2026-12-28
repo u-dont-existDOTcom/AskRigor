@@ -50,6 +50,17 @@ export const auditableDocumentIndexSchema = z.object({
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
   blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000),
   unread_visual_components: jatsStudyIndexSchema.shape.unread_visual_components,
+  // Advisory only: separate from the optional JATS visual-audit inventory and its admission rules.
+  html_component_gaps: z.object({
+    tables: z.array(z.string().min(1).max(160)).max(8),
+    // Structural captions for comparison with an already-known PDF; never signed or returned as a new wire field.
+    table_labels: z.array(z.string().min(1).max(160)).max(8).optional(),
+    figures: z.array(z.string().min(1).max(160)).max(8),
+    more_tables: z.number().int().nonnegative(),
+    more_figures: z.number().int().nonnegative(),
+    inspection_limited: z.literal(true).optional(),
+    alternate_pdf: z.literal(true).optional()
+  }).strict().optional(),
   visual_indexed: z.literal(true).optional(),
   pdf_body_review: z.literal(true).optional()
 }).strict();
@@ -99,4 +110,18 @@ export function toAuditableDocumentIndex(
     if (DOI_PATTERN.test(doi)) rememberDocumentDeclaredDoi(document, doi);
   }
   return document;
+}
+
+/** These are extraction boundaries, not a statement about study quality or about independently inspected assets. */
+export function htmlComponentBoundary(index: AuditableDocumentIndex): string | undefined {
+  const gaps = index.html_component_gaps;
+  if (!gaps) return undefined;
+  const list = (items: string[], more: number) => items.join(", ") + (more ? " and " + more + " more" : "");
+  return [
+    gaps.tables.length ? "Table bodies unavailable in the extracted web text: " + list(gaps.tables, gaps.more_tables) + "." : "",
+    gaps.figures.length ? "Figure content not inspected by the web text extraction: " + list(gaps.figures, gaps.more_figures) + "." : "",
+    gaps.inspection_limited ? "The web page's component inventory could not be established in the extraction limits." : "",
+    gaps.alternate_pdf ? "An admitted PDF was selected instead; its extracted text does not by itself establish that the missing cells or figures were inspected." : "",
+    "Exhausted text is not complete component inspection. State what remains unseen for material claims; inspect those components separately if possible."
+  ].filter(Boolean).join(" ");
 }

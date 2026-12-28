@@ -100,6 +100,7 @@ export {
   type AuditableDocumentBlock,
   type AuditableDocumentIndex
 } from "./auditable-document-index.js";
+export { htmlComponentBoundary } from "./auditable-document-index.js";
 export {
   fetchClinicalTrial,
   searchClinicalTrials,

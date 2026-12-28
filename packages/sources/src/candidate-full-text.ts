@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 
-import { auditableDocumentIndexSchema, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
+import { auditableDocumentIndexSchema, htmlComponentBoundary, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
 import { manuscriptVersion, articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, upstreamFailureDetails, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf, verifiedPdfParts } from "./unpaywall-full-text.js";
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
+import { htmlComponentGaps } from "./html-component-coverage.js";
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 
 export interface CandidateFullTextRuntime {
@@ -78,6 +79,15 @@ export async function acquireCandidateFullText(
     const isHtml = type !== "text/plain";
     const extracted = isHtml ? extractHtmlText(raw) : { text: raw };
     const inspected = inspectCandidateText(record, identity, extracted, hash, isHtml ? "html_text" : "plain_text", isHtml ? raw : undefined);
+    if (isHtml && inspected.index !== undefined) {
+      const gaps = htmlComponentGaps(raw, inspected.candidate.extraction === "embedded_block",
+        fragment => htmlFragmentIdentifiesArticle(identity, fragment));
+      if (gaps !== undefined) {
+        inspected.index.html_component_gaps = gaps;
+        const note = htmlComponentBoundary(inspected.index)!;
+        inspected.candidate.limitations = [...inspected.candidate.limitations ?? [], note];
+      }
+    }
     // W48: the same decoded page the index was admitted from, only when asked for and only once it is admitted.
     return isHtml && runtime.keepHtmlMarkup === true && inspected.index !== undefined
       ? { ...inspected, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }

@@ -12,7 +12,7 @@ import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
+import { htmlComponentBoundary, type AuditableDocumentIndex, type OpenFullTextAcquisitionData } from "@askrigor/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { BRACKET_FORM, readingResultNote, SOURCE_RESULT_WHEN } from "../apps/research-mcp/src/source-reading.js";
@@ -45,7 +45,7 @@ function acquisition(index: AuditableDocumentIndex) {
     sourceIdentity: { canonical_url: index.source.canonical_url }, pagination: { exhausted: true }, returned: 1,
     accessStatus: "complete", limitations: ["Method audit required."], data: {
       requested_doi: DOI, outcome: "full_text_indexed", discovery_attempts: [{ route: "unpaywall", result: "indexed", identifier: DOI }],
-      document_index: index
+      document_index: index, access_boundary: htmlComponentBoundary(index)
     } satisfies OpenFullTextAcquisitionData });
 }
 let client: Client;
@@ -59,7 +59,7 @@ beforeEach(async () => {
 afterEach(async () => { await client?.close(); await server?.close(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 async function call(name: string, input: Record<string, unknown>) {
   const result = await client.callTool({ name, arguments: input });
-  expect(result.isError).not.toBe(true);
+  expect(result.isError, result.isError ? JSON.stringify(result.content) : "").not.toBe(true);
   return result.structuredContent as { research_receipt?: string; coverage_receipt: {
     exhausted: boolean; document_handle: string; source_content_sha256: string;
   } };
@@ -363,6 +363,36 @@ it("does not turn on visual audits for an unidentified caller even with the dev 
   expect(acquired).not.toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
   const done = await call("validate_study_method_audit",{document_handle:acquired.coverage_receipt.document_handle,audit:studyAudit(index)});
   expect(verifyResearchReceipt(done.research_receipt!,{secret:SECRET})).toMatchObject({ok:true,kind:"study_audit"});
+});
+
+it("carries web component gaps through every reading page and the validated audit", async () => {
+  const original = documentIndex("Synthetic method-rich source paragraph. ".repeat(1_000));
+  const index: AuditableDocumentIndex = {
+    ...original, source: { ...original.source, provider: "direct_candidate", format: "html_text",
+      canonical_url: "https://publisher.example.org/reading" },
+    html_component_gaps: { tables: ["t1"], figures: ["f2"], more_tables: 0, more_figures: 0 }
+  };
+  acquire.mockResolvedValueOnce(acquisition(index));
+  let page = await call("acquire_open_full_text", {doi: DOI});
+  const handle = page.coverage_receipt.document_handle;
+  expect(page.coverage_receipt.exhausted).toBe(false);
+  expect(page).toHaveProperty("access_boundary", expect.stringContaining("t1"));
+  let pages = 1;
+  while (!page.coverage_receipt.exhausted && pages < 50) {
+    expect(page.research_receipt).toBeUndefined();
+    page = await call("continue_open_full_text", {document_handle:handle});
+    expect(page).toHaveProperty("full_text_guidance", expect.stringContaining("f2"));
+    pages += 1;
+  }
+  expect(page.coverage_receipt.exhausted).toBe(true);
+  expect(verifyResearchReceipt(page.research_receipt!, {secret:SECRET})).toMatchObject({
+    ok:true, kind:"full_text_read", claims:{htab:"1",hfig:"1"}
+  });
+  const audited = await call("validate_study_method_audit", {document_handle:handle,audit:studyAudit(index)});
+  expect(audited).toHaveProperty("full_text_guidance", expect.stringContaining("t1"));
+  expect(verifyResearchReceipt(audited.research_receipt!, {secret:SECRET})).toMatchObject({
+    ok:true, kind:"study_audit", claims:{htab:"1",hfig:"1"}
+  });
 });
 
 async function connectVisual() {

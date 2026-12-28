@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
 
-import { type AuditableDocumentIndex, toAuditableDocumentIndex } from "./auditable-document-index.js";
+import { htmlComponentBoundary, type AuditableDocumentIndex, toAuditableDocumentIndex } from "./auditable-document-index.js";
 import { acquireCandidateFullText, acquireSuppliedCandidateFullText, htmlFragmentIdentifiesArticle, type AdmittedHtmlMarkup, type CandidateFullTextRuntime } from "./candidate-full-text.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { fetchEuropePmcFullText, fetchNcbiPmcFullText, PMC_ABSTRACT_LIMIT, pmcAbstractBoundary, type EuropePmcFullTextArticle } from "./europe-pmc-full-text.js";
@@ -238,14 +238,14 @@ export async function acquireOpenFullText(
     resolution = reply;
     return reply;
   };
-  async function unpaywall(metadataOnly = false): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
+  async function unpaywall(metadataOnly = false, excludeUrls?: ReadonlySet<string>): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
   const label = metadataOnly ? "Unpaywall metadata" : "Unpaywall PDFs";
   if (doi !== undefined && unpaywallConfig === undefined) {
     if (budget === undefined) attempts.push({ route: "unpaywall", result: "error", identifier: doi });
   } else if (doi !== undefined && unpaywallConfig !== undefined) {
     try {
       const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
-        { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly }),
+        { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly, ...(excludeUrls ? { excludeUrls } : {}) }),
         metadataOnly ? cap(shares.metadata, shares.identity + shares.supplied + shares.pdf) : cutoff, undefined,
         result => result.access_status === "complete" && result.data.document_index !== undefined);
       // Metadata from both existing providers is assembled once, before any
@@ -281,6 +281,7 @@ export async function acquireOpenFullText(
   const frozenIdentity = Object.freeze({ ...identity, title_variants: Object.freeze(titleVariants(identity.title, ...(identity.title_variants ?? []))) });
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
+  let bestPdf: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate } | undefined;
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined :
     await route("Working-paper identity", () => lookupSsrnWorkingPaper(doi), cap(shares.identity, shares.supplied + shares.pdf)).catch(error => {
@@ -319,17 +320,45 @@ export async function acquireOpenFullText(
         : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
           : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
     const rank = sourceClassRank(result.candidate.source_class);
-    if (result.index !== undefined && (selected === undefined || rank > selected.rank)) {
-      selected = { index: result.index, rank, candidate: result.candidate,
-        ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
+    if (result.index !== undefined) {
+      const gap = selected?.index.source.format === "html_text" && hasMissingTables(selected.index);
+      const incomingGap = result.index.source.format === "html_text" && hasMissingTables(result.index);
+      // The first HTML copy with a missing table must not cancel an already-known PDF.
+      // Only an admitted alternate PDF replaces it by this rule, not a different uninspected text copy.
+      if (result.index.source.format === "pdf_text" && (bestPdf === undefined || rank > bestPdf.rank))
+        bestPdf = { index: result.index, rank, candidate: result.candidate };
+      const preferPdf = gap && betterPdfText(result.index, selected!.index);
+      const retainPdf = incomingGap && selected?.index.source.format === "pdf_text" && betterPdfText(selected.index, result.index);
+      if (preferPdf || (selected === undefined || !gap && !retainPdf && rank > selected.rank)) {
+        const index = preferPdf ? pdfWithWebGaps(result.index, selected!.index) : result.index;
+        selected = { index, rank, candidate: result.candidate,
+          ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
+      } else if (retainPdf) {
+        selected!.index = pdfWithWebGaps(selected!.index, result.index);
+      }
     }
-    if (selected !== undefined && budget !== undefined) {
+    if (selected !== undefined && budget !== undefined &&
+        !(selected.index.source.format === "html_text" && hasMissingTables(selected.index))) {
       stopCandidates.abort();
       await Promise.all(ordered.values());
       break;
     }
   }
-  // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
+  if (selected?.index.source.format === "html_text" && hasMissingTables(selected.index) &&
+      bestPdf !== undefined && betterPdfText(bestPdf.index, selected.index))
+    selected = { ...bestPdf, index: pdfWithWebGaps(bestPdf.index, selected.index) };
+  // A missing table is the one exception to the fast HTML return: try the existing cached free-PDF locations
+  // within the already reserved PDF share, not a fresh metadata request or a URL we just tried/refused.
+  if (selected !== undefined && selected.index.source.format === "html_text" && hasMissingTables(selected.index) &&
+      earlyCandidates && resolution?.access_status === "metadata_only" && doi !== undefined && unpaywallConfig !== undefined) {
+    const better = await unpaywall(false, new Set([...supplied.map(c => c.url), ...candidates.map(c => c.url)]));
+    if (better?.data.document_index && betterPdfText(better.data.document_index, selected.index)) {
+      const index = pdfWithWebGaps(better.data.document_index, selected.index);
+      return indexed(requested, attempts, index, candidates, publicCopySearch, better.data.access_boundary,
+        runtime.tableFacts === true ? noMarkupTableFacts(index) : undefined);
+    }
+  }
+  // A public copy AskRigor admitted stays usable; the owner library only fills a gap when no copy was admitted.
   if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
     runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
   if (earlyCandidates && doi !== undefined && unpaywallConfig !== undefined) {
@@ -624,7 +653,39 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
   }
 }
 
+function hasMissingTables(index: AuditableDocumentIndex): boolean {
+  return (index.html_component_gaps?.tables.length ?? 0) > 0;
+}
+
+/** A PDF by itself is not evidence of better coverage. Look for additional extracted text immediately
+ * after an exact structural caption from the page. This is an opportunity to inspect, not proof of table cells.
+ * Retain the page if there is no such evidence; the boundary stays even on the selected PDF. */
+function betterPdfText(pdf: AuditableDocumentIndex, web: AuditableDocumentIndex): boolean {
+  if (pdf.source.format !== "pdf_text" || !web.html_component_gaps?.table_labels?.length) return false;
+  const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
+  const lines = pdf.blocks.flatMap(b => b.text.split("\n")).map(normalize);
+  const webText = normalize(web.blocks.map(b => b.text).join(" "));
+  for (const label of web.html_component_gaps.table_labels) {
+    const anchor = normalize(label);
+    if (anchor.length < 3) continue;
+    // A stand-alone caption line, not an in-prose mention of its label. An exact new run after it
+    // is conservative evidence of additional text, not evidence that the PDF's cells were inspected.
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i] !== anchor) continue;
+      const tail = lines.slice(i + 1, i + 5).join(" ").slice(0, 180).trim();
+      if (tail.length >= 24 && !webText.includes(tail.slice(0, 24))) return true;
+    }
+  }
+  return false;
+}
+
+function pdfWithWebGaps(pdf: AuditableDocumentIndex, web: AuditableDocumentIndex): AuditableDocumentIndex {
+  // Do not call the PDF's components read merely because it had a complete body. Keep the web-copy boundary.
+  return { ...pdf, html_component_gaps: { ...web.html_component_gaps!, alternate_pdf: true } };
+}
+
 function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult, accessBoundary?: string, tableFacts?: TableFactsDocument): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
+  accessBoundary = [accessBoundary, htmlComponentBoundary(index)].filter(Boolean).join(" ") || undefined;
   return okEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: requested.requested_doi ?? requested.requested_pmcid ?? requested.requested_pmid,
     sourceIdentity: { canonical_url: index.source.canonical_url, ...(index.source.title === undefined ? {} : { title: index.source.title }) },
     pagination: { exhausted: true }, returned: 1, accessStatus: "complete",

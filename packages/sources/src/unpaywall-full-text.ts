@@ -47,6 +47,8 @@ export interface AcquireUnpaywallFullTextRuntime {
   ) => Promise<FetchedDiscoveredDocument>;
   documentFetchRuntime?: DiscoveredDocumentFetchRuntime;
   extractPdf?: typeof extractAuditablePdf;
+  /** Do not repeat already tried/refused direct candidates when filling a known page component gap. */
+  excludeUrls?: ReadonlySet<string>;
   identity?: FrozenArticleIdentity;
   metadataOnly?: boolean;
 }
@@ -120,7 +122,7 @@ export async function acquireUnpaywallFullText(
   };
   if (runtime.metadataOnly) return unavailable(doi, resolution.access_status, [],
     "Metadata read; PDF retrieval has not started.", "PRIMARY_OA_ROUTES_EXHAUSTED", identity, publicBasis);
-  const locations = pdfCandidates(discovery);
+  const locations = pdfCandidates(discovery).filter(location => !runtime.excludeUrls?.has(location.pdf_url ?? location.candidate_full_text_url!));
   if (locations.length === 0) {
     return unavailable(
       doi,

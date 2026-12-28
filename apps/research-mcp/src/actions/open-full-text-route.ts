@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { htmlComponentBoundary } from "@askrigor/sources";
 
 import {
   acquireOpenFullText,
@@ -185,7 +186,7 @@ export const openFullTextActionOutputSchema = z.union([
 ]);
 // W48: what a call is checked against when it runs. The published schemas above stay as they are; only a handle
 // acquired with the table-facts switch holding carries the runtime-only table_facts field (table-facts-delivery.ts).
-export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE);
+export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE });
 const leadRuntimeOutputSchema = openFullTextLeadActionOutputSchema.extend({table_figures: TABLE_FACTS_OUTPUT_SHAPE.table_figures});
 export const openFullTextRuntimeOutputSchema = z.union([
   availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE }),
@@ -559,7 +560,9 @@ export function createOpenFullTextExecutor(
         if (state.cursor.exhausted && !requests && !checks && !(tables && tables.table < tables.tables.length)) {
           throw new OpenFullTextAlreadyExhaustedError();
         }
-        const { page, fields } = readingPage(state.index, state.cursor, RESPONSE_PAGE_CHARACTERS,
+        const boundary = htmlComponentBoundary(state.index);
+        const pageBudget = RESPONSE_PAGE_CHARACTERS - (boundary === undefined ? 0 : serializedSize({access_boundary: boundary}));
+        const { page, fields } = readingPage(state.index, state.cursor, pageBudget,
           tables, requests, false, checks ? requestStudyChecks(state.index, tables, checks) : undefined);
         store.replace(parsedHandle, { ...source, cursor: page.cursor, ...(tables ? { table_facts:tables } : {}) });
         const output = availableOutput({
@@ -570,7 +573,7 @@ export function createOpenFullTextExecutor(
           ...(state.index.source.pmid === undefined ? {} : { requested_pmid: state.index.source.pmid }),
           discovery_attempts: []
         }, state.index, parsedHandle, page);
-        return { ...output, ...fields };
+        return { ...output, ...fields, ...(boundary === undefined ? {} : { access_boundary: boundary }) };
       } catch (error) {
         store.rollback(parsedHandle);
         throw error;
