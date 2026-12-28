@@ -930,7 +930,7 @@ export const finalizeResearchInputSchema = z.object({
   }).strict()).max(HARM_SCREEN_MAX_ENTRIES).optional()
     .describe("With answer_draft, when safety_claims lists a sentence, safety_question is true or recommendations " +
       "lists one for long-term use: the serious harms plausible for this exposure, apart from its common side " +
-      "effects, screened by name; also serious outcomes, including deaths from any cause, reported more often with " +
+      "effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with " +
       "the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain " +
       "findings rather than dropping them; omit unrelated findings. No new search is needed for a result already " +
       `read. Record what was found (at least one entry, at most ${HARM_SCREEN_MAX_ENTRIES}). Each state's own field is checked: ` +
@@ -4690,7 +4690,7 @@ export function finalizeResearch(
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
       // With safety statements, at least one harm must be searched (the next step), so this step says so: on 30 Oct
       // o356-short-monitoring sent only not_checked, as this step allowed, and the next round refused it.
-      joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, screened by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`)
+      joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`)
     );
   }
   if ((input.safety_claims ?? []).length > 0 && harmScreen.length > 0 &&

@@ -86,7 +86,7 @@ const missing = (caveat: string) => "The answer leaves out this caveat; include 
   "(a link's text may change), or, in an answer not in English, in the answer's language with the same links, given " +
   `in caveat_renderings: "${caveat}"`;
 const required = (gap: "is missing" | "lists no harm", why: string) => `harm_screen ${gap}: ${why}, so harm_screen ` +
-  "lists the serious harms plausible for this exposure, apart from its common side effects, screened by name; also " +
+  "lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also " +
   "serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews " +
   "you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; " +
   "omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning " +
@@ -710,7 +710,7 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
       const screen = published.properties.harm_screen!;
       expect(screen.type).toBe("array");
       expect(screen.description).toContain("the serious harms plausible for this exposure, apart from its common side " +
-        `effects, screened by name`);
+        `effects, each searched by name`);
       expect(screen.description).toContain("including deaths from any cause");
       expect(screen.description).toContain("including studies within reviews");
       expect(screen.description).toContain("No new search is needed for a result already read.");
@@ -735,7 +735,7 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
       expect(tool.description).toContain("whether the question is about safety (safety_question, required), with " +
         "safety statements (safety_claims), a safety question or a medicine put forward or ranked for long-term use " +
         "(recommendations) the serious harms plausible for the exposure, apart " +
-        "from its common side effects, screened by name, and serious outcomes including deaths from any cause " +
+        "from its common side effects, each searched by name, and serious outcomes including deaths from any cause " +
         "reported more often with it in studies or reviews read (including studies within reviews); qualify indirect " +
         "or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already " +
         "read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, " +

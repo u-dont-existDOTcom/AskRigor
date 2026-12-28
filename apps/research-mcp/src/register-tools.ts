@@ -3404,7 +3404,7 @@ function defineResearchOperations(
         "number needed to treat the sentence on harms over the same follow-up, harms_quote), whether the question " +
         "is about safety (safety_question, required), with safety statements (safety_claims), a safety question or a " +
         "medicine put forward or ranked for long-term use (recommendations) the serious harms plausible for the " +
-        "exposure, apart from its common side effects, screened by name, and serious outcomes including deaths from " +
+        "exposure, apart from its common side effects, each searched by name, and serious outcomes including deaths from " +
         "any cause reported more often with it in studies or reviews read (including studies within reviews); qualify " +
         "indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a " +
         "result already read (harm_screen: label_warning or " +

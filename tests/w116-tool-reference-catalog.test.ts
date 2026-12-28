@@ -72,7 +72,7 @@ const W219_CARRY_NEW = "observations, statements taken back earlier in this conv
 // W299 is a words-only refresh; retain W116/W134/W146's historical catalog receipts.
 const W299_REVERSE: readonly (readonly [string, string])[] = [
   [
-    "the serious harms plausible for this exposure, apart from its common side effects, screened by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found",
+    "the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found",
     "the serious harms plausible for this exposure, apart from its common side effects, each searched by name, with what the search found"
   ],
   [
@@ -92,7 +92,7 @@ const W299_REVERSE: readonly (readonly [string, string])[] = [
     "With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft."
   ],
   [
-    "the serious harms plausible for the exposure, apart from its common side effects, screened by name, and serious outcomes including deaths from any cause reported more often with it in studies or reviews read (including studies within reviews); qualify indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, population and uncertainty for a study's excess,",
+    "the serious harms plausible for the exposure, apart from its common side effects, each searched by name, and serious outcomes including deaths from any cause reported more often with it in studies or reviews read (including studies within reviews); qualify indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, population and uncertainty for a study's excess,",
     "the serious harms plausible for the exposure, apart from its common side effects, each screened by name (harm_screen: label_warning or reported_signal with the answer's sentence reporting it,"
   ]
 ];
