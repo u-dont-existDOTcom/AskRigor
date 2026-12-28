@@ -46,7 +46,8 @@ import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
 import { atlasPublicationsSchema, topicPrivacyPreviewSchema } from "./atlas/publication-review.js";
 import type { AtlasNewsReviewStore } from "@askrigor/evidence-repository";
-import { MCP_RESULT_MAX_BYTES, type AtlasNewsMode } from "./config.js";
+import { MCP_RESULT_MAX_BYTES, officialWarningsEnabledFromEnv, type AtlasNewsMode } from "./config.js";
+import { OFFICIAL_WARNINGS_REVIEW_REFUSAL } from "./findings/official-warnings-switch.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
@@ -485,6 +486,9 @@ export function createResearchContributionReviewHandler(
   ): Promise<CallToolResult> => {
     const initial = authorizeOwnerReview(extra, options, input);
     if (typeof initial !== "string") return initial;
+    if (!officialWarningsEnabledFromEnv() && Object.hasOwn(input, "official_warnings")) {
+      return reviewError("invalid_request", OFFICIAL_WARNINGS_REVIEW_REFUSAL);
+    }
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);

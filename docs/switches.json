@@ -1196,6 +1196,26 @@
       ]
     },
     {
+      "id": "official-warnings",
+      "setting": "ASKRIGOR_OFFICIAL_WARNINGS",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Requests for official warnings and new warnings declarations on findings cards and reviewer edits. Off by default; already saved or accepted warnings remain readable, visible and carried forward unchanged.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": null,
+      "next_step_due": null,
+      "note": "W353: the easy return to the previous server based on a zero count is possible only while this setting has never been enabled since release; once enabled, that route is gone.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_OFFICIAL_WARNINGS",
+        "apps/research-mcp/src/config.ts#officialWarningsEnabledFromEnv"
+      ]
+    },
+    {
       "id": "research-dossiers",
       "setting": "ASKRIGOR_RESEARCH_DOSSIERS",
       "modes": [

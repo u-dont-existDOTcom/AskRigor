@@ -28,7 +28,8 @@ import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } 
 import { buildCheckReport, checkReportSchema, issueCheckReportToken, type ReportReceipt } from "./check-report.js";
 import { reportValueCheck } from "./check-report-values.js";
 import { REPORT_PROTOCOL_VERSIONS } from "./check-report-vocabulary.js";
-import { askrigorBuildCommitFromEnv } from "./config.js";
+import { askrigorBuildCommitFromEnv, officialWarningsEnabledFromEnv } from "./config.js";
+import { OFFICIAL_WARNINGS_OMITTED, withoutNewOfficialWarningsInCall } from "./findings/official-warnings-switch.js";
 import type { RunningVersions } from "./version.js";
 import { createHash, createHmac } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, FIRST_PASS_LIMIT, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
@@ -1273,6 +1274,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   /** Each accepted community_leads entry's place as given, in order (5 November 2026). */
   leadPlaces?: number[];
 } {
+  const warnings = withoutNewOfficialWarningsInCall(rawInput);
+  rawInput = warnings.input;
   const topLevel = new Set([...Object.keys(finalizeResearchInputSchema.shape), "later_inputs"]);
   // The usable later inputs are kept, each bad key dropped alone, and a key in both places takes its later form. Owner
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
@@ -1287,6 +1290,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     kind === "dropped" ? `${inputPath(path)}: dropped. ${message}` : `${inputPath(path)}: ${message}`);
   // The test marker, read from the raw call on its own: a value other than "off", or later_inputs sent as text, is read
   // as off, which a note says (the recheck of 5 Nov 2026).
+  if (warnings.omitted) notes.push(OFFICIAL_WARNINGS_OMITTED);
   const marker = findingsSaveMarker(rawInput).note;
   if (marker !== undefined) notes.push(marker);
   const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison, evidenceMatch });
@@ -5180,7 +5184,7 @@ export function finalizeResearch(
       cardRequested = true;
       requireDeclaration(
         joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
-          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + ` ${OFFICIAL_WARNINGS_REQUEST}` +
+          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + (officialWarningsEnabledFromEnv() ? ` ${OFFICIAL_WARNINGS_REQUEST}` : "") +
             (fileEntries.length > 0 ? " " + FILE_ONLY_FINDINGS_GUIDANCE : ""),
           // Owner answer 219b: once comments were read, each finding says whether it draws on them.
           !commentsRead ? "" : joinRules(" This research read YouTube comments, so each finding also gives ",

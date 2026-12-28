@@ -127,6 +127,7 @@ async function stubProviders(overrides: Record<string, Respond> = {}): Promise<s
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 function owner(subject = OWNER, scopes = ["cases:review"]) {
@@ -2410,6 +2411,7 @@ it("W113 G: measures the largest valid five-finding tag inspection at the client
 });
 
 it("adds, replaces and removes official warnings only by accepted version, with distinct reader and chooser", async () => {
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
   await stubProviders();
   const h = harness({ warnings: true });
   const original = { entries: [{ status: "not_looked_for" }], read_by: "ai", chosen_by: "person" };
@@ -2437,6 +2439,14 @@ it("adds, replaces and removes official warnings only by accepted version, with 
   expect(replaced.structured.outcome, replaced.text).toBe("finding_queued");
   expect((await h.promote()).result.status).toBe("promoted");
   expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "off");
+  const before = h.canonical.snapshot();
+  for (const value of [original, null, {entries:[{status:"invalid"}]}]) {
+    const denied = await edit(3, value);
+    expect(denied.isError).toBe(true);
+    expect(denied.text).toContain("Official warnings are switched off; leave them out of this edit.");
+    expect(h.canonical.snapshot()).toEqual(before);
+  }
   const ordinary = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 3,
     appliesTo: "Adults in the invented trial.", correction: false });
   expect(ordinary.structured.outcome, ordinary.text).toBe("finding_queued");
@@ -2457,6 +2467,7 @@ it("adds, replaces and removes official warnings only by accepted version, with 
     expect(hidden.text).toContain("contact-details check");
     expect(hidden.text).not.toContain("example@medicine.example");
   } finally { spy.mockRestore(); }
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
   const removed = await edit(4, null);
   expect(removed.structured.outcome, removed.text).toBe("finding_queued");
   expect((await h.promote()).result.status).toBe("promoted");

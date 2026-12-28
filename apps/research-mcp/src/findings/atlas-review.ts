@@ -1,3 +1,5 @@
+import { officialWarningsEnabledFromEnv } from "../config.js";
+import { OFFICIAL_WARNINGS_REVIEW_REFUSAL } from "./official-warnings-switch.js";
 import { officialWarningDisplayFailures } from "../atlas/official-warning-display.js";
 import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
 import type { AtlasTraditionStore, AtlasPageSource } from "@askrigor/evidence-repository";
@@ -1318,6 +1320,9 @@ export class AtlasReview {
   /** Runs one findings action; it never throws, and never writes canonical evidence. */
   async run(request: AtlasReviewRequest, providers: AtlasProviderConfig): Promise<AtlasReviewResult> {
     try {
+      if (!officialWarningsEnabledFromEnv() && request.official_warnings !== undefined) {
+        return errorOf("invalid_request", OFFICIAL_WARNINGS_REVIEW_REFUSAL);
+      }
       if (request.official_warnings !== undefined && (request.action !== "edit_finding" || request.version === undefined || request.lead !== undefined)) {
         return errorOf("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
       }

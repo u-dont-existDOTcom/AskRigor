@@ -1,3 +1,4 @@
+import { officialWarningsEnabledFromEnv } from "../config.js";
 import { containsSecretLikeData } from "../lessons/privacy-screen.js";
 import { ambiguousCountOnly, terminalFindingsPrivacyReason } from "./text-screen.js";
 import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
@@ -36,7 +37,7 @@ export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, 
   "and each person counted once. Within the card's five-finding limit, keep the answer's decision-changing primary " +
   "result as well as distinct secondary results, including uncertain unintended effects, with their actual comparator, " +
   "certainty and reading depth. Send no card only when no finding qualifies, or when the person asked not to save " +
-  "their findings. " + OFFICIAL_WARNINGS_REQUEST;
+  "their findings.";
 
 export const FINDINGS_CARD_RETRY = "The answer passed, but the findings card did not. Before giving the answer, " +
   "call finalize_research once more in this turn, with the same answer_draft, receipts and other inputs, the latest " +
@@ -129,6 +130,7 @@ export function findingsCardReminder(input: FindingsCardReminderInput): string |
   const passed = input.status === "ready" || input.status === "ready_with_limits";
   if (input.findings !== "save" || !input.savingOn || !passed || input.turnAlreadyPassed) return undefined;
   if (input.cardStatus === "absent" && input.cardRequested) return FINDINGS_CARD_REMINDER +
+    (officialWarningsEnabledFromEnv() ? " " + OFFICIAL_WARNINGS_REQUEST : "") +
     (input.fileReadingDeclared ? " " + FILE_ONLY_FINDINGS_GUIDANCE : "");
   if (input.cardStatus === "rejected" && input.repairableRefusal) return FINDINGS_CARD_RETRY;
   return undefined;

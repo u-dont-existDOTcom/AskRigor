@@ -395,6 +395,12 @@ export function findingsLibraryEnabledFromEnv(
   return value?.trim() === "enabled";
 }
 
+/** W353: only new declarations are switched off; existing stored warnings remain readable. */
+export function officialWarningsEnabledFromEnv(value = process.env.ASKRIGOR_OFFICIAL_WARNINGS): boolean {
+  // switch: official-warnings
+  return value?.trim() === "enabled";
+}
+
 /**
  * AskRigor#477 stage 1 (owner answer 329a, 16 November 2026): free contributors' research dossiers are saved privately
  * only while ASKRIGOR_RESEARCH_DOSSIERS=enabled, on the research-access database, after migration 0037 and the role

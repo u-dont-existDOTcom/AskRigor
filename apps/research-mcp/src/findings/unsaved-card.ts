@@ -1,3 +1,4 @@
+import { withoutNewOfficialWarnings } from "./official-warnings-switch.js";
 import { createHash } from "node:crypto";
 import { recordTextNamesYouTube } from "@askrigor/evidence-repository";
 
@@ -183,6 +184,7 @@ class CopyWalk {
 
 /** The copy of a card, or undefined when it holds nothing to keep. */
 export function unsavedCardCopy(raw: unknown, commentsRead: boolean): UnsavedCardCopy | undefined {
+  raw = withoutNewOfficialWarnings(raw).card;
   if (!isObject(raw) || needsSafeRecordExcerpt(raw)) return undefined;
   const walk = new CopyWalk();
   const { findings: given, ...rest } = raw;

@@ -57,6 +57,8 @@ import {
   type UnsavedCardResult,
 } from "../apps/research-mcp/src/findings/service.js";
 import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
+import { OFFICIAL_WARNINGS_OMITTED, OFFICIAL_WARNINGS_RECHECK } from "../apps/research-mcp/src/findings/official-warnings-switch.js";
+import { publishedFindingOf, canonicalResearchOf } from "../apps/research-mcp/src/atlas/publication.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
   FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, COUNT_FORM_GUIDANCE, STUDY_FIGURE_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, findingsCardReminder,
@@ -154,6 +156,7 @@ function service(github = new FakeGitHub(), options: {
   return new FindingsSaveService({
     receiptSecret: () => "secret" in options ? options.secret : SECRET,
     limiter: options.limiter ?? allowAll,
+    unsavedLimiter: allowAll,
     queue: new GitHubFindingsQueue({
       tokenProvider: { getToken: async () => "findings-token-fixture" },
       fetch: github.fetch,
@@ -185,6 +188,44 @@ afterEach(() => {
 
 
 describe("findings library save", () => {
+  it("W353 off strips new warnings before digest, actual issue, occurrence, kept copy and publication; an older checked card needs a fresh check", async () => {
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "off");
+    const warnings = { entries: [{ status: "not_looked_for" }] };
+    const given = { ...CARD, findings: [{ ...CARD.findings[0], official_warnings: warnings }] };
+    const github = new FakeGitHub();
+    const save = service(github);
+    const oldReceipt = finalization({ findings: findingsCardDigest(laterFindingsCardSchema.parse(given)) });
+    await expect(save.save(saveInput({ findings_card: given, finalization_receipt: oldReceipt }), CONTEXT))
+      .resolves.toMatchObject({ status: "card_not_checked", reason_code: "card_changed" });
+    expect(github.writes).toEqual([]);
+    await expect(save.save(saveInput({ findings_card: given }), CONTEXT)).resolves.toMatchObject({ status: "saved" });
+    const issued = github.issue(42).body;
+    const record = storedRecord(issued);
+    expect(issued).not.toContain("official_warnings");
+    expect(record.card_sha256).toBe(findingsCardDigest(parsedCard()));
+    expect(parseFindingsRecordBody(issued, "card")).toMatchObject({record});
+    expect(record.card.findings[0]?.claim).toBe(CARD.findings[0]?.claim);
+    const publication = publishedFindingOf(record, 1);
+    expect(publication?.claim).toBe(CARD.findings[0]?.claim);
+    expect(publication).not.toHaveProperty("official_warnings");
+    expect(canonicalResearchOf(record.card.findings[0]!, []) ?? {}).not.toHaveProperty("official_warnings");
+    await expect(save.save(saveInput({ contributor: BOB, finalization_receipt: finalization({ receipts: 8 }),
+      findings_card: {...given, findings: [{...given.findings[0], official_warnings: null}]} }), CONTEXT))
+      .resolves.toMatchObject({ status: "existing_card" });
+    const occurrence = github.comments.get(42)![0]!.body;
+    expect(occurrence).not.toContain("official_warnings");
+    expect(parseFindingsRecordBody(occurrence, "occurrence")).toMatchObject({record: {card: {findings: [
+      expect.objectContaining({claim: CARD.findings[0]?.claim})]}}});
+    const kept = await save.keepUnsaved({ card: {...given, findings: [{...given.findings[0],
+      extra: {official_warnings: { secret: "Invented omitted text" }, words: "Other words stay"} }]},
+      researchTarget: "Invented question", contributor: BOB, why: "malformed", problems: [], commentsRead: false });
+    expect(kept.status).toBe("kept");
+    expect(github.issue(43).body).not.toContain("official_warnings");
+    expect(github.issue(43).body).not.toContain("Invented omitted text");
+    expect(github.issue(43).body).toContain(CARD.findings[0]!.claim);
+    expect(github.issue(43).body).toContain("Other words stay");
+  });
+
   it.each([
     ["receipt_invalid", "finalization_receipt", "finalize_research again"],
     ["card_not_in_receipt", "findings_card", "finalize_research with findings_card"],
@@ -1689,6 +1730,7 @@ describe("finalize_research, save_research_findings and the findings library", (
   });
 
   it("W150 B1 retains the card when an official warning is omitted, and inventories the note", async () => {
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const access = await accessService();
     const { calls, findingsSave } = recorder();
@@ -1702,6 +1744,40 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect((result.content[0] as {text:string}).text).toContain(note);
     expect(calls).toHaveLength(1);
     expect(calls[0]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
+  });
+
+  it("W353 requests warnings only on, and removes every submitted warning before the final check and later save", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const options = { researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave };
+    const finalize = connectorTool("finalize_research", options);
+    const { findings_card: card, ...rest } = request();
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
+    let out = (await finalize(rest, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+    expect(out.notes?.find(note => note.startsWith(FINDINGS_CARD_REQUEST_START))).toContain("official_warnings");
+    expect(out.findings_card.problems[0]).toContain("official_warnings");
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", undefined);
+    out = (await finalize(rest, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+    expect(out.notes?.find(note => note.startsWith(FINDINGS_CARD_REQUEST_START))).not.toContain("official_warnings");
+    expect(out.findings_card.problems[0]).not.toContain("official_warnings");
+    for (const value of [{entries:[{status:"not_looked_for"}]}, null, {entries:[{status:"invented"}]}]) {
+      const given = {...card, findings:[{...card.findings[0],official_warnings:value}]};
+      const result = await finalize({...rest, later_inputs:{findings_card:given}}, "auth0|free");
+      expect(result.structuredContent).toMatchObject({findings_card:{status:"checked",saved:{status:"saved"}}});
+      expect((result.structuredContent as unknown as FinalizeResearchOutput).notes?.filter(n=>n===OFFICIAL_WARNINGS_OMITTED)).toEqual([OFFICIAL_WARNINGS_OMITTED]);
+      expect((calls.at(-1)![0].findings_card as {findings:object[]}).findings[0]).not.toHaveProperty("official_warnings");
+      const save = connectorTool("save_research_findings", options, true);
+      const saved = await save({later_inputs:{findings_card:given}, finalization_receipt:finalization(),
+        user_consent:"yes_to_this_save"}, "auth0|paid");
+      expect(saved.isError).not.toBe(true);
+      expect(JSON.stringify(saved.content)).toContain(OFFICIAL_WARNINGS_OMITTED);
+      expect((calls.at(-1)![0].findings_card as {findings:object[]}).findings[0]).not.toHaveProperty("official_warnings");
+    }
+    const refusal = connectorTool("save_research_findings", {...options, findingsSave: async () =>
+      ({status:"card_not_checked",retryable:false,reason_code:"card_changed"})}, true);
+    const rejected = await refusal({later_inputs:{findings_card:{...card,findings:[{...card.findings[0],official_warnings:null}]}},
+      finalization_receipt:finalization(), user_consent:"yes_to_this_save"}, "auth0|paid");
+    expect(JSON.stringify(rejected.content)).toContain(OFFICIAL_WARNINGS_RECHECK);
   });
 
   it("offers a paid-private answer's save and saves only after the user's yes", async () => {

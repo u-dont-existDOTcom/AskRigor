@@ -23,7 +23,9 @@ import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
 import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
+import { OFFICIAL_WARNINGS_OMITTED, OFFICIAL_WARNINGS_RECHECK, withoutNewOfficialWarningsInCall } from "./findings/official-warnings-switch.js";
 import { FINDINGS_RECEIPT_RECOVERY } from "./findings/connector-tool.js";
+import { guidanceText } from "./tool-result.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
@@ -838,7 +840,9 @@ export function withLaterInputs(
     execute: async (supplied, extra) => {
       const ordinary = withoutResearchRecordInputs(supplied);
       const classification = tool === "save_research_findings" ? splitAtlasClassificationCall(ordinary) : undefined;
-      const raw = classification?.input ?? ordinary;
+      const warnings = tool === "save_research_findings"
+        ? withoutNewOfficialWarningsInCall(classification?.input ?? ordinary) : undefined;
+      const raw = warnings?.input ?? classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
@@ -934,7 +938,20 @@ export function withLaterInputs(
       // shape of the merged parser output or the client's advertised list.
       const nextExtra = tool === "audit_youtube_video_community" && !Object.hasOwn(raw, "comment_search_words") &&
         additions.has("comment_search_words") ? { ...extra, youtubeAuditWordsInLaterInputs: true } : extra;
-      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, nextExtra);
+      const result = await execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, nextExtra);
+      if (warnings?.omitted) {
+        if (result.structuredContent?.reason_code === "card_changed") {
+          const old = "Restore the exact checked card and its matching valid finalization_receipt in save_research_findings. " +
+            "If the changed card is intended, check it first with finalize_research and obtain permission for that card.";
+          const next = OFFICIAL_WARNINGS_RECHECK + " Obtain permission for the changed card.";
+          const recovery = result.structuredContent.recovery_guidance;
+          if (typeof recovery === "string") result.structuredContent.recovery_guidance = recovery.replace(old, next);
+          result.content = result.content.map(block => block.type === "text" ? guidanceText(block.text.replace(old, next)) : block);
+        } else {
+          result.content.push(guidanceText(OFFICIAL_WARNINGS_OMITTED));
+        }
+      }
+      return result;
     },
   };
 }
