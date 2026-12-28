@@ -8,7 +8,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
 import { issueGeminiRun, GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { createRawCommentPageStore } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
+import { createRawCommentPageStore, type RawCommentPageStore } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
 import { NUMBERED_COMMENT_AUTHORS, type NumberedYoutubeCommentData } from "../apps/research-mcp/src/youtube-comment-authors.js";
 import { createResearchActionRoutes } from "../apps/research-mcp/src/actions/research-routes.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -199,6 +199,13 @@ describe("raw YouTube delivery pages", () => {
     const call = await clientForTest();
     const result = await call();
     sameNumberedRecords(getData(result).comments, (old.data as YoutubeCommentData).comments);
+    const crossThreadAuthor = (old.data as YoutubeCommentData).comments[0]?.author_channel_id;
+    const sameChannel = (old.data as YoutubeCommentData).comments.filter(comment => comment.author_channel_id === crossThreadAuthor);
+    expect(crossThreadAuthor).toBeDefined();
+    expect(sameChannel.some(comment => comment.is_reply)).toBe(true);
+    expect(sameChannel.some(comment => !comment.is_reply)).toBe(true);
+    const crossThreadNumbers = sameChannel.map(comment => getData(result).comments.find(row => row.comment_id === comment.comment_id)?.author);
+    expect(crossThreadNumbers).toEqual(sameChannel.map(() => 1));
     expect(getData(result).manifest.reply_count_mismatches[0]?.parent_comment_id).toBe("UgxTop00000000000000001");
     // Enlarge the fixture records so a reply starts a later page.
     const enlarged = { ...whole, data: { ...(whole.data as YoutubeCommentData), comments: (whole.data as YoutubeCommentData).comments.map(comment => ({ ...comment, text: comment.text + "x".repeat(22_000) })) } };
@@ -244,6 +251,31 @@ describe("raw YouTube delivery pages", () => {
     expect(JSON.stringify(source)).toContain(firstChannel);
   });
 
+  it("refuses an unexpected named page on replay without exposing its row or receipt", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", key);
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);
+    const provider = syntheticProvider(5, insideText, plantedAuthor);
+    vi.stubGlobal("fetch", provider);
+    const source = await getYoutubeComments({ video }, { apiKey: key });
+    const calls = provider.mock.calls.length;
+    const store: RawCommentPageStore = {
+      ...createRawCommentPageStore(),
+      // Simulate a legacy or faulty store violating the numbered-row contract.
+      read: () => ({ page: { envelope: source, sentence: "", receipt: "unexpected-old-receipt" } }) as unknown as ReturnType<RawCommentPageStore["read"]>
+    };
+    const registered = new Map<string, ResearchOperationHandler>();
+    registerTools({ registerTool(name: string, _config: unknown, execute: ResearchOperationHandler) {
+      registered.set(name, execute);
+    } } as unknown as McpServer, { rawCommentPageStore: store });
+    const result = await registered.get("get_youtube_comments")!({
+      video_id_or_url: video, include_replies: true, cursor: "ycp1.fixture-old-page"
+    });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).not.toHaveProperty("research_receipt");
+    noAuthorMetadata(result);
+    expect(provider.mock.calls).toHaveLength(calls);
+  });
+
   it.each(["get_youtube_comments", "search_youtube_comments"])("%s returns numbers without author metadata on MCP and Action", async name => {
     vi.stubEnv("YOUTUBE_API_KEY", key);
     vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);
@@ -269,7 +301,7 @@ describe("raw YouTube delivery pages", () => {
       properties: { comments: { items: { properties: Record<string, unknown>; required: string[] } } }
     }] } } };
     const row = publicSchema.properties.data.anyOf[0].properties.comments.items;
-    expect(row.properties.author).toMatchObject({ type: "integer", minimum: 1 });
+    expect(row.properties.author).toMatchObject({ type: "integer", exclusiveMinimum: 0 });
     expect(row.required).toContain("author");
     expect(row.properties).toHaveProperty("author_identity_unknown");
     expect(JSON.stringify(publicSchema)).not.toMatch(/author_channel_id|author_display_name/u);
@@ -290,7 +322,7 @@ describe("raw YouTube delivery pages", () => {
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st); await client.connect(ct); clients.push({ client, server });
     const input = { ...(name === "search_youtube_comments" ? { query: "invented query" } : {}) };
-    const invalid = await client.callTool({ name, arguments: { ...input, video_id_or_url: "not-a-video" } }) as CallToolResult;
+    const invalid = await client.callTool({ name, arguments: { ...input, video_id_or_url: "not-a-valid-youtube-id" } }) as CallToolResult;
     expect(invalid.isError).toBe(true);
     noAuthorMetadata(invalid);
     expect(provider).not.toHaveBeenCalled();
