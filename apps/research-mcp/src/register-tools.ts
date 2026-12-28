@@ -3645,7 +3645,11 @@ function defineResearchOperations(
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !cardDossierSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
-      if (callerReadsByDefault && result.findings_card.status === "checked") {
+      if (archive.datasetOnly && result.findings_card.status === "checked") {
+        // The caller-computed report is checked and published as a dossier, not an unverified card.
+        // automaticArchive stays paired in the signed receipt to forbid a standalone replay.
+        result.findings_card.saved = { status: "not_saved", reason: "dataset_report_only" };
+      } else if (callerReadsByDefault && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
       } else if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
@@ -3693,7 +3697,7 @@ function defineResearchOperations(
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
+      const unsaved = !archive.datasetOnly && !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
         checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
@@ -3722,7 +3726,7 @@ function defineResearchOperations(
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
-        savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
+        savingOn: account?.findingsSave === true && !cardDossierSavingOff && !archive.datasetOnly, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {

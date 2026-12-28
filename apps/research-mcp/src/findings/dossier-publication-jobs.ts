@@ -153,6 +153,8 @@ async function attempt(options: DossierPublicationWorker, job: DossierPublicatio
   const visible = await (options.verify ?? verifyPublicDossier)({
     origin: options.origin, publicNumber: job.publicNumber, versionNumber: job.publicVersion,
     topicKey: job.topicKey, accepted: job.accepted,
+    ...(payload.research_report === undefined && payload.dataset_reports === undefined ? {} :
+      { report: { research_report: payload.research_report, dataset_reports: payload.dataset_reports } }),
   });
   if (visible.status !== "verified") return "page_missing";
   return checkCard(options, job, checked);

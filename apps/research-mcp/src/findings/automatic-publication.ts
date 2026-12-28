@@ -11,7 +11,16 @@ export async function dossierPermission(store: ResearchDossierStore | undefined,
   disabled: boolean): Promise<Permission> {
   if (!store?.publicationConsent || !account || !researchDossierAllowed(true, account, disabled)) return { route: "off" };
   let grant: DossierPublicationConsent | undefined;
-  try { grant = await store.publicationConsent(account.accountKey); }
+  try {
+    // Enrolled own-reader accounts retain their private workflow, even if the switch is off.
+    // Never spend or publish automatically if that policy cannot be established.
+    if (store.readerCommand) {
+      const policy = await store.readerCommand("policy", { account: account.accountKey });
+      if (policy.status === "reader_enrolled") return { route: "off" };
+      if (policy.status !== "ordinary") return { route: "unavailable" };
+    }
+    grant = await store.publicationConsent(account.accountKey);
+  }
   catch { return { route: "unavailable" }; }
   if (grant?.route === "off") return { route: "off" };
   if (!grant?.epoch || !grant.since || !Number.isFinite(Date.parse(grant.since)) ||
@@ -23,12 +32,19 @@ export function pairedArchive(permission: Permission, raw: unknown, personalCard
   const dossier = researchDossierFromCall(raw);
   const personal = personalCard || (dossier.given && (dossier.value as {scope?: unknown} | null)?.scope === "personal_only");
   const grant = "epoch" in permission && !personal ? permission : undefined;
+  // A caller-computed dataset report is its own evidence-bearing public record. Do not
+  // attempt to publish a second provisional card without independently read studies.
+  // A malformed dataset still cannot bypass the paired guard: the dossier check must succeed.
+  const rawDossier = (dossier.given ? dossier.value : null) as { studies?: unknown; dataset_reports?: unknown } | null;
+  const datasetOnly = !!grant && Array.isArray(rawDossier?.studies) && rawDossier.studies.length === 0 &&
+    Array.isArray(rawDossier.dataset_reports) && rawDossier.dataset_reports.length > 0;
   const parsed = dossier.given && grant ? researchDossierInputSchema.safeParse(dossier.value) : undefined;
   // Only an expressly low-value, valid public submission is a standalone card. A missing,
   // malformed or held dossier cannot open a separate route through the card publisher.
   const standalone = parsed?.success && parsed.data.scope === "public" &&
     (parsed.data.value.saves_work === "none" || (grant?.route === "contributor" && parsed.data.value.saves_work === "some"));
-  return { personal, grant, dossier, defer: permission.route === "unavailable" || (!!grant && !standalone) };
+  return { personal, grant, dossier, datasetOnly,
+    defer: permission.route === "unavailable" || (!!grant && (datasetOnly || !standalone)) };
 }
 
 /** A database write is not an anonymous page verification. Never return a guessed public URL. */

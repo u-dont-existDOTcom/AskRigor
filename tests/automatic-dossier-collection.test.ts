@@ -8,7 +8,7 @@ import {
   AUTOMATIC_DOSSIER_GUARDS, automaticDossierRequest, recheckAutomaticDossier, researchDossierDigest, saveResearchDossier,
   type ResearchDossierSaveRequest,
 } from "../apps/research-mcp/src/findings/dossier.js";
-import { archiveProgress, dossierPermission } from "../apps/research-mcp/src/findings/automatic-publication.js";
+import { archiveProgress, dossierPermission, pairedArchive } from "../apps/research-mcp/src/findings/automatic-publication.js";
 import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { findingsThreadKey } from "../apps/research-mcp/src/findings/service.js";
 import {
@@ -79,6 +79,16 @@ function request(overrides: Partial<ResearchDossierSaveRequest> = {}): ResearchD
 }
 
 describe("prospective research collection before publication", () => {
+  it("keeps caller-computed dataset-only research on the dossier path, not a provisional paired card", () => {
+    const value = {...dossier(), studies: [], dataset_reports: [{ id: "data", evidence: { test: true } }]};
+    const input = { later_inputs: { research_dossier: value } };
+    const permission = {route: "owner" as const, epoch, since: ago(40).toISOString()};
+    expect(pairedArchive(permission, input, false)).toMatchObject({datasetOnly: true, defer: true});
+    expect(pairedArchive(permission, {...input, later_inputs: {research_dossier: {...value, studies: [{}]}}}, false))
+      .toMatchObject({datasetOnly: false, defer: true});
+    expect(pairedArchive({route: "off"}, input, false)).toMatchObject({datasetOnly: false});
+  });
+
   it("preserves the own-reader policy and fails closed if it is unavailable or changes during a granted run", async () => {
     const account = request().account!;
     const publicationConsent = vi.fn(async () => ({route: "owner" as const, epoch, since: ago(40).toISOString()}));

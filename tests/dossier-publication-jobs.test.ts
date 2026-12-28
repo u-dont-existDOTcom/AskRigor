@@ -62,6 +62,22 @@ function scenario() {
 afterEach(() => { vi.useRealTimers(); });
 
 describe("server publication after the research client disconnects", () => {
+  it("verifies the stored report before considering a standalone dataset dossier complete", async () => {
+    const { deps, job, version } = scenario();
+    const research_report = { methods: ["Synthetic method"] };
+    const dataset_reports = [{ id: "data", evidence: { count: 5 } }];
+    const payload = {...version.payload, stamp: {publication_epoch: job.publicationEpoch}, research_report, dataset_reports};
+    const digest = researchDossierDigest(payload);
+    Object.assign(job, {cardNumber: null, cardSha256: null, payloadSha256: digest});
+    const worker = {...deps, store: {...deps.store, readVersion: async () => ({...version, payload, payloadSha256: digest})}};
+    deps.verify.mockResolvedValueOnce({status: "mismatch"});
+    expect(await runDossierPublicationJob(worker)).toBe("page_missing");
+    expect(deps.verify).toHaveBeenCalledWith(expect.objectContaining({report: {research_report, dataset_reports}}));
+    expect(await runDossierPublicationJob(worker)).toBe("verified");
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+    expect(deps.verifyFinding).not.toHaveBeenCalled();
+  });
+
   it.each(["contributor", "owner"] as const)("applies the developer review rule in the %s worker", async route => {
     const { deps, job, row } = scenario();
     job.route = route;

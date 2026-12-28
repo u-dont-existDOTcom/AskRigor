@@ -73,6 +73,53 @@ function fixture() {
 }
 
 describe("public dossier discovery and readback", () => {
+  it("requires the complete report, exact reproduction data and script and every canonical source link", async () => {
+    const { read } = fixture();
+    const research_report = {executive_summary: "Summary & scope.", methods: ["Step A", "Step B"],
+      checks: ["Checked counts."], interpretation: "Uncertainty remains.", limitations: ["No external verification."],
+      next_steps: ["Independent rerun."], source_refs: [
+        {kind: "doi", value: "10.1234/synthetic", label: "Paper", locator: "Table 1"},
+        {kind: "cdc_stacks", value: "12345", label: "Dataset"},
+        {kind: "cdc_mmwr", value: "73/mm7301a1", label: "Methods"}]};
+    const evidence = { rows: [{ interval: "synthetic", count: 7 }], note: "<checked>" };
+    const script = "\nprint(\"synthetic < result\")\n".replaceAll("\\n", "\n");
+    const dataset_reports = [{id: "data", evidence, reproduction_steps: ["Use row A", "Check total"],
+      original_script: {language: "python", filename: "synthetic.py", source: script}}];
+    const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const section = [
+      '<section id="research-report">',
+      '<p id="report-executive-summary">Summary &amp; scope.</p>',
+      '<ol id="report-methods"><li>Step A</li><li>Step B</li></ol>',
+      '<ul id="report-checks"><li>Checked counts.</li></ul>',
+      '<p id="report-interpretation">Uncertainty remains.</p>',
+      '<ul id="report-limitations"><li>No external verification.</li></ul>',
+      '<ul id="report-next-steps"><li>Independent rerun.</li></ul>',
+      '<ul id="report-sources"><li><a href="https://doi.org/10.1234/synthetic">Paper</a><span>Table 1</span></li>' +
+        '<li><a href="https://stacks.cdc.gov/view/cdc/12345">Dataset</a></li>' +
+        '<li><a href="https://www.cdc.gov/mmwr/volumes/73/wr/mm7301a1.htm">Methods</a></li></ul>',
+      '<section id="dataset-data"><pre id="dataset-json-data">\n' + escape(JSON.stringify(evidence, null, 2)) + '</pre>' +
+        '<p id="dataset-filename-data">synthetic.py</p><pre id="dataset-script-data">\n' + escape(script) + '</pre>' +
+        '<ol id="dataset-steps-data"><li>Use row A</li><li>Check total</li></ol></section>',
+      '</section>',
+    ].join("");
+    const fetched = (extra: string): typeof read => async (url, init) => {
+      const response = await read(url, init);
+      if (!String(url).includes("/atlas/dossiers/")) return response;
+      const body = await response.text();
+      return new Response(body.replace("</main>", extra + "</main>"), {status: response.status, headers: response.headers});
+    };
+    const report = {research_report, dataset_reports};
+    expect((await verifyPublicDossier({...expected, report, fetch: fetched(section)})).status).toBe("verified");
+    for (const bad of [
+      "", section.replace("Step B", "Different"), section.replace("Table 1", "Table 2"),
+      section.replace("https://stacks.cdc.gov/view/cdc/12345", "https://example.org/source"),
+      section.replace('"count": 7', '"count": 8'), section.replace("synthetic &lt; result", "different"),
+      section.replace('id="dataset-script-data"', 'id="wrong"'), section.replace('synthetic.py', 'wrong.py'),
+      section.replace('id="report-sources"', 'id="report-sources" hidden'),
+      section.replace('id="report-executive-summary"', 'id="report-executive-summary" hidden'),
+    ]) expect((await verifyPublicDossier({...expected, report, fetch: fetched(bad)})).status).toBe("mismatch");
+  });
+
   it("matches a shown copy by alias, outcome, claim and identifier, and supplies sources as leads", async () => {
     const { dossiers, source, row } = fixture();
     for (const query of ["origami", "folding stiffness", "resisted stress", "11881188", "D-3107"]) {

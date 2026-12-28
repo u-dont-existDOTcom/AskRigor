@@ -1,5 +1,5 @@
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
-import { PUBLIC_DOSSIERS_MAX_OFFSET, type AtlasPublicationView, type PublicDossierPageSource } from "@askrigor/evidence-repository";
+import { PUBLIC_DOSSIERS_MAX_OFFSET, stableJson, type AtlasPublicationView, type PublicDossierPageSource } from "@askrigor/evidence-repository";
 import { dossierPagePath, type PublicDossier } from "../findings/dossier-publication.js";
 import { shownOf } from "./dossier-pages.js";
 import { NOT_CHECKED_LABEL, sourceIdentifierOf } from "./page-data.js";
@@ -91,6 +91,8 @@ export interface VerifyDossierOptions {
   origin?: string;
   fetch?: typeof fetch;
   blind?: boolean;
+  /** The checked version's complete public-report fields, independently of the readback HTML. */
+  report?: { research_report?: unknown; dataset_reports?: unknown };
 }
 
 type Readback = { status: "verified"; url: string } | { status: "isolated" | "unavailable" | "mismatch" | "missing" };
@@ -102,7 +104,7 @@ function elements(root: DefaultTreeAdapterTypes.ParentNode): Element[] {
   while (stack.length) {
     const node = stack.pop()!;
     if (!("tagName" in node) || ["script", "style", "template"].includes(node.tagName) ||
-        node.attrs.some(({ name }) => name === "hidden")) continue;
+        node.attrs.some(({ name, value }) => name === "hidden" || (name === "aria-hidden" && value === "true"))) continue;
     entries.push(node);
     for (const child of node.childNodes) stack.push(child);
   }
@@ -111,6 +113,98 @@ function elements(root: DefaultTreeAdapterTypes.ParentNode): Element[] {
 const attr = (element: Element, key: string) => element.attrs.find(({ name }) => name === key)?.value;
 const text = (element: Element) => element.childNodes.flatMap((n) => "value" in n ? [n.value] : []).join("").trim();
 const linkTo = (nodes: Element[], path: string) => nodes.some((n) => n.tagName === "a" && attr(n, "href") === path);
+// Read visible text recursively, without treating an invisible lookalike as evidence of publication.
+function visibleText(node: Element): string {
+  return node.childNodes.map(child => "value" in child ? child.value :
+    "tagName" in child && !["script", "style", "template"].includes(child.tagName) &&
+    !child.attrs.some(({ name, value }) => name === "hidden" || (name === "aria-hidden" && value === "true")) ? visibleText(child) : "").join("");
+}
+function unique(nodes: Element[], id: string): Element | undefined {
+  const matches = nodes.filter(node => attr(node, "id") === id);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+function exactText(node: Element | undefined, value: unknown): boolean {
+  if (!node || typeof value !== "string") return false;
+  // The report renderer may wrap the value in a paragraph and put its id on the containing block.
+  return visibleText(node).trim() === value.trim() ||
+    elements(node).filter(n => n.tagName === "p" && visibleText(n).trim() === value.trim()).length === 1;
+}
+function exactList(node: Element | undefined, values: unknown): boolean {
+  if (!node || !Array.isArray(values) || !values.every(v => typeof v === "string")) return false;
+  const items = elements(node).filter(n => n.tagName === "li").reverse();
+  return items.length === values.length && items.every((item, i) => visibleText(item).trim() === values[i].trim());
+}
+function canonicalReportSource(kind: unknown, value: unknown): string | undefined {
+  if (typeof value !== "string" || /[\s"<>]/u.test(value)) return undefined;
+  switch (kind) {
+    case "doi": return /^10\.\d{4,9}\/[^\s]+$/u.test(value) ? "https://doi.org/" + value : undefined;
+    case "cdc_stacks": return /^[0-9]+$/u.test(value) ? "https://stacks.cdc.gov/view/cdc/" + value : undefined;
+    case "cdc_mmwr": {
+      const m = /^(\d{2})\/([A-Za-z0-9]+)$/u.exec(value);
+      return m && "https://www.cdc.gov/mmwr/volumes/" + m[1] + "/wr/" + m[2] + ".htm" || undefined;
+    }
+  }
+}
+function record(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+}
+function matchesReport(page: Element[], expected: NonNullable<VerifyDossierOptions["report"]>): boolean {
+  const report = record(expected.research_report);
+  const datasets = expected.dataset_reports ?? [];
+  if (!report || !Array.isArray(datasets)) return false;
+  const section = unique(page, "research-report");
+  if (!section || section.tagName !== "section") return false;
+  const nodes = elements(section);
+  const find = (id: string) => unique(nodes, id);
+  if (!exactText(find("report-executive-summary"), report.executive_summary) ||
+      !exactText(find("report-interpretation"), report.interpretation) ||
+      !exactList(find("report-methods"), report.methods) || !exactList(find("report-checks"), report.checks) ||
+      !exactList(find("report-limitations"), report.limitations) ||
+      (report.next_steps !== undefined && !exactList(find("report-next-steps"), report.next_steps))) return false;
+  const sources = find("report-sources");
+  if (!sources || !Array.isArray(report.source_refs)) return false;
+  const sourceItems = elements(sources).filter(n => n.tagName === "li").reverse();
+  if (sourceItems.length !== report.source_refs.length) return false;
+  for (const [i, value] of report.source_refs.entries()) {
+    const ref = record(value);
+    if (!ref || typeof ref.label !== "string") return false;
+    const href = canonicalReportSource(ref.kind, ref.value);
+    const contents = elements(sourceItems[i]!);
+    const links = contents.filter(n => n.tagName === "a");
+    if (!href || links.length !== 1 || attr(links[0]!, "href") !== href ||
+        visibleText(links[0]!).trim() !== ref.label.trim() ||
+        (ref.locator !== undefined && (typeof ref.locator !== "string" ||
+          !contents.some(n => n.tagName === "span" && visibleText(n).trim() === ref.locator)))) return false;
+  }
+  const ids = new Set<string>();
+  for (const value of datasets) {
+    const dataset = record(value);
+    if (!dataset || typeof dataset.id !== "string" || !dataset.id || ids.has(dataset.id)) return false;
+    const id = dataset.id;
+    ids.add(id);
+    const block = find("dataset-" + id);
+    if (!block) return false;
+    const contents = elements(block);
+    // Integration hook: verify the canonical dataset archive/layout links and caller-computed notice here.
+    const json = unique(contents, "dataset-json-" + id);
+    const steps = unique(contents, "dataset-steps-" + id);
+    if (!json || json.tagName !== "pre" || !steps || steps.tagName !== "ol" ||
+        !exactList(steps, dataset.reproduction_steps)) return false;
+    const displayed = visibleText(json);
+    try {
+      const parsed: unknown = JSON.parse(displayed);
+      if (JSON.stringify(parsed, null, 2) !== displayed || stableJson(parsed) !== stableJson(dataset.evidence)) return false;
+    } catch { return false; }
+    if (dataset.original_script !== undefined) {
+      const script = record(dataset.original_script);
+      const pre = unique(contents, "dataset-script-" + id);
+      if (!script || script.language !== "python" || typeof script.source !== "string" ||
+          !exactText(unique(contents, "dataset-filename-" + id), script.filename) ||
+          !pre || pre.tagName !== "pre" || visibleText(pre) !== script.source) return false;
+    }
+  }
+  return true;
+}
 const MAX_HTML = 2_100_000;
 
 function publicOrigin(input?: string): string | undefined {
@@ -167,7 +261,9 @@ export async function verifyPublicDossier(input: VerifyDossierOptions): Promise<
         !page.some((n) => n.tagName === "p" && attr(n, "class") ===
           (accepted ? "badge badge-checked" : "badge badge-unreviewed") && text(n) === label) ||
         !page.some((n) => n.tagName === "p" && attr(n, "class") === "breadcrumbs" && linkTo(elements(n), topic)) ||
-        !page.some((n) => n.tagName === "ul" && attr(n, "class") === "dossier-studies-list")) return { status: "mismatch" };
+        (!page.some((n) => n.tagName === "ul" && attr(n, "class") === "dossier-studies-list") &&
+          !(Array.isArray(input.report?.dataset_reports) && input.report.dataset_reports.length > 0)) ||
+        (input.report !== undefined && !matchesReport(page, input.report))) return { status: "mismatch" };
     const results = await read(`/atlas/search?q=${number}`);
     if (!results || !listed(results)) return { status: "missing" };
     let topicPage = await read(topic);
