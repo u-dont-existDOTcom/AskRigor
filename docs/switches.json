@@ -517,6 +517,27 @@
       ]
     },
     {
+      "id": "claim-completeness",
+      "setting": "ASKRIGOR_CLAIM_COMPLETENESS",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Caller tracks material individual claims; reviews the actual draft against the read evidence before the ordinary check; optional independently authorized Claude CLI.",
+      "owner_answer": "Owner request 28 December 2026 to implement individual claim tracking, final reconciliation, ChatGPT checker and Claude CLI for difficult cases.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no server model call; no API fallback",
+      "next_step": "Focused tests and prospective development-account trial before activation; no deployment sets it.",
+      "next_step_due": null,
+      "note": "Off by default; caller owns raw ledger and evidence. Not a seventh stopping rule or server attestation.",
+      "code": [
+        "apps/research-mcp/src/claim-completeness.ts#claimCompletenessFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#claim-completeness"
+      ]
+    },
+    {
       "id": "sense-check",
       "setting": "ASKRIGOR_SENSE_CHECK",
       "modes": [

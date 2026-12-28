@@ -168,6 +168,7 @@ import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLA
   FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
+import { claimCompletenessFor, CLAIM_COMPLETENESS_GUIDANCE, CLAIM_COMPLETENESS_PLAN_REMINDER } from "./claim-completeness.js";
 import { openWorkFor, planWork } from "./open-work.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
@@ -324,6 +325,18 @@ export const manageResearchAccessOutputSchema = z.object({
   problems: z.array(z.string()).optional(),
   error: researchAccessErrorSchema.optional(),
 }).strict();
+
+/** Optional caller guidance in both result halves; omit rather than displace the ordinary result. */
+function appendClaimCompleteness(ordinary: CallToolResult, guidance: string): CallToolResult {
+  const structured = ordinary.structuredContent;
+  if (ordinary.isError || structured === undefined) return ordinary;
+  const old = typeof structured.next_step === "string" ? structured.next_step : "";
+  const candidate: CallToolResult = { ...ordinary,
+    content: [...ordinary.content, { type: "text", text: guidance }],
+    structuredContent: { ...structured, next_step: [old, guidance].filter(Boolean).join("\n\n") },
+  };
+  return clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES ? candidate : ordinary;
+}
 
 /** The account tool's inputs as its handler reads them: the published ones and its later shape (owner answer 189a). */
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
@@ -1744,7 +1757,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         const paused = devFeatureEnabled(devAccount, () => plannerTrialArm(options, accountKey, devAccount) !== "own_ai" &&
           learning === undefined && options.researchPlanner?.()?.enabled === true &&
           options.researchPlanner?.()?.pausedUntil?.(accountKey) !== undefined);
-        return await planResearchAction(options.service, auth.subject,
+        const ordinaryPlan = await planResearchAction(options.service, auth.subject,
           paused ? withoutLane(parsed.researchMenu!) : parsed.researchMenu!, options.plainAnswer,
           options.menuDigestSecret?.(), devAccount, learning, options.researchDossiers === true, findingsSaveOff(parsed),
           // switch: public-dossiers, developer-findings-review
@@ -1761,6 +1774,14 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
+        // switch: claim-completeness
+        if (extra?.surface !== "action" && claimCompletenessFor(devAccount)) {
+          const menu = ordinaryPlan.structuredContent?.researchMenu as { next?: string; lane?: string } | undefined;
+          if (ordinaryPlan.structuredContent?.ok === true && menu?.next === "go_on" && menu.lane !== "light") {
+            return appendClaimCompleteness(ordinaryPlan, CLAIM_COMPLETENESS_PLAN_REMINDER);
+          }
+        }
+        return ordinaryPlan;
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1996,7 +2017,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const plainRequest = plain === undefined ? undefined
         : plainAnswerRequest(plain.note, options.claimAccounting?.(accountKey, devAccount) === true, planned);
       const noticeMessage = nextStep === undefined ? undefined : `${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`;
-      return {
+      const ordinaryInspect: CallToolResult = {
         content: [{
           type: "text",
           text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, freeAccountGuidance, senseReference, transferDisclosure].filter(Boolean).join(" ") +
@@ -2045,6 +2066,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ...(inspectStep ? { next_step: inspectStep } : {}),
         }),
       };
+      // switch: claim-completeness
+      return parsed.action === "inspect" && access.status === "ACTIVE" && extra?.surface !== "action" && claimCompletenessFor(devAccount)
+        ? appendClaimCompleteness(ordinaryInspect, CLAIM_COMPLETENESS_GUIDANCE) : ordinaryInspect;
     } catch (error) {
       if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
         return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
