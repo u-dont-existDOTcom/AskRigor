@@ -2,6 +2,9 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  ATLAS_CALLER_DATASET_NOTICE,
+  atlasMortalityDatasetLinks,
+  type AtlasMortalityDataset,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
@@ -526,6 +529,7 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
 ${badge(finding)}
 ${questionLine(finding)}
 <p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.claim}</a></p>
+${finding.datasetEvidence === undefined ? "" : html`<p class="aside">Caller-computed dataset result; not independently verified.</p>`}
 ${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -1080,6 +1084,25 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
+function mortalityDatasetSection(dataset: AtlasMortalityDataset | undefined): SafeHtml | "" {
+  if (dataset === undefined) return "";
+  const links = atlasMortalityDatasetLinks(dataset);
+  const integer = (n: number) => n.toLocaleString("en-US");
+  return html`<section aria-labelledby="dataset">
+<h2 id="dataset">Public mortality archive and aggregate query</h2>
+<p role="note"><strong>${ATLAS_CALLER_DATASET_NOTICE}</strong></p>
+<p>NCHS multiple-cause mortality public-use data, year ${dataset.year}; declared revision ${dataset.revision_date}.</p>
+<ul><li><a href="${links.archive}">Official archive (ZIP)</a></li>
+<li><a href="${links.layout}">Official record layout (PDF)</a></li></ul>
+<p>Declared archive SHA-256: <code>${dataset.archive_sha256}</code></p>
+${dataset.analysis_script_sha256 === undefined ? "" : html`<p>Declared analysis script SHA-256: <code>${dataset.analysis_script_sha256}</code></p>`}
+<p>For each row, count certificates matching every listed criterion; within a criterion, any listed code is sufficient. The denominator is certificates in the specified scope, not vaccinations.</p>
+<ul>${dataset.metrics.map((metric) => html`<li>
+<p><strong>${integer(metric.matching_records)} of ${integer(metric.records_in_scope)} certificates</strong> — ${metric.residency === "us_residents" ? "US residents" : "all occurrences"}; ${metric.age_years === null ? "all ages" : html`ages ${metric.age_years.minimum}–${metric.age_years.maximum}`}.</p>
+${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${criterion.cause_field === "underlying" ? "Underlying cause" : "Any underlying, entity-axis or record-axis field"}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
+</li>`)}</ul></section>`;
+}
+
 function statusBlock(finding: ShownFinding): SafeHtml {
   const status = finding.status;
   if (status.kind === "unreviewed") {
@@ -1486,7 +1509,7 @@ ${challengeBox(finding)}${question}
 ${facts.length === 0 ? "" : html`<dl class="facts">
 ${joined(facts, "\n")}
 </dl>`}
-${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
+${mortalityDatasetSection(finding.datasetEvidence)}${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>

@@ -3811,6 +3811,28 @@ describe("findings card at the final gate", () => {
     expect(basesClaim(plain.finalization_receipt)).toBeUndefined();
   });
 
+  it("binds caller-computed dataset values to the receipt without signing a verified study basis", () => {
+    const data = { family: "nchs_multiple_cause_mortality_public_use", year: 2020, revision_date: "2022-02-12",
+      archive_sha256: "a".repeat(64), analysis: "caller_computed", metrics: [{
+        residency: "us_residents", age_years: null, all_of: [{ cause_field: "underlying",
+          any_of: [{ mode: "exact", code: "A123" }] }], records_in_scope: 1000, matching_records: 2,
+      }] };
+    const quote = "Two certificates matched the synthetic query.";
+    const card = withFinding({ claim: quote, answer_quote: quote, tags: [], sources: [], certainty: "low",
+      kind: "correction", direction: "descriptive", draws_on_youtube_comments: false, dataset_evidence: data });
+    const archive = "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/DVS/mortality/mort2020us.zip";
+    const layout = "https://www.cdc.gov/nchs/data/dvs/multiple-cause-record-layout-2020.pdf";
+    const result = finalizeResearch({ ...READY, later_inputs: { findings_card: card },
+      answer_draft: `${quote} Caller-computed, not independently verified. [Archive](${archive}) and [Layout](${layout}).` }, options);
+    expect(result.findings_card).toMatchObject({ status: "checked", beyond_quick_answer: 0 });
+    expect(basesClaim(result.finalization_receipt)).toEqual(["none"]);
+    expect(findingsClaim(result.finalization_receipt)).toBe(findingsCardDigest(laterFindingsCardSchema.parse(card)));
+    const missingLink = finalizeResearch({ ...READY, later_inputs: { findings_card: card },
+      answer_draft: `${quote} [Archive](${archive}).` }, options);
+    expect(missingLink.findings_card).toMatchObject({ status: "rejected",
+      problems: expect.arrayContaining([expect.stringContaining("both archive and record layout links")]) });
+  });
+
   // Owner answer 139c (2026-10-20): what a quick answer can't do, derived exactly from the call's own receipts.
   it("derives each finding's basis from this call's receipts alone: full-text audits and comments read", () => {
     const silent = sign("youtube_video_audit", {
