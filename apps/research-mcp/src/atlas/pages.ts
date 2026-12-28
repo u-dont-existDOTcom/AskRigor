@@ -58,6 +58,7 @@ import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import type { DossierMatches } from "./dossier-discovery.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
+import { researchNoteForFinding, researchNotePath, type CuratedResearchNote, type ResearchNoteBlock } from "./curated-research-notes.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -881,6 +882,10 @@ ${group.findings.length === 0 ? html`<p class="meta">No separate Atlas finding i
 <h1>${model.topic.label}</h1>
 <p class="lede">Findings about ${model.topic.label}. Within each part, findings checked by supervisors come first.</p>${dossiers === undefined ? "" : html`
 ${dossiers.section}`}
+${model.sections.flatMap((section) => section.findings).map((finding) => {
+  const note = researchNoteForFinding(finding);
+  return note === undefined ? "" : html`<p><a href="${researchNotePath(note)}">${note.title}</a> — related interim research note, not independently human-verified.</p>`;
+})}
 ${topicMap(model)}
 ${model.sections.map((section) => html`<section aria-labelledby="part-${section.id}">
 <h2 id="part-${section.id}">${section.heading}</h2>
@@ -1465,10 +1470,55 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
+
+/** Curated, public report text is not part of the finding's supervisor-checked wording. */
+function noteInline(text: string): SafeHtml {
+  // A deliberately small set of inline constructs for source-controlled notes. No raw HTML or arbitrary URL schemes.
+  const token = /\[([^\]\n]+)\]\((#[a-z0-9-]+|https:\/\/[^\s()]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`|(https:\/\/[^\s()]+)/gu;
+  const parts: HtmlValue[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(token)) {
+    const start = match.index!;
+    parts.push(text.slice(cursor, start));
+    const [, label, href, bold, italic, code, url] = match;
+    if (href !== undefined && label !== undefined) parts.push(html`<a href="${href}">${label}</a>`);
+    else if (bold !== undefined) parts.push(html`<strong>${bold}</strong>`);
+    else if (italic !== undefined) parts.push(html`<em>${italic}</em>`);
+    else if (code !== undefined) parts.push(html`<code>${code}</code>`);
+    else if (url !== undefined) parts.push(html`<a href="${url}">${url}</a>`);
+    cursor = start + match[0].length;
+  }
+  parts.push(text.slice(cursor));
+  return html`${parts}`;
+}
+
+function researchNoteBlock(block: ResearchNoteBlock): SafeHtml {
+  switch (block.kind) {
+    case "heading": return html`<h2 id="${block.id}">${block.heading}</h2>`;
+    case "paragraph": return html`<p>${noteInline(block.text)}</p>`;
+    case "list": return html`<ol>${block.items.map((item) => html`<li>${noteInline(item)}</li>`)}</ol>`;
+    case "table": return html`<div class="atlas-dossier-table"><table><thead><tr>${block.head.map((cell) => html`<th scope="col">${noteInline(cell)}</th>`)}</tr></thead><tbody>${block.rows.map((row) => html`<tr>${row.map((cell, index) => index === 0 ? html`<th scope="row">${noteInline(cell)}</th>` : html`<td>${noteInline(cell)}</td>`)}</tr>`)}</tbody></table></div>`;
+    case "code": return html`<pre class="research-note-code"><code>${block.text}</code></pre>`;
+  }
+}
+
+export function renderCuratedResearchNote(note: CuratedResearchNote, reader?: AtlasPageReader): string {
+  return page({
+    path: researchNotePath(note), noindex: true, reader,
+    title: `${note.title} | AskRigor Atlas`,
+    description: "Interim reproducible research note, not independently human-verified.",
+    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${topicPath(note.topicKey)}">Topic</a> › <a href="${findingPath(note.publicationNumber)}">Related checked finding ${note.atlasNumber}</a></p>
+<h1>${note.title}</h1>
+<p class="notice-line" role="note">Interim research note: not independently human-verified or peer reviewed. The related checked finding concerns a clinical paper, not this original data analysis or individual death-certificate linkage.</p>
+${note.blocks.map(researchNoteBlock)}`,
+  });
+}
+
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
   const finding = model.finding;
   const status = finding.status;
+  const researchNote = researchNoteForFinding(finding);
   const facts: SafeHtml[] = [];
   if (finding.certainty !== null) {
     facts.push(html`<dt>How sure</dt><dd>${CERTAINTY_WORDS[finding.certainty]} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
@@ -1523,6 +1573,7 @@ ${challengeBox(finding)}${question}
 ${facts.length === 0 ? "" : html`<dl class="facts">
 ${joined(facts, "\n")}
 </dl>`}
+${researchNote === undefined ? "" : html`<section aria-labelledby="related-research-note"><h2 id="related-research-note">Related research note</h2><p><a href="${researchNotePath(researchNote)}">${researchNote.title}</a> — interim original data analysis, not independently human-verified.</p></section>`}
 ${mortalityDatasetSection(finding.datasetEvidence)}${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
@@ -2094,6 +2145,7 @@ p, li, dd { max-width: 72ch; }
 .figure figcaption { margin-bottom: 0.5rem; }
 table { width: 100%; border-collapse: collapse; }
 .atlas-dossier-table { max-width: 100%; overflow-x: auto; }
+.research-note-code { max-width: 100%; overflow-x: auto; padding: 0.75rem; }
 .atlas-dossier-table table { min-width: 680px; margin: 0.75rem 0 1.2rem; }
 .atlas-dossier-table th, .atlas-dossier-table td { padding: 0.65rem; vertical-align: top; border-bottom: 1px solid var(--border, #d1d5db); }
 .atlas-dossier-table th { text-align: left; }

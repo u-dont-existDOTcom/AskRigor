@@ -1,3 +1,4 @@
+import { curatedResearchNote, researchNoteForFinding } from "./curated-research-notes.js";
 import { readerTrial } from "../findings/dossier.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -137,6 +138,7 @@ import {
   html,
   renderAtlasChanges,
   renderAtlasFinding,
+  renderCuratedResearchNote,
   renderAtlasChallenges,
   renderAtlasFindings,
   renderAtlasMap,
@@ -283,6 +285,7 @@ const RECORD_DOWNLOAD_BATCH_SIZE = 5;
 const PUBLICATION_ROUTE = /^\/atlas\/findings\/(P-[1-9][0-9]{3,11})$/u;
 const TOPIC_ROUTE = /^\/atlas\/topics\/([a-z0-9][a-z0-9._-]{0,199})$/u;
 // AskRigor#477 stage 2: a research dossier's page, by its public number.
+const RESEARCH_NOTE_ROUTE = /^\/atlas\/research-notes\/([a-z0-9-]{1,100})$/u;
 const DOSSIER_ROUTE = /^\/atlas\/dossiers\/(D-[1-9][0-9]{3,11})$/u;
 const SUBCATEGORY_ROUTE = /^\/atlas\/health\/([a-z][a-z0-9-]{0,59})$/u;
 const FINDING_FORM_ROUTE = /^\/atlas\/findings\/(P-[1-9][0-9]{3,11})\/(vote|comments)$/u;
@@ -315,6 +318,7 @@ export type AtlasRoute =
   | { kind: "finding"; publicationNumber: string }
   // AskRigor#477 stage 2: a research dossier's page (it answers 404 while public dossiers are off).
   | { kind: "dossier"; publicNumber: string }
+  | { kind: "research-note"; slug: string }
   // Votes and comments (section 4E), only while they are switched on.
   | { kind: "sign-in" }
   | { kind: "callback" }
@@ -390,6 +394,8 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (topic !== null) return { kind: "topic", topicKey: topic[1]! };
   const finding = PUBLICATION_ROUTE.exec(pathname);
   if (finding !== null) return { kind: "finding", publicationNumber: finding[1]! };
+  const researchNote = RESEARCH_NOTE_ROUTE.exec(pathname);
+  if (researchNote !== null) return { kind: "research-note", slug: researchNote[1]! };
   const dossier = DOSSIER_ROUTE.exec(pathname);
   if (dossier !== null) return { kind: "dossier", publicNumber: dossier[1]! };
   const report = REPORT_ROUTE.exec(pathname);
@@ -990,7 +996,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     (await loadAtlasTopic(source, key))?.topic.label;
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" | "research-note" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
       case "research-requests":
@@ -1055,6 +1061,15 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return checked({ status: 200, html: fitDossierPage((size) => renderAtlasTopic(model, reader, {
           section: dossierTopicSection(dossiers, size), excludeFromSearch: dossiers.excludeFromSearch,
           anyChecked: dossiers.dossiers.some(({ copy }) => copy.accepted) })) });
+      }
+      case "research-note": {
+        const note = curatedResearchNote(route.slug);
+        if (note === undefined) return checked({ status: 404, html: renderAtlasNotFound(reader) });
+        const { model, pending } = await loadAtlasFindingPage(source, note.publicationNumber, { checkPending: true, now: clock() });
+        if (pending === true) return checked({ status: 503, html: renderAtlasFindingUpdating() });
+        return checked(model === undefined || researchNoteForFinding(model.finding) !== note
+          ? { status: 404, html: renderAtlasNotFound(reader) }
+          : { status: 200, html: renderCuratedResearchNote(note, reader) });
       }
       case "dossier": {
         const model = options.dossiers === undefined ? undefined
@@ -2004,7 +2019,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" | "research-note" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);
@@ -2050,6 +2065,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           } catch {
             dossierCache = false;
           }
+        }
+        // The parent may be withdrawn; never serve a cached research note.
+        if (pageRoute.kind === "research-note") {
+          const page = await render(pageRoute, source, signedOutReader(pathname));
+          writeRenderedPage(response, page, { "cache-control": PRIVATE });
+          return true;
         }
         const cachedPage = (key: string, make: () => Promise<RenderedAtlasPage>) =>
           dossierCache ? cache.get(key, make) : make();
