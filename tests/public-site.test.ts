@@ -536,7 +536,7 @@ describe("AskRigor public site", () => {
       "request YouTube OAuth scopes",
       "receive user access or refresh tokens",
       "Each new YouTube search, metadata lookup, or comment/reply retrieval starts a fresh read from YouTube",
-      "For a video’s comment audit, the connected app normally gets a short continuation handle.",
+      "Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle.",
       "in limited working memory for at most one hour from the start of the audit",
       "A signed-in handle is tied to the account.",
       "A signed-out handle is not tied to a network address; keep it private.",

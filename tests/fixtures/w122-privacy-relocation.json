@@ -2839,7 +2839,7 @@
     {
       "id": "39.1.3",
       "old": "Direct MCP continuation state is returned to the connected client and expires after one hour.",
-      "new": "For a video’s comment audit, the connected app normally gets a short continuation handle. AskRigor keeps the signed continuation it points to in limited working memory for at most one hour from the start of the audit.",
+      "new": "Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle. AskRigor keeps the signed continuation it points to in limited working memory for at most one hour from the start of the audit.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 3,
