@@ -365,7 +365,7 @@ it("does not turn on visual audits for an unidentified caller even with the dev 
   expect(verifyResearchReceipt(done.research_receipt!,{secret:SECRET})).toMatchObject({ok:true,kind:"study_audit"});
 });
 
-it("carries web component gaps through every reading page and the validated audit", async () => {
+it.each([false,true])("carries web component gaps through both halves of every reading page and study audit (ChatGPT=%s)", async chatGpt => {
   const original = documentIndex("Synthetic method-rich source paragraph. ".repeat(1_000));
   const index: AuditableDocumentIndex = {
     ...original, source: { ...original.source, provider: "direct_candidate", format: "html_text",
@@ -373,14 +373,25 @@ it("carries web component gaps through every reading page and the validated audi
     html_component_gaps: { tables: ["t1"], figures: ["f2"], more_tables: 0, more_figures: 0 }
   };
   acquire.mockResolvedValueOnce(acquisition(index));
-  let page = await call("acquire_open_full_text", {doi: DOI});
+  const both = async (name: string, input: Record<string, unknown>, field: string, marker: string) => {
+    const result = await client.callTool({name, arguments:input,
+      ...(chatGpt ? {_meta:{"openai/locale":"en-US"}} : {})});
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent?.[field]).toEqual(expect.stringContaining(marker));
+    const text = result.content.filter(block => block.type === "text").map(block => block.text).join("\n");
+    expect(text).toContain(marker);
+    // Non-ChatGPT's text-only JSON copy includes coverage; ChatGPT's does not duplicate it.
+    expect(text.includes('"coverage_receipt"')).toBe(!chatGpt);
+    return result.structuredContent as Awaited<ReturnType<typeof call>>;
+  };
+  let page = await both("acquire_open_full_text", {doi: DOI}, "access_boundary", "t1");
   const handle = page.coverage_receipt.document_handle;
   expect(page.coverage_receipt.exhausted).toBe(false);
   expect(page).toHaveProperty("access_boundary", expect.stringContaining("t1"));
   let pages = 1;
   while (!page.coverage_receipt.exhausted && pages < 50) {
     expect(page.research_receipt).toBeUndefined();
-    page = await call("continue_open_full_text", {document_handle:handle});
+    page = await both("continue_open_full_text", {document_handle:handle}, "full_text_guidance", "f2");
     expect(page).toHaveProperty("full_text_guidance", expect.stringContaining("f2"));
     pages += 1;
   }
@@ -388,7 +399,7 @@ it("carries web component gaps through every reading page and the validated audi
   expect(verifyResearchReceipt(page.research_receipt!, {secret:SECRET})).toMatchObject({
     ok:true, kind:"full_text_read", claims:{htab:"1",hfig:"1"}
   });
-  const audited = await call("validate_study_method_audit", {document_handle:handle,audit:studyAudit(index)});
+  const audited = await both("validate_study_method_audit", {document_handle:handle,audit:studyAudit(index)}, "full_text_guidance", "t1");
   expect(audited).toHaveProperty("full_text_guidance", expect.stringContaining("t1"));
   expect(verifyResearchReceipt(audited.research_receipt!, {secret:SECRET})).toMatchObject({
     ok:true, kind:"study_audit", claims:{htab:"1",hfig:"1"}

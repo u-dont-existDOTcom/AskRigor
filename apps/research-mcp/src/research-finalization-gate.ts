@@ -3745,15 +3745,25 @@ export function finalizeResearch(
       kind !== "review_audit") || claims.retrieval_provider === "client_search_index");
     const fullReads = sourceReceipts.filter(({ kind }) => kind === "full_text_read");
     // Extraction boundaries are signed by the actual reading/audit, never a new admission or blocking rule.
-    // If an audit exists, describe its copy rather than an earlier unaudited page that may have been superseded.
-    const componentReceipts = audited ? sourceReceipts.filter(({kind}) => kind === "study_audit" || kind === "review_audit") : fullReads;
+    // A later reading of another copy must not be masked by an older clean audit.
+    // Prefer the latest reading/audit; for an exact tie prefer the audit.
+    const componentReceipts = [...fullReads, ...sourceReceipts.filter(({kind}) => kind === "study_audit" || kind === "review_audit")];
     const latestComponentOrder = Math.max(0, ...componentReceipts.map(receiptOrder));
-    const currentComponentReceipts = componentReceipts.filter(receipt => receiptOrder(receipt) === latestComponentOrder);
+    const latestComponents = componentReceipts.filter(receipt => receiptOrder(receipt) === latestComponentOrder);
+    const latestAudits = latestComponents.filter(({kind}) => kind === "study_audit" || kind === "review_audit");
+    const currentComponentReceipts = latestAudits.length ? latestAudits : latestComponents;
     const count = (key: string) => Math.max(0, ...currentComponentReceipts.map(({claims}) => {
       const value = claims[key];
       return typeof value === "string" && /^\d{1,7}$/u.test(value) ? Number(value) : 0;
     }));
     const tablesMissing = count("htab"), figuresUnseen = count("hfig");
+    if (tablesMissing) {
+      const missing = tablesMissing === 1 ? "one table" : tablesMissing + " tables";
+      const sentence = count("hpdf") ?
+        "The text of the web copy did not include the data from " + missing + "; AskRigor could not establish whether the PDF text included them." :
+        "The web text AskRigor read did not include the data from " + missing + ".";
+      requireLimit(rule`For ${keySourceName(source)}: ${sentence}`);
+    }
     if (tablesMissing || figuresUnseen || count("hlim")) {
       const boundary = [
         tablesMissing ? tablesMissing + " table " + (tablesMissing === 1 ? "body was" : "bodies were") + " unavailable in the web text" : "",
@@ -3761,7 +3771,9 @@ export function finalizeResearch(
         count("hlim") ? "the web component inventory could not be established" : ""
       ].filter(Boolean).join("; ");
       const alternate = count("hpdf") ? " An alternate PDF was selected, but its text alone does not establish inspection of the missing components." : "";
-      requireLimit(rule`For ${keySourceName(source)}, ${boundary}.${alternate} State which material results remain unseen; an exhausted text reading or method audit alone does not establish component inspection.`);
+      const instruction = ruleText(rule`For ${keySourceName(source)}, ${boundary}.${alternate} State which material results remain unseen; an exhausted text reading or method audit alone does not establish component inspection.`);
+      if (!notes.includes(instruction)) notes.push(instruction);
+      repeatedNotes.add(instruction);
     }
     // A forum thread AskRigor's reader read is read as its receipt signs: to its end, the plain full reading, and
     // otherwise part of it; a thread is never method-audited nor read as an abstract (the third check of 5 Nov 2026).

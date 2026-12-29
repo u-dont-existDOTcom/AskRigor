@@ -144,13 +144,26 @@ it("reports missing web components of an audited key source without a new next s
   const draft = `The ${link(study)} compares two programs.`;
   const before = check({receipts:[auditReceipt(study)],keySources:[study],draft});
   const result = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1,hfig:2,hpdf:1}})],keySources:[study],draft});
-  expect(added(result,before).limits.join(" ")).toContain("1 table body was unavailable");
-  expect(added(result,before).limits.join(" ")).toContain("2 figures were not inspected");
-  expect(added(result,before).limits.join(" ")).toContain("alternate PDF was selected");
+  expect(added(result,before).limits).toHaveLength(1);
+  expect(added(result,before).limits.join(" ")).toContain("did not include the data from one table");
+  expect(added(result,before).limits.join(" ")).not.toMatch(/figures|State which|exhausted text/u);
+  expect(added(result,before).notes.join(" ")).toContain("2 figures were not inspected");
+  expect(added(result,before).notes.join(" ")).toContain("alternate PDF was selected");
+  expect(added(result,before).notes.join(" ")).toContain("State which material results remain unseen");
+  const figuresOnly = check({receipts:[auditReceipt(study,{htmlGaps:{hfig:2,hlim:1}})],keySources:[study],draft});
+  expect(added(figuresOnly,before).limits).toEqual([]);
+  expect(added(figuresOnly,before).notes.join(" ")).toContain("component inventory could not be established");
+  expectSameCheck(figuresOnly,before);
   expectSameCheck(result,before);
   const later = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1},order:1}),auditReceipt(study,{order:2})],
     keySources:[study],draft});
   expect(added(later,before).limits).toEqual([]);
+  const laterReading = issueResearchReceipt("full_text_read", {
+    id: study.pmcid, doi: study.doi, pmcid: study.pmcid, content:"abcdef0123456789", t:String(T0 + 3), htab:1
+  }, {secret:SECRET});
+  const newer = check({receipts:[auditReceipt(study),laterReading],keySources:[study],draft});
+  expect(added(newer,before).limits.join(" ")).toContain("data from one table");
+
 });
 
 describe("bug report 119, invented: a room scent nobody was asked about, and a comparison group given another drink", () => {
