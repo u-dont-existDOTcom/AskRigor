@@ -57,6 +57,17 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("shows no bracketed text such as a forgotten placeholder for the release day on any public page", async () => {
+    const visible = (html: string) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/giu, " ").replace(/<[^<>]*>/gu, " ");
+    // A numbered note such as [1] is fine; brackets around words are a placeholder.
+    const bracketed = /\[[^[\]]*\p{L}[^[\]]*\]/u;
+    expect(visible("<p>As one study found.<sup>[1]</sup></p>")).not.toMatch(bracketed);
+    expect(visible("<p>From the release on [release day], new steps keep less.</p>")).toMatch(bracketed);
+    const files = (await readdir(rootFile("site/"), { recursive: true })).filter(file => file.endsWith(".html"));
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    for (const file of files) expect(visible(await pageHtml("site/" + file)), file).not.toMatch(bracketed);
+  });
+
   it("rejects trailing content after the closing HTML tag on any public page", async () => {
     const scratch = await mkdtemp(resolve(tmpdir(), "askrigor-site-"));
     try {
