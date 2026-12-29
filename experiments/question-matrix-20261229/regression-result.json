@@ -1,0 +1,28 @@
+{
+  "type": "known-target developmental replay, not fresh or live",
+  "archive_source_hashes": {
+    "F-target.json": "512063214dd4e644b597268d5ad34b1d214e48749a4787f2af4011301a4894a5",
+    "F-cont3.json": "f7fc9d28a24ae2e906217170d583cffb912079527a156235097be2767e47bdb4",
+    "passing-draft.md": "f8da1cc2fae0eba1f694404ee1977b261a18397043d521f20bb78b8fa4096811"
+  },
+  "prior_missed": 2,
+  "source_bound_repairs": 2,
+  "supplemental_searches": 0,
+  "official_finalizer_called": false,
+  "matrix": {
+    "slots": 2,
+    "components": 4,
+    "entries": 3,
+    "read_packets": 2,
+    "target_intents": 0,
+    "retain_existing": 2,
+    "coverage_status": {
+      "access_limited": 0,
+      "conflicting": 0,
+      "missing": 0,
+      "partial": 1,
+      "present": 3
+    },
+    "verified": true
+  }
+}
