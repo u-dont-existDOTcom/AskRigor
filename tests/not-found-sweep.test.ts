@@ -114,6 +114,9 @@ describe("covering the source plan in the final check", () => {
     const blocks = planned.content.map((block) => block.type === "text" ? block.text : "");
     expect(blocks[0]).toContain("Pass researchMenu.coverage_receipt");
     expect(blocks).toContainEqual(expect.stringContaining("Before the first final check, give later_inputs.source_reading"));
+    const guide = blocks.find(block => block.includes("Before the first final check, give later_inputs.source_reading"));
+    expect(guide).toContain("complete list in later_inputs.key_sources");
+    expect(guide).toContain("later_inputs.community_leads:");
     expect(blocks).toContainEqual(expect.stringContaining(`researchMenu.coverage_receipt: ${menu.coverage_receipt}`));
     const claims = {
       acct: plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner")),
@@ -179,7 +182,7 @@ describe("covering the source plan in the final check", () => {
         }
         for (const name of names) {
           const absent = `No completed search of ${name} was reported.`;
-          const unmatched = `A search of ${name} was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.`;
+          const unmatched = `A search of ${name} was reported, but AskRigor couldn't match it to a search it saw ${coverage.kind === "principal_community" ? "and couldn't find the declared words" : "or to words"} in the answer.`;
           const reported = state === "searched" || state === "invalid";
           const expected = reported ? unmatched : absent + (state === "limited" ? ` Reported reason: ${reason}` : "");
           expect(output.limits).toContain(expected);
@@ -311,21 +314,32 @@ describe("covering the source plan in the final check", () => {
     expect(wrong.limits).toContain("No completed search of older names and terms for leaf infusion was reported.");
   });
 
-  it("requires the principal community's actual query and a read or declared empty search", () => {
+  it("W374: requires the principal community's actual query and a read or declared empty search", () => {
     const coverage = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
       exposure: "Rinse at the planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
     const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
     const query = "rinse two weeks";
     const answer_quote = "The search did not establish a matching outcome.";
-    const report = (queries: string[], threads_read: { url: string }[], matching_reports = 0, access_boundary?: string) =>
+    const report = (queries: string[], threads_read: { url: string }[], matching_reports = 0, access_boundary?: string, quote = answer_quote) =>
       check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}`, community_searches: [{
         community: "Specialist Forum", platform: "forum", queries, threads_read, url: "https://forum.example/",
         ...(access_boundary === undefined ? {} : { access_boundary }),
       }] }, { research_coverage: { plan, results: [{
-        task: 1, source: "community", state: "searched", query, answer_quote, matching_reports,
+        task: 1, source: "community", state: "searched", query, answer_quote: quote, matching_reports,
       }] } });
     const threads = [{ url: "https://forum.example/thread" }];
-    const limit = "A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
+    const limit = "A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match it to a search it saw.";
+    const quoteLimit = "A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't find the declared words in the answer.";
+    const bothLimit = "A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match it to a search it saw and couldn't find the declared words in the answer.";
+    expect(report([query], threads, 1, undefined, "Unshown answer words").limits).toContain(quoteLimit);
+    expect(report(["another query"], threads, 1, undefined, "Unshown answer words").limits).toContain(bothLimit);
+    const split = check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}`, community_searches: [{
+      community: "Specialist Forum", platform: "forum", queries: [query], threads_read: threads,
+    }] }, { research_coverage: { plan, results: [
+      { task: 1, source: "community", state: "searched", query, answer_quote: "Unshown answer words", matching_reports: 1 },
+      { task: 1, source: "community", state: "searched", query: "another query", answer_quote, matching_reports: 1 },
+    ] } });
+    expect(split.limits).toContain("A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match the search and answer words on the same entry.");
     expect(report([query], threads, 1).limits).not.toContain(limit);
     expect(report(["another query"], threads, 1).limits).toContain(limit);
     expect(report([query], [], 0).limits).toContain(limit);
@@ -344,7 +358,7 @@ describe("covering the source plan in the final check", () => {
       queries: [query], threads_read: [{ url: "https://general.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(result.limits).toContain("A search of the principal community (近接法の会) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.");
+    expect(result.limits).toContain("A search of the principal community (近接法の会) was reported, but AskRigor couldn't match it to a search it saw.");
     expect(result.next_steps).toEqual([]);
     const changed = check({}, { research_coverage: {
       plan: { ...plan, rows: [{ task: 1, coverage: { ...coverage, duration: "一週間" } }] }, results: [],
@@ -363,9 +377,9 @@ describe("covering the source plan in the final check", () => {
         threads_read: [{ url: "https://forum.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(report("longevity forum").limits).not.toContain("A search of the principal community (Longevity Forum) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.");
+    expect(report("longevity forum").limits).not.toContain("A search of the principal community (Longevity Forum) was reported, but AskRigor couldn't match it to a search it saw.");
     expect(advisoryNotes(report("General Forum"))).toContain(
-      "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
+      "For the principal community (Longevity Forum) in task 1, give the matching community identity, exact query, and matching_reports with a read or declared empty search.");
   });
 
   it("offers evidence matching only to a dev account with the switch or a live trial window", async () => {

@@ -1,7 +1,7 @@
 import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { checkDelivery } from "./helpers/w140-delivery.js";
 import { serverDirectionPaths, serverDirectionValues, withGuidanceInventory, withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { servedToolList } from "../scripts/freeze-tool-lists.mts";
@@ -1296,7 +1296,8 @@ describe("evidence explorer switch and text fallback", () => {
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
-    let wire = text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
+    let wire = text.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE)
+      .replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
     // W187: only the exact sentence computed from the fixture's three counts may change.
     // Match its summary line, structured field, and field inside the JSON text separately.
     // A different count, an extra occurrence or a different suffix is not normalized.
@@ -1459,7 +1460,7 @@ describe("evidence explorer switch and text fallback", () => {
     if (key === "unclear") expect(limits.join(" ")).toContain("but couldn't establish whether that funder had a stake in the result.");
     if (key === "not-reported") expect(limits.join(" ")).toContain("The AI found no statement of who paid in ");
     if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
-    expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    expect(text).toContain(FUNDING_PASS_POINTER);
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("even if only to say that it didn't check who paid");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("the sources are real and the ones named (not that they support the claim),");

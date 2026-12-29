@@ -165,6 +165,8 @@ import {
   type ResearchSteeringInput,
 } from "./research-steering.js";
 import { OWN_READING_PLAN } from "./source-reading.js";
+import { KEY_SOURCE_FIRST_CHECK_GUIDANCE } from "./key-source.js";
+import { COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE } from "./community-leads.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
 import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
@@ -3544,7 +3546,8 @@ async function planResearchAction(
     return withPracticalLayout({
       content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
-        guidanceText(firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE),
+        guidanceText(firstMenu ? OWN_READING_PLAN + "\n" + KEY_SOURCE_FIRST_CHECK_GUIDANCE + "\n" +
+          COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE : READING_MARK_GUIDANCE),
         ...(coverage === undefined ? [] : [{ type: "text" as const,
           text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
             `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),

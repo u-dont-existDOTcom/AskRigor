@@ -17,7 +17,7 @@ import { acquireStudyVisual } from "@askrigor/sources";
 import { checkVisualAudit, visualAuditSchema, VISUAL_INPUT, type VisualSummary } from "./actions/visual-audit.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
-import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER, isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { cardHasTerminalPrivacyRefusal, findingsCardReminder, FINDINGS_CARD_RETRY_END } from "./findings/card-reminder.js";
@@ -4253,7 +4253,7 @@ function defineResearchOperations(
         ? "Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:"
         : "Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:";
       // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
-      // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
+      // guidance on refusal, comparison-only readings, and on the frozen Gemini route. The keyed pass only needs the pointer.
       const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
         checkedInput !== undefined && checkedInput.key_sources.length === 0 &&
         // A comparison may cite audited or abstract-read papers outside key_sources. That is not a no-source answer.
@@ -4265,10 +4265,19 @@ function defineResearchOperations(
         result.source_reading?.filter(reading => !result.user_file_readings!.some(file => file.source === reading.source) ||
           reading.reading === "full_text_read" || reading.reading === "full_text_audited" ||
           reading.reading === "search_copy_read" || reading.reading === "search_copy_audited");
-      const runtimeDescription = noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION;
+      const runtimeDescription = noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION :
+        passing && !researchPending && options.mcpSurface !== GEMINI_RUN_ROUTE && (checkedInput?.key_sources.length ?? 0) > 0
+          ? FINAL_CHECK_RUNTIME_DESCRIPTION.replace(FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER)
+          : FINAL_CHECK_RUNTIME_DESCRIPTION;
       const checkedPanelDescription = panelAnswer === undefined ? runtimeDescription : runtimeDescription.replace(
         "Funding quote notes and evidence limits need no further call.",
         "Funding quote notes and evidence limits need no call by themselves; check the draft again if you change it.");
+      // A card-only retry is already signed above. Use the ordinary unqualified heading for this exception.
+      const cardRetryException = "Except for the single findings-card retry below, ";
+      if (cardReminder !== undefined && panelState?.state === "checked") {
+        panelState.guidance = panelState.guidance.replace("A note asking to add or resend",
+          cardRetryException + "a note asking to add or resend");
+      }
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s); `) +
@@ -4296,7 +4305,7 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!displayPassing ? guidanceField("Notes about the call:", "notes") : panelAnswer !== undefined ? guidanceField(PANEL_ANSWER_NOTES_HEADING, "notes") : result.turn_already_passed === true
+          (result.notes === undefined ? "" : `\n${!displayPassing || cardReminder !== undefined ? guidanceField("Notes about the call:", "notes") : panelAnswer !== undefined ? guidanceField(PANEL_ANSWER_NOTES_HEADING, "notes") : result.turn_already_passed === true
             ? guidanceField(REPEAT_PASS_NOTES_HEADING, "notes") : guidanceField(PASSING_NOTES_HEADING, "notes")}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
@@ -4375,6 +4384,7 @@ function defineResearchOperations(
               REPEAT_PASS_GUIDANCE.replace("give this checked answer_draft now", "give this checked answer_draft after the card-only call below")
                 .replace("don't call finalize_research again in this turn", "don't call another answer check in this turn")) : guidancePart(cardReminder === undefined ? FIRST_PASS_GUIDANCE :
               FIRST_PASS_GUIDANCE.replace("give the user the checked answer_draft now", "give the user the checked answer_draft after the single card-only call below")
+                .replace("A note asking you to add or resend", cardRetryException + "a note asking you to add or resend")
                 .replace("study_map, findings_card, source_lines", "study_map, source_lines"))}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is

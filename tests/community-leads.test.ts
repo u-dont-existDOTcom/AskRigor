@@ -6,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
-  COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES, communityLeadVideo, leadKey, leadPhrase, type CommunityLead
+  COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES, communityLeadsSchema, communityLeadVideo, leadKey, leadPhrase, type CommunityLead
 } from "../apps/research-mcp/src/community-leads.js";
 import { PUBLIC_RATE_LIMIT } from "../apps/research-mcp/src/config.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
@@ -131,6 +131,16 @@ describe("the leads people's reports raised: shape and caveat", () => {
     expect(COMMUNITY_LEAD_STATES).toEqual(["searched", "not_searched"]);
     // HRP FormalAbsenceCannotEraseCommunitySignal: corroborated | contradicted | support_not_located | outcome_mismatch.
     expect(COMMUNITY_LEAD_STUDIES).toEqual(["corroborated", "contradicted", "support_not_located", "outcome_mismatch"]);
+  });
+
+  it("W374: first menu gives community lead fields without learning them from a failed check", () => {
+    const malformed = [{ lead: seaBuckthorn.lead, study_search: QUERY, found: "corroborated", query: QUERY }];
+    expect(communityLeadsSchema.safeParse(malformed).success).toBe(false);
+    expect(communityLeadsSchema.safeParse([seaBuckthorn, wedge]).success).toBe(true);
+    for (const value of ["later_inputs.community_leads", "lead", "from", "state", "search_query",
+      "studies", "answer_quote", "reason", ...COMMUNITY_LEAD_STATES, ...COMMUNITY_LEAD_STUDIES]) {
+      expect(COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, value).toContain(value);
+    }
   });
 
   it("names the leads not searched in one sentence, in the colon form, each lead as declared", () => {

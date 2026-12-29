@@ -4,7 +4,7 @@ import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helper
 import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -705,18 +705,15 @@ describe("the server sends a free contributor's validated analyses when the fina
     const named = (result: CallToolResult) => (result.content as Array<{ text?: string }>).map(({ text }) => text).join("\n");
     if (!review) {
       expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read, not " +
-        "audited\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-        "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
-        "reading full_text_read, and quote those words as answer_draft has them.");
+        "audited\" beside it in the answer, in the answer's language. First check: later_inputs.source_reading " +
+        "{source, reading, quote}: key_sources id, full_text_read, exact answer_draft words; required for cited key studies.");
       expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +
-        "AskRigor\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, " +
-        "an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives " +
-        "it, reading full_text_audited, and quote those words as answer_draft has them. The final check holds back an " +
-        "answer that cites this study as a key source without saying how it was read.");
+        "AskRigor\" beside it in the answer, in the answer's language. First check: later_inputs.source_reading " +
+        "{source, reading, quote}: key_sources id, full_text_audited, exact answer_draft words; required for cited key studies.");
       // 11 Nov 2026: the audit's result gives the study map's exact shape before the first final check; the reading
       // tool's does not.
-      expect(named(acquired)).toContain(FUNDING_INPUT_GUIDANCE);
-      expect(named(validated)).toContain(FUNDING_INPUT_GUIDANCE);
+      expect(named(acquired)).toContain(FUNDING_READING_POINTER + FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length));
+      expect(named(validated)).toContain(FUNDING_READING_POINTER + FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length));
       expect(named(validated)).toContain(STUDY_MAP_AT_AUDIT);
       expect(named(acquired)).not.toContain("later_inputs.study_map");
     }

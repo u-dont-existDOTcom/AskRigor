@@ -8,6 +8,17 @@ export const READ_DEPTH_VALUES = [
 ] as const;
 export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as const;
 
+// Put the complete declaration in the first research menu, before the first final check.
+export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_inputs.key_sources, not a funding-only patch. " +
+  "Each row: {id (DOI/PMID/PMCID or read forum link), status (validated: audited/checked Atlas; lead_only: accepted lead), " +
+  "read_depth (" + READ_DEPTH_VALUES.join("/") + "), answer_marker (exact visible label on link line, 3–80 chars), " +
+  "reason, other_route (lead_only: " + OTHER_ROUTE_VALUES.join("/") + "), funding (" + FUNDING_STATUSES.join("/") +
+  "), funding_quote (exact paper words if available)}. Match receipts; outside full reading: lead_only, other_route read. " +
+  "Funding required for studies; paper_doesnt_say/no_stake_found only with full_text_read/full_text_audited. " +
+  "not_checked if unchecked. Known ties take priority over funder_stake_unclear (named funder, stake unresolved); " +
+  "state unresolved links beside sources. With named_target: target_components, target_dose_or_intensity, " +
+  "target_frequency_and_duration, target_population, target_outcome, target_time_horizon (" + TARGET_MATCHES.join("/") + ").";
+
 const keySourceSchema = z.object({
   id: z.string().trim().min(1).max(300)
     .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),

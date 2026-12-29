@@ -1,5 +1,7 @@
+import { KEY_SOURCE_FIRST_CHECK_GUIDANCE, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withFixtureFunding } from "./helpers/source-reading.js";
-import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { runInNewContext } from "node:vm";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -805,11 +807,29 @@ describe("the tools that read a paper name its words before the first final chec
   const readingOf = (label: string) =>
     (Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)!;
   const say = (when: string, label: string) => `${when}, say "${bracketWords(readingOf(label))}" beside it in the ` +
-    "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-    "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
-    `${readingOf(label)}, ` +
-    "and quote those words as answer_draft has them. The final check holds back an answer that cites this study as a " +
-    `key source without saying how it was read. ${BRACKET_FORM} ${when === READING_RESULT_WHEN.record ? FUNDING_READING_POINTER : FUNDING_INPUT_GUIDANCE}`;
+    "answer, in the answer's language. First check: later_inputs.source_reading " +
+    `{source, reading, quote}: key_sources id, ${readingOf(label)}, exact answer_draft words; required for cited key studies. ` +
+    `${BRACKET_FORM} ${FUNDING_READING_POINTER}` + (when === READING_RESULT_WHEN.record ? "" :
+      FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length));
+
+  it("W374: first menu gives the complete key-source declaration before the first check", () => {
+    const malformed = [{ id: DOI, read_depth: "full_text_audited", funding: "no_stake_found" }];
+    const corrected = [{ ...malformed[0], status: "validated", answer_marker: "Trial" }];
+    expect(laterKeySourcesSchema.safeParse(malformed).success).toBe(false);
+    expect(laterKeySourcesSchema.safeParse(corrected).success).toBe(true);
+    const accepted = check({ later_inputs: { key_sources: corrected, source_reading: [entry(DOI, "full_text_audited", AUDITED)] } });
+    expect(accepted.status).not.toBe("not_ready");
+    expect(accepted.sources.validated).toContain(DOI);
+    expect(laterKeySourcesSchema.safeParse([{ ...corrected[0], funding: "not funded" }]).success).toBe(false);
+    for (const field of ["later_inputs.key_sources", "id", "status", "validated", "lead_only", "read_depth",
+      "answer_marker", "reason", "other_route", "target_components", "target_dose_or_intensity",
+      "target_frequency_and_duration", "target_population", "target_outcome", "target_time_horizon",
+      "funding", "funding_quote", ...READ_DEPTH_VALUES, ...OTHER_ROUTE_VALUES, ...TARGET_MATCHES, ...FUNDING_STATUSES]) {
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE, field).toContain(field);
+    }
+    expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("complete list");
+    expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("only with");
+  });
 
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +
