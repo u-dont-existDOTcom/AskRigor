@@ -10,9 +10,10 @@ import {
   InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
+  type ResearchRecordEntry, type ResearchRecordStore, type ResearchFullCallLogEntry,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RESEARCH_USE_SCOPE, createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
@@ -60,7 +61,7 @@ const draft = {
   mechanism_claims: [], recommendations: [], user_observations: [], proposed_tests: [],
 };
 
-async function start(sharing: boolean) {
+async function start(sharing: boolean, keepRecords = false) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "shared-answers-test-key" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -72,6 +73,13 @@ async function start(sharing: boolean) {
   const sharedAnswers: SharedAnswers | null = sharing
     ? { vault: new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) }), allow: createShareLimiter(2) }
     : null;
+  const rows: ResearchRecordEntry[] = [], fullRows: ResearchFullCallLogEntry[] = [];
+  const accountRecord: ResearchRecordStore = {
+    async preference() { return true; }, async append(entry) { rows.push(structuredClone(entry)); return true; },
+    async noteFailure() {}, async setPreference() { return true; }, async list() { return { groups: [], notices: [] }; },
+    async steps() { return []; }, async stepsById() { return []; }, async exportIds() { return []; },
+    async ungroupedTimelineIds() { return []; }, async deleteConfirmed() { return false; }, async deleteGroup() {}, async deleteAll() {},
+  };
   const server = createAskRigorHttpServer({
     publicServerEnabled: true,
     oauthResourceServer: createJwtOAuthResourceServer({
@@ -84,6 +92,10 @@ async function start(sharing: boolean) {
     }),
     researchContributorAccessService: service,
     sharedAnswers,
+    ...(keepRecords ? { researchRecord: accountRecord,
+      researchErrorLog: { async record() {}, async sweep() { return 0; } },
+      researchFullCallLog: { async record(entry: ResearchFullCallLogEntry) { fullRows.push(structuredClone(entry)); return true; },
+        async sweep() { return 0; } } } : {}),
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -104,7 +116,7 @@ async function start(sharing: boolean) {
     }));
     return client;
   };
-  return { directory, connect };
+  return { directory, connect, service, rows, fullRows };
 }
 
 const text = (result: { content?: unknown }) => (result.content as Array<{ text: string }>).map(({ text }) => text).join("\n");
@@ -164,6 +176,40 @@ describe("shared questions and answers (owner answer 200a)", () => {
     const again = await client.callTool({ name: "manage_research_access",
       arguments: { action: "delete_shared_answer", later_inputs: { shareCode: code } } });
     expect(again.structuredContent).toMatchObject({ ok: true, sharedAnswerDeleted: false });
+  });
+
+  it("W374: a live synthetic vault reply keeps its deletion code out of both enabled account records", async () => {
+    const { directory, connect, service, rows, fullRows } = await start(true, true);
+    const subject = "auth0|synthetic-share-recorder";
+    const client = await connect("/mcp/claude", subject);
+    await client.callTool({ name: "manage_research_access", arguments: { action: "accept_free_contributor", agreement } });
+    await service.setKeepFullCallLog(service.accountKeyForSubject(subject), true);
+    const synthetic = { question: "Invented question CanaryQ", answer: "Invented answer CanaryA", improve: "CanaryI", confirmed: true };
+    const invalid = await client.callTool({ name: "manage_research_access", arguments: { action: "share_answer",
+      later_inputs: { sharedAnswer: { ...synthetic, confirmed: false } } } });
+    expect(invalid.isError).toBe(true);
+    const shared = await client.callTool({ name: "manage_research_access", arguments: { action: "share_answer",
+      later_inputs: { sharedAnswer: synthetic } } });
+    const code = (shared.structuredContent as { sharedAnswer: { code: string } }).sharedAnswer.code;
+    expect(text(shared)).toContain(code);
+    expect(readdirSync(directory)).toHaveLength(1);
+    const deleted = await client.callTool({ name: "manage_research_access", arguments: { action: "delete_shared_answer",
+      later_inputs: { shareCode: code } } });
+    expect(deleted.structuredContent).toMatchObject({ sharedAnswerDeleted: true });
+    expect(readdirSync(directory)).toEqual([]);
+    const isEvent = (args: unknown) => ["share_answer", "delete_shared_answer"].includes((args as { action?: string } | null)?.action ?? "");
+    await vi.waitFor(() => {
+      const recordEvents = rows.filter(row => isEvent(row.arguments));
+      const fullEvents = fullRows.map(row => ({ ...row, ...JSON.parse(row.payload) })).filter(row => isEvent(row.arguments));
+      expect(recordEvents).toHaveLength(3);
+      expect(fullEvents).toHaveLength(3);
+      for (const events of [recordEvents, fullEvents]) {
+        expect(events.map(row => row.result)).toEqual([null, { structuredContent: { ok: true, sharedAnswerSaved: true } },
+          { structuredContent: { ok: true, sharedAnswerDeleted: true } }]);
+        const all = JSON.stringify(events);
+        for (const word of ["CanaryQ", "CanaryA", "CanaryI", code]) expect(all).not.toContain(word);
+      }
+    });
   });
 
   it("limits shares per account per day, and needs an active research account", async () => {

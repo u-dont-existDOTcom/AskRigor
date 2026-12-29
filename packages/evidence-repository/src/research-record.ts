@@ -1,6 +1,6 @@
 import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment } from "./research-full-call-log.js";
 import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
-import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
+import { sharedAnswerRecordEvent, storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
 import { wholeProtectedKind } from "./research-storage-whole-value.js";
 import type { Pool } from "pg";
 
@@ -139,9 +139,18 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     const deadline = performance.now() + SAVE_RETRY_WINDOW_MS;
     const sql = "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved";
     const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.accountKey);
+    const share = sharedAnswerRecordEvent(entry.tool, entry.arguments, entry.result, entry.outcome);
+    const grouping = entry.grouping ?? {};
     const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
-      entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments, undefined, fingerprint) ?? null),
-      JSON.stringify(storedResearchResult(entry.tool, entry.result, undefined, fingerprint, entry.arguments) ?? null), storedResearchRecordGrouping(entry.grouping, fingerprint, entry.arguments)];
+      entry.outcome, JSON.stringify(share === undefined
+        ? storedResearchArguments(entry.tool, entry.arguments, undefined, fingerprint) ?? null : share.arguments),
+      JSON.stringify(share === undefined
+        ? storedResearchResult(entry.tool, entry.result, undefined, fingerprint, entry.arguments) ?? null : share.result),
+      share === undefined ? storedResearchRecordGrouping(entry.grouping, fingerprint, entry.arguments) : {
+        ...(grouping.replyState === "disconnected" || grouping.replyState === "completed_after_disconnect" ? { replyState: grouping.replyState } : {}),
+        ...(typeof grouping.conversationDigest === "string" && /^[a-f0-9]{64}$/u.test(grouping.conversationDigest)
+          ? { conversationDigest: grouping.conversationDigest } : {}),
+      }];
     for (let attempt = 0; ; attempt++) {
       try {
         const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);

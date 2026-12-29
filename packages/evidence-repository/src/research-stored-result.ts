@@ -44,6 +44,27 @@ function fields(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
+/** W374: a share/deletion is a separate vault operation; neither optional account
+ * record keeps its copy, code, echoes or errors. This is a NEW-WRITE projection,
+ * not part of the general stored readers, backfill or historical cleanup. */
+export function sharedAnswerRecordEvent(tool: string, args: unknown, result: unknown, outcome?: string) {
+  const action = fields(args).action;
+  if (tool !== "manage_research_access" || (action !== "share_answer" && action !== "delete_shared_answer")) return;
+  const reply = fields(result);
+  const body = fields(reply.structuredContent ?? result);
+  const confirmed = (outcome === undefined || outcome === "answered") && reply.isError !== true && body.ok === true;
+  // Accept the event marker on the second write boundary too: projection is idempotent.
+  const saved = confirmed && action === "share_answer" &&
+    (body.sharedAnswerSaved === true || typeof fields(body.sharedAnswer).code === "string");
+  const deleted = confirmed && action === "delete_shared_answer" && typeof body.sharedAnswerDeleted === "boolean"
+    ? body.sharedAnswerDeleted : undefined;
+  return {
+    arguments: { action },
+    result: saved ? { structuredContent: { ok: true, sharedAnswerSaved: true } } :
+      deleted !== undefined ? { structuredContent: { ok: true, sharedAnswerDeleted: deleted } } : null,
+  };
+}
+
 type LegacyContinuationMarker = { omitted: "continuation_token"; sha256: string };
 type InputMarker = { fingerprint: string } | { omitted: "youtube_input"; kind: string; reason: string };
 type ContinuationMarker = LegacyContinuationMarker | InputMarker;
