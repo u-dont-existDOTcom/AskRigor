@@ -69,7 +69,18 @@ def main():
     arms=("base","retention","target")
     dirs=[root/arm/case for arm in arms]
     m=verify_menu(f,case,read_json(dirs[0]/"menu.json"))
-    assert m["input_exact"] and m["all_selected"] and m["task_ids"]==[1,2,3,4,5]
+    # One actual accepted menu is shared by all nested arms. Report added
+    # optional schema metadata rather than mislabel it exact frozen input.
+    actual,_=normalize_menu(read_json(dirs[0]/"menu.json"))
+    extras=[]
+    if not m["input_exact"]:
+        assert m["different_input_fields"]==["tasks"], "non-task menu mismatch"
+        for planned,used in zip(f[case]["tasks"],actual["tasks"],strict=True):
+            assert all(used.get(k)==v for k,v in planned.items()), "original task field changed"
+            extra={k:v for k,v in used.items() if k not in planned}
+            assert set(extra)<= {"sources","person_asked"}, "unexpected menu metadata"
+            extras.append(extra)
+    assert m["all_selected"] and m["task_ids"]==[1,2,3,4,5]
     verify(dirs[0]);mh=sha((dirs[0]/"manifest.json").read_bytes())
     drafts=[checked_draft(d) for d in dirs]
     assert (dirs[1]/"input-draft.md").read_bytes()==drafts[0]
@@ -83,7 +94,7 @@ def main():
     assert all(x["research_target"]==aa[0]["research_target"]==f[case]["research_target"] for x in aa)
     assert aa[1]["receipts"]==aa[0]["receipts"], "retention acquired or removed source receipts"
     assert all(r in aa[2]["receipts"] for r in aa[0]["receipts"]), "target lost original receipts"
-    print(json.dumps({"case":case,"frozen_menu_exact":True,"all_five_selected":True,
+    print(json.dumps({"case":case,"frozen_menu_exact":m["input_exact"],"optional_task_metadata_added":extras,"all_five_selected":True,
         "base_packet_unchanged":True,"base_manifest_sha256":mh,"base_draft_sha256":sha(drafts[0]),
         "retention_draft_sha256":sha(drafts[1]),"target_draft_sha256":sha(drafts[2]),
         "retention_receipts_exact":True,"target_contains_base_receipts":True,
