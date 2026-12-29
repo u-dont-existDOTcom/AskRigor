@@ -50,7 +50,8 @@ export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call
   ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available. " +
   UNCLEAR_FUNDER_GUIDANCE + " A forum thread already read here needs no funding declaration.";
 
-export const FUNDING_READING_POINTER = "Declare who paid for key studies in later_inputs.key_sources (funding: not_checked if unchecked); finalize_research gives the other fields.";
+// A keyed pass already checked the declaration; the pre-check guide and the refusal retain the input instructions.
+export const FUNDING_PASS_POINTER = "The key-study funding declaration check passed. Funding quote notes and evidence limits need no further call.";
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +

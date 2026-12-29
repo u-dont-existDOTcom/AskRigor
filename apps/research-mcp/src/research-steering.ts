@@ -2424,7 +2424,8 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
   // Owner answer 302: a light look-up reads no people's reports, so it is never asked for a task that does.
   const light = result.lane === "light";
   const before: string[] = [];
-  if (!numbered && !light && !result.tasks.some(readsPeoplesReports)) before.push(guidancePart(PEOPLE_TASK_MISSING));
+  if (!numbered && !light && !result.tasks.some(readsPeoplesReports)) before.push(deliver(PEOPLE_TASK_MISSING,
+    "If ForumSignalDefaultTrigger applies (e.g. traditional/widely used remedy, sparse or form/route-dependent studies), add a missing task near the top on users' reports of the effect; call plan_research again before showing the menu."));
   // A research target that is not the registered one. A menu that asks keeps the warning it had: its rule for the
   // person's answer names the registered target. A menu that would go on gets the correction next_step gives, and no
   // go-ahead (13 Nov 2026, TARGET_NOT_REGISTERED).
@@ -2542,9 +2543,9 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       ...(videoClaims === undefined ? [] : [videoClaims]),
       planPresentation(result, chatGpt, namedSource),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]
-        : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]),
+        : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [deliver(NEW_FORK, "Conclusion-changing fork: return to the person’s menu via plan_research with done, new task, this menu_digest, no allocation; follow its ask/go result.")])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
-      deliver(WORDS_ARE_NOT_SIZES, "Significant, rich, high, substantial or strong in any language is not a size. Identify the sense (statistical significance, large amount or only detection), find the number and compare with what the question needs, such as a usual dose's amount. No number? Say so beside the claim; don't let the word decide the conclusion. Write significant only with its sense and number."),
+      deliver(WORDS_ARE_NOT_SIZES, "Significant/rich/high/substantial/strong in any language: distinguish statistical significance, large amount or detection; find the number and compare with what matters (e.g. usual dose). No number? Say so beside the claim; don't conclude from the word. Write significant only with its sense and number."),
       deliver("Leads between people's reports and studies are part of the research when the question has both: when the " +
         "screen found something in people's reports that studies could check, or a study finding that people's " +
         "reports could check, and no task covers it, add that task (loop people_to_studies or studies_to_people), " +

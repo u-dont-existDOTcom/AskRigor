@@ -1,7 +1,7 @@
 import { TARGETED_WORDS_GUIDANCE, VIDEO_PEOPLE_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { NUMBERED_COMMENT_AUTHORS } from "../apps/research-mcp/src/youtube-comment-authors.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
-import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/key-source.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -2768,10 +2768,9 @@ describe("AskRigor MCP tools", () => {
       // 5 Nov 2026: a signed record names how a study cited from it alone was read, before the final check.
       expect((result.content as Array<{ text: string }>)[0]!.text).toBe("PubMed record 40123456 retrieval finished " +
         "with access status api_visible_complete. If the answer cites this study from this record alone, say " +
-        "\"abstract only, not audited\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
-        "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
-        "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        `holds back an answer that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_READING_POINTER}`);
+        "\"abstract only, not audited\" beside it in the answer, in the answer's language. First check: later_inputs.source_reading " +
+        "{source, reading, quote}: key_sources id, abstract_only, exact answer_draft words; required for cited key studies. " +
+        `${BRACKET_FORM} ${FUNDING_READING_POINTER}`);
       // Gemini off: the reading sentence stops at the answer's words; W243
       // flags the unavailable tool named in the signed result's other fields.
       const gemini = createAskRigorServer("gemini", { geminiFinalCheckMode: "off" });

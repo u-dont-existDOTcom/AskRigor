@@ -166,7 +166,9 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
-import { OWN_READING_PLAN } from "./source-reading.js";
+import { OWN_READING_PLAN, OWN_READING_PLAN_COMPACT } from "./source-reading.js";
+import { KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT } from "./key-source.js";
+import { COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEADS_FIRST_CHECK_COMPACT } from "./community-leads.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
 import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
@@ -3514,7 +3516,10 @@ async function planResearchAction(
     return withPracticalLayout({
       content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
-        guidanceText(firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE),
+        guidanceText(firstMenu ? guidancePart(OWN_READING_PLAN + "\n" + KEY_SOURCE_FIRST_CHECK_GUIDANCE + "\n" +
+          COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, core !== undefined && !core.relevantInstructions && !chatGpt
+          ? OWN_READING_PLAN_COMPACT + "\n" + KEY_SOURCE_FIRST_CHECK_COMPACT + "\n" + COMMUNITY_LEADS_FIRST_CHECK_COMPACT
+          : undefined) : READING_MARK_GUIDANCE),
         ...(coverage === undefined ? [] : [{ type: "text" as const,
           text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
             `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),

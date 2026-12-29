@@ -2176,7 +2176,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(lookup).toHaveBeenCalledTimes(known ? 0 : 1);
   });
 
-  it("W171 B: one shape-only retry keeps the same passing answer, round and carried state", async () => {
+  it("W374 / W171 B: one shape-only retry keeps the same passing answer, round and carried state", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
     const readAnswer = vi.fn(async () => ({ status: "ran" as const, findings: [] }));
@@ -2188,6 +2188,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     const one = first.structuredContent as unknown as FinalizeResearchOutput;
     expect(one.status).toBe("ready_with_limits");
     expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(resultText(first)).toContain("Except for the single findings-card retry below");
+    expect(resultText(first)).not.toContain("the check passed: a note asking you to add or resend an input");
+
     expect(one.round_token).toBeDefined();
     expect(one.carry_forward).toBeDefined();
     expect(readAnswer).toHaveBeenCalledTimes(1);
@@ -2197,6 +2200,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(two).toMatchObject({ status: one.status, round: one.round, checked_answer: one.checked_answer,
       turn_already_passed: true, next_steps: [], findings_card: { status: "checked", saved: { status: "saved" } } });
     expect(two.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+    expect(resultText(second)).not.toContain("Except for the single findings-card retry below");
     expect(two.carry_forward).toBeDefined();
     expect(two.carry_forward_note).toContain("valid AskRigor signature");
     expect(readAnswer).toHaveBeenCalledTimes(1);

@@ -1,5 +1,6 @@
 import { guidancePart, guidanceField } from "./tool-result.js";
-import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "./study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "./study-funding.js";
+import { FUNDING_READING_POINTER } from "./key-source.js";
 import { z } from "zod";
 
 import { rule, type CheckRule } from "./check-rules.js";
@@ -379,12 +380,10 @@ export function readingResultNote(when: string, reading: AnswerReading, finalChe
   // W55 point 4: the reading's bracket words (bracketWords), and the bracket's form.
   const say = `${when}, say "${bracketWords(reading)}" beside it in the answer, in the answer's language`;
   // Gemini's catalog has no finalize_research (11 Nov 2026, the review), so its sentence stops at the answer's words.
-  return guidancePart(!finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}, and give ` +
-    "finalize_research, from its first call, an entry in later_inputs.source_reading as {source, reading, quote}: " +
-    `source this study's id as key_sources gives it, reading ${reading}, and quote those words as answer_draft has ` +
-    "them. The final check holds back an answer that cites this study as a key source without saying how it was " +
-    `read. ${BRACKET_FORM} ` + (when === READING_RESULT_WHEN.fullText || when === READING_RESULT_WHEN.audit
-      ? FUNDING_INPUT_GUIDANCE : FUNDING_READING_POINTER));
+  return guidancePart(!finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}. First check: later_inputs.source_reading ` +
+    `{source, reading, quote}: key_sources id, ${reading}, exact answer_draft words; required for cited key studies. ` +
+    `${BRACKET_FORM} ${FUNDING_READING_POINTER}` + (when === READING_RESULT_WHEN.fullText || when === READING_RESULT_WHEN.audit
+      ? FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length) : ""));
 }
 
 /**
@@ -501,6 +500,15 @@ export const OWN_READING_PLAN = "Before the first final check, give later_inputs
   "choose the reading from " + OWN_READING_LIST +
   ", and copy the answer's words about that reading into quote. " + BRACKET_FORM + " " +
   "Placement is writing guidance. The final check verifies that the quoted words appear in the answer.";
+
+// Compact structured delivery beside the full core; retain the reading and placement rules here
+// because the full StudyReadDepthDisclosure rule itself may be in a further section.
+export const OWN_READING_PLAN_COMPACT = "First check: later_inputs.source_reading {source,reading,quote} for every unrecorded link/marker " +
+  "(exact source, exact answer words), reading: " + OWN_READINGS.join("/") + ". " +
+  "In answer language, bracket right after first evidential citation (table row/spoken phrase): all/which part/which summary or search/unread; " +
+  "name transcript/captions, missing figures/tables, cut-off text, data query; study: full methods/results, partial, abstract/conference abstract, " +
+  "search, secondary or unread; audited or not (examined ≠ audited). Group same readings, repeat changes, no end list. " +
+  "Mark \"unseen by AskRigor\". Placement guidance; check verifies quote.";
 
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 
