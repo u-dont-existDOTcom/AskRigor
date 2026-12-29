@@ -6317,6 +6317,7 @@ export async function invokeOpenFullTextMcp(
   }
   const output = result.body as Parameters<typeof canSignFullTextLead>[0] & {
     status?: string; requested_pmcid?: string; coverage_receipt?: { exhausted?: boolean };
+    source?: { format?: string };
   };
   const acquisition = operationId === "acquire_open_full_text";
   const delivered = output.status === "full_text_available";
@@ -6339,7 +6340,10 @@ export async function invokeOpenFullTextMcp(
     if ("pending" in checked) return checked.pending;
     visual = checked.summary;
   }
-  const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
+  // Pages already carry their format. A validated audit has no source projection,
+  // but the receipt builder reads its index anyway; don't clone it a second time.
+  let sourceFormat = delivered ? output.source?.format : undefined;
+  const receipt = openFullTextResearchReceipt(operationId, result.body, visual, format => { sourceFormat ??= format; });
   const failed = failedPrimaryRoutes(output);
   const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", ncbi_pmc: "NCBI PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
   const routeList = [...new Set(failed.map((attempt) =>
@@ -6398,8 +6402,11 @@ export async function invokeOpenFullTextMcp(
     ? (bounded ? " If decision-important, try another connected full-text tool, free first, paid only with permission; report any reading there as not audited by AskRigor." : "") + ` ${OTHER_FULL_TEXT_ROUTE}` : "";
   const readingStep = bounded && delivered && output.coverage_receipt?.exhausted === false
     ? " Continue the remaining pages; until exhausted, report partial text read, not audited." : "";
+  // W369: a caution about extraction, not a component detector or a reader-facing limit.
+  const webTextNote = sourceFormat === "html_text" ? " " +
+    "This text comes from a web page. Table rows or figures shown only as links, images or pop-ups may be missing. Before using a table’s numbers, check its relevant rows and headings in the text or other table evidence you actually read. Finish the text pages first. If needed rows remain unread, try a new public PDF URL of the same paper with acquire_open_full_text (candidate_urls); if still unread, say which data you could not read." : "";
   const fullTextGuidance = (failedLead ? failureText : "") + completedNote + otherRoute + readingStep +
-    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape + webTextNote +
     (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
@@ -6496,7 +6503,8 @@ function hasFailedFullTextSource(body: unknown): boolean {
   return hasFailedFullTextAcquisition(body as Parameters<typeof hasFailedFullTextAcquisition>[0]);
 }
 
-function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary): string | undefined {
+function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary,
+  onSourceFormat?: (format: string) => void): string | undefined {
   const output = body as {
     status?: string;
     requested_doi?: string;
@@ -6545,7 +6553,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
       : undefined;
   const handle = output.coverage_receipt?.document_handle;
   if (kind === undefined || handle === undefined) return undefined;
-  let source: { primary_identifier: string; doi?: string; pmid?: string; pmcid?: string; provider: string; canonical_url: string; content_sha256: string } | undefined;
+  let source: { primary_identifier: string; doi?: string; pmid?: string; pmcid?: string; provider: string; format: string; canonical_url: string; content_sha256: string } | undefined;
   try {
     source = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle).source;
   } catch {
@@ -6553,6 +6561,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
   }
   if (source === undefined) return undefined;
   if (kind === "full_text_read" && output.coverage_receipt?.source_content_sha256 !== source.content_sha256) return undefined;
+  onSourceFormat?.(source.format);
   const claims: ResearchReceiptClaims = {
     id: source.primary_identifier,
     doi: source.doi,
