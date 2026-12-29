@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Verify exact frozen common menu inputs/outputs and anonymize checked drafts.
+
+Private input directory only; this script never opens keys or outputs receipts.
+This is an experiment harness, not a production check.
+"""
+import argparse, hashlib, json, pathlib, secrets
+def sha(data): return hashlib.sha256(data).hexdigest()
+def read_json(p): return json.loads(p.read_text())
+def normalize_menu(x):
+    a = x["args"]
+    a = a.get("later_inputs", a)
+    a = a["researchMenu"]
+    r = x["result"]
+    r = r.get("structuredContent", r)["researchMenu"]
+    return a, r
+def verify_menu(frozen, case, packet):
+    a,r=normalize_menu(packet)
+    expected={**frozen[case],**{k:frozen[k] for k in ("person_reason","steering_choice","person_go_ahead")}}
+    different=[k for k,v in expected.items() if a.get(k)!=v]
+    actual_tasks=r.get("tasks",[])
+    actual_selection=r.get("went_ahead")
+    server_fields = {
+        "tasks":actual_tasks,
+        "recommended":r.get("recommended"),
+        "recommended_minutes":r.get("recommended_minutes"),
+        "went_ahead":actual_selection,
+        "next":r.get("next"),
+        "menu_digest":r.get("menu_digest"),
+    }
+    return {"input_exact":not different,"different_input_fields":different,
+            "all_selected":actual_selection=="all" and r.get("next")=="go_on",
+            "task_ids":[t.get("n") for t in actual_tasks],
+            "server":server_fields}
+def checked_draft(case_dir):
+    p=case_dir/"passing-draft.md"
+    draft=p.read_bytes()
+    packet=read_json(case_dir/"finalizer.json")
+    a=packet["args"]
+    a=a.get("later_inputs",a)
+    r=packet["result"]
+    r=r.get("structuredContent",r)
+    assert a["answer_draft"].encode()==draft, "draft not exact finalizer input"
+    assert r["checked_answer"].encode()==draft, "draft not exact checked answer"
+    assert r["status"] in ("ready","ready_with_limits") and r["answer_checked"] and not r["next_steps"]
+    return draft
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("root",type=pathlib.Path)
+    parser.add_argument("case",choices=["H2","M3"])
+    args=parser.parse_args()
+    root,case=args.root,args.case
+    f=read_json(root/"frozen/menus.json")
+    arms=("ordinary","check")
+    ds=[root/arm/case for arm in arms]
+    results=[verify_menu(f,case,read_json(d/"menu.json")) for d in ds]
+    same=results[0]["server"]==results[1]["server"]
+    print(json.dumps({"case":case,"exact_common_inputs":[r["input_exact"] for r in results],
+        "exact_returned_menu":same,"both_selected_all":all(r["all_selected"] for r in results),
+        "arm_details":results},ensure_ascii=False,indent=2))
+    # Report mismatches; do not hide them or make grading impossible.
+    drafts=[checked_draft(d) for d in ds]
+    pairs=list(zip(arms,drafts))
+    secrets.SystemRandom().shuffle(pairs)
+    blind=root/"blind"/case; blind.mkdir(parents=True,exist_ok=False)
+    sealed=root/"sealed"; sealed.mkdir(mode=0o700,exist_ok=True)
+    h={}; m={}
+    for label,(arm,draft) in zip(("U","V"),pairs):
+        (blind/f"{label}.md").write_bytes(draft)
+        h[f"{label}.md"]=sha(draft);m[label]=arm
+    (blind/"HASHES.json").write_text(json.dumps(h,indent=2)+"\n")
+    q=sealed/f"{case}.json";q.write_text(json.dumps(m,indent=2)+"\n");q.chmod(0o600)
+    print(json.dumps({"blind_packet":str(blind),"hashes":h}))
+if __name__=="__main__":main()
