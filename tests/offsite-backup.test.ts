@@ -1219,6 +1219,18 @@ describe("what the copy leaves out", () => {
   ];
   // A promise about files outside PostgreSQL, which this copy never reads.
   const NOT_DATABASE = ["it is excluded from backups, removed by the bounded expiry sweep"];
+  // A sentence that repeats one of the promises above in general words, in a section that does not name the table.
+  // `sentence` is the part on one line that the search below meets; `whole` is the sentence as read, and `tables`
+  // the tables it means, which the promises above must already keep out.
+  const RESTATED: Array<{ doc: string; heading: string; sentence: string; whole: string; tables: string[] }> = [
+    // The signed-receipt paragraph (on main since 25 December 2026): its "independent full call log" is the opt-in
+    // full MCP call log, the table research_full_call_log.
+    { doc: PRIVACY_MAP, heading: "## Response minimization and security controls",
+      sentence: "retention, excluded from backups, and deletes it on disable or revoke",
+      whole: "The independent full call log, when enabled, may keep the same material within its existing caps and "
+        + "30-day retention, excluded from backups, and deletes it on disable or revoke.",
+      tables: ["living_evidence.research_full_call_log"] },
+  ];
   // This feature's own sections restate the list; the last test below checks that they match it.
   const OWN_SECTION = "## Off-server locked daily copy (owner decision 501b)";
   const OWN_MAP_SECTION = "## Off-server locked daily copy (owner decision 501b; built, not installed)";
@@ -1248,7 +1260,7 @@ describe("what the copy leaves out", () => {
 
   it("finds no other sentence matching its English phrases for keeping data out of backups (a promise worded otherwise passes unseen)", () => {
     const phrase = /exclud\w* (?:\w+ )?from (?:[\w-]+ )*backups?|backups? exclude|exclude-table-data|(?:out|kept out|stays? out) of (?:\w+ )*backups?/iu;
-    const known = [...PROMISES.map(({ sentence }) => sentence), ...NOT_DATABASE];
+    const known = [...[...PROMISES, ...RESTATED].map(({ sentence }) => sentence), ...NOT_DATABASE];
     for (const doc of [PRIVACY_MAP, PRIVACY_PAGE, README]) {
       let text = read(doc);
       if (doc === README) text = text.replace(section(text, OWN_SECTION), "");
@@ -1258,6 +1270,20 @@ describe("what the copy leaves out", () => {
       for (const sentence of sentences) {
         expect(known.some((promise) => sentence.includes(promise)), `${doc}: an unlisted backup promise: ${sentence}`)
           .toBe(true);
+      }
+    }
+  });
+
+  it("keeps out the table each restated promise means, and finds each restatement where the list says it is", () => {
+    const promised = new Set(PROMISES.flatMap(({ tables }) => tables));
+    for (const { doc, heading, sentence, whole, tables } of RESTATED) {
+      const text = section(read(doc), heading);
+      expect(text, `${doc} ${heading}`).toContain(sentence);
+      expect(text.replace(/\s+/gu, " "), `${doc} ${heading}`).toContain(whole);
+      expect(whole).toContain(sentence);
+      for (const table of tables) {
+        expect(promised.has(table), `${whole} means ${table}, which no listed promise names`).toBe(true);
+        expect(list("excluded_table_data"), table).toContain(table);
       }
     }
   });
