@@ -1,0 +1,113 @@
+{
+  "person_reason": "ok check what they failed to investigate and  implement and test the materiality-triggered numerical repair and targeted counterevidence check on fresh answer keys, compare completeness and latency against our current workflow with identical menus.",
+  "steering_choice": "none",
+  "person_go_ahead": "all",
+  "N1": {
+    "research_target": "Our university is reconsidering its policy on laptops and tablets during lectures. I read about Carter, Greenberg and Walker’s 2017 randomized experiment at West Point (https://doi.org/10.1016/j.econedurev.2016.12.005). Does allowing computers during lectures harm student learning, and would you recommend restricting them?",
+    "provisional_answer": "The question concerns the named randomized classroom trial, what it establishes about learning and how far the results justify a broader university policy. Determine its findings, validity, limitations and wider evidence before recommending a policy.",
+    "tasks": [
+      {
+        "task": "Read the full Carter, Greenberg and Walker trial and establish what its experiment tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the experimental design, measured outcomes, numerical results, uncertainty and scope of the trial.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent evaluations and research syntheses relevant to computer use during university lectures, including evidence that may support or challenge the trial.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or review in full to assess how broadly the trial’s findings apply.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about classroom device policies and learning needs, distinguishing policy considerations from measured learning effects.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "N2": {
+    "research_target": "A local agricultural group is considering promoting cover crops to reduce groundwater nitrate pollution. I read Nouri and colleagues’ 2022 global meta-analysis, ‘When do cover crops reduce nitrate leaching?’ (https://doi.org/10.1111/gcb.16269). How convincing is the evidence that cover crops reduce nitrate leaching, and what can we reasonably promise farmers and water managers?",
+    "provisional_answer": "The question concerns the named meta-analysis, the strength and scope of the evidence for nitrate-leaching reductions and whether it supports a general recommendation. Determine the reported findings, uncertainty, limitations and wider evidence before judging the claim.",
+    "tasks": [
+      {
+        "task": "Read the full Nouri and colleagues meta-analysis and establish what was tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the meta-analysis methods, numerical results, denominators, uncertainty and applicability.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent studies and research syntheses that support or challenge the findings about cover crops and nitrate leaching.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or synthesis in full to assess whether the findings generalize.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about farm and water-management implications, distinguishing operational constraints from measured nitrate reductions.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}
