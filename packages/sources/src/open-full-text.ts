@@ -17,6 +17,8 @@ import { upstreamFailureDetails } from "./http.js";
 import { resolveUnpaywallOpenAccess, type UnpaywallConfig } from "./unpaywall.js";
 import { FullTextBudget, FULL_TEXT_BEFORE_LIBRARY_MS, FULL_TEXT_RETRIEVAL_MS, FULL_TEXT_PAGE_MS, fullTextSignal } from "./full-text-budget.js";
 
+const EXTRA_COMPONENT_LOOK_MS = 15_000;
+const EXTRA_COMPONENT_PDF_START_MS = 25_000;
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
 // Codex's review of #616: it named the material outside the body (boxed text was left out unnamed) and said the body was
@@ -89,13 +91,26 @@ export async function acquireOpenFullText(
 ): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData>> {
   const budget = runtime.budget;
   if (budget !== undefined) budget.acquisitionStarted = true;
+  // Absolute cutoff of the optional look, established once a usable gap-bearing copy is in hand.
+  // It is shared by candidate and cached-PDF routes; neither can restart the allowance.
+  let extraUntil: number | undefined;
+  const optionalPdfCheckpoint = (): boolean => {
+    if (budget === undefined || extraUntil === undefined) return false;
+    if (budget.elapsed >= extraUntil || budget.disconnected || fullTextSignal()?.aborted)
+      throw new DOMException("Optional component search ended", "TimeoutError");
+    return true;
+  };
   if (runtime.visualEvidence || budget !== undefined) {
     const visualPdf = (extract: typeof extractAuditablePdf = extractAuditablePdf): typeof extractAuditablePdf =>
       async input => {
         budget?.checkPdf();
+        if (optionalPdfCheckpoint() && budget!.elapsed >= EXTRA_COMPONENT_PDF_START_MS)
+          throw new DOMException("Too late to start an optional PDF reading", "TimeoutError");
         if (budget !== undefined) budget.activePdf++;
         try {
-          const index = await extract({ ...input, ...(runtime.visualEvidence ? { visualEvidence: true } : {}) });
+          const index = await extract({ ...input, ...(runtime.visualEvidence ? { visualEvidence: true } : {}),
+            optionalCheckpoint: optionalPdfCheckpoint });
+          optionalPdfCheckpoint();
           if (budget !== undefined && budget.elapsed >= 44_000) {
             budget.fileNotRead = true;
             throw new DOMException("PDF reading exceeded the time budget", "TimeoutError");
@@ -238,7 +253,7 @@ export async function acquireOpenFullText(
     resolution = reply;
     return reply;
   };
-  async function unpaywall(metadataOnly = false, excludeUrls?: ReadonlySet<string>): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
+  async function unpaywall(metadataOnly = false, excludeUrls?: ReadonlySet<string>, optionalUntil?: number): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
   const label = metadataOnly ? "Unpaywall metadata" : "Unpaywall PDFs";
   if (doi !== undefined && unpaywallConfig === undefined) {
     if (budget === undefined) attempts.push({ route: "unpaywall", result: "error", identifier: doi });
@@ -246,8 +261,8 @@ export async function acquireOpenFullText(
     try {
       const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
         { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly, ...(excludeUrls ? { excludeUrls } : {}) }),
-        metadataOnly ? cap(shares.metadata, shares.identity + shares.supplied + shares.pdf) : cutoff, undefined,
-        result => result.access_status === "complete" && result.data.document_index !== undefined);
+        metadataOnly ? cap(shares.metadata, shares.identity + shares.supplied + shares.pdf) : optionalUntil ?? cutoff, undefined,
+        optionalUntil === undefined ? result => result.access_status === "complete" && result.data.document_index !== undefined : undefined);
       // Metadata from both existing providers is assembled once, before any
       // supplied copy is inspected; candidates can never retune this identity.
       identity = { ...result.data.identity, ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), result.data.identity?.title, ...(result.data.identity?.title_variants ?? [])) };
@@ -281,7 +296,7 @@ export async function acquireOpenFullText(
   const frozenIdentity = Object.freeze({ ...identity, title_variants: Object.freeze(titleVariants(identity.title, ...(identity.title_variants ?? []))) });
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
-  let bestPdf: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate } | undefined;
+  const admittedAlternates = new Set<string>();
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined :
     await route("Working-paper identity", () => lookupSsrnWorkingPaper(doi), cap(shares.identity, shares.supplied + shares.pdf)).catch(error => {
@@ -302,65 +317,99 @@ export async function acquireOpenFullText(
     .then(result => ({ i, result }), error => ({ i, error })));
   const results: CandidateResult[] = [];
   const ordered = new Map(pending.map((work, i) => [i, work]));
-  while (ordered.size > 0) {
-    const next = budget === undefined ? await ordered.values().next().value! : await Promise.race(ordered.values());
-    ordered.delete(next.i);
-    if ("error" in next) {
-      if (budget === undefined) throw next.error;
-      if (!missed("Candidate " + (next.i + 1))) attempts.push({ route: "candidate", identifier: "candidate_" + (next.i + 1), result: "error", ...upstreamFailureDetails(next.error) });
-      continue;
-    }
-    const result = next.result;
-    results.push(result);
-    candidates.push(result.candidate);
-    const state = result.candidate.state;
-    attempts.push({ route: "candidate", identifier: `candidate_${next.i + 1}`,
-      ...("failure" in result ? result.failure : {}),
-      result: state === "FULL_TEXT_READABLE" ? "indexed" : state === "PARTIAL_TEXT_READABLE" ? "partial_text"
-        : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
-          : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
-    const rank = sourceClassRank(result.candidate.source_class);
-    if (result.index !== undefined) {
-      const gap = selected?.index.source.format === "html_text" && hasMissingTables(selected.index);
-      const incomingGap = result.index.source.format === "html_text" && hasMissingTables(result.index);
-      // The first HTML copy with a missing table must not cancel an already-known PDF.
-      // Only an admitted alternate PDF replaces it by this rule, not a different uninspected text copy.
-      if (result.index.source.format === "pdf_text" && (bestPdf === undefined || rank > bestPdf.rank))
-        bestPdf = { index: result.index, rank, candidate: result.candidate };
-      const preferPdf = gap && betterPdfText(result.index, selected!.index);
-      const retainPdf = incomingGap && selected?.index.source.format === "pdf_text" && betterPdfText(selected.index, result.index);
-      if (preferPdf || (selected === undefined || !gap && !retainPdf && rank > selected.rank)) {
-        const index = preferPdf ? pdfWithWebGaps(result.index, selected!.index) : result.index;
-        selected = { index, rank, candidate: result.candidate,
-          ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
-      } else if (retainPdf) {
-        selected!.index = pdfWithWebGaps(selected!.index, result.index);
+  let extraTimer: ReturnType<typeof setTimeout> | undefined;
+  let extraStop: Promise<undefined> | undefined;
+  const beginExtraLook = (): void => {
+    if (budget === undefined || extraUntil !== undefined) return;
+    extraUntil = Math.min(budget.elapsed + EXTRA_COMPONENT_LOOK_MS, cutoff, FULL_TEXT_RETRIEVAL_MS);
+    extraStop = new Promise<undefined>(resolve => {
+      extraTimer = setTimeout(() => { stopCandidates.abort(); resolve(undefined); }, Math.max(0, extraUntil! - budget.elapsed));
+    });
+  };
+  const stopOptionalCandidates = (): void => {
+    if (extraTimer !== undefined) clearTimeout(extraTimer);
+    stopCandidates.abort();
+  };
+  try {
+    while (ordered.size > 0) {
+      if (extraUntil !== undefined && budget!.elapsed >= extraUntil) break;
+      const next = budget === undefined ? await ordered.values().next().value! :
+        await Promise.race([...ordered.values(), ...(extraStop === undefined ? [] : [extraStop])]);
+      // Don't await an aborted download/extraction. Each pending promise already observes rejection.
+      if (next === undefined || extraUntil !== undefined && budget!.elapsed >= extraUntil) break;
+      ordered.delete(next.i);
+      if ("error" in next) {
+        if (budget === undefined) throw next.error;
+        if (!missed("Candidate " + (next.i + 1))) attempts.push({ route: "candidate", identifier: "candidate_" + (next.i + 1), result: "error", ...upstreamFailureDetails(next.error) });
+        continue;
+      }
+      const result = next.result;
+      results.push(result);
+      candidates.push(result.candidate);
+      const state = result.candidate.state;
+      attempts.push({ route: "candidate", identifier: "candidate_" + (next.i + 1),
+        ...("failure" in result ? result.failure : {}),
+        result: state === "FULL_TEXT_READABLE" ? "indexed" : state === "PARTIAL_TEXT_READABLE" ? "partial_text"
+          : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
+            : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
+      const rank = sourceClassRank(result.candidate.source_class);
+      if (result.index !== undefined) {
+        const gap = selected?.index.source.format === "html_text" && hasMissingTables(selected.index);
+        const incomingGap = result.index.source.format === "html_text" && hasMissingTables(result.index);
+        const prefer = gap && rank >= selected!.rank && betterComponentText(result.index, selected!.index,
+          "componentTableLabels" in result ? result.componentTableLabels : undefined);
+        const retainPdf = incomingGap && selected?.index.source.format === "pdf_text" &&
+          selected.rank >= rank && betterComponentText(selected.index, result.index);
+        // A higher-ranked clean page with actual matching additional material may replace the
+        // gap-bearing page; no format gets priority merely for being a PDF.
+        const ordinary = selected === undefined || !gap && rank > selected.rank;
+        if (retainPdf) {
+          selected!.index = pdfWithWebGaps(selected!.index, result.index);
+          admittedAlternates.add(result.index.source.canonical_url);
+        } else if (prefer || ordinary) {
+          if (selected !== undefined) admittedAlternates.add(selected.index.source.canonical_url);
+          const index = prefer && result.index.source.format === "pdf_text" ? pdfWithWebGaps(result.index, selected!.index) : result.index;
+          selected = { index, rank, candidate: result.candidate,
+            ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
+        } else if (gap || incomingGap) admittedAlternates.add(result.index.source.canonical_url);
+      }
+      if (selected !== undefined && budget !== undefined) {
+        if (!(selected.index.source.format === "html_text" && hasMissingTables(selected.index))) {
+          // Keep the ordinary first-admitted fast path.
+          stopCandidates.abort();
+          if (extraUntil === undefined) await Promise.all(ordered.values());
+          break;
+        }
+        beginExtraLook();
       }
     }
-    if (selected !== undefined && budget !== undefined &&
-        !(selected.index.source.format === "html_text" && hasMissingTables(selected.index))) {
-      stopCandidates.abort();
-      await Promise.all(ordered.values());
-      break;
-    }
+  } finally {
+    if (extraUntil !== undefined) stopOptionalCandidates();
   }
-  if (selected?.index.source.format === "html_text" && hasMissingTables(selected.index) &&
-      bestPdf !== undefined && betterPdfText(bestPdf.index, selected.index))
-    selected = { ...bestPdf, index: pdfWithWebGaps(bestPdf.index, selected.index) };
-  // A missing table is the one exception to the fast HTML return: try the existing cached free-PDF locations
-  // within the already reserved PDF share, not a fresh metadata request or a URL we just tried/refused.
+  // Only use existing cached free-PDF locations, inside the same optional allowance.
   if (selected !== undefined && selected.index.source.format === "html_text" && hasMissingTables(selected.index) &&
-      earlyCandidates && resolution?.access_status === "metadata_only" && doi !== undefined && unpaywallConfig !== undefined) {
-    const better = await unpaywall(false, new Set([...supplied.map(c => c.url), ...candidates.map(c => c.url)]));
-    if (better?.data.document_index && betterPdfText(better.data.document_index, selected.index)) {
-      const index = pdfWithWebGaps(better.data.document_index, selected.index);
-      return indexed(requested, attempts, index, candidates, publicCopySearch, better.data.access_boundary,
-        runtime.tableFacts === true ? noMarkupTableFacts(index) : undefined);
+      earlyCandidates && resolution?.access_status === "metadata_only" && doi !== undefined && unpaywallConfig !== undefined &&
+      extraUntil !== undefined && budget!.elapsed < Math.min(extraUntil, EXTRA_COMPONENT_PDF_START_MS)) {
+    const better = await unpaywall(false, new Set([...supplied.map(c => c.url), ...candidates.map(c => c.url)]), extraUntil);
+    const other = better?.data.document_index;
+    if (other !== undefined) {
+      const rank = sourceClassRank(classifySource(other.source.canonical_url, undefined, frozenIdentity.publisher_host));
+      if (budget!.elapsed < extraUntil && rank >= selected.rank && betterComponentText(other, selected.index)) {
+        const index = pdfWithWebGaps(other, selected.index);
+        return indexed(requested, attempts, index, candidates, publicCopySearch, better?.data.access_boundary,
+          runtime.tableFacts === true ? noMarkupTableFacts(index) : undefined);
+      }
+      admittedAlternates.add(other.source.canonical_url);
     }
   }
   // A public copy AskRigor admitted stays usable; the owner library only fills a gap when no copy was admitted.
-  if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
-    runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
+  if (selected !== undefined) {
+    const other = [...admittedAlternates].filter(url => url !== selected!.index.source.canonical_url).slice(0, 5);
+    const note = hasMissingTables(selected.index) && other.length ?
+      "Other admitted copies were not selected; their table coverage was not established as better: " + other.join(", ") + "." : undefined;
+    return indexed(requested, attempts, selected.index, candidates, publicCopySearch, note,
+      runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
+  }
   if (earlyCandidates && doi !== undefined && unpaywallConfig !== undefined) {
     const remaining = await unpaywall();
     if (remaining !== undefined) return remaining;
@@ -657,26 +706,77 @@ function hasMissingTables(index: AuditableDocumentIndex): boolean {
   return (index.html_component_gaps?.tables.length ?? 0) > 0;
 }
 
-/** A PDF by itself is not evidence of better coverage. Look for additional extracted text immediately
- * after an exact structural caption from the page. This is an opportunity to inspect, not proof of table cells.
- * Retain the page if there is no such evidence; the boundary stays even on the selected PDF. */
-function betterPdfText(pdf: AuditableDocumentIndex, web: AuditableDocumentIndex): boolean {
-  if (pdf.source.format !== "pdf_text" || !web.html_component_gaps?.table_labels?.length) return false;
-  const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
-  const lines = pdf.blocks.flatMap(b => b.text.split("\n")).map(normalize);
-  const webText = normalize(web.blocks.map(b => b.text).join(" "));
-  for (const label of web.html_component_gaps.table_labels) {
-    const anchor = normalize(label);
-    if (anchor.length < 3) continue;
-    // A stand-alone caption line, not an in-prose mention of its label. An exact new run after it
-    // is conservative evidence of additional text, not evidence that the PDF's cells were inspected.
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i] !== anchor) continue;
-      const tail = lines.slice(i + 1, i + 5).join(" ").slice(0, 180).trim();
-      if (tail.length >= 24 && !webText.includes(tail.slice(0, 24))) return true;
-    }
+/** Bounded comparison of source text, never a claim that cells/figures have been audited.
+ * Match the label across punctuation, spacing and line ends; then look for new nearby
+ * values rather than arbitrary new prose. The version and source ranking remain separate guards.
+ */
+function betterComponentText(alternate: AuditableDocumentIndex, web: AuditableDocumentIndex, visibleLabels?: readonly string[]): boolean {
+  if (alternate.source.format !== "pdf_text" && alternate.source.format !== "html_text") return false;
+  const gaps = web.html_component_gaps;
+  if (!gaps?.table_labels?.length) return false;
+  const version = (index: AuditableDocumentIndex) => (index.source.version ?? "").toLowerCase();
+  const manuscript = /preprint|accepted.?version|accepted manuscript|submitted.?version|working paper/u;
+  if (manuscript.test(version(alternate)) && version(alternate) !== version(web)) return false;
+  // A clean HTML copy must add evidence for every named gap, with no unknown remaining inventory.
+  const isWeb = alternate.source.format === "html_text";
+  if (isWeb && (alternate.html_component_gaps?.tables.length || alternate.html_component_gaps?.inspection_limited ||
+      gaps.more_tables || gaps.table_labels.length !== gaps.tables.length)) return false;
+  // An HTML body's own independent structural evidence is stronger than nearby PDF text.
+  // Use only labels for which the detector actually saw data, not absence of a gap.
+  const compact = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  if (isWeb) {
+    const labels = (visibleLabels ?? []).map(compact);
+    return gaps.table_labels.every(label => {
+      const anchor = compact(label);
+      return anchor.length >= 2 && labels.includes(anchor);
+    });
   }
-  return false;
+  const extract = (index: AuditableDocumentIndex): string | undefined => {
+    let length = 0;
+    const pieces: string[] = [];
+    for (const block of index.blocks) {
+      length += block.text.length;
+      if (length > 1_048_576) return undefined;
+      pieces.push(block.text);
+    }
+    return pieces.join("\n").normalize("NFKC").toLowerCase();
+  };
+  const old = extract(web), fresh = extract(alternate);
+  if (old === undefined || fresh === undefined) return false;
+  const values = (text: string) => text.match(/\p{Nd}+(?:[.,]\p{Nd}+)*/gu) ?? [];
+  const matches = (text: string, pattern: string): string[] => {
+    // A label begins a line, not a reference in narrative prose. Its punctuation and line wrapping
+    // can differ, but bound the ignored characters to avoid scanning arbitrary gaps.
+    const regex = new RegExp("(?:^|\\n)[^\\p{L}\\p{N}\\n]{0,16}" + pattern, "gu");
+    const tails: string[] = [];
+    for (const match of text.matchAll(regex)) {
+      const start = match.index! + match[0].length;
+      // Avoid a short label matching the start of a longer number (Table 1 vs Table 10).
+      if (/^\p{Nd}/u.test(text.slice(start)) && /\p{Nd}$/u.test(match[0])) continue;
+      tails.push(text.slice(start, start + 240).split("\n").slice(0, 5).join("\n"));
+      if (tails.length >= 16) break;
+    }
+    return tails;
+  };
+  const evidence = (label: string): boolean => {
+    const chars = Array.from(label.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""));
+    if (chars.length < 2) return false;
+    const pattern = chars.join("[^\\p{L}\\p{N}]{0,16}");
+    const oldTails = matches(old, pattern);
+    // If extracted HTML flattened the caption into a paragraph, do not count an
+    // already-visible value as new simply because its exact local context was lost.
+    const seen = new Set(oldTails.length ? oldTails.flatMap(values) : values(old));
+    return matches(fresh, pattern).some(tail => {
+      // Prefer short row-like lines ending in values over narrative sentences below a caption.
+      // This still cannot establish the association between a number and its column.
+      const v = tail.split("\n").filter(line => line.length <= 120 &&
+        /\p{Nd}[\p{Nd}.,%()\s−–+\-]*$/u.test(line)).flatMap(values);
+      // One numeral may be a citation/year; require two distinct nearby values not present
+      // beside the old label. This is additional text evidence, not proof of cell association.
+      return new Set(v.filter(value => !seen.has(value))).size >= 2;
+    });
+  };
+  return gaps.table_labels.some(evidence);
 }
 
 function pdfWithWebGaps(pdf: AuditableDocumentIndex, web: AuditableDocumentIndex): AuditableDocumentIndex {
