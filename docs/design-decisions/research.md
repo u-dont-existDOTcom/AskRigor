@@ -78,10 +78,14 @@ On 20 December 2026 the owner chose to hold the whole card if a retained record 
 
 When a recheck brings the total above three distinct record citations, the current finding shows passages AskRigor matched first. Within each group, the new submission comes before the earlier version. Ties in one submission follow the order supplied. A new receipt for the same citation does not take a second place. In the current implementation a prior found passage wins over a newer page-changed or unread result even when there is room for both, because they are the same citation; the saved historical match remains, not a claim that the page still matches today. The choice of showing the later state instead is reserved for the release decision. Distinct editions, locators and passages can still be cited separately. This keeps three unread records from displacing the only match. A match shows what the source said. It does not establish that the claim is true. Decided 20 December 2026.
 
+Released 29 Dec 2026 with #861 in the eligible record-citation path. A matched passage does not establish its meaning, and a card with a record citation goes public only after review.
+
 <a id="confidential-support-comparison"></a>
 
 **Compare confidentiality by jurisdiction, role and setting.**\
 For each equivalent setting, check confidentiality, compelled testimony and mandatory reporting separately. Give conclusions conditionally when a material fact is missing. · Decided: 1 Dec 2026.
+
+Released 29 Dec 2026 with Universal 20.5.51 in #861; the comparison still separates confidentiality, compelled testimony and mandatory reporting.
 
 <a id="later-inputs-and-provenance"></a>
 
@@ -114,11 +118,15 @@ Not done: a blocking check or a code judgment about the relevance of a source, a
 
 Response-size limit (draft review, 23 December): The optional registration coverage prompt can be omitted without a notice when the full prompt would displace HRP's core or held material. Even a notice takes room at the boundary; the task schema still describes the coverage input, and the registration does not claim the prompt was delivered. The exact synthetic ChatGPT fixture retains the core but lacks that prompt at target lengths 516–745 characters; it fits at 515, and the core is deferred at 746. These bounds depend on the entire response, not the target alone. This is the retained draft behavior, not a new owner decision. On an accepted research menu with a signed coverage plan, the result instructions instead stay with the plan; if the core no longer fits beside them, the plan result asks the caller to load it.
 
+Released 29 Dec 2026 with #861: signed plan coverage reaches the final check, with the documented response-size boundary. The declaration is not a new blocking check.
+
 <a id="written-review-counts"></a>
 
 **Use consistent written-review counts and put directly applicable evidence beside the result.**\
 Why: star ratings have their own count. A declared written-review count must agree with the number shown and how reviews were chosen before the answer can use it. Rare experiences can have a question-specific reading target and an explanation of any shortfall. In the claim-level trial, the person's AI puts the setting and comparison beside each result that could change the answer, says what applies, and gives a comparable untreated baseline for any suggested chance explanation or says the rate is unknown.\
 Not done: an AskRigor model call or a blocking check. The claim-level trial starts off and is available only to development accounts through `ASKRIGOR_EVIDENCE_MATCH` in `dev` or `trial` mode. · Decided: 1 Dec 2026 (owner answer 449).
+
+The reviewed written-review count and shortfall checks are in #861 (29 Dec 2026); the claim-level evidence-match trial is in the running build, switched off.
 
 <a id="atlas-quick-answer-comparison"></a>
 
@@ -192,6 +200,8 @@ Not done: presenting such advice as a research finding. · Decided: 16 Nov 2026 
 Why: the owner wants people to see how the answer is better than a plain AI answer. The note leads with what the research corrected, then qualified, then confirmed, and closes with the claims it did not check in one line, and those it says it checked without showing what backs them in another, because a note quoting every claim in the order registered said "This research did not check that." again and again and hid the gains (the owner, 23 Nov: "it said 'the plain answer would have said X, but askrigor didn't check that' like over and over and over, askrigor looks so useless").\
 Decided 27 December 2026 (owner answer 590 3a): for every account with the comparison on, one or two short, plain sentences near the answer’s end on the server-selected changed, limited or confirmed points, replacing the direction to copy the whole note into the answer. Keep the full comparison folded in the panel where the app supports it. No credited point means no claim of a change or confirmation; no closing comparison while research continues. The development-only deeper comparison's separate decision (486 1b below) remains, including its stricter source attribution; it too gets the short ending. An account that turned the note off gets neither. Gemini's two paths have no registered comparison. The choice is for the joined big release, not a release approval.\
 Not done: keeping a copy of the quick answer (see Privacy and safety); making an unchecked claim stop the answer (only six checks can). · Decided: 20 Oct 2026 (owner answer 140b); free accounts too, 27 Oct (190a); kept when one claim went unchecked, 1 Nov (210b); changes first and the rest in closing lines, 24 Nov (413a), which ended the order registered kept since 31 Oct.
+
+Released 29 Dec 2026 with #861 under the separate release approval. The short ending applies only where the comparison is on; the development-only deeper comparison remains dev, and Gemini still has no registered comparison.
 
 <a id="study-reading-counts"></a>
 
@@ -438,9 +448,13 @@ The draft puts the four rules beside study-reading disclosure. The final check k
 
 The owner's directions of 8 December covered who has a stake and what to check when a result favours or goes against that party. A requirement to publish explains why a result became public. Claude drew the unresolved-link wording from the approved rules for two cases. When a paper does not say who paid, or when you cannot tell which result a party wanted, the study cannot count as one without a stake. The release question shows the owner this wording. An unresolved link cannot confirm a lead. Use `funder_stake_unclear` when the funder's link is unresolved and no known tie determines the declaration. The AI declares the relationship and the program checks its declared value. Disclose funding and author payments from companies in the same field and explain any link to this result. On 12 December 2026 the owner decided that when no cost to the company from a possible result can be named, its same-field funding or payment is a lesser tie and lowers the study's weight (answer 520b). He accepted that most large trials in medicine would then carry this mark. On the same day he decided what the same field covers: a company that works on the condition, technology or practice the study is about, or that sells the same kind of product or service, for a study of a drug any drug company (answer 522b).
 
+Outcome, 29 Dec 2026: the approved funding rules and seventh declaration check went live with #861. The check does not independently establish a payer’s interests, the study’s independence or the result’s truth.
+
 <a id="lesser-ties-separate-studies"></a>
 
 **Lesser ties in separate studies (23 December 2026; revised wording held for release).** After a second model challenged the proposed funding sentence, the owner decided to add the sentence to `InterestedPartyResultsAreLeads`. Claude supplied the revised wording, not an owner decision on that wording. The draft preserves the first, approved sentence beside Claude's revised one for the owner's comparison at release. The revision asks how many separate studies would have confirmed the result but for a lesser tie to a party that does not gain by it, names their ties, says that none free of ties has confirmed it, and weighs them rather than treating who stands behind the evidence as sufficient grounds to advise against it. Two worked cases distinguish lesser ties to other companies from ties to the interested party itself. The revised rule, accompanying always-loaded sentence and examples are held for the owner, not approved for release by this record.
+
+Outcome, 29 Dec 2026: the revised sentence and two examples are in the served HRP 20.6.63. The release records do not identify a separate choice between the wording alternatives.
 
 <a id="funding-declarations-private-capture"></a>
 
@@ -477,6 +491,8 @@ Not done: a seventh stopping check for a trial counted twice (249b); each findin
 **Take full texts from free public routes first, use the operator's own study library for other people only when the same study is public elsewhere, and never call a study unavailable because one route failed.**\
 Why: the library is the operator's own, shared only once a full search shows the paper is public (others get the public link, never the file); and a failed route or dead link proves nothing.\
 Not done: paid article tools without the person's yes. · Decided: 9 Oct 2026 (owner answers 57a, 59A; question 62); free accounts, 22 Oct (157a); a service that keeps failing becomes a stated limit, 17 Oct (113a).
+
+29 Dec 2026: #861 also tries the copy at NCBI PMC when Europe PMC fails or is slow, within the read’s time limit; it checks paper identity, retries transient failures, and distinguishes front matter from a delivered full text. A paper that cannot be read in full still offers the way to give AskRigor a copy.
 
 <a id="serial-library-requests"></a>
 
