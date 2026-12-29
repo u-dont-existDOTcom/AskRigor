@@ -87,7 +87,9 @@ left open; see "Decided by the owner" below.
   simulated break-in (hidden copies, newer versions and a fake run), for the secrets file too.
 - `ASKRIGOR_OFFSITE_BACKUP_PG_URL=... npx vitest run tests/offsite-backup.postgres.test.ts`: the same round trip with
   real PostgreSQL, `pg_dump`, `pg_restore`, `age`, `tar` and `curl` against a throwaway server, with invented secret
-  files.
+  files. Since 29 December 2026 the hosted PostgreSQL check runs it too, in the step that runs every PostgreSQL test
+  file without skips: the job installs `age` and the PostgreSQL 17 client, and the file takes the job's server from
+  `ASKRIGOR_PERSON_PG_URL` when its own variable is not set and the address is 127.0.0.1.
 - `npm run verify`.
 
 ## Decided by the owner (question 508, 12 December 2026)
@@ -125,6 +127,6 @@ left open; see "Decided by the owner" below.
 
 ## Follow-up
 
-- A CI job for the real round trip (`tests/offsite-backup.postgres.test.ts`). CI's database already holds
-  `askrigor_living_evidence`, which the test refuses to touch, and CI has no `age`. The job needs a separate PostgreSQL
-  server (or the test a different database name) and `age` installed. Not done here: `.github/` is unchanged.
+- Done on 29 December 2026: the hosted check runs the real round trip (`tests/offsite-backup.postgres.test.ts`). Main's
+  runner for PostgreSQL test files gives each file its own empty server, and the job installs `age` and the
+  PostgreSQL 17 client first.

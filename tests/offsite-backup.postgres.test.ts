@@ -21,12 +21,24 @@ import {
 // files unlock into a new private directory, byte for byte. Then, with the copy hidden and its manifest overwritten as a
 // stolen server key could do, the run's own versions restore into a third and unlock the secrets again. Last, with one
 // left-out log dropped from the source, as in a database that predates it, a new copy restores into a fourth and the
-// restore names the missing log. Run only with
+// restore names the missing log. Run with
 // ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the database
 // askrigor_living_evidence (the backup script's own name for it) does not exist yet. The three recovery databases get
 // names unique to this run. The test drops only the databases it created, and the role askrigor_reader only if it
 // created it. The hermetic version is tests/offsite-backup.test.ts.
-const URL_TEXT = process.env.ASKRIGOR_OFFSITE_BACKUP_PG_URL;
+//
+// The hosted check's scripts/run-postgres-test-files.sh starts one empty server for each PostgreSQL test file and
+// gives its address as ASKRIGOR_PERSON_PG_URL. This file takes that address only when its own variable is not set,
+// and only when it names 127.0.0.1, so it can never run against any other server. With an address, a missing tool
+// fails the test by name; it never turns into a skip. These are the programs the two scripts and this test start
+// (docker is this test's own stand-in).
+const TOOLS = ["age", "age-keygen", "pg_dump", "pg_restore", "tar", "curl", "openssl", "python3", "sha256sum", "flock"];
+const sharedLocalUrl = (() => {
+  const shared = process.env.ASKRIGOR_PERSON_PG_URL;
+  if (shared === undefined) return undefined;
+  try { return new URL(shared).hostname === "127.0.0.1" ? shared : undefined; } catch { return undefined; }
+})();
+const URL_TEXT = process.env.ASKRIGOR_OFFSITE_BACKUP_PG_URL ?? sharedLocalUrl;
 const script = (name: string) => fileURLToPath(new URL(`../infra/living-evidence-production/${name}`, import.meta.url));
 const SOURCE = "askrigor_living_evidence";
 const RUN_SUFFIX = `_${process.pid}_${randomBytes(3).toString("hex")}`;
@@ -101,11 +113,19 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
     { timeout: 300_000 }, async () => {
     const url = new URL(URL_TEXT!);
     expect(["127.0.0.1", "localhost"]).toContain(url.hostname);
+    for (const tool of TOOLS) toolPath(tool);
     const user = decodeURIComponent(url.username);
     const password = decodeURIComponent(url.password);
     const at = (database: string) => { const copy = new URL(url); copy.pathname = "/" + database; return copy.toString(); };
     const admin = new pg.Client({ connectionString: URL_TEXT });
     await admin.connect();
+    // pg_dump refuses a server newer than itself; say so here, by version, before the scripts run.
+    const dumpMajor = Number(/\d+/u.exec(spawnSync(toolPath("pg_dump"), ["--version"], { encoding: "utf8" }).stdout)?.[0]);
+    const serverMajor = Math.floor(Number((await admin.query("SHOW server_version_num")).rows[0].server_version_num) / 10000);
+    if (!(dumpMajor >= serverMajor)) {
+      await admin.end();
+      throw new Error(`pg_dump is version ${dumpMajor}, older than the PostgreSQL ${serverMajor} test server`);
+    }
     const work = mkdtempSync(join(tmpdir(), "offsite-test-pg-"));
     const certificate = makeCertificate(work);
     const s3 = await startFakeS3(certificate);
