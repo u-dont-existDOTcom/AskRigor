@@ -1,0 +1,16 @@
+# Full-workflow structured-source-extraction paired pilot (in progress)
+
+Owner request: run structured source extraction on fresh existing answer keys through the full AskRigor workflow, compare completeness and latency, find faster source audit without quality loss. This is an isolated development experiment, no deployment, no extra paid inference or findings/publication. The audit component evidence is separate in `docs/audits/2026-12-28-compact-source-audit-pilot.md`.
+
+## Frozen design and execution state
+
+Two previously unused (for this completeness experiment) existing keys: H2, street-lighting research about a named NYC randomized study and subsequent evidence; M3, creatine and cognitive processing speed, including a named 2024 review. Ten numbered requirements each; exact key digests frozen before inference: H2 2a43e71d2842b72bdaa5125beff1cd99f9597ddc17d7d05169eee5c942704d6e; M3 b699b051edec4b6693e3d1ceac3ae939f06780d6aca20db01a6130816e14447d. Keys excluded from model generation, reserved for independent blinding.
+
+Both independently execute actual local HTTP MCP workflow and public discovery, same subscription GPT 6.2 Sol high, counterbalanced order H2 ordinary→structured, M3 structured→ordinary. Candidate is a caller prompt asking explicit pre-answer question-linked extraction/reconciliation; do not claim separate runtime ledger if not visible. Record observed full model/process elapsed and tool intervals, not a sum mislabeled elapsed. Real public read-only Atlas probe separately completed for both, no matches, receipts not mixed into isolated local server finalizers because its Atlas reader is unavailable. Local community resources also have access limitations; preserve attempts. Document all actual finalizer states; no HRP-complete or production latency claim if limited.
+
+Live first-arm checkpoints (reported after exact outputs captured, before grading):
+- H2 ordinary exit 0, 579.328s actual Codex wall (581.683s incl local server startup), tool interval union 105.950s, two exhausted MCP sources and two validated audits, finalizer not_ready → ready_with_limits → ready_with_limits, 13 verified/0 rejected receipts. Exact checked substantive draft displayed. Structured arm started.
+- M3 structured exit 0, 493.122s actual Codex wall (494.708s incl server startup), tool union 60.242s, six exhausted MCP documents and three validated audits, finalizer not_ready → ready_with_limits → ready_with_limits, 14 verified/0 rejected receipts. Exact substantive answer plus explicit first-pass limitations appended. Ordinary arm started.
+- No cross-question latency comparison, key completeness grades or efficacy claim yet. Genuine independent discovery may change source sets and step count, so paired contrast reflects total workflow behavior, not isolated causal effect of ledger. Provider calls overlapped across cases and separate audit tests.
+
+Next: finish paired second arms and freeze complete anonymized source-key evaluation packets, independent reviewer grades each original key full/partial/missing and material errors before mapping disclosed, then report exact case-specific timing/receipt/scope limits. Retain raw artifacts and keys on restricted owner laptop, no raw private data in Git. No runtime changes or release decision.
