@@ -9,7 +9,7 @@
       {
         "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
         "kind": "study_search",
-        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -18,7 +18,7 @@
       {
         "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
         "kind": "full_text",
-        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           4
@@ -27,7 +27,7 @@
       {
         "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
         "kind": "full_text",
-        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           8
@@ -36,7 +36,7 @@
       {
         "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
         "kind": "method_audit",
-        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "could_change": "confidence",
         "minutes": [
           2,
           5
@@ -45,7 +45,7 @@
       {
         "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
         "kind": "other",
-        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -60,7 +60,7 @@
       {
         "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
         "kind": "study_search",
-        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -69,7 +69,7 @@
       {
         "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
         "kind": "full_text",
-        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           4
@@ -78,7 +78,7 @@
       {
         "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
         "kind": "full_text",
-        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           8
@@ -87,7 +87,7 @@
       {
         "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
         "kind": "method_audit",
-        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "could_change": "confidence",
         "minutes": [
           2,
           5
@@ -96,7 +96,7 @@
       {
         "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
         "kind": "other",
-        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -111,7 +111,7 @@
       {
         "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
         "kind": "study_search",
-        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -120,7 +120,7 @@
       {
         "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
         "kind": "full_text",
-        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           4
@@ -129,7 +129,7 @@
       {
         "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
         "kind": "full_text",
-        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           8
@@ -138,7 +138,7 @@
       {
         "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
         "kind": "method_audit",
-        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "could_change": "confidence",
         "minutes": [
           2,
           5
@@ -147,7 +147,7 @@
       {
         "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
         "kind": "other",
-        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -162,7 +162,7 @@
       {
         "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
         "kind": "study_search",
-        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
@@ -171,7 +171,7 @@
       {
         "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
         "kind": "full_text",
-        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           4
@@ -180,7 +180,7 @@
       {
         "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
         "kind": "full_text",
-        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "could_change": "conclusion",
         "minutes": [
           2,
           8
@@ -189,7 +189,7 @@
       {
         "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
         "kind": "method_audit",
-        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "could_change": "confidence",
         "minutes": [
           2,
           5
@@ -198,7 +198,7 @@
       {
         "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
         "kind": "other",
-        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "could_change": "conclusion",
         "minutes": [
           1,
           3
