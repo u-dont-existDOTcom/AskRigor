@@ -736,9 +736,11 @@ describe("W357: an owner rating correction after acceptance", () => {
     const inspectedFinding = await h.callDelivered({ action: "inspect_finding", atlasNumber: "F-1001" });
     expect(inspectedFinding.isError).toBe(false);
     expect(inspectedFinding.text).toContain("The owner decides ratings, not the AI.");
+    expect(inspectedFinding.text).toContain("Only the main reviewer login can correct this accepted finding, using edit_finding");
     expect(inspectedFinding.text).toContain("Current stored rating: Moderate.");
     const instructions = (inspectedFinding.structured.ai_guidance as string[]).join(" ");
     expect(instructions).toContain("The owner decides ratings, not the AI.");
+    expect(instructions).toContain("Only the main reviewer login can correct this accepted finding, using edit_finding");
     expect(instructions).toContain("later_inputs.rating (high, moderate, low, very_low)");
     expect(instructions).toContain("later_inputs.ratingDecidedByOwner: true");
     expect(instructions).toContain("Current stored rating: Moderate.");
