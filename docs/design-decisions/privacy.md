@@ -41,7 +41,7 @@ Not done: the notice on the consent page itself (each page asks one thing, and t
 
 **A question and answer are shared for improvement only when the person says yes and confirms the exact de-identified copy, which is kept encrypted with nothing naming the account, for 90 days, and deleted sooner with its code.**\
 Why: the owner, 30 Oct: "we aren't logging every question/answer but just the ones users send for improvement".\
-Decided: 30 Oct 2026 (owner answer 200a).
+Decided: 30 Oct 2026 (owner answer 200a). The original offer was “Send this de-identified question & answer to AskRigor for improvements? If yes, optionally specify what should be improved.” The replacement offer in `SHARE_OFFER_LINE` awaits the owner's yes. In the implementation, the AI is instructed to wait for confirmation; the server checks its declaration, not the person's actual confirmation.
 
 <a id="source-access-limits"></a>
 

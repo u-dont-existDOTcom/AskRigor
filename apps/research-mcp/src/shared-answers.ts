@@ -30,12 +30,12 @@ import { z } from "zod";
 
 /**
  * Shared questions and answers (owner answer 200a, 2026-10-30): "we aren't logging every question/answer but just the
- * ones users send for improvement". An answer ends with the owner's offer; on the person's yes the AI writes a
+ * ones users send for improvement". An answer ends with the proposed share offer; on the person's yes the AI writes a
  * de-identified copy, shows it, and sends it only once they confirm. The copy is kept apart from their account,
  * encrypted, never public, for SHARED_ANSWER_RETENTION_DAYS, and a code shown once deletes it sooner.
  */
 
-/** The owner's sentence, word for word: the last line of an answer when sharing is on. */
+/** Proposed replacement for the owner's offer, awaiting his yes: the last line of an answer when sharing is on. */
 export const SHARE_OFFER_LINE = "Would you like to send AskRigor a de-identified copy of this question and answer, " +
   "to help improve it? You'll see it first and can change or cancel it. You can also say what should be improved.";
 

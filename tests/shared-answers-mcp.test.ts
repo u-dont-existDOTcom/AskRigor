@@ -129,7 +129,7 @@ describe("shared questions and answers (owner answer 200a)", () => {
       arguments: { action: "accept_free_contributor", agreement } });
     expect(accepted.isError).not.toBe(true);
 
-    // The final check offers the owner's sentence, after the check line.
+    // The final check presents the proposed offer, after the check line.
     const checked = await client.callTool({ name: "finalize_research", arguments: draft });
     expect(checked.structuredContent).toMatchObject({ share_offer: { line: SHARE_OFFER_LINE } });
     expect(text(checked)).toContain(`end the answer with this question, as written`);
