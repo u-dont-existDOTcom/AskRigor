@@ -40,7 +40,7 @@ import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.j
 import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { tagsOf } from "../apps/research-mcp/src/atlas/classification.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
-import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { clientResultBytes, forTextClients, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, laterFindingsCardSchema, storedCardWithoutYouTubeFindings, type StoredFindingsCard } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
@@ -206,6 +206,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
   });
   const wire = withLaterInputs("review_research_contribution", researchContributionReviewInputSchema, handler,
     undefined, { handler: "validates" }).execute;
+  const delivered = forTextClients("review_research_contribution", wire);
   let contributor = 0;
   return {
     github,
@@ -217,6 +218,13 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     later: (minutes: number) => { instant += minutes * 60_000; },
     async callWire(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await wire(input, auth as never);
+      return { isError: result.isError === true,
+        text: (result.content as Array<{ text: string }>).map(({ text }) => text).join("\n"),
+        structured: (result.structuredContent ?? {}) as Record<string, any> };
+    },
+    // The same guidance scope and client-specific delivery wrapper used by the registered MCP tool.
+    async callDelivered(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
+      const result = await delivered(input, auth as never);
       return { isError: result.isError === true,
         text: (result.content as Array<{ text: string }>).map(({ text }) => text).join("\n"),
         structured: (result.structuredContent ?? {}) as Record<string, any> };
@@ -725,16 +733,27 @@ describe("W357: an owner rating correction after acceptance", () => {
       kind: "accepted", atlasNumber: "F-1001",
     }));
     expect(before.certainty).toBe("moderate");
-    const inspectedFinding = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    const inspectedFinding = await h.callDelivered({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(inspectedFinding.isError).toBe(false);
     expect(inspectedFinding.text).toContain("The owner decides ratings, not the AI.");
+    expect(inspectedFinding.text).toContain("Current stored rating: Moderate.");
+    const instructions = (inspectedFinding.structured.ai_guidance as string[]).join(" ");
+    expect(instructions).toContain("The owner decides ratings, not the AI.");
+    expect(instructions).toContain("later_inputs.rating (high, moderate, low, very_low)");
+    expect(instructions).toContain("later_inputs.ratingDecidedByOwner: true");
+    expect(instructions).toContain("Current stored rating: Moderate.");
     const original = h.canonical.snapshot().versions[0]!.content;
     const note = "The owner judged the evidence less certain.";
     const priorIntents = await h.review.inspectIntents(null);
+    const delegated = await h.callWire({ ...edit, note, later_inputs: correction }, owner(helper));
+    expect(delegated.isError).toBe(true);
+    expect(delegated.text).toContain("requires the main reviewer login");
+    expect(delegated.text).not.toContain("give ratingDecidedByOwner");
+    expect(await h.review.inspectIntents(null)).toEqual(priorIntents);
     for (const [input, auth] of [
       [{ ...edit, later_inputs: correction }, owner()],
       [{ ...edit, correction: false, later_inputs: correction }, owner()],
       [{ ...edit, note, later_inputs: { rating: "low" } }, owner()],
-      [{ ...edit, note, later_inputs: correction }, owner(helper)],
       [{ ...edit, note, later_inputs: { ...correction, rating: "extreme" } }, owner()],
       [{ ...edit, note, later_inputs: { ...correction, rating: "moderate" } }, owner()],
       [{ ...edit, note, later_inputs: { ratingDecidedByOwner: true } }, owner()],
@@ -764,10 +783,19 @@ describe("W357: an owner rating correction after acceptance", () => {
       catalog[publication] = bound;
       expect(atlasReaderText(before)).toEqual(bound);
       h.later(1);
-      const revised = await h.callWire({ ...edit, correction: false, note, later_inputs: correction });
+      const revised = await h.callDelivered({ ...edit, correction: false, note, later_inputs: correction });
       expect(revised.structured.outcome, revised.text).toBe("finding_queued");
+      expect(revised.text).toContain("Rating: Moderate to Low");
+      expect(revised.structured.ai_guidance.join(" ")).toContain("Rating: Moderate to Low");
       expect(h.canonical.snapshot().versions).toHaveLength(1);
       expect((await h.promote()).result.status).toBe("promoted");
+      for (const selector of [{ atlasNumber: "F-1001" }, card]) {
+        const inspected = await h.callDelivered({ action: "inspect_finding", ...selector });
+        expect(inspected.structured.ok, inspected.text).toBe(true);
+        expect(inspected.text).toContain("Current stored rating: Low.");
+        expect(inspected.structured.ai_guidance.join(" ")).toContain("Current stored rating: Low.");
+        expect(inspected.structured.ai_guidance.join(" ")).toContain("The owner decides ratings, not the AI.");
+      }
       const after = (await loadAtlasFinding(pages, publication))!.finding;
       expect(after.claim).toBe(before.claim);
       expect(after.certainty).toBe("low");
@@ -839,6 +867,107 @@ describe("W357: an owner rating correction after acceptance", () => {
       rmSync(archiveRoot, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it("corrects a rated lead only after a re-check establishes a checked finding", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, certainty: "moderate" }] };
+    await h.save(card, ["none"]);
+    const accept = async (id: string) => h.call({ action: "accept_finding", card: id, finding: 1,
+      cardSha256: await inspected(h, id, 1), topicKey: "velmor-syndrome", numbers: id === "ARF-0042" ? [LOW_DOSE] : [] });
+    expect((await accept("ARF-0042")).structured.outcome).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const inspect = () => h.callDelivered({ action: "inspect_finding", atlasNumber: "F-1001" });
+    const correct = (version: number) => h.callWire({ action: "edit_finding", atlasNumber: "F-1001", version,
+      note: "The owner corrected the rating.", later_inputs: { rating: "low", ratingDecidedByOwner: true } });
+    const lead = await inspect();
+    expect(lead.structured.atlas).toMatchObject({ entryKind: "lead", label: "lead", version: 1 });
+    expect(lead.text).not.toContain("The owner decides ratings, not the AI.");
+    expect((lead.structured.ai_guidance ?? []).join(" ")).not.toContain("later_inputs.rating");
+    expect((await correct(1)).isError).toBe(true);
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+
+    await h.save(card, ["full_text_audit"]);
+    const rechecked = await accept("ARF-0043");
+    expect(rechecked.structured.outcome, rechecked.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const checked = await inspect();
+    expect(checked.structured.atlas).toMatchObject({ entryKind: "lead", label: "checked", version: 2 });
+    expect(checked.structured.ai_guidance.join(" ")).toContain("The owner decides ratings, not the AI.");
+    expect(checked.text).toContain("Current stored rating: Moderate.");
+    const corrected = await correct(2);
+    expect(corrected.structured.outcome, corrected.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const after = await inspect();
+    expect(after.structured.atlas).toMatchObject({ entryKind: "lead", label: "checked", version: 3 });
+    expect(after.text).toContain("Current stored rating: Low.");
+    expect(h.canonical.snapshot().versions.map(v => v.content.certainty)).toEqual(["moderate", "moderate", "low"]);
+  });
+
+  it("keeps the first of two concurrent rating corrections and records the second version conflict", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, certainty: "moderate" }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    expect((await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", numbers: [LOW_DOSE] })).structured.outcome).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const original = h.canonical.snapshot();
+
+    // Both calls read the same empty revision queue before either can record; don't depend on scheduler timing.
+    const read = h.review.inspectIntents.bind(h.review);
+    let readers = 0;
+    let release!: () => void;
+    const bothRead = new Promise<void>(resolve => { release = resolve; });
+    const spy = vi.spyOn(h.review, "inspectIntents").mockImplementation(async numbers => {
+      const snapshot = await read(numbers);
+      if (numbers?.includes("F-1001") && readers < 2) {
+        if (++readers === 2) release();
+        await bothRead;
+      }
+      return snapshot;
+    });
+    try {
+      const correction = (rating: "low" | "very_low", note: string) => h.callWire({
+        action: "edit_finding", atlasNumber: "F-1001", version: 1, note,
+        later_inputs: { rating, ratingDecidedByOwner: true },
+      });
+      const replies = await Promise.all([
+        correction("low", "The owner chose the first proposed rating."),
+        correction("very_low", "The owner chose the other proposed rating."),
+      ]);
+      expect(readers).toBe(2);
+      for (const reply of replies) expect(reply.structured.outcome, reply.text).toBe("finding_queued");
+    } finally { spy.mockRestore(); }
+
+    const queued = (await h.review.inspectIntents(["F-1001"]))
+      .filter(intent => intent.intentKind === "revise").sort((a, b) => a.queuePosition - b.queuePosition);
+    expect(queued.map(intent => intent.status)).toEqual(["PENDING", "PENDING"]);
+    expect(new Set(queued.map(intent => intent.payloadSha256)).size).toBe(2);
+    expect(h.canonical.snapshot()).toEqual(original);
+    const [first, second] = queued;
+    if (first?.payload?.kind !== "revise" || second?.payload?.kind !== "revise") throw new Error("Expected two revisions");
+    const firstRun = await h.promote();
+    expect(firstRun.result.status).toBe("promoted");
+    const afterFirst = h.canonical.snapshot();
+    expect(afterFirst.versions.map(v => v.content)).toEqual([
+      original.versions[0]!.content, { ...original.versions[0]!.content, certainty: first.payload.content.certainty },
+    ]);
+    expect(afterFirst.changes.at(-1)).toMatchObject({ changeKind: "corrected", publicNote: first.payload.note });
+
+    const secondRun = await h.promote();
+    expect(secondRun.result.status).toBe("no_pending_promotion");
+    expect(secondRun.failed).toEqual([expect.objectContaining({ intentId: second.intentId, failureCode: "ATLAS_VERSION_STALE" })]);
+    expect(h.canonical.snapshot()).toEqual(afterFirst);
+    const recorded = await h.review.inspectIntents(["F-1001"]);
+    expect(recorded).toContainEqual(expect.objectContaining({ intentId: first.intentId, status: "COMPLETED", payload: first.payload }));
+    expect(recorded).toContainEqual(expect.objectContaining({ intentId: second.intentId, status: "FAILED",
+      failureCode: "ATLAS_VERSION_STALE", payload: second.payload, payloadSha256: second.payloadSha256 }));
+    const inspected = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(inspected.structured.atlas).toMatchObject({ version: 2 });
+    expect(inspected.text).toContain("Refused by the writer: revise (ATLAS_VERSION_STALE:");
+  });
 });
 
 describe("the findings actions' calls", () => {
@@ -2644,6 +2773,14 @@ it("adds, replaces and removes official warnings only by accepted version, with 
     expect(hidden.text).toContain("F-1001: saved official warnings are not displayed");
     expect(hidden.text).toContain("contact-details check");
     expect(hidden.text).not.toContain("example@medicine.example");
+    expect(hidden.text).toContain("the declaration can be corrected or removed only while official warnings are on");
+    expect(hidden.text).not.toContain("Inspect and correct or remove the declaration");
+    const delivered = await h.callDelivered({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(delivered.structured.ai_guidance.join(" ")).toContain("only while official warnings are on");
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
+    const enabled = await inspect();
+    expect(enabled.text).toContain("Inspect and correct or remove the declaration");
+    expect(enabled.text).not.toContain("only while official warnings are on");
   } finally { spy.mockRestore(); }
   vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
   const removed = await edit(4, null);

@@ -1027,12 +1027,18 @@ function reviewError(
  * checks_not_passed, try_again_later) has ok false and is an answer the AI acts on, not an error.
  */
 function atlasToolResult(result: AtlasReviewResult): CallToolResult {
+  // The rating is delivered in the inspection's explicitly declared guidance, not a new tool-list field.
+  let atlas;
+  if (result.atlas !== undefined) {
+    const { currentRating: _currentRating, ratingCorrectable: _ratingCorrectable, ...view } = result.atlas;
+    atlas = view;
+  }
   const structuredContent = researchContributionReviewRuntimeOutputSchema.parse({
     ok: result.ok,
     ...(result.outcome === undefined ? {} : { outcome: result.outcome }),
     ...(result.findings === undefined ? {} : { findings: result.findings }),
     ...(result.card === undefined ? {} : { card: result.card }),
-    ...(result.atlas === undefined ? {} : { atlas: result.atlas }),
+    ...(atlas === undefined ? {} : { atlas }),
     ...(result.checks === undefined ? {} : { checks: result.checks }),
     ...(result.retry === undefined ? {} : { retry: result.retry }),
     ...(result.forget === undefined ? {} : { forget: result.forget }),
