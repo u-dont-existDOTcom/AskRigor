@@ -5,11 +5,12 @@ import { RESEARCH_USE_NOTICE_VERSION, type TermsPageAnswerStore } from "@askrigo
 import type { InteractionResults } from "oidc-provider";
 
 import {
-  decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer, type AccountTermsAccess,
+  conversationLearningFromNoticeForm, decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer,
+  type AccountTermsAccess,
 } from "../account-terms/decision.js";
 import { answeredPage } from "../account-terms/pages.js";
 import type { TermsAnswer } from "../account-terms/tokens.js";
-import { cookieHeader, readCookie, readForm, sameSitePost } from "../atlas/participation.js";
+import { AtlasFormError, cookieHeader, readCookie, readForm, sameSitePost } from "../atlas/participation.js";
 import type { TokenBucketLimiter } from "../rate-limit.js";
 import { GEMINI_ISSUER_PATH, GEMINI_RESOURCE_PATH, GEMINI_SCOPE } from "./config.js";
 import {
@@ -83,6 +84,7 @@ export interface GeminiNoticeStep {
   /** Each step's one answer, kept by its token's SHA-256 (migration 0044), as /account/terms keeps its own. */
   readonly answers: TermsPageAnswerStore;
   readonly now?: () => Date;
+  readonly learningAvailable?: (subject: string) => boolean;
 }
 
 const DISCOVERY_ALIASES = new Set([
@@ -155,8 +157,8 @@ export function createGeminiSignInRoutes(
 
   /** The consent step, with what the notice step before it recorded when it came first. */
   const showConsent = (response: ServerResponse, uid: string, sessionUid: string, notice?: ConsentNoticeNote,
-    checkboxChoiceNotSaved = false) => {
-    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), checkboxChoiceNotSaved,
+    checkboxChoiceNotSaved = false, learningAvailable = false) => {
+    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), checkboxChoiceNotSaved, learningAvailable,
       ...(notice === undefined ? {} : { notice }) }));
     note("consent", "shown");
   };
@@ -181,10 +183,10 @@ export function createGeminiSignInRoutes(
       const { session } = details;
       if (options.notice === undefined) return showConsent(response, uid, session.uid);
       // Only reads. A store that doesn't answer leads on to the consent step, saying nothing was recorded.
-      const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId);
-      if (recorded === "ask") {
+      const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId, options.notice.learningAvailable?.(session.accountId) === true);
+      if (typeof recorded === "string") {
         show(response, 200, noticeStepPage({ uid, formToken: noticeToken(uid, session.uid),
-          noticeVersion: RESEARCH_USE_NOTICE_VERSION }));
+          noticeVersion: RESEARCH_USE_NOTICE_VERSION, learningAvailable: options.notice.learningAvailable?.(session.accountId) === true, learningOff: recorded === "ask_learning_off" }));
         note("notice", "shown");
         return;
       }
@@ -207,7 +209,11 @@ export function createGeminiSignInRoutes(
     let form: URLSearchParams;
     try {
       form = await readForm(request);
-    } catch {
+    } catch (error) {
+      if (error instanceof AtlasFormError && error.status === 408) {
+        response.setHeader("connection", "close");
+        return fail(response, 408, "invalid_request");
+      }
       return fail(response, 400, "invalid_request");
     }
     pinHeaders(request);
@@ -225,6 +231,7 @@ export function createGeminiSignInRoutes(
       decision,
       noticeVersionShown: single(form, "notice_version"),
       keepFailedSearches: keepFailedSearchesFromNoticeForm(form),
+      conversationLearning: step.learningAvailable?.(session.accountId) === true ? conversationLearningFromNoticeForm(form) : undefined,
       // An HMAC under a server key, of this interaction and its login session: its SHA-256 keys the step's one answer.
       tokenSha256: createHash("sha256").update(token, "utf8").digest("hex"),
       // A minute past the interaction's end, after which no request reaches this step with it.
@@ -235,7 +242,7 @@ export function createGeminiSignInRoutes(
     });
     if (result.kind === "show_again") {
       show(response, 200, noticeStepPage({ uid, formToken: token, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-        changed: true }));
+        changed: true, learningAvailable: step.learningAvailable?.(session.accountId) === true, learningOff: result.learningOff }));
       note("notice", "shown_again");
       return;
     }
@@ -246,7 +253,7 @@ export function createGeminiSignInRoutes(
     }
     const answered = noticeAnswered(result.answer);
     note("notice", answered.outcome, "notRecorded" in result.answer ? { reason: result.answer.notRecorded } : undefined);
-    showConsent(response, uid, session.uid, answered.note, result.checkboxChoiceNotSaved);
+    showConsent(response, uid, session.uid, answered.note, result.checkboxChoiceNotSaved, step.learningAvailable?.(session.accountId) === true);
   };
 
   /**
@@ -278,7 +285,11 @@ export function createGeminiSignInRoutes(
     let form: URLSearchParams;
     try {
       form = await readForm(request);
-    } catch {
+    } catch (error) {
+      if (error instanceof AtlasFormError && error.status === 408) {
+        response.setHeader("connection", "close");
+        return fail(response, 408, "invalid_request");
+      }
       return fail(response, 400, "invalid_request");
     }
     pinHeaders(request);

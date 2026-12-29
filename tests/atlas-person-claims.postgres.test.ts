@@ -137,4 +137,114 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       await client.end();
     }
   });
+
+  it("W57 persists one combined claim across a crash, three ordinary attempts, and exact list replacement", async () => {
+    const client = new pg.Client({connectionString:URL});
+    await client.connect();
+    try {
+      await client.query("SET search_path TO living_evidence, pg_catalog");
+      const digest=key("W57 body"), cardDigest=key("W57 card"), item="P-9001";
+      await client.query(`INSERT INTO atlas_publications(publication_number,card_number,card_sha256,finding_number,
+        published_json,state,published_at,state_changed_at) VALUES($1,9001,$2,1,'{}','unreviewed',now(),now())`,[item,cardDigest]);
+      const tags=[{name:"Invented name",other_names:["Invented alias"]}];
+      await client.query(`INSERT INTO atlas_classifications(card_number,card_sha256,finding_number,topic_tags,problems,declared_at)
+        VALUES(9001,$1,1,$2,'[]',now())`,[cardDigest,JSON.stringify(tags)]);
+      await client.query("SET ROLE askrigor_reader");
+      try {
+        expect((await client.query("SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_for_reading WHERE item_number=$1",[item])).rows)
+          .toEqual([{item_number:item,topic_tags:tags,corrected_at:null}]);
+      } finally { await client.query("RESET ROLE"); }
+      const claim=async (combined:boolean,second:number)=>(await client.query(
+        "SELECT * FROM claim_atlas_person_reading_with_tags('publication',$1,$2,false,$3,3,60,$4)",
+        [item,digest,new Date(Date.UTC(2026,11,25,0,0,second)),combined])).rows[0];
+      expect(await claim(true,0)).toEqual({claimed:true,attempts:1,parked:false});
+      // Simulate a crash: no settlement/save/failure, next worker can only claim ordinary after the lease.
+      expect(await claim(true,61)).toEqual({claimed:false,attempts:1,parked:false});
+      expect(await claim(false,61)).toEqual({claimed:true,attempts:2,parked:false});
+      expect(await claim(false,122)).toEqual({claimed:true,attempts:3,parked:false});
+      expect(await claim(false,183)).toEqual({claimed:true,attempts:4,parked:true});
+      expect(await claim(false,244)).toEqual({claimed:false,attempts:4,parked:true});
+      // A real failure ends each lease. The failure function must independently honor the extra attempt.
+      const failureDigest=key("W58 failing combined attempt");
+      for (let attempt=1; attempt<=4; attempt++) {
+        const at=new Date(Date.UTC(2026,11,25,1,attempt,0));
+        expect((await client.query("SELECT * FROM claim_atlas_person_reading_with_tags('publication',$1,$2,false,$3,3,60,$4)",
+          [item,failureDigest,at,attempt===1])).rows[0]).toEqual({claimed:true,attempts:attempt,parked:attempt===4});
+        expect((await client.query("SELECT * FROM fail_atlas_person_reading_with_tags('publication',$1,$2,'timeout',$3,3)",
+          [item,failureDigest,at])).rows[0]).toEqual({attempts:attempt,parked:attempt===4});
+      }
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"person"})]);
+      const reads=postgresPersonClaimReads(client as unknown as pg.PoolClient,"2026-11-01T00:00:00Z");
+      expect((await reads.readReadings([item]))[0]).toMatchObject({digest,tagReading:{tags,label:"person"},attempts:0});
+      expect((await client.query("SELECT * FROM inspect_atlas_tag_readings(9001,$1,1,NULL)",[cardDigest])).rows[0])
+        .toMatchObject({publication_number:item,reading:{tags,label:"person"},declared:tags});
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),NULL)",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toEqual({tags,label:"person"});
+      await client.query("SELECT save_atlas_person_reading('publication',$1,$2,'[]','fixture',now())",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toEqual({tags,label:"person"});
+      const changedDigest=key("W58 changed body");
+      await client.query("SELECT save_atlas_person_reading('publication',$1,$2,'[]','fixture',now())",[item,changedDigest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,changedDigest,JSON.stringify({tags,label:"none"})]);
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),NULL)",[item,digest]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"none"})]);
+      // A restored removal is history, not a current restriction on the tag projection.
+      await client.query("INSERT INTO atlas_person_removals(subject_kind,subject_id,sentence_key,state,changed_at) VALUES('publication',$1,$2,'restored',now())",
+        [item,key("W58 removed then restored")]);
+      const visible=async()=>(await client.query("SELECT topic_tags FROM atlas_topic_tags_visible WHERE item_number=$1",[item])).rows;
+      expect(await visible()).toEqual([{topic_tags:tags}]);
+      const corrected=[{name:"Corrected topic",other_names:[]}];
+      expect((await client.query("SELECT correct_atlas_topic_tags($1,$2,now()) AS done",[item,JSON.stringify(corrected)])).rows[0]).toEqual({done:true});
+      expect(await visible()).toEqual([{topic_tags:corrected}]);
+      for (const state of ["taken_off","disputed","restored"]) {
+        await client.query("UPDATE atlas_person_removals SET state=$2 WHERE subject_id=$1",[item,state]);
+        expect(await visible()).toEqual(state==="restored"?[{topic_tags:corrected}]:[]);
+      }
+      // Erasure removes both the list and any in-flight completion's ability to restore it.
+      await client.query("UPDATE atlas_publications SET published_json=NULL,texts_erased_at=now() WHERE publication_number=$1",[item]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+      await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
+        [item,digest,JSON.stringify({tags,label:"none"})]);
+      expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
+    } finally { await client.end(); }
+  });
+
+});
+
+// W117: run the exact query used by the page reader against PostgreSQL, without touching the canonical fixtures.
+import { SOURCE_CHECKS_SQL } from "../packages/evidence-repository/src/atlas-pages.js";
+import { ATLAS_READER_TEXTS, readerSummaryNotices, type ReaderFinding } from "../apps/research-mcp/src/atlas/reader-texts.js";
+
+describe.skipIf(URL === undefined)("Atlas source-status history in PostgreSQL", () => {
+  it("keeps the present run's start, even for out-of-order checks, and uses the latest metadata", async () => {
+    const db = new pg.Client({ connectionString: URL });
+    await db.connect();
+    try {
+      await db.query(`CREATE TEMP TABLE atlas_source_checks (source_family_id uuid, check_id uuid,
+        title text, published_year int, retraction_status text, checked_at timestamptz, inserted_at timestamptz)`);
+      const id = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
+      const put = (n: number, day: string, status: string, title: string) => db.query(
+        "INSERT INTO atlas_source_checks VALUES ($1, $2, $3, 2025, $4, $5, clock_timestamp())",
+        [id, `aaaaaaaa-aaaa-4aaa-aaaa-${String(n).padStart(12,"0")}`, title, status, day]);
+      await put(1, "2027-01-04T12:00:00Z", "corrected_or_updated", "Newest title");
+      await put(2, "2026-10-03T12:00:00Z", "corrected_or_updated", "Old title");
+      const summary = { ...ATLAS_READER_TEXTS["P-1251"]!, written: "2026-12-01" };
+      for (const cleared of [false, true]) {
+        if (cleared) await put(3, "2026-11-10T12:00:00Z", "none_found", "Cleared");
+        const { rows } = await db.query(SOURCE_CHECKS_SQL, [[id]]);
+        expect(rows).toHaveLength(1);
+        const row = rows[0]!;
+        expect(row.title).toBe("Newest title");
+        const day = row.status_started_at.toISOString().slice(0, 10);
+        expect(day).toBe(cleared ? "2027-01-04" : "2026-10-03");
+        const source = { title: row.title, year: row.published_year, identifiers: [], retraction: row.retraction_status, retractionRecordedOn: day };
+        const finding = { sources: [source], research: [] } as unknown as ReaderFinding;
+        expect(readerSummaryNotices(finding, summary).some(s => s.includes("corrected or updated since"))).toBe(cleared);
+      }
+    } finally { await db.end(); }
+  });
 });

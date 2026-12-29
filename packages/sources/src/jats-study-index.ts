@@ -42,6 +42,8 @@ export const jatsStudyBlockSchema = z.object({
 export const jatsStudyIndexSchema = z.object({
   source: z.object({
     pmcid: z.string().regex(/^PMC[1-9]\d{0,15}$/u),
+    provider: z.literal("ncbi_pmc").optional(),
+    version: z.literal("author_manuscript").optional(),
     pmid: z.string().optional(),
     doi: z.string().optional(),
     title: z.string().optional(),
@@ -82,7 +84,8 @@ export function indexJatsStudyDocument(
     throw new Error("JATS study XML was not parseable");
   }
   const root = Array.isArray(parsed) ? parsed : [];
-  const articleNode = findNamedChildren(root, "article")[0];
+  const container = article.provider === "ncbi_pmc" ? findNamedChildren(root, "pmc-articleset")[0] ?? [] : root;
+  const articleNode = findNamedChildren(container, "article")[0];
   if (articleNode === undefined) throw new Error("JATS study article root was missing");
 
   const blocks: JatsStudyBlock[] = [];
@@ -101,6 +104,8 @@ export function indexJatsStudyDocument(
   // become readable through a floating caption (Codex's fifth review of #616). Text the index has no block kind for,
   // such as preformatted text, isn't indexed in a body either.
   const bodyIndexed = blocks.length > beforeBody;
+  if (article.provider === "ncbi_pmc" && article.document_completeness === "full_text_with_body" && !bodyIndexed)
+    throw new Error("NCBI PMC article body could not be indexed");
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
@@ -168,6 +173,8 @@ export function indexJatsStudyDocument(
   const index = {
     source: {
       pmcid: article.pmcid,
+      ...(article.provider === undefined ? {} : { provider: article.provider }),
+      ...(article.version === undefined ? {} : { version: article.version }),
       ...(article.pmid === undefined ? {} : { pmid: article.pmid }),
       ...(article.doi === undefined ? {} : { doi: article.doi }),
       ...(article.title === undefined ? {} : { title: article.title }),

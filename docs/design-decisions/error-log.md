@@ -28,7 +28,7 @@ Accounts that turned on **Keep my failed searches** keep words from failed searc
 
 **Offer one unticked checkbox for the 30-day failed-search log when a person accepts AskRigor's notice.**
 
-The notice page asks “Help fix AskRigor: keep my failed searches for 30 days”. ChatGPT and Claude ask the same question when showing the notice and send `later_inputs.keepFailedSearches: true` only after an explicit yes to that question. Accepting with the box unticked or without a yes in chat preserves the account's saved preference or default. If the account or preference changes during a notice submission, the page reports that the checkbox choice was not saved. The developer-account default stays on. Anyone with a research account can change the setting on their Atlas account page. · Decided 28 Nov 2026, owner answer 434a.
+The notice page asks “Help fix AskRigor: keep my failed searches for 30 days”. ChatGPT and Claude ask the same question when showing the notice and send `later_inputs.keepFailedSearches: true` only after an explicit yes to that question. Accepting with the box unticked or without a yes in chat preserves the account's saved preference or default. If the account or preference changes during a notice submission, the page reports that the checkbox choice was not saved. The developer-account default stays on. Ordinary accounts start off absent a saved affirmative choice. Anyone with a research account can change the setting on their Atlas account page. · Decided 28 Nov 2026, owner answer 434a. On 26 Dec the unused general default is removed from the source candidate, not enabled or deployed; saved choices and the developer-account exception are unchanged.
 
 Keep the current search-word screen and disclose on the privacy page and beside the notice checkbox that it leaves names in retained search words. · Decided 29 Nov 2026, owner answer 441a.
 
@@ -53,6 +53,8 @@ Attribute calls by signed research IDs bound to an account and registration, ver
 **Leave YouTube results out of the private research record and the 30-day call log.**
 
 When applying for API quota, the owner told YouTube that AskRigor would store nothing from YouTube durably. Both stores keep the tool, what the app asked, the time, the outcome and any error code. A marker takes the place of the entire YouTube tool result. The record still groups the step using receipt fingerprints and keeps the AI’s own notes and submitted answer. The owner accepted that a YouTube step cannot be reconstructed in full. He considered keeping YouTube results for 30 days, asking YouTube first, and keeping every result. He chose to leave the results out of both stores before release. Decided by the owner on 12 December 2026, answer 509a.
+
+For new saved calls, both stores replace structured YouTube identifiers, addresses, page markers and receipts with account-specific fingerprints; free-text search words and research notes stay. A separate cleanup of older entries was offered. On 28 December 2026 the owner chose not to run it or count the old entries. Original values from older calls can remain in saved research until deletion and in the full call log until deletion or expiry (up to 30 days after the call). Daily research-record copies can keep original values from older steps until the steps are deleted and the copies containing them rotate out under the normal retention rule.
 
 <a id="library-pdf-headings"></a>
 

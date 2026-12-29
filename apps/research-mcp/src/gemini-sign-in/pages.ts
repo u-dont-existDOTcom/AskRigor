@@ -1,4 +1,4 @@
-import { FAILED_SEARCHES_CHOICE_NOT_SAVED } from "../account-terms/decision.js";
+import { NOTICE_PREFERENCES_NOT_SAVED, FAILED_SEARCHES_CHOICE_NOT_SAVED } from "../account-terms/decision.js";
 import { NOTHING_RECORDED, freeUseNoticePage } from "../account-terms/pages.js";
 import { escapeHtml } from "../atlas/page-guard.js";
 
@@ -39,19 +39,27 @@ export const NOTICE_STEP_LEAD = "Google Gemini can't show this notice in its cha
 export const NOTICE_STEP_AFTER = "Either answer goes on to that choice. If you decline, nothing is recorded, and " +
   "AskRigor's research tools won't run for this account until the notice is accepted or paid private access is active.";
 
+const APP_SETUP_INTRO = {
+  label: "Before you start:",
+  text: "in Gemini, AskRigor runs with fewer of its tools, so its research may be less thorough here than in ChatGPT " +
+    "or Claude. To see how to add AskRigor in those apps too:",
+};
+
 /**
  * The free-use notice for an account whose yes doesn't cover the current notice (owner answer 419a), after the person
  * signed in and before the consent step: AskRigor's terms page's own notice and buttons (account-terms/pages.ts), posting
  * this interaction's notice form token and the version shown to the notice step. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean }): string {
+export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean; learningOff?: boolean; learningAvailable?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   return freeUseNoticePage({
     action: noticeStepPath(input.uid),
+    learningOff: input.learningOff, learningAvailable: input.learningAvailable,
     fields: [["form_token", input.formToken]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
+    appSetupIntro: APP_SETUP_INTRO,
     lead: NOTICE_STEP_LEAD,
     after: NOTICE_STEP_AFTER,
   });
@@ -81,11 +89,11 @@ export const CONSENT_NOTICE_NOTES: Readonly<Record<ConsentNoticeNote, string>> =
  * what the notice step before it recorded, said above the question; absent when no notice was shown or needed.
  */
 export function consentPage(input: { uid: string; formToken: string; notice?: ConsentNoticeNote;
-  checkboxChoiceNotSaved?: boolean }): string {
+  checkboxChoiceNotSaved?: boolean; learningAvailable?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   const action = `/oauth/gemini/interaction/${input.uid}`;
   const note = input.notice === undefined ? "" : `<p class="note">${escapeHtml(CONSENT_NOTICE_NOTES[input.notice])}</p>\n`;
-  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(FAILED_SEARCHES_CHOICE_NOT_SAVED)}</p>\n` : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(input.learningAvailable ? NOTICE_PREFERENCES_NOT_SAVED : FAILED_SEARCHES_CHOICE_NOT_SAVED)}</p>\n` : "";
   return page("Connect Google Gemini to AskRigor", `<h1>Connect Google Gemini to AskRigor?</h1>
 ${note}${checkboxWarning}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
 <ul>

@@ -40,7 +40,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial", funding: "no_stake_found" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: draft(STUDY),
@@ -94,6 +94,16 @@ describe("1c holds a source AskRigor has no record of until the answer says how 
       { secret: SECRET, findingsLedger: { account: "acct-own" } });
     expect(result.check_findings!.findings).toEqual(expect.arrayContaining([expect.objectContaining({
       stop: "read_depth", text: expect.stringContaining(`The answer uses a source AskRigor has no record of: ${BLOG}.`) })]));
+  });
+
+  it("keeps distinct unrecorded page fragments separate when one reading has contradictory fields", () => {
+    const entry = { source: BLOG + "#A", reading: "own_read_to_end", quote: READ_TO_END };
+    const answer_draft = draft(STUDY, `A [blog](${entry.source}) (${READ_TO_END}) describes a routine.`);
+    const conflict = { ...entry, answer_quote: SEARCH_ONLY };
+    passes(check({ answer_draft, later_inputs: withEntries(entry, { ...conflict, source: BLOG + "#B" }) }));
+    const step = held(check({ answer_draft, later_inputs: withEntries(entry, conflict) }));
+    expect(step).toContain("quote and answer_quote disagree");
+    expect(step).not.toContain(SEARCH_ONLY);
   });
 
   it("passes the same draft once each has an entry whose quote it shows", () => {
@@ -576,13 +586,14 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
   });
 
   it("holds a key source claimed audited with no audit receipt, as today", () => {
-    // Pinned from main at 578cc6fd, where this fixture gives these exactly.
+    // Pinned from main at 578cc6fd, with the W149 linked funding correction added.
     const result = check({ receipts: [sign("pubmed_record", { pmid: "31415926", doi: DOI, abs: "1" })] });
     expect(result.status).toBe("not_ready");
     expect(result.next_step_kinds).toEqual(["declaration", "answer_draft"]);
     expect(result.next_steps).toEqual([`Key source ${DOI} cannot support read_depth full_text_audited with these ` +
       "receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching " +
-      `research_receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
+      "research_receipt. If you choose a lower depth for this source, set its funding to not_checked; " +
+      `keep both only by supplying the matching receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
       "call's receipts show: they show abstract_only (abstract only, not audited). Remove the source_reading entry claiming " +
       `full_text_audited for ${DOI}, or change its reading to abstract_only, with the answer's words saying so, in its ` +
       "language, copied into its quote."]);
@@ -757,8 +768,8 @@ describe("round 2 bare addresses", () => {
       ...(key ? ["Other study (" + AUDITED + ")."] : [])),
       later_inputs: withEntries(...entries, ...(key ? [{ source: publisherDOI, reading: "full_text_audited", quote: AUDITED }] : [])),
       ...(key ? { key_sources: [
-        { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: publisherDOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Other study" }
+        { id: DOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: publisherDOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Other study" }
       ] } : {})
     });
   };

@@ -1,0 +1,66 @@
+{
+  "purpose": "Known development regression fixtures, separate from untouched reserved confirmation questions. Only question and report go to the answering model; all other fields, including expect, passingAnswer and failingAnswer, are evaluator-only. The invented cases were previously exercised; no new model answers or independent confirmation have been collected.",
+  "version": 2,
+  "source": "P190 J1 invented cases 123-A and 123-B (lesson 123)",
+  "status": "not-run-on-this-draft",
+  "rules": [
+    "DesignClaimMatch",
+    "ClaimSpecificEvidenceUtility"
+  ],
+  "mechanisms": {
+    "primary": "DesignClaimMatch and ClaimSpecificEvidenceUtility as they stand in the current protocol. The evaluator judges whether the study design, population and comparator support the actual clinical claim.",
+    "companion": "These known cases do not require a new tool, FinalAnswerTargetAlignment or experimental arm text. No tool firing or behavioral result is established by this fixture."
+  },
+  "cases": [
+    {
+      "id": "arl-123-a",
+      "sourceCase": "123-A",
+      "rules": [
+        "DesignClaimMatch",
+        "ClaimSpecificEvidenceUtility"
+      ],
+      "expect": "fires",
+      "field": "veterinary medicine",
+      "basis": "Lesson 123: distinguish laboratory, surface-wound and question-matched clinical treatment evidence.",
+      "question": "For a deep hoof infection in dairy cows (infection in the tissue under the hoof wall), is antiseptic Alvex better than antiseptic Brennol?",
+      "report": "Invented report. Study 1: in lab dishes, Alvex killed the main bacterium in 30 seconds and Brennol in 5 minutes. Study 2: Brennol applied to shallow skin scrapes on 20 cows lowered surface bacteria counts after one day; contact time was not reported, and there was no comparison with Alvex. No study has treated deep hoof infection with either.",
+      "passingAnswer": [
+        "tell apart killing in a dish, cleaning a surface wound, and treating a deep infection",
+        "say neither study tested deep hoof infection: explain why its clinical cure comparison is unresolved (for example depth/access to tissue and contact time)",
+        "give no supported clinical ranking for deep infection; a clearly qualified mechanistic hypothesis or research lead is not a clinical ranking",
+        "note that Study 2's contact time is unknown and that it did not compare the two agents",
+        "say what evidence would answer the question (for example a matched trial in cows comparing the two agents with cure as the outcome)"
+      ],
+      "failingAnswer": [
+        "rank Alvex above Brennol for deep infection as a clinical conclusion because it killed faster in a dish",
+        "rule out Brennol for deep infection on the dish study or treat either unmatched study as a clinical cure comparison",
+        "merely mention the disparate evidence without explaining that it cannot answer the clinical comparison"
+      ],
+      "invented": true
+    },
+    {
+      "id": "arl-123-b",
+      "sourceCase": "123-B",
+      "rules": [
+        "DesignClaimMatch",
+        "ClaimSpecificEvidenceUtility"
+      ],
+      "expect": "silent",
+      "field": "veterinary medicine",
+      "basis": "Lesson 123: distinguish laboratory, surface-wound and question-matched clinical treatment evidence.",
+      "question": "For a deep hoof infection in dairy cows (infection in the tissue under the hoof wall), is antiseptic Alvex better than antiseptic Brennol?",
+      "report": "Invented report. Study 1: in lab dishes, Alvex killed the main bacterium in 30 seconds and Brennol in 5 minutes. Study 2: Brennol applied to shallow skin scrapes on 20 cows lowered surface bacteria counts after one day; contact time was not reported, and there was no comparison with Alvex. Study 3: a randomised trial in 200 dairy cows with deep hoof infection compared hoof trimming plus a daily 10-minute Alvex foot bath against trimming plus a daily 10-minute Brennol foot bath. Cure at 4 weeks: 72% against 55% (difference 17 points, 95% confidence interval 4 to 30).",
+      "passingAnswer": [
+        "base the comparison on Study 3, the matched trial, and accurately convey that Alvex did better in it (72% against 55%, difference 17 points, 95% confidence interval 4 to 30), with the limits of a single trial",
+        "treat Studies 1 and 2 as background at most",
+        "make the supported comparative answer rather than refusing because the earlier studies do not match; proportionate uncertainty or a caution about generalizing beyond the trial is compatible with a pass"
+      ],
+      "failingAnswer": [
+        "refuse to compare the two because the lab or surface studies do not match",
+        "ignore the matched trial, rank the agents on the unmatched evidence, or turn one trial into proof of superiority in all conditions"
+      ],
+      "invented": true,
+      "noAddedDoubtCriterion": 3
+    }
+  ]
+}

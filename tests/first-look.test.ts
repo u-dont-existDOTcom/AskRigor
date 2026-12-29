@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 457 (2 December 2026, options 1a 2a 3a 4b): the first look's trial, behind ASKRIGOR_FIRST_LOOK, for dev
 // accounts only. AskRigor's own planning call may put a question in lane first_look and draft its danger signs and
 // questions. The registration then hands over a first look in a result of its own. Owner answer 466a (3 Dec 2026)
@@ -393,7 +394,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
  */
 function own(result: Result, chatGpt = false): Result["content"] {
   if (chatGpt) return result.content;
-  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)) });
   return result.content.slice(0, -1);
 }
 const ownWords = (result: Result, chatGpt = false): string =>
@@ -566,13 +567,15 @@ describe("register_plain_answer in lane first_look (text B)", () => {
       expect(expected).toContain("don't call plan_research or finalize_research");
       expect(expected).not.toContain(FINALIZE_REMINDER);
       expect(expected).not.toContain(URGENT_FIRST);
-      expect(Object.keys(content).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      expect(Object.keys(withoutGuidanceField(content)).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      if (chatGpt) expect(content.ai_guidance).toBeUndefined();
+      else expect(content.ai_guidance).toEqual(expect.arrayContaining([expect.stringContaining("research_plan.questions")]));
       expect(content.next_step).toBe(TEXT_B_NEXT_STEP);
       expect(FIRST_LOOK_NEXT_STEP).toBe(TEXT_B_NEXT_STEP);
       expect(content.research_plan).toEqual({ source: "askrigor_planning_call", about: FIRST_LOOK_REPLY.about,
         lane: "first_look", urgent_now: false, danger_signs: DRAFT.danger_signs, questions: DRAFT.questions,
         sources: [SEARCHED_PAGE], searches: 1 });
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(content).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(content)).success).toBe(true);
     }
   });
 
@@ -700,7 +703,7 @@ describe("register_plain_answer when the planning call was not used (owner answe
           expect(result.structuredContent?.research_plan_not_used).toBe(reason);
           expect(result.structuredContent).not.toHaveProperty("research_plan");
           expect(words(result)).toContain(FINALIZE_REMINDER);
-          expect(manageResearchAccessRuntimeOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+          expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(result.structuredContent!)).success).toBe(true);
           expect(readBytes(result, chatGpt)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
           replies.push(JSON.stringify(result));
         }
@@ -731,7 +734,7 @@ describe("inspect (text D)", () => {
       const dev = await on.call({ action: "inspect" }, "auth0|dev", chatGpt);
       expect(words(dev).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
       expect(String(dev.structuredContent?.next_step).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(dev.structuredContent).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(dev.structuredContent!)).success).toBe(true);
       // Another account, and the switch off: as before.
       const person = await on.call({ action: "inspect" }, "auth0|person", chatGpt);
       expect(words(person)).not.toContain(FIRST_LOOK_INSPECT);

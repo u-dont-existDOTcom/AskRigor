@@ -1,4 +1,10 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { checkDelivery } from "./helpers/w140-delivery.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { servedToolList } from "../scripts/freeze-tool-lists.mts";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -29,14 +35,17 @@ import { registerTools, type McpSurface } from "../apps/research-mcp/src/registe
 import {
   COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
+  plainAnswerClaimDigest,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { issueGeminiRun, openGeminiRun, signGeminiResult, GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -115,7 +124,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates reading-depth checks." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" +
       communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
@@ -232,7 +241,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const input = fixture({
         receipts: studies.map(({ doi }) => issueResearchReceipt("study_audit", { doi, lim: ["cmp"], unc: ["den"] },
           { secret: SECRET })),
-        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", read_depth: "full_text_audited",
+        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited",
           answer_marker: marker })),
         answer_draft: studies.map(({ doi, marker }) => `[${marker}](https://doi.org/${doi}) décrit les groupes.`).join(" "),
       });
@@ -281,7 +290,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       await server.connect(b); await client.connect(a);
       const input = fixture({
         receipts: [issueResearchReceipt("full_text_lead", { doi: "10.1000/depth", state: "ABSTRACT_ONLY" }, { secret: SECRET })],
-        key_sources: [{ id: "10.1000/depth", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study", other_route }],
+        key_sources: [{ id: "10.1000/depth", status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Study", other_route }],
         answer_draft: "[Study](https://doi.org/10.1000/depth) is a lead."
       });
       const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input }) });
@@ -349,7 +358,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const output = result.structuredContent as FinalizeResearchOutput;
       const direct = finalizeResearch(input, { secret: SECRET, findings: "closed" });
       // Separate calls start separate random turns; the signed state must still match the exact readable result.
-      expect(output).toEqual({
+      expect(withoutGuidanceField(output as unknown as Record<string, unknown>)).toEqual({
         ...direct, carry_forward: expect.any(String), round_token: expect.any(String),
         carried: { ...direct.carried, turn: expect.stringMatching(/^[0-9a-f]{16}$/u) }
       });
@@ -541,7 +550,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expectedLeadSearchWording(saved[name]));
+      .toEqual(expectedFundingDeclarationCount(expectedLeadSearchWording(saved[name]), name));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -588,7 +597,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [RECEIPTS.abstract],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "metadata_only", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "metadata_only", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n[DOI citation](https://doi.org/${ABSTRACT_DOI}). ${metadata}`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -673,7 +682,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [abstract, search],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "found_in_search", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "found_in_search", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n${doiLink} The search listed it.`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -944,7 +953,7 @@ describe("evidence explorer switch and text fallback", () => {
     "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
     "(edition when known), and its full-text receipt also goes in receipts.";
 
-  function decemberLessonGuidance(result: CallToolResult): string[] {
+  function decemberLessonGuidance(result: CallToolResult, fromBase = false): string[] {
     const check = result.structuredContent;
     const passing = check?.status === "ready" || check?.status === "ready_with_limits";
     const provenance = "Run provenance. " + (passing
@@ -954,23 +963,56 @@ describe("evidence explorer switch and text fallback", () => {
         "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. "
       : "") + "For a later answer, send the published reported_model at the top level and use " +
       "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
-      (passing && check?.plain_answer_note !== undefined ? " Keep these details with the saved comparison too." : "");
+      (passing && check?.plain_answer_note !== undefined ? (fromBase && !baseHasShortComparison ? " Keep these details with the saved comparison too."
+        : " Keep these details if saving the full comparison.") : "");
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply only W36's two approved summary edits to the expected base result. Preserve every other byte and call.
-  function withCheckFitGuidance(result: CallToolResult): CallToolResult {
+  function oldComparisonHeading(result: CallToolResult) {
+    return `Near the end of the answer, before ${result.structuredContent?.saved_line === undefined ? "" : "the saved line and "}the ` +
+      "check line, give this note comparing the answer with the plain answer registered before research, its " +
+      "quotations exactly as they are and its other words in the answer's language when the answer is not in English: ";
+  }
+  function withOldComparisonText(result: CallToolResult, text: string) {
+    const note = result.structuredContent?.plain_answer_note;
+    if (note === undefined) return text;
+    const guidance = (result.structuredContent?.ai_guidance as string[]).filter(line => line.includes("`plain_answer_note`"));
+    expect(guidance).toHaveLength(1);
+    const replacement = `\n${guidance[0]}\n${note}`;
+    expect(text).toContain(replacement);
+    return text.replace(replacement, `\n${oldComparisonHeading(result)}${note}`);
+  }
+
+  // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
+  // A stacked base may be the older W38 wording or the intermediate #587 wording, not yet the F4 fix.
+  // The actual response, the state that follows the wording and all provider inputs must still match.
+  function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
     if (first?.type !== "text") return result;
     const lines = first.text.split("\n");
     const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
-    if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
+    const expected = baseFundingGuidance === undefined
+      ? CHECK_FIT_GUIDANCE.replace("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
+      : CHECK_FIT_GUIDANCE;
+    if (closing >= 0 && lines[closing + 1] !== expected) lines.splice(closing + 1, 0, expected);
     const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
       "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
       ") or to add the closing questions this result asks for;",
     );
     const pass = lines.indexOf(previousFirstPass);
     if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
+    const oldHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
+      "it carried still holds; otherwise pass this one, in this turn or a later one: ";
+    const updatedHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+      "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
+      "state returned in this chat, never from another. A client carrying state between requests must verify " +
+      "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
+      "verified state and report that continuity could not be verified. " +
+      "If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.\ncarry_forward: ";
+    const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
+    if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
@@ -996,9 +1038,9 @@ describe("evidence explorer switch and text fallback", () => {
 
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
-    const structuredText = JSON.stringify(result.structuredContent);
+    const structuredText = JSON.stringify(withoutGuidanceField(result.structuredContent ?? {}));
     return { ...result, structuredContent: check, content: result.content.map((block) =>
-      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(check) } : block) };
+      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(withoutGuidanceField(check)) } : block) };
   }
 
   // W55 (owner answer 493) changes the final check's result on purpose in four places that main's code doesn't have
@@ -1028,8 +1070,29 @@ describe("evidence explorer switch and text fallback", () => {
     : escaped(JSON.stringify(text).slice(1, -1), times - 1);
   const occurrences = (wire: string, text: string) => [...new Set([escaped(text, 2), escaped(text, 1)])]
     .reduce((count, form) => count + wire.split(form).length - 1, 0);
+  // Put the intentionally added seventh check aside when comparing with a base from before funding.
+  // Use the same transformation for W55's exact wording pairs; the full runtime description changed in both
+  // lanes, so its funding-normalized form must be matched before removing the older W55 difference.
+  const withBaseFundingWordings = (text: string) => {
+    // W263 changes only these two source-line introductions and the last sentence of the refresh hint.
+    // Use the archived producer's actual wording, not its commit name. Every remaining byte is compared.
+    if (baseUsesUnscopedSourceLines) text = text
+      .replaceAll("A key claim that rests on a key study can carry a source line:", "A key claim can carry a source line:")
+      .replaceAll("A key claim that rests on a key study can use optional later_inputs.source_lines;", "A key claim can use optional later_inputs.source_lines;");
+    if (baseUsesOldRefreshHint) text = text.replaceAll("If it has the field, this step needs no refresh: give the field.",
+      "If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.");
+    return baseFundingGuidance !== undefined
+    ? text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance)
+    : text.replaceAll("Only seven checks can return", "Only six checks can return")
+      .replaceAll("the seven blocking checks", "the six blocking checks")
+      .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
+      .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
+      .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
+        "). All other diagnostics");
+  };
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
-    [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
+    [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),
+      escaped(withBaseFundingWordings(main), times)), out), wire);
 
   // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
   // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
@@ -1090,7 +1153,8 @@ describe("evidence explorer switch and text fallback", () => {
     }
   });
 
-  async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
+  async function connector(surface: McpSurface, secret = SECRET, register = registerTools,
+    overrides: { leanCatalog?: boolean; geminiFinalCheckEnabled?: boolean } = {}) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
@@ -1118,13 +1182,57 @@ describe("evidence explorer switch and text fallback", () => {
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
       meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
+      ...overrides,
     });
-    const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
+    const finish = (input: unknown, subject?: string, extra = {}) => handlers.get("finalize_research")!(input, {
+      ...extra,
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
     });
     return { finish, account, judge, fullText, abstract };
   }
+
+  // W94: real tool handler, synthetic receipts and fixed clock, no paid/provider I/O.
+  // The full text returned to the caller is printed, not a selection of favourable phrases.
+  it.each([
+    ["trials du fabricant", "interested_party", false, "independence"],
+    ["résultat défavorable au fabricant", "interested_party", true, "against"],
+    ["paiement sans lien établi", "funder_stake_unclear", false, "unclear"],
+    ["financement non déclaré", "paper_doesnt_say", false, "not-reported"],
+    ["financement non vérifié", "not_checked", false, "unchecked"],
+    ["étude indépendante déclarée", "no_stake_found", false, "independent"],
+    ["lien moindre avec le secteur", "lesser_tie", false, "lesser"],
+  ] as const)("W94 complete tool result: %s", async (label, funding, against, key) => {
+    const { finish } = await connector("/mcp/claude");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const id = "10.1000/depth";
+    const input = withSourceReading(fixture({
+      research_target: "Un filtre réduit-il les fissures ?",
+      answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Le résultat concerne un filtre.",
+      key_sources: [{ id, status: "validated", funding, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+      later_inputs: { funding_recommendations: [{ recommendation: label, sources: [id],
+        against_interest: against ? [id] : [], independent_search: "none_found", registry_count: "not_counted" }] },
+    }), { check: { secret: SECRET } });
+    const result = await finish(input, "dev");
+    expect(result.isError).not.toBe(true);
+    const limits = (result.structuredContent?.limits as string[] | undefined) ?? [];
+    const text = result.content.filter(block => block.type === "text").map(block => block.text).join("\n");
+    if (key === "independence" || key === "lesser") {
+      expect(limits.join(" ")).toContain("No study cited for " + label + " was shown to be independent.");
+    }
+    if (key === "against" || key === "independent") {
+      expect(limits.join(" ")).not.toContain("No study cited for " + label);
+    }
+    if (key === "unclear") expect(limits.join(" ")).toContain("but couldn't establish whether that funder had a stake in the result.");
+    if (key === "not-reported") expect(limits.join(" ")).toContain("The AI found no statement of who paid in ");
+    if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
+    expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("even if only to say that it didn't check who paid");
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("the sources are real and the ones named (not that they support the claim),");
+    console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
+  });
 
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
     const { finish: run } = await connector(surface);
@@ -1151,7 +1259,7 @@ describe("evidence explorer switch and text fallback", () => {
       expect(result.structuredContent?.evidence_explorer).toMatchObject({
         rows: [{ depth: "full_text" }], plain_text: expect.stringContaining("All (1) · Full text (1) · Abstract only (0) · Other (0)"),
       });
-      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent!)) });
       expect(fold(render(result.structuredContent), "What AskRigor checked").all("button")).toHaveLength(4);
     }
   });
@@ -1176,23 +1284,60 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.judge.mockClear();
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
-      const result = await baseline.finish(call, "dev");
-      const base = { result: withRequiredNextStepGuidance(withCheckFitGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const baseCall = baseFundingGuidance !== undefined ? call : { ...call,
+        key_sources: (call.key_sources as FinalizeResearchInput["key_sources"] | undefined)?.map(
+          ({ funding: _funding, funding_quote: _quote, ...source }) => source),
+      };
+      const result = await baseline.finish(baseCall, "dev");
+      const base = { result: withRequiredNextStepGuidance(withExpectedGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
         expect.arrayContaining(decemberLessonGuidance(off!.result)),
       );
+      // R2 intentionally adds a panel-only declaration count. For a base that predates funding, check its
+      // exact field and summary line against these synthetic study declarations before comparing the rest.
+      const declaredStudies = (call.key_sources as FinalizeResearchInput["key_sources"] | undefined) ?? [];
+      const interested = declaredStudies.filter(({ funding }) => funding === "interested_party").length;
+      const lesser = declaredStudies.filter(({ funding }) => funding === "lesser_tie").length;
+      const expectedCount = interested + lesser === 0 ? undefined :
+        `Study funding declarations: ${interested} of ${declaredStudies.length} key studies by interested parties; ` +
+        `${lesser} of ${declaredStudies.length} with a lesser tie.`;
+      const countLine = expectedCount === undefined ? undefined : `${expectedCount} (For the panel; no further check.)`;
+      if (baseFundingGuidance === undefined) {
+        expect(base.result.structuredContent?.study_funding_count).toBeUndefined();
+        expect(off!.result.structuredContent?.study_funding_count).toBe(expectedCount);
+        const summary = first?.type === "text" ? first.text.split("\n") : [];
+        expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
+          .toEqual(countLine === undefined ? [] : [countLine]);
+        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(off!.result.structuredContent!)) });
+      }
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
-        const guidance = decemberLessonGuidance(run.result);
+        const guidance = decemberLessonGuidance(run.result, fromBase);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
+        const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
+        const withoutOwnReading = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
+        let result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
+        if (result.structuredContent?.repair_plan !== undefined) {
+          expect(result.structuredContent.repair_plan).toEqual(missingComparisonPlan);
+          const retry = missingComparisonPlan.guidance;
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
+          result = withoutPanel(result, "repair_plan");
+          guidance.push(retry);
+        }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          ? { ...block, text: (fromBase || baseHasShortComparison ? block.text : withOldComparisonText(result, block.text)).split("\n")
+            .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
-        let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
+        // W140 permits only the delivery field to differ from the base.
+        // The delivered copy can name a field or complete a sentence; compare every original byte as before.
+        checkDelivery(result);
+        let wire = JSON.stringify({ ...run, result: { ...result,
+          structuredContent: withoutGuidanceField(result.structuredContent ?? {}), content } });
+        if (run === off) wire = withBaseFundingWordings(wire);
+        wire = withMainWordings(wire);
         const token = run.result.structuredContent?.round_token;
         if (typeof token === "string") {
           const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
@@ -1204,6 +1349,8 @@ describe("evidence explorer switch and text fallback", () => {
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
+          const oldExample = 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."';
+          wire = wire.replace(JSON.stringify(oldExample).slice(1, -1), "to continue from the actual blocker");
           // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.
@@ -1231,12 +1378,13 @@ describe("evidence explorer switch and text fallback", () => {
       };
       expect(comparableWire(off!), baseNote).toEqual(comparableWire(base, true));
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
-      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
+      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(withoutDeliveryGuidance(run.result)));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
       for (const [draft, main] of W55_WORDINGS) {
         expect(occurrences(draftWire!, main), main).toBe(0);
         expect(occurrences(draftWire!, draft), draft)
-          .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+          .toBe(occurrences(mainWire!, withBaseFundingWordings(main)) +
+            occurrences(mainWire!, withBaseFundingWordings(draft)));
       }
       if (passingResult(base.result)) {
         for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
@@ -1290,6 +1438,10 @@ describe("evidence explorer switch and text fallback", () => {
   }
   let baseNote: string | undefined;
   let baseDirectory: string | undefined;
+  let baseFundingGuidance: string | undefined;
+  let baseHasShortComparison = false;
+  let baseUsesUnscopedSourceLines = false;
+  let baseUsesOldRefreshHint = false;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     const baseRef = configuredBase !== undefined ? configuredBase || undefined
@@ -1306,11 +1458,358 @@ describe("evidence explorer switch and text fallback", () => {
     await run("git", ["archive", "--output", archive, stdout.trim(),
       "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
-    const path = join(baseDirectory, "apps/research-mcp/src/register-tools.ts");
-    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ path));
+    const source = join(baseDirectory, "apps/research-mcp/src");
+    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
+    const baseGate: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+      await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    // W213: only a pre-W173 base needs the old full-note heading and provenance wording.
+    // Decide from the archived base itself, not its SHA or the current candidate.
+    baseHasShortComparison = typeof baseGate.comparisonClosingGuidanceOf === "function";
+    const baseMessages = await import(/* @vite-ignore */ join(source, "final-check-messages.ts"));
+    baseUsesUnscopedSourceLines = baseMessages.FINAL_CHECK_RUNTIME_DESCRIPTION.includes("A key claim can carry a source line:");
+    baseUsesOldRefreshHint = baseGate.TOOL_LIST_REFRESH_HINT.includes("If it has the field, its tool list is current:");
+    const { finalizeResearchRuntimeInputSchema } = baseGate;
+    const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
+      { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
+    ]);
+    if (declared.success && declared.data[0]?.funding === "no_stake_found") {
+      // A base such as accepted #833 already has the full funding input guidance, not just
+      // the earlier declaration prefix. Normalize both wires to the actual base version.
+      const baseFunding = await import(/* @vite-ignore */ join(source, "study-funding.ts"));
+      baseFundingGuidance = baseFunding.FUNDING_INPUT_GUIDANCE ?? baseFunding.FUNDING_DECLARATION_GUIDANCE;
+    }
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
+  });
+
+  // W173: actual served handlers, fixed signed receipts, no provider calls. Pin the complete comparison
+  // and all other result bytes to the accepted base; the selected positions are in note order, not input order.
+  const W173_BASE = "81bb697e4a40f608b19ba5bb23551be75e8b191a";
+  const W173_NONE = "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+    "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+    "No new check is needed.";
+  const W173_CONTINUE = "The full comparison is in `plain_answer_note`; no closing comparison while research continues.";
+  const W173_SELECTED = (list: string, all = false) =>
+    "Before the check line, say in one or two short, plain sentences in the answer's language " +
+    (all ? "that this research confirmed all registered points of the quick answer" :
+      list.startsWith("confirmed") ? "that this research confirmed the following points of the registered quick answer" :
+      "what this research changed compared with the registered quick answer") +
+    ". Use only these points of `plain_answer_note`, in its order: " + list + ". " +
+    (all ? "Don't copy the note or its quotations. " : "Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. ") +
+    "This needs no new final check.";
+  const W173_FIRST = (result: CallToolResult) => {
+    const block = result.content[0];
+    if (block?.type !== "text") throw Error("No text result");
+    return block.text;
+  };
+  function w173Assert(result: CallToolResult, expected: string, chatgpt = false) {
+    expect(result.structuredContent?.status).toMatch(/^ready(?:_with_limits)?$/);
+    const note = result.structuredContent?.plain_answer_note;
+    expect(typeof note).toBe("string");
+    // W207: render the actual received note, not a substitute fixture. The fold must hold it all.
+    // This is the shared renderer for panel-capable ChatGPT and Claude hosts; text clients still receive the note.
+    const difference = fold(render(result.structuredContent), "How this answer differs from a quick answer");
+    expect(difference.children[2]?.textContent).toBe(note);
+    const text = W173_FIRST(result);
+    expect(text).toContain(`\n${expected}\n${note}`);
+    expect(text).not.toContain(oldComparisonHeading(result));
+    expect(text.split(expected)).toHaveLength(2);
+    const directions = (result.structuredContent?.ai_guidance as string[] | undefined ?? [])
+      .filter(line => line.includes("`plain_answer_note`"));
+    expect(directions).toEqual(chatgpt ? [] : [expected]);
+    expect(expected.split(/\s+/u).length).toBeLessThanOrEqual(expected === W173_NONE ? 40 : 90);
+    const end = expected === W173_CONTINUE ? text.indexOf("Remaining work:") : text.indexOf("\nEnd the answer with this line, as written");
+    expect(end).toBeGreaterThan(text.indexOf(expected));
+  }
+  function w173Compare(before: CallToolResult, after: CallToolResult, direction: string | undefined, label: string) {
+    const oldData = before.structuredContent ?? {};
+    const newData = after.structuredContent ?? {};
+    // The folded panel, full note, receipts, check state and every other structured field are identical.
+    expect(withoutGuidanceField(newData), label).toEqual(withoutGuidanceField(oldData));
+    const oldProvenance = "Keep these details with the saved comparison too.";
+    const newProvenance = "Keep these details if saving the full comparison.";
+    const oldHeading = oldComparisonHeading(before);
+    const note = oldData.plain_answer_note;
+    const content = before.content.map((block, index) => index === 0 && block.type === "text" && direction !== undefined
+      ? { ...block, text: block.text.replace(`\n${oldHeading}${note}`, `\n${direction}\n${note}`)
+          .replace(oldProvenance, newProvenance) } : block);
+    const expected = { ...before, content, structuredContent: oldData.ai_guidance === undefined ? oldData : {
+      ...oldData, ai_guidance: (oldData.ai_guidance as string[]).map(line =>
+        line === oldHeading.trim() + " `plain_answer_note`." && direction !== undefined ? direction
+          : line === oldProvenance && direction !== undefined ? newProvenance : line),
+    } };
+    expect(after, label).toEqual(expected);
+    const size = (result: CallToolResult) => Buffer.byteLength(JSON.stringify(result), "utf8");
+    console.log("W173_MEASUREMENT " + JSON.stringify({ case: label, before: size(before), after: size(after) }));
+    // The coordinator prefers complete sentences to the byte ceiling for selected points. Every other byte
+    // was required to match above; the no-credit, continuation and no-comparison branches still do not grow.
+    if (direction === undefined || direction === W173_NONE || direction === W173_CONTINUE)
+      expect(size(after), label).toBeLessThanOrEqual(size(before));
+  }
+  type W173Comparison = NonNullable<FinalizeResearchInput["plain_answer_comparison"]>;
+  const w173Point = (index: 0 | 1, outcome: "corrected" | "qualified" | "confirmed", sentence = false): W173Comparison[number] =>
+    ({ claim: CLAIMS[index], outcome, answer_quote: index === 0 ? QUOTES.slower : QUOTES.daily, sources: [AUDITED],
+      ...(sentence ? { source_sentence: AUDITED_SENTENCE } : {}) }) as W173Comparison[number];
+  const w173Unchecked = (index: 0 | 1): W173Comparison[number] => ({ claim: CLAIMS[index], outcome: "not_checked" });
+  const w173Cases: { name: string; comparison: W173Comparison; expected: string; dev?: boolean }[] = [
+    { name: "changed and confirmed, reversed input", comparison: [w173Point(1, "confirmed"), w173Point(0, "corrected")],
+      expected: W173_SELECTED("corrected 1") },
+    { name: "changed and limited, reversed input", comparison: [w173Point(0, "qualified"), w173Point(1, "corrected")],
+      expected: W173_SELECTED("corrected 1; limited 2") },
+    { name: "limited", comparison: [w173Unchecked(0), w173Point(1, "qualified")], expected: W173_SELECTED("limited 1") },
+    { name: "some confirmed", comparison: [w173Unchecked(0), w173Point(1, "confirmed")], expected: W173_SELECTED("confirmed 1") },
+    { name: "all confirmed", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed")],
+      expected: W173_SELECTED("confirmed 1 and 2", true) },
+    { name: "all unchecked", comparison: [w173Unchecked(0), w173Unchecked(1)], expected: W173_NONE },
+    { name: "unbacked claimed confirmation", comparison: [{ claim: CLAIMS[0], outcome: "confirmed" }, w173Unchecked(1)],
+      expected: W173_NONE },
+    { name: "dev AI-only attribution", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed")],
+      expected: W173_NONE, dev: true },
+    { name: "dev second point has own text", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed", true)],
+      expected: W173_SELECTED("confirmed 2"), dev: true },
+    { name: "dev both points have own text", comparison: [w173Point(0, "confirmed", true), w173Point(1, "confirmed", true)],
+      expected: W173_SELECTED("confirmed 1 and 2", true), dev: true },
+  ];
+  const w173Surfaces = [
+    { name: "ChatGPT", surface: "/mcp", chatgpt: true, lean: false },
+    { name: "generic text", surface: "/mcp", chatgpt: false, lean: false },
+    { name: "Claude", surface: "/mcp/claude", chatgpt: false, lean: false },
+    { name: "lean", surface: "/mcp", chatgpt: true, lean: true },
+  ] as const;
+  it.each(w173Surfaces)("W173 selected comparison, exact wire on $name", async ({ name, surface, chatgpt, lean }) => {
+    const runtime = await connector(surface, SAVED_SECRET, registerTools, { leanCatalog: lean });
+    const exactBase = configuredBase === W173_BASE;
+    const baseline = exactBase && mainRegister !== undefined
+      ? await connector(surface, SAVED_SECRET, mainRegister, { leanCatalog: lean }) : undefined;
+    if (exactBase) expect(baseline).toBeDefined();
+    const extra = chatgpt ? { _meta: { "openai/locale": "fr" } } : {};
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "dev");
+    for (const test of w173Cases) {
+      vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", test.dev ? "dev" : "off");
+      const seed = comparisonCall(["audited"], test.dev ? undefined : test.comparison);
+      const call = test.dev ? { ...seed, later_inputs: { ...seed.later_inputs as object, plain_answer_comparison: test.comparison } } : seed;
+      const result = await runtime.finish(bindPlainAnswer(call, runtime.account), "dev", extra);
+      w173Assert(result, test.expected, chatgpt);
+      checkDelivery(result);
+      expect(W173_FIRST(result)).toContain("Keep these details if saving the full comparison.");
+      if (test.name === "dev AI-only attribution") expect(result.structuredContent?.plain_answer_note).toContain("The AI says");
+      if (baseline !== undefined) {
+        const old = await baseline.finish(bindPlainAnswer(call, baseline.account), "dev", extra);
+        w173Compare(old, result, test.expected, name + ": " + test.name);
+      }
+      if (test.name === "all unchecked") {
+        // Deliberately replace the selected direction in *both* delivered halves: good delivery cannot hide a wrong choice.
+        const wrong = W173_SELECTED("confirmed 1 and 2", true);
+        const mutant = { ...result,
+          content: result.content.map((block, index) => index === 0 && block.type === "text"
+            ? { ...block, text: block.text.replace(test.expected, wrong) } : block),
+          structuredContent: result.structuredContent?.ai_guidance === undefined ? result.structuredContent : {
+            ...result.structuredContent, ai_guidance: (result.structuredContent.ai_guidance as string[])
+              .map(line => line === test.expected ? wrong : line),
+          },
+        };
+        expect(() => w173Assert(mutant, W173_NONE, chatgpt)).toThrow();
+      }
+    }
+  });
+
+  it("W173 measures the maximum five-point mixed list on ChatGPT", async () => {
+    const runtime = await connector("/mcp", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const extra = { _meta: { "openai/locale": "en" } };
+    const labels = ["alpha", "beta", "gamma", "delta", "epsilon"];
+    const claims = labels.map(label => `The synthetic ${label} result is strong.`);
+    const quotes = labels.map(label => `The synthetic ${label} result is uncertain.`);
+    const comparison: W173Comparison = claims.map((claim, index) => ({ claim,
+      outcome: index === 4 ? "qualified" : "corrected", answer_quote: quotes[index]!, sources: [AUDITED] }));
+    const seed = comparisonCall(["audited"], comparison, {
+      answer_draft: `[Audited trial](https://doi.org/${AUDITED}) was audited in full.\n\n${quotes.join(" ")}`,
+    });
+    const call = (account: string) => {
+      const receipt = verifyResearchReceipt(RECEIPTS.plain, SAVED_OPTIONS);
+      if (!receipt.ok) throw Error("Fixture receipt did not verify");
+      return { ...seed, receipts: [issueResearchReceipt("plain_answer", { ...receipt.claims,
+        acct: plainAnswerAccountBinding(SAVED_SECRET, account), claims: claims.map(plainAnswerClaimDigest),
+        text: createHash("sha256").update(claims.join(" ")).digest("hex") }, SAVED_OPTIONS), RECEIPTS.audited] };
+    };
+    const after = await runtime.finish(call(runtime.account), "dev", extra);
+    const expected = W173_SELECTED("corrected 1, 2, 3 and 4; limited 5");
+    w173Assert(after, expected, true);
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(call(baseline.account), "dev", extra), after, expected, "ChatGPT maximum list");
+    }
+  });
+
+  it("W173 an authorized unfinished pass is not a closing comparison", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const seed = comparisonCall(["abstract"], [w173Unchecked(0), w173Unchecked(1)]);
+    const granted = (account: string) => {
+      const call = bindPlainAnswer(seed, account);
+      const receipt = verifyResearchReceipt((call.receipts as string[])[0]!, SAVED_OPTIONS);
+      if (!receipt.ok) throw Error("Fixture receipt did not verify");
+      return { ...call, receipts: [issueResearchReceipt("plain_answer", { ...receipt.claims, fr: "1" }, SAVED_OPTIONS),
+        ...(call.receipts as string[]).slice(1)], later_inputs: { ...seed.later_inputs as object,
+        full_research_pending: [{ kind: "key_study", index: 0 }] } };
+    };
+    const result = await runtime.finish(granted(runtime.account), "dev");
+    expect(result.structuredContent?.full_research_next).toBeDefined();
+    w173Assert(result, W173_CONTINUE);
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(granted(baseline.account), "dev"), result, W173_CONTINUE, "authorized pending");
+    }
+  });
+
+  it("W173 legacy Gemini has no registered comparison and no closing direction", async () => {
+    const runtime = await connector("/mcp/gemini", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const call = comparisonCall(["audited"], [w173Unchecked(0), w173Unchecked(1)]);
+    const result = await runtime.finish(bindPlainAnswer(call, runtime.account), "dev");
+    expect(result.structuredContent?.status).toMatch(/^ready(?:_with_limits)?$/);
+    expect(result.structuredContent).not.toHaveProperty("plain_answer_note");
+    expect(JSON.stringify(result)).not.toContain("`plain_answer_note`");
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/gemini", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(bindPlainAnswer(call, baseline.account), "dev"), result, undefined, "Gemini legacy");
+    }
+  });
+
+  it("W173 slim Gemini's successful text-only check has no comparison", async () => {
+    const oldConfig = { geminiFinalCheckEnabled: true };
+    const runtime = await connector("/mcp/gemini", SAVED_SECRET, registerTools, oldConfig);
+    const binding = { secret: SAVED_SECRET, account: "dev", route: GEMINI_RUN_ROUTE } as const;
+    const now = NOW.getTime() - 1_000;
+    const run = issueGeminiRun(binding, now);
+    const opened = openGeminiRun(binding, run, now)!;
+    const url = `https://pubmed.ncbi.nlm.nih.gov/${ABSTRACT_PMID}/`;
+    const evidence = geminiResultEvidence("fetch_pubmed_record", {}, {
+      access_status: "complete", data: { pmid: ABSTRACT_PMID, doi: ABSTRACT_DOI, abstract: ABSTRACT_SENTENCE },
+    }, false);
+    const receipt = signGeminiResult(binding, opened, { ...evidence, tool: "fetch_pubmed_record",
+      started: now + 100, issued: now + 101 })!;
+    const quote = "I read the abstract.";
+    const input = { answer_draft: `${quote} [Study](${url}).`, run, receipts: [receipt],
+      key_sources: [{ id: `PMID:${ABSTRACT_PMID}`, url, depth: "abstract", quote }], sections: [] };
+    const result = await runtime.finish(input, "dev");
+    expect(result.structuredContent?.status).toBe("passed");
+    expect(JSON.stringify(result)).not.toContain("`plain_answer_note`");
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/gemini", SAVED_SECRET, mainRegister, oldConfig);
+      w173Compare(await baseline.finish(input, "dev"), result, undefined, "Gemini slim");
+    }
+  });
+
+  it("W173 all five served lists are byte-for-byte the accepted base", async () => {
+    if (configuredBase !== W173_BASE) return; // This comparison is pinned to the accepted head, not a moving main.
+    expect(baseDirectory).toBeDefined();
+    const { createAskRigorServer: baseServer }: typeof import("../apps/research-mcp/src/server.js") =
+      await import(/* @vite-ignore */ join(baseDirectory!, "apps/research-mcp/src/server.ts"));
+    for (const [name, surface, lean, gemini] of [
+      ["ChatGPT", "/mcp", false, "off"], ["lean", "/mcp", true, "off"],
+      ["Claude", "/mcp/claude", false, "off"], ["Gemini legacy", "/mcp/gemini", false, "off"],
+      ["Gemini slim", "/mcp/gemini", false, "on"],
+    ] as const) {
+      const mode = surface === "/mcp/gemini" ? "gemini" : "standard";
+      const options = { mcpSurface: surface, leanCatalog: lean, geminiFinalCheckMode: gemini };
+      const before = JSON.stringify(await servedToolList(baseServer(mode, options)));
+      const after = JSON.stringify(await servedToolList(createAskRigorServer(mode, options)));
+      expect(after, name).toBe(before);
+      console.log("W173_TOOL_LIST " + JSON.stringify({ name, bytes: Buffer.byteLength(after),
+        sha256: createHash("sha256").update(after).digest("hex") }));
+    }
+  });
+
+  // W139: measure the complete registered-tool response, not an isolated projection. This
+  // fixture has precisely N missing funding declarations; every other declaration and receipt
+  // is identical between the exact PR base and the candidate. All operations are synthetic.
+  it.each([1, 3, 8])("W139 complete wire, %i open steps, and passing control", async (count) => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    const exactBase = configuredBase === "b9233fa3f8ad6e9655287d23ea1581f3ee3b60db";
+    const baseline = exactBase && mainRegister !== undefined
+      ? await connector("/mcp/claude", SAVED_SECRET, mainRegister) : undefined;
+    if (exactBase) expect(baseline).toBeDefined();
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const ids = Array.from({ length: count }, (_, i) => "10.1000/w139-" + (i + 1));
+    const key_sources = ids.map((id, i) => ({
+      id, status: "validated" as const, read_depth: "full_text_audited" as const,
+      funding: "not_checked" as const, answer_marker: "Study " + (i + 1)
+    }));
+    const complete = withSourceReading(fixture({
+      receipts: ids.map(doi => issueResearchReceipt("study_audit", { doi, content: "a".repeat(16) },
+        { secret: SAVED_SECRET })),
+      key_sources,
+      answer_draft: ids.map((id, i) => "[Study " + (i + 1) + "](https://doi.org/" + id + ").").join(" ") +
+        "\n\n" + communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
+    }), { check: { secret: SAVED_SECRET } });
+    const open = { ...complete, key_sources: key_sources.map(({ funding: _funding, ...source }) => source) };
+    const after = await joinedInventory("blocked check with repair plan", () => runtime.finish(open));
+    const plan = after.structuredContent?.repair_plan as FinalizeResearchOutput["repair_plan"];
+    expect(after.structuredContent?.status).toBe("not_ready");
+    const steps = after.structuredContent?.next_steps as string[];
+    expect(steps).toHaveLength(count);
+    expect(plan?.required).toEqual([{ action: "declare_study_funding", next_step_indexes: ids.map((_, i) => i) }]);
+    ids.forEach((id, i) => expect(steps[i]).toContain("Give key_sources.funding for " + id));
+    expect(after.content[0]).toMatchObject({ type: "text", text: expect.stringContaining(plan!.guidance) });
+    expect(after.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(after.structuredContent!)) });
+    const passing = await runtime.finish(complete);
+    const selfTest = "This is only a first look: one stretch without and one with can't tell the remedy from time, luck or hope. For a fair test, see [Testing a remedy on yourself](https://askrigor.com/test-it-yourself/).";
+    const proposed = "Track time spent on a harmless task for one stretch without and one with a changed schedule.";
+    const caveat = "In an unblinded test, the person knows what they took or did, so expectation, effort and practice can produce a change; the test alone cannot show what caused it.";
+    const selfTestResult = await joinedInventory("passing check with self-test line", () => runtime.finish({
+      ...complete, answer_draft: complete.answer_draft + "\n\n" + proposed + "\n" + selfTest + "\n" + caveat,
+      proposed_tests: [{ quote: proposed, blinded: false }]
+    }));
+    expect(["ready", "ready_with_limits"]).toContain(selfTestResult.structuredContent?.status);
+    // Unblinded-test wording is a limit, not one of the as-written caveats.
+    expect(selfTestResult.structuredContent?.limits).toContain(caveat);
+    expect(JSON.stringify(selfTestResult.structuredContent?.ai_guidance ?? [])).not.toContain(caveat);
+    expect(["ready", "ready_with_limits"]).toContain(passing.structuredContent?.status);
+    expect(passing.structuredContent?.repair_plan).toBeUndefined();
+    if (baseline !== undefined) {
+      const before = await baseline.finish(open);
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      const previousPassing = await baseline.finish(complete);
+      expect(JSON.stringify(passing)).toBe(JSON.stringify(previousPassing));
+      const size = (result: CallToolResult) => JSON.stringify(result).length;
+      console.log("W139_MEASUREMENT " + JSON.stringify({
+        surface: "/mcp/claude", open_steps: count, base: size(before), candidate: size(after),
+        added: size(after) - size(before), passing: size(passing), passing_base: size(previousPassing)
+      }));
+    }
+  });
+
+  it("W142 refused comparison keeps the notes and indexes every repair once", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const saved = OFF_CASES.find(({name}) => name === "sentence in later_inputs")!;
+    const input = bindPlainAnswer(saved.call, runtime.account);
+    const result = await runtime.finish(input, "dev");
+    const data = result.structuredContent!;
+    expect(data.status).toBe("not_ready");
+    expect(data.repair_plan).toEqual(missingComparisonPlan);
+    const plan = data.repair_plan as NonNullable<FinalizeResearchOutput["repair_plan"]>;
+    const steps = data.next_steps as string[];
+    const indexed = plan.required.flatMap(entry => entry.next_step_indexes);
+    expect(indexed).toEqual(steps.map((_, index) => index));
+    expect(new Set(steps).size).toBe(steps.length);
+    expect(Array.isArray(data.notes)).toBe(true);
+    if (mainRegister !== undefined) {
+      const old = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+      const before = await old.finish(bindPlainAnswer(saved.call, old.account), "dev");
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      console.log("W142_REFUSAL "+JSON.stringify({base:configuredBase,
+        before:JSON.stringify(before).length,after:JSON.stringify(result).length,
+        oldNotes:before.structuredContent?.notes,notes:data.notes,steps,repair:plan.required}));
+    }
   });
 
   it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call }) => {
@@ -1371,6 +1870,9 @@ describe("evidence explorer switch and text fallback", () => {
     const counted = "from a full-text audit of 1 study and the abstract of 1 study";
     const run = await compareSwitch(call, runtime, baseline,
       (wire) => wire.replaceAll(counted, "from a full-text audit of 1 study"));
+    // W111: comparison-only papers are still study evidence even with no key_sources.
+    // The short-answer result must not strip their full declaration guidance.
+    expect((run.result.content[0] as { text: string }).text).toContain(FUNDING_INPUT_GUIDANCE);
     expect(run.result.structuredContent?.plain_answer_note).toContain(`This research confirmed that, ${counted}: `);
     const panel = run.result.structuredContent?.evidence_explorer;
     expect(panel).toMatchObject({ rows: [
@@ -1502,6 +2004,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(result.structuredContent?.status).toBe("ready_with_limits");
     expect(result.structuredContent).not.toHaveProperty("evidence_explorer");
     expect(size(result)).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
+    expect(JSON.stringify(result.structuredContent).length).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
     expect(size(result) + JSON.stringify(panel).length).toBeGreaterThan(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
   });
 
@@ -1510,6 +2013,15 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows declared study funding counts outside the folded limits on every check status", () => {
+    const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
+      const root = render({ status, study_funding_count: count, limits: [] });
+      expect(root.children.filter(({ textContent }) => textContent === count)).toHaveLength(1);
+    }
+    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
+  });
+
   it("shows the reading comparison once under the figures and above the folded limits", () => {
     const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
     const rest = "Not searched: <b>années perdues</b>.";

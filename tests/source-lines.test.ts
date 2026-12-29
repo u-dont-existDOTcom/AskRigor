@@ -577,7 +577,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the source line." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `${line().claim} [Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +
@@ -812,9 +812,43 @@ describe("the finalize_research tool", () => {
 
   it("names the optional field in every result, so an AI that hasn't read it learns of it", async () => {
     const { text } = await call(held(), fixture());
-    expect(text).toContain("A key claim can carry a source line: later_inputs.source_lines");
+    expect(text).toContain("A key claim that rests on a key study can carry a source line: later_inputs.source_lines");
     // By its exact fields, with one line shown as the later shape takes it.
     expect(text).toContain(`a list of lines such as ${SOURCE_LINE_EXAMPLE}, each with these five fields and no others`);
+  });
+
+  it("R7: compares funding quotes with connector-held text and keeps funding limits out of numbered references", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue(PAPER);
+    const input = fixture({ key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party",
+      funding_quote: "Synthetic quote that does not occur in the paper." }] });
+    const { body, text } = await call({ fullText, abstract: vi.fn() }, { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toMatch(/^ready/u);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(text).toContain("Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:");
+    // Funding limits have their own guidance and remain out of the ordinary numbered references.
+    const limits = body.limits as string[];
+    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s);`);
+    const limit = "No study cited for the synthetic option was shown to be independent.";
+    expect(text).toContain(limit);
+    expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);
+    expect(text).not.toContain("Synthetic quote that does not occur in the paper.");
+  });
+
+  it("W263 A3: a blocked check directs material funding limits into the answer, not an unseen panel", async () => {
+    const input = fixture({ receipts: [], key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party" }] });
+    const { body, text } = await call(held(), { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toBe("not_ready");
+    expect(text).toContain("Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:");
+    expect(text).toContain("No study cited for the synthetic option was shown to be independent.");
+    expect(text).not.toContain("Study funding limits for the panel");
+    expect(text).toContain("For the panel; no further check."); // the declaration count, not the limits
   });
 
   it("looks the lines up and tells the AI which it may mark as found", async () => {

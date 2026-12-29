@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
@@ -56,7 +57,8 @@ async function call(name: string, input: Record<string, unknown>) {
   } };
 }
 async function readEuropePmcArticle(xml: string) {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  vi.stubGlobal("fetch", vi.fn(async (url: URL) => url.hostname === "eutils.ncbi.nlm.nih.gov"
+    ? new Response(null, { status: 404 }) : new Response(xml)));
   acquire.mockImplementationOnce((input) => acquireOpenFullText(input, undefined, {
     searchEuropePmc: async () => okEnvelope({
       provider: "europe_pmc", recordType: "europe_pmc_search_result",
@@ -151,7 +153,8 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
     expect(result.structuredContent).not.toHaveProperty("blocks");
@@ -172,7 +175,8 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
   });
@@ -240,7 +244,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`;
+      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_INPUT_GUIDANCE}`;
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);

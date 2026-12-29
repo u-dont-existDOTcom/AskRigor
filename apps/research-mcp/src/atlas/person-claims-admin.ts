@@ -20,6 +20,7 @@ import { livingEvidenceReuseConfigFromEnv, researchContributionReviewConfigFromE
 import { allShown, glanceSubjectOf, loadAtlasFinding, markedFindings, type ShownFinding } from "./page-data.js";
 import { personContextKeys, personSentencesOf } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
+import { ATLAS_READER_TEXTS, readerSummaryKey } from "./reader-texts.js";
 
 /**
  * What a rollback to an image without Release B must withdraw first: every subject whose marked view is missing
@@ -104,9 +105,16 @@ export async function runPersonClaimsAdmin(argv: readonly string[], env: NodeJS.
         if (sentence === null) {
           const publicFinding = (await loadAtlasFinding(source, publicationNumber))?.finding;
           const callerSentence = publicFinding?.personClaims?.callerTopicSentences?.find(({ key }) => key === sentenceKey);
-          if (callerSentence === undefined) { out("no such sentence on that publication's pages"); return 1; }
-          // A caller-only topic removal applies to its exact text and leaves the paid worker's reading in place.
-          sentence = callerSentence.text;
+          const reader = ATLAS_READER_TEXTS[publicationNumber];
+          if (reader !== undefined && readerSummaryKey(publicationNumber, reader) === sentenceKey) {
+            const queued = disputeNumber === null ? undefined : (await store.listQueue(500)).find(item =>
+              item.disputeNumber === disputeNumber && item.publicationNumber === publicationNumber && item.sentenceKey === sentenceKey);
+            sentence = queued?.sentence ?? reader.title;
+          } else {
+            if (callerSentence === undefined) { out("no such sentence on that publication's pages"); return 1; }
+            // A caller-only topic removal applies to its exact text and leaves the paid worker's reading in place.
+            sentence = callerSentence.text;
+          }
         } else {
           contextKeys = personContextKeys(finding!);
           foldedNames = await source.read(async (reads) => (await reads.personClaims!.readReadings([publicationNumber]))[0]

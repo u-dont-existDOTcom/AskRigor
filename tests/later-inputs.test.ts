@@ -14,6 +14,7 @@ import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 import { CARD } from "./helpers/findings-fixtures.js";
+import { saveResearchFindingsInputSchema } from "../apps/research-mcp/src/findings/contracts.js";
 
 const body = (result: { content: unknown }) => JSON.parse((result.content as { text: string }[])[0]!.text);
 const text = (result: { content: unknown }) => {
@@ -33,6 +34,21 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
     return await use(client);
   } finally { await client.close(); await server.close(); }
 }
+
+it("W121: tradition review fields go only in later_inputs", async () => {
+  const execute = vi.fn(async () => ({ content: [] }));
+  const wrapped = withLaterInputs("review_research_contribution", z.object({action:z.string()}), execute);
+  const preview = "P-976100";
+  const edit = {revision:0,reviewedPublicText:true,change:{item:preview,binding:"a".repeat(64),
+    labels:[{section:"tcm",tradition:"Invented paste for an invented use; a powder was tested.",group:"useful"}]}};
+  for (const [field,value,action] of [["traditionPreview",preview,"list_traditions"],["traditionEdit",edit,"label_traditions"]] as const) {
+    const top = await wrapped.execute({action,[field]:value});
+    expect(top.isError).toBe(true);
+    expect(text(top)).toContain(field + ": give this input only in later_inputs.");
+    await wrapped.execute({action,later_inputs:{[field]:value}});
+    expect(execute).toHaveBeenLastCalledWith(expect.objectContaining({action,[field]:value}),undefined);
+  }
+});
 
 it("requires the correct later decision-map path even on direct execution", async () => {
   for (const [tool, key] of [
@@ -78,7 +94,7 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates the later inputs.", commercial_review_applicability: NA,
     intervention_identity: NA, full_text_search: { status: "not_needed", reason: NA.reason }, lab_preparation: NA,
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) gave rats the leaves' extract.`,
@@ -86,6 +102,17 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   });
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
+
+  it("keeps a known stake visible when another funder's link is unclear", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({}, { receipts: [], key_sources: [] }) }));
+    const field = laterInputs.laterInputShape("finalize_research").key_sources.element.shape.funding;
+    for (const instructions of [text(result), field.description]) {
+      expect(instructions).toContain("Declare a known interested party or lesser tie even if another funder's stake is unclear.");
+      expect(instructions).toContain("no other tie determines the study's classification");
+      expect(instructions).toContain("State the unresolved link beside the source in either case.");
+    }
+  });
 
   it("describes how to account for every marked area inside the later input only", () => {
     const description = laterInputs.laterInputShape("finalize_research").audit_limits.description;
@@ -133,6 +160,14 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
       expect(provenance).not.toContain("The surface did not provide");
       expect(provenance).not.toContain("invalid");
     } finally { vi.unstubAllEnvs(); }
+  });
+
+  it("rejects zero written-review targets while naming the actual minimum", () => {
+    const result = check({ source_reading: [READING], review_reading_targets: [
+      { community: "Synthetic Reviews", product: "Synthetic tea", target: 0 },
+    ] });
+    expect(result.notes).toContain("review_reading_targets[0].target: dropped: needs at least 1 as its value.");
+    expect(result.next_steps).toEqual([]);
   });
 
   it("drops only a misspelt key, naming it, and uses the rest", () => {
@@ -288,12 +323,13 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["effect_review", "balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["effect_review", "balance", "key_sources", "funding_recommendations", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
+          "research_coverage", "review_reading_targets",
           // AskRigor#431: each listed video claim's status, a note only.
-          "claim_coverage", "findings_save",
+          "claim_coverage", "documentary_evidence", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
           "safety_limits",
           // Owner answer 301a: the person's words, for AskRigor's own review of a dev account's draft.
@@ -315,14 +351,14 @@ describe("later_inputs (owner answer 189a)", () => {
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
             : operation.name === "manage_research_access" ? ["source_first", "source_first_id", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
-              "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
+              "framing", "researchMenu", "asked", "answerPreferences", "preferencesConfirmation", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",
               // Owner answers 413a and 412a: a dev account's test window for the two switches, and the AI's word that it
               // holds HRP's core.
               "researchTrial", "hrpCoreHeld",
               // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
               "health_question"]
-              : operation.name === "review_research_contribution" ? ["reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
+              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
                 // Atlas news, stage 1: the day's payload, an item (or all) and a day, for the owner's news actions.
@@ -511,7 +547,7 @@ describe("later_inputs (owner answer 189a)", () => {
     // Today's source_reading stays in it, since a cited key source needs its reading (the owner, 5 Nov 2026).
     const futureShape = {
       future_probe: z.string().max(8),
-      key_sources: z.array(finalizeResearchInputSchema.shape.key_sources.element.extend({ future_nested: z.string().optional() })),
+      key_sources: z.array(laterInputs.laterInputShape("finalize_research").key_sources.element.extend({ future_nested: z.string().optional() })),
       source_reading: laterInputs.laterInputShape("finalize_research").source_reading,
     };
     vi.spyOn(laterInputs, "laterInputShape").mockImplementation(() => futureShape);
@@ -532,7 +568,7 @@ describe("later_inputs (owner answer 189a)", () => {
       answer_draft: "[Study](https://doi.org/10.1000/later) (full text read, methods audited by AskRigor) describes a " +
         "synthetic mechanism.",
       later_inputs: { safety_question: false, future_probe: "checked", key_sources: [{ id: "10.1000/later",
-        status: "validated", read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
+        status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
         source_reading: [{ source: "10.1000/later", reading: "full_text_audited",
           quote: "full text read, methods audited by AskRigor" }] },
     }), { secret });
@@ -565,6 +601,48 @@ describe("later_inputs (owner answer 189a)", () => {
     expect(invalid.isError).toBe(true);
     expect(text(invalid)).toContain("later_inputs.safety_question");
     expect(parseFinalizeResearchInput({ ...top, safety_question: false, future_probe: "too long for the registered schema" }).success).toBe(false);
+  });
+
+  it.each(["mcp", "claude"] as const)("returns a safe interrupted save correction on %s", async (surface) => {
+    await connected(frozenSurfaceServer(surface), async (client) => {
+      const name = "save_research_findings";
+      const published = (await client.listTools()).tools.find((tool) => tool.name === name)!.inputSchema;
+      expect(published.required).toContain("finalization_receipt");
+      for (const fields of [{}, { finalization_receipt: "  " }, { finalization_receipt: { privateMarker: 1 } },
+        { finalization_receipt: "privateMarker".repeat(3000) }]) {
+        const response = await client.callTool({ name, arguments: {
+          ...fields, user_consent: "yes_to_this_save", later_inputs: { findings_card: CARD },
+        } });
+        expect(response.isError).toBe(true);
+        expect(response.structuredContent).toMatchObject({ status: "card_not_checked", retryable: false,
+          reason_code: "invalid_request", recovery_guidance: expect.stringContaining("Recover the valid finalization_receipt") });
+        const error = body(response).error;
+        expect(error.code).toBe("invalid_input");
+        for (const phrase of ["finalization_receipt", "already succeeded", "unconfirmed", "from this run", "not_ready",
+          "next_steps", "resubmit finalize_research", "earlier valid receipts", "new ones", "stopped",
+          "round_token only within the same turn", "saving enabled", "do not retry this turn", "full_research_next",
+          "Do not repeat an unchanged pass in the same turn just to obtain another receipt", "Keep any findings_save off choice",
+          "On a later authorized save request", "Recover the valid finalization_receipt"]) {
+          expect(error.message).toContain(phrase);
+        }
+        expect(JSON.stringify(response)).not.toContain("privateMarker");
+        expect(JSON.stringify(response)).not.toContain(CARD.question);
+        expect(error.message).not.toMatch(/Lengthen|Shorten/);
+      }
+    });
+  });
+
+  it("keeps a malformed receipt out of the save handler and never supplies consent", async () => {
+    const handler = vi.fn(async () => ({ content: [] }));
+    const save = withLaterInputs("save_research_findings", saveResearchFindingsInputSchema, handler);
+    const refused = await save.execute({ findings_card: CARD, privateMarker: 123 });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain("user_consent");
+    expect(JSON.stringify(refused)).not.toMatch(/yes_to_this_save|resubmit finalize_research|privateMarker/);
+    const missing = await save.execute({ user_consent: "yes_to_this_save", findings_card: {} });
+    expect(text(missing)).toContain("finalization_receipt");
+    expect(text(missing)).toContain("findings_card.question");
+    expect(handler).not.toHaveBeenCalled();
   });
 
   // Owner answer 219b: the findings card's newer form, whose findings each declare whether they draw on YouTube

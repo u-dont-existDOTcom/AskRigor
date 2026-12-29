@@ -160,7 +160,7 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: REASON, commercial_review_applicability: NA, intervention_identity: NA,
     full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NA,
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: LABEL }],
+    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: LABEL, ...(BASELINE ? {} : { funding: "not_checked" }) }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
     plain_answer_comparison: [{ claim: PLAIN_CLAIM, outcome: "confirmed", answer_quote: PLAIN_CLAIM, sources: [DOI] }],

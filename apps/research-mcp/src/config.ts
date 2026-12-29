@@ -529,6 +529,12 @@ export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK)
   return value?.trim() === "enabled";
 }
 
+/** Owner answer 449: claim-level review is limited to development accounts. */
+export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_MATCH): ResearchSwitchMode {
+  const mode = researchSwitchMode(value);
+  return mode === "on" ? "off" : mode;
+}
+
 /**
  * W48 table facts: ASKRIGOR_TABLE_FACTS, off (the default, and any other value), trial or dev (research-trial.ts). Where it
  * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS or admitted HTML full
@@ -601,6 +607,17 @@ export function atlasPagesEnabledFromEnv(
 }
 
 /**
+ * Whether the Atlas pages lead with each finding said for a reader (the owner's direction 350a, 18 Nov 2026, and his
+ * note of 1 Dec 2026 that the finding pages "aren't readable or useful"): ASKRIGOR_ATLAS_READER_PAGES set to "enabled".
+ * Off, the pages are as before, so a release can carry the reader layout switched off until the owner says.
+ */
+export function atlasReaderPagesEnabledFromEnv(
+  value = process.env.ASKRIGOR_ATLAS_READER_PAGES
+): boolean {
+  return value?.trim() === "enabled";
+}
+
+/**
  * Atlas news (plan 2026-11-21-atlas-news-stage1.md): ASKRIGOR_ATLAS_NEWS. "shadow" lets the owner's news run stage its
  * checked cards in finalize_research and commit each day with the owner's news actions, storing everything privately:
  * no page, search, lookup or sitemap reads the news tables. "off", the default, and any other value turn both off:
@@ -645,11 +662,6 @@ export function devAccountKeysFromEnv(
   return new Set((value ?? "").split(",").map((key) => key.trim().toLowerCase())
     .filter((key) => /^(?:[a-f0-9]{12}|[a-f0-9]{64})$/u.test(key))
     .map((key) => key.slice(0, DEV_ACCOUNT_REFERENCE_CHARACTERS)));
-}
-
-/** The initial preference for accounts outside the existing developer-account list. */
-export function keepFailedSearchesDefaultFromEnv(value = process.env.ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT): boolean {
-  return value?.trim() === "enabled";
 }
 
 // RESEARCH_ACCOUNT_REFERENCE_CHARACTERS in @askrigor/evidence-repository; a test holds the two equal.

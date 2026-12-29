@@ -32,6 +32,7 @@ export {
 } from "./europe-pmc.js";
 export {
   fetchEuropePmcFullText,
+  fetchNcbiPmcFullText,
   type EuropePmcFullTextArticle
 } from "./europe-pmc-full-text.js";
 export {
@@ -285,6 +286,8 @@ export {
   GEMINI_VIDEO_MODEL,
   GEMINI_VIDEO_MOMENT_SPAN_SECONDS,
   GEMINI_VIDEO_REQUEST_TIMEOUT_MS,
+  VIDEO_RELATIONSHIP_TYPES,
+  VIDEO_RELATIONSHIP_SCOPES,
   advanceGeminiVideoPass,
   buildGeminiVideoRequest,
   deleteGeminiVideoInteraction,

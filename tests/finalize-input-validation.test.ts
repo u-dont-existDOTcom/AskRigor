@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { withoutLaterInputs } from "./helpers/tool-schema.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -5,7 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { finalizeResearch, finalizeResearchInputSchema, finalizeResearchPublishedInputSchema, parseFinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearch, finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, finalizeResearchPublishedInputSchema, parseFinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { CARD } from "./helpers/findings-fixtures.js";
 
 const base = {
@@ -141,7 +142,7 @@ describe("finalize_research published schemas and handler validation", () => {
       const listed = (await client.listTools()).tools.find(({ name }) => name === "finalize_research")!;
       expect(withoutLaterInputs(listed.inputSchema)).toEqual(finalizeResearchPublishedInputSchema({ relaxed: surface === "/mcp" }));
       const invalid = { ...base, receipts: 9, invented: "field" };
-      expect(finalizeResearchInputSchema.safeParse(invalid).success).toBe(false);
+      expect(finalizeResearchRuntimeInputSchema().safeParse(invalid).success).toBe(false);
       const response = await client.callTool({ name: "finalize_research", arguments: invalid });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ status: "receipts_unavailable", receipts_verified: 0, answer_checked: false });
@@ -212,7 +213,7 @@ describe("finalize_research published schemas and handler validation", () => {
     const expected = finalizeResearch(base, { secret: undefined, protocolNames: new Set(), findings: "closed" });
     await withClient("/mcp", async (client) => {
       const result = await client.callTool({ name: "finalize_research", arguments: base });
-      expect(result.isError).not.toBe(true); expect(result.structuredContent).toEqual(expected);
+      expect(result.isError).not.toBe(true); expect(withoutGuidanceField(result.structuredContent!)).toEqual(expected);
     });
   });
 });

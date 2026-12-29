@@ -328,7 +328,7 @@ function isPermanentRefusal({ http_status }: FullTextDiscoveryAttempt): boolean 
   return http_status !== undefined && http_status >= 400 && http_status < 500 && http_status !== 408 && http_status !== 429;
 }
 export function hasFailedFullTextAcquisition(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[]; acquisition_state?: string; candidates?: readonly { state?: string }[] }): boolean {
-  return body.discovery_attempts?.some((attempt) => attempt.result === "error" && !isPermanentRefusal(attempt)) === true ||
+  return (body.discovery_attempts ?? []).some((attempt) => isUnresolvedFailure(attempt, body.discovery_attempts ?? [])) ||
     [body.acquisition_state, ...(body.candidates ?? []).map(({ state }) => state)]
       .some((state) => state === "PROVIDER_UNAVAILABLE");
 }
@@ -338,6 +338,14 @@ export interface FullTextDiscoveryAttempt {
   identifier?: string;
   http_status?: number;
   failure_kind?: "timeout" | "network";
+  retryable?: boolean;
+}
+/** A definitive response from the second PMC route resolves the first route's service failure. */
+function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, attempts: readonly FullTextDiscoveryAttempt[]): boolean {
+  return attempt.result === "error" && !isPermanentRefusal(attempt) &&
+    !(attempt.route === "europe_pmc" && attempts.some((other) =>
+      other.route === "ncbi_pmc" && (other.result === "abstract_only" || other.result === "partial_text") &&
+      (attempt.identifier === undefined || attempt.identifier === other.identifier)));
 }
 /**
  * Only server-chosen routes can earn a retry receipt, and every failure that blocks a lead on one of them earns it:
@@ -346,7 +354,7 @@ export interface FullTextDiscoveryAttempt {
  */
 export function failedPrimaryRoutes(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[] }): FullTextDiscoveryAttempt[] {
   return (body.discovery_attempts ?? []).filter((attempt) =>
-    attempt.result === "error" && attempt.route !== undefined && attempt.route !== "candidate" && !isPermanentRefusal(attempt));
+    attempt.route !== undefined && attempt.route !== "candidate" && isUnresolvedFailure(attempt, body.discovery_attempts ?? []));
 }
 export function canSignFullTextLead(body: Parameters<typeof hasFailedFullTextAcquisition>[0] & { public_copy_search?: { status?: string } }): boolean {
   return !hasFailedFullTextAcquisition(body) && body.public_copy_search?.status === "declared";

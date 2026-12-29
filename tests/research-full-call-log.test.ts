@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Pool } from "pg";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, PROJECTED_FULL_CALL_LOG_TRUNCATED, storedFullCallPayload, safeOrdinaryFullCallFragment, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
   InMemoryAtlasParticipation, InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
@@ -251,6 +251,63 @@ it("captures a finished signed-in call when only the private research record is 
   });
 });
 
+it("keeps rich funding declarations only in the separately enabled private stores", async () => {
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-funding-log-receipt-secret-32-bytes");
+  const record = privateRecordFixture(false);
+  const { call, fullRows, fullWrites, key, service, tokenFor } = await setup(true, undefined, record.store, undefined, true);
+  expect(await fullCallLogPreference(service, key)).toBe(false);
+  const bearer = await tokenFor();
+  const study = "10.1000/synthetic-private-funding";
+  const quote = "A synthetic funder paid for this fictional paper.";
+  const registryCount = { registry: "ctgov", search_query: "synthetic private funder registry query",
+    party: "Synthetic Funding Party", found: 83, with_results: 31, ended_without_results: 11, set_aside: 41 };
+  const keySources = [{ id: study, status: "validated", read_depth: "full_text_audited",
+    funding: "interested_party", funding_quote: quote + " " + subject }];
+  const recommendations = [{ recommendation: "the synthetic option", sources: [study],
+    against_interest: [], independent_search: "none_found", registry_count: registryCount }];
+  const argumentsFor = (target: string) => ({
+    research_target: target, answer_draft: "An invented answer.", receipts: [],
+    community_evidence: "researched", treatment_choice: "not_compared",
+    key_sources: keySources.map(({ funding: _funding, funding_quote: _quote, ...source }) => source),
+    later_inputs: { key_sources: keySources, funding_recommendations: recommendations,
+      ai_readings: "caller", findings_save: "off" },
+  });
+  const recordTargets: string[] = [], logTargets: string[] = [];
+  for (const [recordOn, logOn, target] of [
+    [false, false, "Both private stores off"],
+    [true, false, "Private research record only"],
+    [false, true, "Private diagnostic log only"],
+    [true, true, "Both private stores on"],
+    [false, false, "Explicitly turned both stores off"],
+  ] as const) {
+    record.preference.mockResolvedValue(recordOn);
+    expect(await service.setKeepFullCallLog(key, logOn)).toBe(true);
+    const body = await call(bearer, "finalize_research", argumentsFor(target));
+    expect(body).toContain('"status":"not_ready"');
+    // Require an actual receipt decision about this declared study, not an input-schema refusal.
+    expect(body).toContain("Key source " + study + " has no receipt");
+    if (recordOn) recordTargets.push(target);
+    if (logOn) logTargets.push(target);
+    await vi.waitFor(() => {
+      expect(record.rows.map(row => (row.arguments as ReturnType<typeof argumentsFor>).research_target)).toEqual(recordTargets);
+      expect(fullRows.map(row => JSON.parse(row.payload).arguments.research_target)).toEqual(logTargets);
+    });
+  }
+  expect(record.append).toHaveBeenCalledTimes(2);
+  expect(fullWrites).toHaveBeenCalledTimes(2);
+  for (const { arguments: args, result } of [
+    ...record.rows, ...fullRows.map(row => JSON.parse(row.payload)),
+  ]) {
+    expect(args).toMatchObject({ later_inputs: {
+      key_sources: [{ ...keySources[0], funding_quote: quote + " [auth omitted]" }],
+      funding_recommendations: recommendations,
+    } });
+    expect(result).toMatchObject({ structuredContent: { status: "not_ready" } });
+    for (const secret of [subject, bearer, clientId]) expect(JSON.stringify({ args, result })).not.toContain(secret);
+  }
+});
+
 it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
   const { rows, store } = privateRecordFixture();
   const { call, fullRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
@@ -296,12 +353,12 @@ it("passes the event UUID to the linked full-log append and preserves the earlie
   const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
   const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
   const entry: ResearchFullCallLogEntry = { account_key: "a".repeat(64), received_at: "2026-12-09T04:00:00Z",
-    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: "{}" };
+    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: '{"arguments":null,"result":null}' };
   const id = "18535281-9ba3-4ced-9df3-b3c41cf86183";
   await store.record({ ...entry, call_id: id }, true);
   await store.record(entry, true);
   const args = [entry.account_key, true, entry.received_at, 4, "/mcp", "chatgpt", "search_pubmed",
-    "answered", null, null, "{}", 2000];
+    "answered", null, null, entry.payload, 2000];
   expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("$12,$13::uuid)"), [...args, id]);
   expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("$11,$12)"), args);
 });
@@ -688,4 +745,29 @@ it("also omits a raw classified reply passed directly to the PostgreSQL full-log
   expect(JSON.stringify(query.mock.calls)).not.toContain("synthetic-iris-private");
   expect(JSON.parse(query.mock.calls[0]![1][10])).toMatchObject({ result: { omitted: "youtube_result" },
     arguments: { query: "synthetic iris" } });
+});
+
+it("keeps the whole diagnostic budget for a new projected ordinary call and for an old safe fragment", async () => {
+  const result = { content: [{ type: "text", text: "synthetic ordinary result ".repeat(30_000) }] };
+  const payload = fullCallLogPayload({ query: "invented search" }, result, [], { tool: "search_pubmed" });
+  expect(Buffer.byteLength(payload)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(payload.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)).toBe(true);
+  expect(storedFullCallPayload("search_pubmed", payload)).toBe(payload);
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  await store.record({ account_key: "a".repeat(64), received_at: "2026-12-08T00:00:00Z", duration_ms: 0,
+    route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload }, false);
+  expect(query.mock.calls[0]![1][10]).toBe(payload);
+  const whole = JSON.stringify({ arguments: { query: "invented search" }, result });
+  const old = whole.slice(0, FULL_CALL_LOG_PAYLOAD_BYTES - FULL_CALL_LOG_TRUNCATED.length) + FULL_CALL_LOG_TRUNCATED;
+  expect(Buffer.byteLength(old)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(storedFullCallPayload("search_pubmed", old)).toBe(old);
+  for (const tail of ['"video_id":"half', '"receipts":["rr1~finalization~half', '"url":"https://youtube.com/half']) {
+    const unsafe = '{"arguments":{"query":"invented search"},"result":{' + tail + FULL_CALL_LOG_TRUNCATED;
+    expect(safeOrdinaryFullCallFragment("search_pubmed", unsafe)).toBe(false);
+    const clean = storedFullCallPayload("search_pubmed", unsafe);
+    expect(clean).not.toContain("half");
+    expect(clean).toContain("invented search");
+    expect(clean).toContain("incomplete_full_call_payload");
+  }
 });

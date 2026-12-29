@@ -6,12 +6,19 @@ import {
   ATLAS_FINDING_KINDS,
   ATLAS_NAMED_VIDEO_LINK,
   ATLAS_NAMED_VIDEOS_PER_FINDING,
+  ATLAS_RECORD_CITATIONS_PER_FINDING,
+  atlasRecordCitationTexts,
+  atlasRecordCitationSchema,
+  recordTextNamesYouTube,
+  type CheckedAtlasRecordCitation,
+  type AtlasRecordCitation,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   withoutFormatCharacters,
+  YOUTUBE_VIDEO_ID, isYouTubeVideoId, isSourceIdentifier,
   type AtlasNumberEntry,
   type HeldYouTubeFindingContent
 } from "@askrigor/evidence-repository";
@@ -36,6 +43,7 @@ import {
   screenPrivateText,
   type PrivacyScreenReasonCode
 } from "../lessons/privacy-screen.js";
+import { contactDetailKinds } from "../atlas/contact-check.js";
 
 /**
  * A findings card: the best findings of one checked answer, for AskRigor's
@@ -335,17 +343,24 @@ export type LaterFindingNumberEntry = z.output<typeof laterFindingNumberEntrySch
  * fields of the later shape too, so the published tool list stays as it is (owner answer 189a); research-behind.ts
  * holds their shapes and exact checks.
  */
+const submittedRecordCitationSchema = atlasRecordCitationSchema.extend({
+  url: z.string().url().max(2048).optional(),
+  read_receipt: z.string().min(1).max(8192).optional(),
+}).strict();
+export type SubmittedRecordCitation = z.infer<typeof submittedRecordCitationSchema>;
+
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
       "here, or the ID of a video audited here; empty for a finding that rests on its forum_signal alone or a " +
-      "descriptive nothing_found finding with complete zero-record receipts for every declared search."),
+      "record citation, or for a descriptive nothing_found finding with complete zero-record receipts for every declared search."),
   numbers: z.array(laterFindingNumberEntrySchema).max(20).optional()
     .describe("For an effect, harm or overlooked_option, required: each two-group yes-or-no figure the claim gives, " +
       "an empty list if none, each with the source it comes from."),
   draws_on_youtube_comments: z.boolean().optional().describe(DRAWS_ON_YOUTUBE_COMMENTS_DESCRIPTION),
   backing: z.array(findingBackingSchema).max(BACKING_LIMITS.lines).optional().describe(BACKING_DESCRIPTION),
   forum_signal: forumSignalSchema.optional().describe(FORUM_SIGNAL_DESCRIPTION),
+  record_citations: z.array(submittedRecordCitationSchema).min(1).max(ATLAS_RECORD_CITATIONS_PER_FINDING).optional(),
   named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION)
 }).strict();
 
@@ -619,7 +634,7 @@ export function findingsCardFingerprint(card: { question: string; findings: Read
     .digest("hex");
 }
 
-export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier";
+export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier" | "record_video_link";
 
 /**
  * What a privacy problem is, as the final check's card problems name it (research-finalization-gate.ts) and the research
@@ -634,6 +649,7 @@ export const FINDINGS_PRIVACY_PROBLEMS: Readonly<Record<FindingsPrivacyReason, s
   quoted_material: "a long quotation",
   control_or_markup: "markup, a link to a page other than a study's or a video's, or a line break",
   prompt_injection_like_text: "wording that reads like instructions to a tool",
+  record_video_link: "a YouTube link in a record citation",
   not_a_source_identifier: "something other than a DOI, PMID, PMCID, NCT id or YouTube video id"
 };
 
@@ -658,7 +674,8 @@ export interface FindingsPrivacyProblem {
 export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[] {
   const problems: FindingsPrivacyProblem[] = [];
   for (const [field, value] of cardTexts(card)) {
-    const reasonCode = screenFindingsText(value);
+    const reasonCode = field.includes(".record_citations[") && recordTextNamesYouTube(value)
+      ? "record_video_link" : screenFindingsText(value, field);
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
   }
   card.findings.forEach(({ sources }, index) => {
@@ -676,7 +693,9 @@ export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[]
  * aside, then the lesson queue's screen; the first rule the text breaks, or undefined. The Atlas's checks on the texts
  * the owner accepts (findings/acceptance-checks.ts) use the same screen.
  */
-export function screenFindingsText(value: string): PrivacyScreenReasonCode | undefined {
+export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
+  // A record can reach an accepted page without an intervening public preview.
+  if (/(?:^|\.)record_citations\[/u.test(field) && contactDetailKinds(value).length > 0) return "direct_identifier";
   return screenPrivateText(withoutStudyForms(withoutWrappingQuotes(value)));
 }
 
@@ -696,7 +715,8 @@ export function isSafeReportedModel(value: string): boolean {
  * answer 219b) decided only whether it was held apart, which the finalization receipt signed, so it is not stored.
  */
 export type StoredFinding = Omit<FindingsCard["findings"][number],
-  "sources" | "draws_on_youtube_comments" | "backing" | "forum_signal" | "named_videos"> & {
+  "sources" | "draws_on_youtube_comments" | "backing" | "forum_signal" | "named_videos" | "record_citations"> & {
+  record_citations?: CheckedAtlasRecordCitation[];
   sources: string[];
   /**
    * Owner answer 307b: the YouTube videos the person named that this finding is about, each as its watch page
@@ -806,7 +826,7 @@ export function withoutYouTubeData(card: FindingsCard, drawnFromComments: Readon
   const findings = kept.map((index): StoredFinding => {
     // The backing lines are stored as the receipt signed their lookups, which the save adds (owner answer 252a).
     const { sources, draws_on_youtube_comments: _declared, backing: _backing, forum_signal: signal,
-      named_videos: links, ...finding } = card.findings[index]!;
+      named_videos: links, record_citations: _records, ...finding } = card.findings[index]!;
     const videos = sources.filter(isYouTubeVideoId).length;
     if (videos > 0) omitted = true;
     // Owner answer 307b: a named video is kept as its watch page, and only when the receipt signed it for this finding.
@@ -894,7 +914,7 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
     ...card,
     findings: card.findings.map(({
       youtube_videos: _videos, verified_bases: _bases, backing: _backing, source_reading: _reading, forum_signal: _signal,
-      named_videos: _named, funding_flag: _funding, ...finding
+      named_videos: _named, record_citations: _records, funding_flag: _funding, ...finding
     }) => finding),
   } as FindingsCard;
   const stored = withoutYouTubeData(checked, drawnFromComments);
@@ -906,10 +926,11 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
         // The finding as stored keeps its signed bases, its research behind it (owner answer 252a) and the videos the
         // person named (owner answer 307b), which its own save stored as the receipt signed them.
         const { verified_bases: bases, backing, source_reading: reading, forum_signal: signal, named_videos: named,
-          funding_flag: funding } = card.findings[stored.kept[index]!]!;
+          record_citations: records, funding_flag: funding } = card.findings[stored.kept[index]!]!;
         return {
           ...finding,
           ...(bases === undefined ? {} : { verified_bases: [...bases] }),
+          ...(records === undefined ? {} : { record_citations: structuredClone(records) }),
           ...(backing === undefined ? {} : { backing: backing.map((line) => ({ ...line })) }),
           ...(reading === undefined ? {} : { source_reading: reading.map((entry) => ({ ...entry })) }),
           ...(funding === undefined ? {} : { funding_flag: funding }),
@@ -983,27 +1004,33 @@ function heldText(value: string, videoIds: readonly string[]): string {
   return held.trim() === "" ? "(link)" : held;
 }
 
-/** A YouTube video ID, as a card's source: 11 URL-safe characters that are not a study identifier. */
-export function isYouTubeVideoId(value: string): boolean {
-  return YOUTUBE_VIDEO_ID.test(value) && !STUDY_IDENTIFIER.test(value);
-}
-
-/** A DOI, PMID, PMCID or NCT id (any case, with or without its usual prefix), or a YouTube video id. */
-export function isSourceIdentifier(value: string): boolean {
-  return STUDY_IDENTIFIER.test(value) || YOUTUBE_VIDEO_ID.test(value);
-}
-
-const STUDY_IDENTIFIER = new RegExp(
-  "^(?:(?:https?://(?:dx\\.)?doi\\.org/|doi:\\s*)?10\\.\\d{4,9}/\\S+" +
-    "|(?:pmid:?\\s*)?\\d{1,9}" +
-    "|(?:pmcid:?\\s*)?pmc\\d{1,9}" +
-    "|nct\\d{8})$",
-  "iu"
-);
-const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/u;
+export { isYouTubeVideoId, isSourceIdentifier };
 
 /** A topic key as the privacy screen reads it: its own module (topic-key.ts), so the Atlas's reading shares it. */
 export { topicKeyText };
+
+// A fully labelled, hyphenated book identifier is not a telephone number. Only exempt the
+// identifier field, in the same grouping as the Atlas contact check, with a valid check digit.
+function labelledIsbn(value: string): boolean {
+  const parts = /^ISBN (?:(97[89])-)?(\d+-\d+-\d+)-([\dX])$/u.exec(value);
+  if (parts === null) return false;
+  const [, prefix, grouped, check] = parts;
+  const body = grouped!.replaceAll("-", "");
+  // Both ISBN forms have the same nine digits between the optional prefix and check digit.
+  if (body.length !== 9) return false;
+  if (prefix !== undefined) {
+    if (check === "X") return false;
+    const digits = prefix + body + check;
+    return [...digits].reduce((sum, d, i) => sum + Number(d) * (i % 2 === 0 ? 1 : 3), 0) % 10 === 0;
+  }
+  const sum = [...body].reduce((total, d, i) => total + Number(d) * (i + 1), 0);
+  return sum % 11 === (check === "X" ? 10 : Number(check));
+}
+
+export function recordTextsForScreen(record: AtlasRecordCitation, prefix: string): Array<[string, string]> {
+  return atlasRecordCitationTexts(record.kind === "book" && labelledIsbn(record.identifier)
+    ? { ...record, identifier: "ISBN" } : record, prefix);
+}
 
 function cardTexts(card: FindingsCard): Array<[string, string]> {
   // The public-value declaration's words are stored with a saved card (owner answer 156a), so they are screened too,
@@ -1032,6 +1059,8 @@ function cardTexts(card: FindingsCard): Array<[string, string]> {
       // Owner answer 252a: the AI's own words about the research behind a finding are screened as every card text. A
       // paper's quotes are not: one that fails the screen is left out at the save, never refusing the card.
       ...(finding.backing ?? []).map((line, at): [string, string] => [`findings[${index}].backing[${at}].against`, line.against]),
+      ...(finding.record_citations ?? []).flatMap((record, at) =>
+        recordTextsForScreen(record, `findings[${index}].record_citations[${at}]`)),
       ...(finding.forum_signal?.mechanism === undefined ? []
         : [[`findings[${index}].forum_signal.mechanism`, finding.forum_signal.mechanism] as [string, string]]),
       ...(finding.forum_signal?.studies_measured === undefined ? []

@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 /**
  * W48 point 7, fixture I: table facts through the real tool chain (mocked Europe PMC responses), and point 6's switch.
  * Every article and table is invented.
@@ -167,7 +168,7 @@ describe("fixture I, the real tool chain", () => {
     expect(pages.flatMap(p => p.table_facts?.tables.flatMap(t => t.warnings ?? []) ?? [])).toEqual([]);
     expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true });
     expect(parser).toHaveBeenCalledTimes(1);
-    for (const result of results) expect(jsonCopy(result)).toEqual(result.structuredContent);
+    for (const result of results) expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
   });
 
   it("with the switch off, gives today's bytes and never calls the parser", async () => {
@@ -310,8 +311,8 @@ describe("fixture I, the real tool chain", () => {
     // Each page inside the 34,000-byte budget as the route counts it, with the facts' every byte counted, and the text
     // copy a client without structured content reads the same data.
     on.results.forEach((result, index) => {
-      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
-      expect(jsonCopy(result)).toEqual(result.structuredContent);
+      expect(countedPageBytes(withoutGuidanceField(result.structuredContent!), index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     });
 
   });
@@ -324,8 +325,8 @@ describe("fixture I, the real tool chain", () => {
     serve(long);
     const { results, pages } = await readAll(await connect(DEV), false);
     results.forEach((result, index) => {
-      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
-      expect(jsonCopy(result)).toEqual(result.structuredContent);
+      expect(countedPageBytes(withoutGuidanceField(result.structuredContent!), index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     });
     expect(new Set(pages.flatMap(p => p.table_facts?.tables.map(t => t.table_id) ?? [])).size).toBe(40);
   });
@@ -587,7 +588,7 @@ describe("reviewed numbers on the full-text continuation", () => {
         ]
       }
     });
-    expect(jsonCopy(result)).toEqual(result.structuredContent);
+    expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     const stale = await call(client, page, [checks[0]], "0".repeat(64));
     expect(stale.structuredContent?.study_checks).toMatchObject({
       results: [{ outcome: "skip", detail: "source_changed" }]

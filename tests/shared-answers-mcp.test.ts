@@ -122,6 +122,11 @@ describe("shared questions and answers (owner answer 200a)", () => {
     expect(checked.structuredContent).toMatchObject({ share_offer: { line: SHARE_OFFER_LINE } });
     expect(text(checked)).toContain(`end the answer with this question, as written`);
     expect(text(checked)).toContain(SHARE_OFFER_LINE);
+    const readerDisclosure = "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. " +
+      "The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what " +
+      "was opened can stay in that chat after AskRigor deletes its copy.";
+    expect(checked.structuredContent).toMatchObject({share_offer: {on_yes: expect.stringContaining(readerDisclosure)}});
+    expect(text(checked)).toContain(readerDisclosure);
 
     // Nothing is kept without the person's confirmation, or with an e-mail address in it.
     const unconfirmed = await client.callTool({ name: "manage_research_access",
@@ -138,6 +143,8 @@ describe("shared questions and answers (owner answer 200a)", () => {
     expect(shared.isError).not.toBe(true);
     const code = (shared.structuredContent as { sharedAnswer: { code: string } }).sharedAnswer.code;
     expect(text(shared)).toContain(code);
+    expect(text(shared)).toContain(readerDisclosure);
+    expect(shared.structuredContent).toMatchObject({sharedAnswer: {kept: expect.stringContaining(readerDisclosure)}});
     expect(readdirSync(directory)).toHaveLength(1);
 
     // The owner's review lists it without its text, reads it, and the person's code deletes it.

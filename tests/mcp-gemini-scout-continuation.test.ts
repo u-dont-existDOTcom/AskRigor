@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -357,7 +358,7 @@ describe("MCP Gemini scout continuation", () => {
     expect(pending.scout_status).toBe("pending");
     // A search still running gets no reminder; the finished result does.
     expect((first.content as Array<{ text: string }>)[0]!.text).not.toContain(COMMUNITY_RESEARCH_REMINDER);
-    expect(Object.keys(pending).sort()).toEqual([
+    expect(Object.keys(withoutGuidanceField(pending as unknown as Record<string, unknown>)).sort()).toEqual([
       "continuation_token", "diagnosis_status", "research_target", "retry_after_seconds", "scout_status"
     ]);
     // One deadline-paced advance per call keeps the call under Claude's 60-second tool timeout.
@@ -436,7 +437,7 @@ describe("MCP Gemini scout continuation", () => {
     });
     const text = (second.content as Array<{ text: string }>)[0]!.text;
     expectCommunityRemindersInTextOnly(second);
-    expect(Object.keys(done).sort()).toEqual([
+    expect(Object.keys(withoutGuidanceField(done as unknown as Record<string, unknown>)).sort()).toEqual([
       "diagnosis_status", "discovery_queries", "provider_storage_mode", "research_receipt", "research_target",
       "scout_status", "search_gaps", "title_lookup", "validation"
     ]);

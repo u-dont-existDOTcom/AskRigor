@@ -80,6 +80,8 @@ export function upstreamFailureDetails(error: unknown): { http_status?: number; 
 export interface UpstreamFetchOptions
   extends Omit<RequestInit, "redirect" | "signal"> {
   timeoutMs?: number;
+  /** Optional caller cancellation in addition to the existing total timeout. */
+  signal?: AbortSignal;
   maxRetries?: 0;
   /** Runs before every attempt, retries included; a rate limiter can wait here. */
   beforeAttempt?: () => void | Promise<void>;
@@ -225,14 +227,17 @@ const providerErrorMessage = (body: string): string | undefined => {
 
 export const fetchText = async (
   url: string,
-  { timeoutMs, maxRetries, beforeAttempt, ...init }: UpstreamFetchOptions = {},
+  { timeoutMs, maxRetries, beforeAttempt, signal: callerSignal, ...init }: UpstreamFetchOptions = {},
 ): Promise<string> => {
   const upstreamUrl = validateUpstreamUrl(url);
-  const signal = AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const signal = callerSignal === undefined ? timeout : AbortSignal.any([callerSignal, timeout]);
   const retryLimit = maxRetries === 0 ? 0 : MAX_RETRIES;
 
   for (let retry = 0; retry <= retryLimit; retry += 1) {
-    await beforeAttempt?.();
+    signal.throwIfAborted();
+    if (beforeAttempt !== undefined) await withAbortSignal(Promise.resolve(beforeAttempt()), signal);
+    signal.throwIfAborted();
     if (!signal.aborted) {
       try { requestObserver.getStore()?.(upstreamUrl.origin + upstreamUrl.pathname); }
       catch { /* Diagnostics can't prevent dispatch. */ }

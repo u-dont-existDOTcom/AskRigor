@@ -16,7 +16,7 @@ import {
   OPTION_CLASS_STATES,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   optionClassCaveat,
   type FinalizeResearchInput,
@@ -70,7 +70,7 @@ const packageFor = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeRes
   not_relevant_reason: "Synthetic fixture isolates the option classes.",
   lab_preparation: notApplicable, intervention_identity: notApplicable,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the option classes." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_claims: [], safety_question: false,
   option_classes: [supplements], answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`,
@@ -166,7 +166,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
         next_step_kinds: [],
         notes: [
           "option_classes is missing: the answer compares treatment options, so option_classes lists each materially plausible class of treatment and whether it was searched by name: researched, with the exact search_query of a literature search passed here and the answer's sentence on what it found as answer_quote; not_researched; or inaccessible, when its research was out of reach (at least one entry).",
-          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
         ],
         status: "ready"
       });
@@ -440,7 +440,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     { answer_quote: "a".repeat(1_001) }, { extra: "unexpected" }
   ])("notes a malformed entry (%j) and still checks the answer", async (invalid) => {
     const input = withSourceReading({ ...packageFor(), option_classes: [{ ...supplements, ...invalid }] });
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     const result = surface === "gate"
       ? finalizeResearch(input, { secret: SECRET })
       : (await client!.callTool({ name: "finalize_research", arguments: input })).structuredContent as FinalizeResearchOutput;

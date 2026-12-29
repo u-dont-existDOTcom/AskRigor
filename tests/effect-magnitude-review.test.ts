@@ -36,7 +36,7 @@ function call(draft: string, effectReview?: unknown) {
   const receipt = issueResearchReceipt("study_audit", { doi, content: "a".repeat(16) }, { secret: SECRET });
   return {
     answer_draft: `${draft} ${link}`, research_target: "Fictional experiment", receipts: [receipt],
-    key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "study" }],
+    key_sources: [{ id: doi, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "study" }],
     research_depth: "deep", treatment_choice: "not_compared", community_evidence: "not_relevant",
     not_relevant_basis: "emergency_before_triage", not_relevant_reason: "Synthetic isolated check.",
     question_about: "other", safety_question: false, safety_claims: [],

@@ -41,6 +41,7 @@ describe("shared answers (owner answer 200a)", () => {
     expect(SHARE_OFFER.on_yes).toContain(SHARED_ANSWER_KEPT);
     expect(SHARE_OFFER.on_yes).toContain("Send nothing before they confirm.");
     expect(SHARED_ANSWER_KEPT).toContain(`${SHARED_ANSWER_RETENTION_DAYS} days`);
+    expect(SHARED_ANSWER_KEPT).toMatch(/^AskRigor keeps this copy apart from your account for 90 days; with the code it gives you, your AI can delete it sooner\./u);
   });
 
   it("keeps an encrypted copy with no account, deletes it with its code, and only once", () => {

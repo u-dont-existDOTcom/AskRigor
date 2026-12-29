@@ -82,15 +82,20 @@ const configSchema = z.object({
  */
 const videoTimeSchema = z.string().trim().regex(/^(?:\d{1,2}:[0-5]\d|\d{1,3}):[0-5]\d$/u);
 const speakerSchema = z.enum(["creator", "guest", "other", "unclear"]);
-const relationshipTypes = ["outside_paid_placement", "affiliate_commission", "gift", "own_offering",
-  "declined_sponsorship_offer", "research_funding", "unknown"] as const;
+export const VIDEO_RELATIONSHIP_TYPES = ["outside_paid_placement", "affiliate_commission", "gift", "own_offering",
+  "declined_sponsorship_offer", "research_funding", "creator_product_advisory",
+  "research_author_employment_or_equity", "patent_or_licensing_interest", "unknown"] as const;
+export const VIDEO_RELATIONSHIP_SCOPES = ["this_content", "creator_other_business", "underlying_study", "unknown"] as const;
 const caveatKinds = ["funding", "methods", "correction", "uncertainty", "claim_criticized"] as const;
 
 export const geminiVideoRelationshipSchema = z.object({
   start: z.union([videoTimeSchema, z.literal("")]),
   what: z.string().trim().min(1).max(300),
   // Older reports do not say which relationship was reported; never infer it from their wording.
-  relationship_type: z.enum(relationshipTypes).default("unknown"),
+  relationship_type: z.enum(VIDEO_RELATIONSHIP_TYPES).default("unknown"),
+  // On older readings these fields are absent; do not invent a scope or verbatim words.
+  relationship_scope: z.enum(VIDEO_RELATIONSHIP_SCOPES).optional(),
+  quote: z.string().trim().max(600).optional(),
   actor: z.string().trim().max(200).default(""),
   counterparty: z.string().trim().max(200).default(""),
   content_access: z.enum(["model_report_unverified", "not_recorded"]).default("not_recorded")
@@ -280,14 +285,18 @@ function claimsPrompt(domain?: "other"): string {
       (broad ? "most relevant to the video's main arguments" : "that matter most for health") +
       " and set more_claims_not_listed to true; otherwise set it to false.",
     "",
-    "sponsorships: inventory commercial relationships as said or shown, each with start, what, actor, counterparty, " +
-      "relationship_type and content_access. relationship_type is outside_paid_placement, affiliate_commission, gift, " +
-      "own_offering (the creator's product, course or membership), declined_sponsorship_offer, research_funding, or " +
-      "unknown. Keep these types apart. A creator's own membership is not an outside sponsorship. " +
-      "A declined offer does not show anyone was paid. Record who is involved and the counterparty's stated name, " +
-      "or an empty string if unknown; never infer payment. Keep research funding scoped to the study, separately " +
-      "from any sponsorship of the video or article. content_access is model_report_unverified: this is only your " +
-      "report of the video. Give its start time (an empty string only when it has none, such as a standing banner).",
+    "sponsorships: inventory financial and commercial relationships as said or shown, each with start, what, actor, counterparty, " +
+      "relationship_type, relationship_scope, quote and content_access. relationship_type is outside_paid_placement, " +
+      "affiliate_commission, gift, own_offering (the creator's product, course or membership), declined_sponsorship_offer, " +
+      "research_funding, creator_product_advisory, research_author_employment_or_equity, patent_or_licensing_interest, or unknown. " +
+      "A creator's own membership is not an outside sponsorship. A declined offer does not show anyone was paid. " +
+      "An advisory role or a study author's financial interest is not evidence of paid placement in this video. " +
+      "Give the relationship_scope: this_content (this video), creator_other_business, underlying_study, or unknown. " +
+      "Copy the exact short spoken or on-screen words as quote, or an empty string if they are not accessible. " +
+      "Record who is involved and the stated counterparty, blank when unknown; never infer payment. " +
+      "Keep research funding scoped to the study, separately from any sponsorship of the video or article. " +
+      "content_access is model_report_unverified: this is only your report of the video. Give its start time " +
+      "(an empty string only when it has none, such as a standing banner).",
     "caveats: independently inventory the speaker's qualifications throughout the entire video, including late caveats " +
       (broad ? "after the claims. " : "after the health claims. ") + "Each has start, speaker, kind (funding, methods, correction, uncertainty or " +
       "claim_criticized), quote (exact words in the language spoken, at most 40 words) and caveat (a plain summary). " +
@@ -347,9 +356,10 @@ const CLAIMS_RESPONSE_SCHEMA: Record<string, unknown> = {
       type: "array",
       items: {
         type: "object",
-        properties: { start: STRING, what: STRING, relationship_type: { type: "string", enum: relationshipTypes },
+        properties: { start: STRING, what: STRING, quote: STRING, relationship_type: { type: "string", enum: VIDEO_RELATIONSHIP_TYPES },
+          relationship_scope: { type: "string", enum: VIDEO_RELATIONSHIP_SCOPES },
           actor: STRING, counterparty: STRING, content_access: { type: "string", enum: ["model_report_unverified"] } },
-        required: ["start", "what", "relationship_type", "actor", "counterparty", "content_access"],
+        required: ["start", "what", "quote", "relationship_type", "relationship_scope", "actor", "counterparty", "content_access"],
         additionalProperties: false
       }
     },

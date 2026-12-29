@@ -1,3 +1,4 @@
+import { withoutIndentation } from "./helpers/core-layout.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
@@ -200,7 +201,7 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     expect(others).toEqual([]);
     expect(found).toMatchObject({ tag: "Rule", section: "HeterodoxEpistemology" });
     const canonical = bytes.subarray(found!.byte_start, found!.byte_end_exclusive).toString("utf8");
-    expect(canonical).toBe(rule(await loadPrior(), RULE_ID).trimStart());
+    expect(canonical).toBe(withoutIndentation(rule(await loadPrior(), RULE_ID)));
     expect(plain(element(canonical, "Rule", "name", RULE_ID))).toBe(APPROVED_RULE);
     const containing = sections.filter(({ byte_start, byte_end_exclusive }) =>
       byte_start <= found!.byte_start && found!.byte_end_exclusive <= byte_end_exclusive

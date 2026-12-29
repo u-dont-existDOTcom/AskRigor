@@ -1,5 +1,7 @@
+import { guidanceText } from "./tool-result.js";
 import type { ConnectorJsonSchema } from "./connector-input-schema.js";
 import { permissiveConnectorInputSchema, strictConnectorInputSchema } from "./connector-input-schema.js";
+import { candidateFullReferenceText } from "./tool-reference-catalog.js";
 import type { RegisteredResearchOperation, ResearchOperationHandler } from "./research-operation.js";
 
 // Short selection hints. Keep boundaries that matter BEFORE a first call here.
@@ -54,18 +56,19 @@ export const LEAN_KEEP_DESCRIPTIONS = [
   ["save_research_findings", "user_consent"],
 ] as const;
 
-export function leanPublication(operation: RegisteredResearchOperation, execute: ResearchOperationHandler) {
+export function leanPublication(operation: RegisteredResearchOperation, execute: ResearchOperationHandler, plainReference = false) {
   const { name, publishedInputSchema } = operation;
   const config = operation.mcpConfig as { description: string };
   const description = hints[name];
   if (!description) throw new Error(`Missing lean hint for ${name}`);
-  const guidance = [config.description];
+  const reference = (path: string, original: string) => plainReference ? candidateFullReferenceText(path, original) : original;
+  const guidance = [reference(name, config.description)];
   const schema = structuredClone(strictConnectorInputSchema(publishedInputSchema));
   function compact(node: ConnectorJsonSchema, path: string) {
     // Keep shape instructions for untyped inputs and the explicit currency/consent descriptions.
     const keep = LEAN_KEEP_DESCRIPTIONS.some(([tool, field]) => tool === name && field === path);
     if (node.description && node.type && !keep && node.description.length > 48) {
-      guidance.push(`${path}: ${node.description}`);
+      guidance.push(`${path}: ${reference(`${name}.input.${path}`, node.description)}`);
       if (path === "later_inputs") node.description = "Only as directed by results or protocol.";
       else delete node.description;
     }
@@ -75,10 +78,10 @@ export function leanPublication(operation: RegisteredResearchOperation, execute:
   }
   compact(schema, "");
   const text = [`Reference for ${name}`, ...guidance].join("\n");
-  // Outside recording and text adaptation. Keep structured results, receipts and UI metadata intact.
+  // Outside call recording; inside the single final delivery projection.
   const withReference: ResearchOperationHandler = async (input, extra) => {
     const result = await execute(input, extra);
-    return result.isError === true ? { ...result, content: [...result.content, { type: "text", text }] } : result;
+    return result.isError === true ? { ...result, content: [...result.content, guidanceText(text, ...guidance)] } : result;
   };
   return { config: { ...config, description, inputSchema: permissiveConnectorInputSchema(schema) }, withReference };
 }

@@ -115,9 +115,12 @@ describe("extract_youtube_video_claims", () => {
     const output = done.result.structuredContent as any;
     expect(output.claims).toHaveLength(1);
     expect(output.sponsorships.map(({ relationship_type }: any) => relationship_type)).toEqual([
-      "outside_paid_placement", "affiliate_commission", "gift", "own_offering", "declined_sponsorship_offer", "research_funding", "unknown"
+      "outside_paid_placement", "affiliate_commission", "gift", "own_offering", "declined_sponsorship_offer", "research_funding", "unknown",
+      "creator_product_advisory", "research_author_employment_or_equity"
     ]);
     expect(output.sponsorships[3]).toMatchObject({ actor: "creator", counterparty: "Creator's membership", content_access: "model_report_unverified" });
+    expect(output.sponsorships[7]).toMatchObject({ relationship_scope: "creator_other_business", quote: "I advise Example Seller." });
+    expect(output.sponsorships[8]).toMatchObject({ relationship_scope: "underlying_study", quote: "The author owns shares in Example Lab." });
     expect(output.caveats).toHaveLength(5);
     expect(output.caveats[4]).toMatchObject({ kind: "funding", start: "12:20", link: `https://www.youtube.com/watch?v=${VIDEO}&t=740s`,
       quote: report.caveats[4].quote });

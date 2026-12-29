@@ -49,6 +49,29 @@ describe("the AI check of people's reports (owner answer 229a)", () => {
       .toMatchObject({ ok: false, error: { code: "decision_conflict" } });
   });
 
+  it("adds reader problem and kind without changing legacy home or the owner's safety decision", async () => {
+    const {review: off,reports,placements,ids}=await queue(2);
+    const on=new AtlasReportReview({reports,now:()=>new Date(AT),readerPages:true});
+    const verdict={verdict:"publish" as const,subcategory:"long-term-illnesses",
+      readerPlaces:{problem:"cancer",kind:"medicines"}};
+    expect((await off.run({action:"list_reports"})).text).not.toContain("readerPlaces");
+    expect((await on.run({action:"list_reports"})).text).toContain("Problem keys:");
+    expect((await off.run({action:"check_report",report:ids[0],verdict})).ok).toBe(false);
+    for (const readerPlaces of [{problem:"medicines",kind:"cancer"},{problem:null,kind:null}]) {
+      expect((await on.run({action:"check_report",report:ids[0],verdict:{...verdict,readerPlaces}})).ok).toBe(false);
+    }
+    expect((await on.run({action:"check_report",report:ids[0],verdict:{...verdict,subcategory:"cancer"}})).ok).toBe(false);
+    expect((await on.run({action:"check_report",report:ids[0],verdict})).text).toContain("Cancer (also in Medicines)");
+    expect(await placements.listPlacements()).toMatchObject([{itemNumber:ids[0],subcategoryKey:"long-term-illnesses"}]);
+    expect(await placements.listReaderPlacements()).toMatchObject([{itemNumber:ids[0],subcategoryKey:"cancer",
+      alsoIn:[{categoryKey:"health",subcategoryKey:"medicines"}],automatic:true}]);
+    expect((await on.run({action:"check_report",report:ids[1],verdict:{verdict:"hold",reason:"unsure"}})).ok).toBe(true);
+    const kindOnly={...verdict,subcategory:"supplements",readerPlaces:{problem:null,kind:"supplements"}};
+    expect((await on.run({action:"decide_report",report:ids[1],verdict:kindOnly})).ok).toBe(false);
+    expect((await on.run({action:"decide_report",report:ids[1],verdict:kindOnly,confirm:true})).ok).toBe(true);
+    expect((await placements.listReaderPlacements()).find(p=>p.itemNumber===ids[1])).toMatchObject({subcategoryKey:"supplements",alsoIn:[]});
+  });
+
   it("holds for the owner, whose word alone decides a held report, with confirm", async () => {
     const { review, ids } = await queue();
     expect(await review.run({ action: "check_report", report: ids[0], verdict: { verdict: "hold", reason: "too_far_out" } }))

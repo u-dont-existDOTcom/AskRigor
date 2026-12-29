@@ -4,6 +4,7 @@ import { loadProtocol, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
+import { undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 import { undoCardWords577Hrp } from "./helpers/undo-card-words-577-3a.js";
 
 type Delta = { from: { version: string; sha256: string }; to: { version: string; sha256: string };
@@ -26,10 +27,11 @@ describe("owner answer 577 3a: findings-card wording (25 Dec 2026)", () => {
   });
 
   it("replays the three exact edits and rewinds to 20.6.58 byte for byte, preserving the core", async () => {
-    const text = await loadProtocol("hrp");
+    const current = await loadProtocol("hrp");
+    const text = undoFundingRule471(current);
     const hrp = await recorded("2026-12-25-card-words-577-3a");
     expect(XMLValidator.validate(text)).toBe(true);
-    await expectCurrentProtocol("hrp", text);
+    await expectCurrentProtocol("hrp", current);
     expect(hrp.from).toEqual({ version: "20.6.58",
       sha256: "07cf305b2e9027556f090dadedb4e1316220048ee1e838dba2d00b370b13c44b" });
     expect(hrp.to).toEqual({ version: "20.6.59", sha256: hash(text) });
