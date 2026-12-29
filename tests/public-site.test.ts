@@ -851,6 +851,7 @@ describe("AskRigor public site", () => {
     for (const fragment of [
       '<section id="shared-answer"><h2>Shared questions and answers: a separate, private copy</h2>',
       "Your AI is told to send nothing until you say yes and then confirm the exact copy it shows you. AskRigor can't see whether it asked you.",
+      "The AI is told to write the copy and leave out your name and the names of private people you mention, contact details, exact dates, places smaller than a country and anything else that could identify you or those people. It is told to keep public source names and links unless they could identify you or a private person you mention.",
       "AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "apart from your account: it does not store which account sent it.",
       "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",

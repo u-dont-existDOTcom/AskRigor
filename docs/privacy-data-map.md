@@ -824,7 +824,8 @@ of a question or an answer is kept by default.
   active research account, in either mode. Its `line` is the owner's sentence, word for word, which ends the answer:
   "Would you like to send AskRigor a de-identified copy of this question and answer, to help improve it? You'll see it
   first and can change or cancel it. You can also say what should be improved." Its `on_yes` tells the AI to write a de-identified copy, show it with how it is kept, and send it only
-  once the person confirms it.
+  once the person confirms it. The AI is told to leave out the person's and other private people's names and
+  identifying details, and to keep public source names and links unless identifying.
 - **What the AI is instructed to send only after confirmation:** `manage_research_access` with action `share_answer` and
   `later_inputs.sharedAnswer`: the AI-written de-identified `question` (with the earlier messages it needs, at most
   4,000 characters), `answer` (at most 30,000), an optional `improve` (what the person wants improved, at most 1,000)
