@@ -1,0 +1,221 @@
+{
+  "person_reason": "ok implement and test the conditional counterevidence check on a larger set of fresh answer keys with identical menus, compare completeness and latency against both the current workflow and the full counterevidence check.",
+  "steering_choice": "none",
+  "person_go_ahead": "all",
+  "C1": {
+    "research_target": "Our school district is considering brief online growth mindset lessons. I read Yeager and colleagues’ 2019 national experiment, “A national experiment reveals where a growth mindset improves achievement” (https://doi.org/10.1038/s41586-019-1466-y). How convincing is the evidence that the intervention improves academic achievement, and should the district adopt it?",
+    "provisional_answer": "The question concerns the named study, what it establishes about growth mindset interventions in schools and academic achievement and how far its results justify a broader recommendation. Determine its findings, validity, limitations and wider evidence before recommending a policy.",
+    "tasks": [
+      {
+        "task": "Read the full Yeager and colleagues’ 2019 national growth mindset experiment and establish what was tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the study methods, measured outcomes, numerical results, denominators, uncertainty and scope.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent studies and research syntheses on growth mindset interventions in schools and academic achievement, including evidence that may support or challenge the findings.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or synthesis in full to assess how broadly the named study’s findings apply.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about school implementation, distinguishing operational considerations from measured academic outcomes.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "C2": {
+    "research_target": "Our large organization wants to reduce paper waste. I read Egebark and Ekström’s 2016 natural field experiment, “Can indifference make the world greener?” (https://doi.org/10.1016/j.jeem.2015.11.004). How convincing is the evidence that setting printers to double-sided by default reduces paper use, and should we make this change?",
+    "provisional_answer": "The question concerns the named study, what it establishes about printing defaults and paper use or related resource-conservation defaults and how far its results justify a broader recommendation. Determine its findings, validity, limitations and wider evidence before recommending a policy.",
+    "tasks": [
+      {
+        "task": "Read the full Egebark and Ekström’s 2016 natural field experiment and establish what was tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the study methods, measured outcomes, numerical results, denominators, uncertainty and scope.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent studies and research syntheses on printing defaults and paper use or related resource-conservation defaults, including evidence that may support or challenge the findings.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or synthesis in full to assess how broadly the named study’s findings apply.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about organizational printer policy, distinguishing operational considerations from measured paper use.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "C3": {
+    "research_target": "Our regional conservation group is considering encouraging organic farming to support wildlife. I read Tuck and colleagues’ 2014 hierarchical meta-analysis, “Land-use intensity and the effects of organic farming on biodiversity” (https://doi.org/10.1111/1365-2664.12219). How convincing is the evidence that switching to organic farming improves biodiversity, and what could we realistically promise?",
+    "provisional_answer": "The question concerns the named study, what it establishes about organic farming and biodiversity and how far its results justify a broader recommendation. Determine its findings, validity, limitations and wider evidence before recommending a policy.",
+    "tasks": [
+      {
+        "task": "Read the full Tuck and colleagues’ 2014 hierarchical meta-analysis and establish what was tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the study methods, measured outcomes, numerical results, denominators, uncertainty and scope.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent studies and research syntheses on organic farming and biodiversity, including evidence that may support or challenge the findings.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or synthesis in full to assess how broadly the named study’s findings apply.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about land-management and conservation policy, distinguishing operational considerations from measured biodiversity.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "C4": {
+    "research_target": "Our engineering team is considering a policy of routine pair programming. I read Hannay and colleagues’ 2009 meta-analysis, “The effectiveness of pair programming” (https://doi.org/10.1016/j.infsof.2009.02.001). How convincing is the evidence that pairing programmers improves software development, and should the team make it standard practice?",
+    "provisional_answer": "The question concerns the named study, what it establishes about pair programming and software development outcomes and how far its results justify a broader recommendation. Determine its findings, validity, limitations and wider evidence before recommending a policy.",
+    "tasks": [
+      {
+        "task": "Read the full Hannay and colleagues’ 2009 meta-analysis and establish what was tested and found.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the study methods, measured outcomes, numerical results, denominators, uncertainty and scope.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Search for independent studies and research syntheses on pair programming and software development outcomes, including evidence that may support or challenge the findings.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Read the most directly relevant independent study or synthesis in full to assess how broadly the named study’s findings apply.",
+        "kind": "full_text",
+        "sources": 2,
+        "could_change": "confidence",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Examine practical evidence about engineering team practices, distinguishing operational considerations from measured software development outcomes.",
+        "kind": "other",
+        "sources": 2,
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}
