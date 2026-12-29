@@ -2589,11 +2589,11 @@
     {
       "id": "31.1.5",
       "old": "Responses are limited to 60,000 UTF-8 bytes.",
-      "new": "Responses are limited to 60,000 UTF-8 bytes.",
+      "new": "In the bounded controlled research path, responses are limited to 60,000 UTF-8 bytes.",
       "section": "transports",
       "paragraph": 2,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 854
     },
     {
