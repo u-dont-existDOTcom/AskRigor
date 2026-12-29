@@ -1,7 +1,7 @@
 import { TARGETED_WORDS_GUIDANCE, VIDEO_PEOPLE_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { NUMBERED_COMMENT_AUTHORS } from "../apps/research-mcp/src/youtube-comment-authors.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
-import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/key-source.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";

@@ -1,7 +1,7 @@
-import { KEY_SOURCE_FIRST_CHECK_GUIDANCE, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_READING_POINTER, KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_STATUSES, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
 import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withFixtureFunding } from "./helpers/source-reading.js";
-import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { runInNewContext } from "node:vm";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -829,6 +829,22 @@ describe("the tools that read a paper name its words before the first final chec
     }
     expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("complete list");
     expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("only with");
+  });
+
+  it("W374 part 2: every required key-source row field is named in both directions", () => {
+    // The row schema is the authority, including optional-in-the-wire fields explicitly required by the check.
+    const required = Object.entries(laterKeySourcesSchema.element.shape)
+      .filter(([, field]) => !field.safeParse(undefined).success || /\brequired\b/i.test(field.description ?? ""));
+    expect(required.length).toBeGreaterThan(0);
+    for (const status of KEY_SOURCE_STATUSES) {
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain(status);
+      expect(FUNDING_READING_POINTER).toContain(status);
+    }
+    for (const [name] of required) {
+      const word = new RegExp(`\\b${name}\\b`, "u");
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE, name).toMatch(word);
+      expect(FUNDING_READING_POINTER, name).toMatch(word);
+    }
   });
 
   it("words each reading tool's sentence", () => {

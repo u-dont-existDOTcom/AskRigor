@@ -4,7 +4,8 @@ import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helper
 import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
-import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/key-source.js";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";

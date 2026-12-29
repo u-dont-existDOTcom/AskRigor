@@ -1,5 +1,6 @@
 import { guidancePart, guidanceField } from "./tool-result.js";
-import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "./study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "./study-funding.js";
+import { FUNDING_READING_POINTER } from "./key-source.js";
 import { z } from "zod";
 
 import { rule, type CheckRule } from "./check-rules.js";

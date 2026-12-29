@@ -1,12 +1,17 @@
 import { z } from "zod";
 import { FUNDING_STATUSES, fundingQuoteSchema, UNCLEAR_FUNDER_GUIDANCE } from "./study-funding.js";
 
+export const KEY_SOURCE_STATUSES = ["validated", "lead_only"] as const;
 export const TARGET_MATCHES = ["same", "different", "not_described"] as const;
 export const READ_DEPTH_VALUES = [
   "atlas_checked", "full_text_audited", "full_text_read", "partial_text", "abstract_only", "conference_abstract",
   "secondary_only", "metadata_only", "inaccessible", "route_error"
 ] as const;
 export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as const;
+
+// Repeat the required row fields beside the reading; the menu supplies their full allowed values.
+export const FUNDING_READING_POINTER = "Give later_inputs.key_sources rows with id, status (" + KEY_SOURCE_STATUSES.join("/") +
+  "), read_depth, answer_marker and funding (not_checked if unchecked); the first research menu lists every value.";
 
 // Put the complete declaration in the first research menu, before the first final check.
 export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_inputs.key_sources, not a funding-only patch. " +
@@ -22,7 +27,7 @@ export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_
 const keySourceSchema = z.object({
   id: z.string().trim().min(1).max(300)
     .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),
-  status: z.enum(["validated", "lead_only"]),
+  status: z.enum(KEY_SOURCE_STATUSES),
   read_depth: z.enum(READ_DEPTH_VALUES).optional()
     .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt. full_text_read can also be the caller's own declaration of an outside full reading for lead_only with other_route: read and an accepted lead. It earns no AskRigor full-text or audit credit."),
   answer_marker: z.string().trim().min(3).max(80).optional()
