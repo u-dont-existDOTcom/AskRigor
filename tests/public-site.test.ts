@@ -112,7 +112,8 @@ describe("AskRigor public site", () => {
     // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
     // W122: ten missing Atlas menu links and six contextual privacy links.
     // W129: 17 links (new guide frame and three contextual links).
-    expect(result.internalLinks).toBe(218);
+    // 29 December's roadmap entry: one link to that guide.
+    expect(result.internalLinks).toBe(219);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(

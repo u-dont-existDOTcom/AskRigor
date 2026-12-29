@@ -121,3 +121,4 @@ These two runs also found faults. None is a reason to go back; the repairs are i
 - The DMSO test above.
 - The four faults the two real questions found.
 - The two settings without effect can be taken out of the settings file in a step of its own.
+- 29 December 2026: #861 went live after separate approval; see the [29 December production release record](2026-12-29-owner-answer-594-production-release.md) for the full-text fallback, research guidance, funding check and remaining limits.

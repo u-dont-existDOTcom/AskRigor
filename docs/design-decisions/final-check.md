@@ -3,23 +3,27 @@
 <a id="conflicting-source-reading-fields"></a>
 
 **A source reading with disagreeing duplicate field names is set aside, not interpreted as either reading.**\
-The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Awaiting the owner's release review; not deployed. · Recorded: 23 Dec 2026.
+The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Recorded 23 Dec 2026; released 29 Dec 2026 with #861. The hold applies only to a source whose reading is needed by the existing read-depth check.
 
 <a id="when-checks-do-not-fit"></a>
 
 **When a check, tool instruction or protocol rule assumes something the question and its answer cannot involve, the answer says so in one plain sentence and offers one report, shown first and sent only after the person's yes; a check written for that kind of question, or naming it where it accepts "not applicable", is not wrong.**\
 Why: in a theoretical-physics research the final check's notes asked for health declarations; the AI tried to satisfy them and never said they did not fit, and the fault reached no one until the person noticed (lesson 129). The owner chose "A rule, and a line in the final check's result: when a check or rule seems wrong for the question, the AI says so in the answer, and offers to file a report; it files only if the person says yes." The rule sits in Universal's corrections_and_calibration after the correction-report paragraph, whose form, privacy and yes it reuses, and the final check repeats it in one line in every result except a pass after a pass in the same turn, or a result that sends the AI on to full research first. A check that accepts "not applicable" still counts when it was written for another kind of question; otherwise the original case would have passed silently. Red-teamed by a Claude session and, in three rounds, by Gemini.\
-Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); [released 17 Dec 2026](../audits/2026-12-17-owner-answer-532a-production-release.md).
 
 <a id="hosted-check-continuity"></a>
 
 **A hosted final check reports continuity separately from the answer checks.**\
 A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
 
+Released 29 Dec 2026 with #861, with the signed-state continuity boundary. This is not a new independent answer-quality check.
+
 <a id="final-answer-target-alignment"></a>
 
 **The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
 Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
+
+Released 29 Dec 2026 with #861, in Universal’s final-answer target instruction. The seventh funding declaration check was added under 467b and released with #861 on 29 Dec 2026; this alignment rule adds no check.
 
 <a id="caller-sense-check"></a>
 
@@ -49,7 +53,7 @@ approved protocol text, or published tool list.
 
 **Only seven checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, a claim-by-claim comparison with the quick answer, and a funding declaration for each key source.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
-Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), not yet released.
+Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), released 29 Dec 2026 with #861. The seventh check concerns the AI’s declaration of key-study funding, not independent verification of the funding or of the conclusion.
 
 <a id="advisory-notes"></a>
 

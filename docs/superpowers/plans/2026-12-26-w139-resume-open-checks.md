@@ -500,3 +500,5 @@ The passing results compared byte for byte, not just length. The four assertion 
 The compact Gemini check uses its own run and receipts, not full-gate round tokens or later_inputs; a compact blocked/fixed control and the lean registered-handler control pin the boundary. The eight independent original breaks are exercised in a temporary hosted archive only, with original assertions and each separately mutated source. No production source is mutated in the checkout, and the regular regressions remain enabled on all bases.
 
 W142 join: exact-base hosted mutation acceptance at 0ee4b7450 detected all 8/8 independent breaks (deterministic run 51935689018); omit tests/w139-safeguard-breaks.test.ts here because its exact comparison base no longer applies. Ordinary regression tests remain.
+
+Outcome, 29 Dec 2026: the joined delivery and resume repairs are in the running #861 build. The reviewed deterministic tests and accepted rehearsal establish reviewed boundaries, not every live result; the production record contains the live receipts. No tool-list change and no new switch activation.
