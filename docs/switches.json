@@ -988,6 +988,21 @@
       ]
     },
     {
+      "id": "recovery-copy-notice",
+      "setting": "ASKRIGOR_RECOVERY_COPY_DATE",
+      "modes": ["valid UTC copy date (YYYY-MM-DDTHH:mm:ssZ)"],
+      "who": "everyone_by_setting",
+      "gates": "Shows the restored copy date and asks people to repeat later deletions, switches and withdrawals on Atlas pages and access-tool results; unset or invalid leaves the notice invisible.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Set only after a verified restore, along with the closed feature switches; remove after a separate recovery decision.",
+      "next_step_due": null,
+      "note": "W385 owner recovery decision; not installed or enabled in production.",
+      "code": ["apps/research-mcp/src/recovery-notice.ts#recoveryNotice"]
+    },
+    {
       "id": "atlas-reader-pages",
       "setting": "ASKRIGOR_ATLAS_READER_PAGES",
       "modes": [
