@@ -18,7 +18,7 @@ def main():
    b=g["scores"][label]["blocks"];assert len(b)==10 and all(x in (0,0.5,1) and not isinstance(x,bool) for x in b)
    total=sum(b);assert total==g["scores"][label]["total"]
    s=read(root/arm/c/"summary.json")
-   time=s["elapsed_s"];assert isinstance(time,(int,float)) and time>0
+   time=s.get("elapsed_s",s.get("total_seconds"));assert isinstance(time,(int,float)) and time>0
    row[arm]={"score":total,"elapsed_s":time,"full":b.count(1),"partial":b.count(.5),"missing":b.count(0),"material_errors":g["scores"][label].get("material_errors",[])}
    scores[arm].append(total);times[arm].append(time)
   rows.append(row)
