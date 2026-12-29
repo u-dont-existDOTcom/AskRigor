@@ -38,6 +38,19 @@ describe("the paper's table work allowance", () => {
     expect(parse).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    '<svg><path d="M0"/></svg>'.repeat(70),
+    '<svg><path d="M0"/></svg>'.repeat(130),
+    '<p>Paragraph'.repeat(200)
+  ])("does not count closed SVG icons or implied paragraph ends as deep nesting", markup => {
+    const tree = htmlDocumentTree('<html><body>' + markup + '<table><tr><td>27</td></tr></table></body></html>', new TableWork());
+    const html = tree.children.find(node => typeof node !== "string" && node.name === "html");
+    if (!html || typeof html === "string") throw new Error("Missing HTML tree");
+    const body = html.children.find(node => typeof node !== "string" && node.name === "body");
+    if (!body || typeof body === "string") throw new Error("Missing body");
+    expect(body.children.some(node => typeof node !== "string" && node.name === "table")).toBe(true);
+  });
+
   it("parses unpaired low surrogates in publisher text and attributes within a bounded time", () => {
     // The tokenizer and the tree parser both receive the page. A child timeout also bounds a synchronous parser hang.
     const script = String.raw`
