@@ -43,7 +43,7 @@ describe("the paper's table work allowance", () => {
     '<svg><path d="M0"/></svg>'.repeat(130),
     '<p>Paragraph'.repeat(200)
   ])("does not count closed SVG icons or implied paragraph ends as deep nesting", markup => {
-    const tree = htmlDocumentTree('<html><body>' + markup + '<table><tr><td>27</td></tr></table></body></html>', new TableWork());
+    const tree = htmlDocumentTree('<!doctype html><html><body>' + markup + '<table><tr><td>27</td></tr></table></body></html>', new TableWork());
     const html = tree.children.find(node => typeof node !== "string" && node.name === "html");
     if (!html || typeof html === "string") throw new Error("Missing HTML tree");
     const body = html.children.find(node => typeof node !== "string" && node.name === "body");
