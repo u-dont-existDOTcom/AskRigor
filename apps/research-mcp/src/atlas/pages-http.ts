@@ -109,6 +109,10 @@ import {
   type AtlasFindingParticipationView,
 } from "./page-data.js";
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
+import { createPrivateKey, type KeyObject } from "node:crypto";
+import { accountLinkKeyFromEnv, LINK_COMPLETE_URL, LINK_CONSUMER_ORIGIN, LINK_CONSENT_PATH, LINK_COOKIE, LINK_ISSUER_ORIGIN, openLinkChallenge } from "./accountLinkChallenge.js";
+import { accountLinkRequestHash, issueAccountLinkGrant } from "./infoaccessAccountGrant.js";
+
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
 import {
   RECORD_PATH, RECORD_ALL_DOWNLOAD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
@@ -603,6 +607,9 @@ export interface AtlasOwnerRuntime {
 }
 
 export interface CreateAtlasPagesHandlerOptions {
+  /** Disabled unless the dedicated encrypted handoff and Ed25519 issuer are configured. */
+  infoaccessAccountLink?: { key: Buffer; issuer: KeyObject };
+
   /**
    * Atlas Release B, while the mark is on (ASKRIGOR_ATLAS_PERSON_MARK): where disputes about a named person go, through
    * the review role's functions. Without it the correction route answers 404; without its store, disputes answer 503.
@@ -1807,6 +1814,57 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
   };
 
+  /** The authenticated issuer never accepts an identity or destination from a form.
+   * InfoAccess seals the original OAuth request and validates its CSRF; the existing
+   * Atlas session is checked again at consent; the consumer commits the grant once. */
+  const infoaccessLink = async (request:IncomingMessage,response:ServerResponse,pathname:string):Promise<void> => {
+    const config=options.infoaccessAccountLink;
+    const runtime=participation;
+    const headers={"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"strict-origin"};
+    const clear=[cookieHeader(LINK_COOKIE,"",0)];
+    const document=(body:string)=>'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Connect InfoAccess</title><main><h1>Connect InfoAccess</h1>'+body+'</main></html>';
+    const refuse=(status:number)=>write(response,status,HTML,document("<p>This connection request could not be completed. Start again from your MCP client.</p>"),headers,clear);
+    if(!config||!runtime||runtime.settings.publicOrigin!==LINK_ISSUER_ORIGIN){write(response,404,TEXT,"Not found\n");return;}
+    const now=clock();
+    try {
+      if(pathname===LINK_CONSENT_PATH+"/start"){
+        if(request.method!=="POST"||request.headers.origin!==LINK_CONSUMER_ORIGIN){refuse(403);return;}
+        const form=await readForm(request);
+        const token=form.get("challenge");
+        const challenge=form.getAll("challenge").length===1&&[...form.keys()].length===1?openLinkChallenge(token,config.key,now):null;
+        if(!challenge||!token){refuse(400);return;}
+        const remaining=challenge.exp-Math.floor(now.getTime()/1000);
+        redirect(response,303,LINK_CONSENT_PATH,[cookieHeader(LINK_COOKIE,token,remaining)]);return;
+      }
+      if(request.method!=="GET"&&request.method!=="POST"){write(response,405,TEXT,"Method not allowed\n",{allow:"GET, POST"});return;}
+      const challenge=openLinkChallenge(readCookie(request,LINK_COOKIE),config.key,now);
+      if(!challenge){refuse(400);return;}
+      const current=await currentSession(request,runtime,now);
+      const session=current.session;
+      if(!session){
+        if(request.method==="POST"){refuse(403);return;}
+        redirect(response,302,signInHref(runtime.settings,LINK_CONSENT_PATH),current.clear);return;
+      }
+      if(!session.accountKey){refuse(403);return;}
+      const purpose="infoaccess-link:"+accountLinkRequestHash(challenge.requestToken);
+      if(request.method==="GET"){
+        if(declaresBody(request)){refuse(400);return;}
+        const duration={session:"1 hour",days_7:"7 days",days_14:"14 days",days_30:"30 days",persistent:"Until disconnected"}[challenge.retention];
+        write(response,200,HTML,document('<p>Allow <strong>'+escapeHtml(challenge.clientName)+'</strong> (client-provided name) to use InfoAccess through your AskRigor account?</p><p>Callback: <strong>'+escapeHtml(challenge.callbackOrigin)+'</strong></p><p>Connection duration: '+duration+'. Requests use your individual account quota. This does not purchase credits or authorize a charge.</p><form method="post" action="'+LINK_CONSENT_PATH+'"><input type="hidden" name="csrf" value="'+escapeHtml(csrfToken(runtime.settings,session,purpose))+'"><label><input type="checkbox" name="consent" value="yes" required>I recognize this client and agree to connect it.</label><p><button type="submit">Authorize connection</button></p></form>'),headers);
+        return;
+      }
+      if(request.headers.origin!==LINK_ISSUER_ORIGIN){refuse(403);return;}
+      const form=await readForm(request);
+      if([...form.keys()].length!==2||form.getAll("csrf").length!==1||form.getAll("consent").length!==1||
+         form.get("consent")!=="yes"||!validCsrfToken(runtime.settings,session,purpose,form.get("csrf"))){refuse(403);return;}
+      const proof=issueAccountLinkGrant({accountKey:session.accountKey,requestHash:accountLinkRequestHash(challenge.requestToken),
+        clientId:challenge.clientId,retention:challenge.retention},config.issuer,now);
+      write(response,200,HTML,document('<p>Return to InfoAccess to complete authorization of your client.</p><form method="post" action="'+LINK_COMPLETE_URL+'"><input type="hidden" name="request" value="'+escapeHtml(challenge.requestToken)+'"><input type="hidden" name="proof" value="'+escapeHtml(proof)+'"><input type="hidden" name="retention" value="'+escapeHtml(challenge.retention)+'"><button type="submit">Complete connection</button></form>'),{...headers,"content-security-policy":"default-src 'none'; form-action "+LINK_COMPLETE_URL+"; frame-ancestors 'none'; base-uri 'none'"},clear);
+    } catch(error) {
+      refuse(error instanceof AtlasFormError?error.status:503);
+    }
+  };
+
   const handler: AtlasPagesHandler = {
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
@@ -1850,6 +1908,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         // Over the limit or unavailable: the plain header, with no session or database read.
         plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
         return true;
+      }
+      if(pathname===LINK_CONSENT_PATH||pathname===LINK_CONSENT_PATH+"/start"){
+        await infoaccessLink(request,response,pathname);return true;
       }
       if (route === undefined) {
         await failurePage(request, response, 404, renderAtlasNotFound);
@@ -2198,6 +2259,16 @@ export function atlasOwnerFromEnv(env: NodeJS.ProcessEnv, settings: AtlasPartici
  * on without a usable reader configuration, every page answers 503 and the server runs on. Votes and comments come with
  * them when atlasParticipationFromEnv finds every part configured.
  */
+export function infoaccessAccountLinkFromEnv(env:NodeJS.ProcessEnv):CreateAtlasPagesHandlerOptions["infoaccessAccountLink"] {
+  if(env.ASKRIGOR_INFOACCESS_ACCOUNT_LINK!=="enabled")return undefined;
+  try{
+    const key=accountLinkKeyFromEnv(env.ASKRIGOR_INFOACCESS_ACCOUNT_LINK_HANDOFF_KEY??"");
+    const encoded=env.ASKRIGOR_INFOACCESS_ACCOUNT_LINK_ISSUER_PKCS8??"";
+    if(!key||!/^[A-Za-z0-9_-]+$/.test(encoded))return undefined;
+    const issuer=createPrivateKey({key:Buffer.from(encoded,"base64url"),format:"der",type:"pkcs8"});
+    return issuer.asymmetricKeyType==="ed25519"?{key,issuer}:undefined;
+  }catch{return undefined;}
+}
 export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.env, shared: AtlasPagesSharedParts = {}):
   AtlasPagesHandler {
   // Atlas Release B: the dispute texts' 90-day deletion and the owner's notices run whenever the review role is
@@ -2236,6 +2307,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   return createAtlasPagesHandler({
     enabled: true,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
+    infoaccessAccountLink: infoaccessAccountLinkFromEnv(env),
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret: proxySecretFrom(env),
     source,
