@@ -46,9 +46,20 @@ python3 -u trial.py prepare
 python3 -u trial.py run
 ```
 
-Preparation writes/validates the private plan and all source packet/prompt hashes. The trial uses existing subscription Codex CLI GPT-6.2-Sol high with no tool access or API-key provider fallback, an exact-host memory guard (>=3 GiB MemAvailable and full pressure avg10 <=3), no unrelated active Codex inference at start, and one sequential systemd user scope with MemoryMax=1536M and MemorySwapMax=256M. Do not terminate unrelated owner processes or run heavy concurrent work. If a guard blocks, wait or report unavailable; the unused `cloud-ingest.py` fallback can consume independently authored cloud prompts only with explicit supervisor authorization (not comparable to prior CLI latency). Never substitute a synthetic validation result for the actual source tool.
+Preparation writes/validates the private plan and all source packet/prompt hashes. The trial uses existing subscription Codex CLI GPT-6.2-Sol high with no tool access or API-key provider fallback, an exact-host memory guard (>=3 GiB MemAvailable and full pressure avg10 <=3), no unrelated active Codex inference at start, and one sequential systemd user scope with MemoryMax=1536M and MemorySwapMax=256M. Do not terminate unrelated owner processes or run heavy concurrent work. If a guard blocks, wait or report unavailable; the `cloud-ingest.py` fallback can consume independently authored cloud prompts only with explicit supervisor authorization (not comparable to prior CLI latency). This actual pilot used that fallback for R1, S2 and R2 when the laptop guard found unrelated owner work. Keep external author read-to-output wall separate from ingest/reacquisition wall; do not label it CLI inference. Never substitute a synthetic validation result for the actual source tool.
 
 For each case: generate compact audit+ledger once, verify, expand and call exported schema and actual source validator, target only flagged existing field(s) with exact cited source blocks, invoke at most one repair, atomically apply only permitted fields, reverify/validate, freeze anonymized pair and rubric/hashes. No ordinary fallback is automatically invoked: materiality must be assessed independently and reported. Report unchanged input/output, unfixed contextual issues, official mismatches, omissions, and inference/repair/validation timing separately. Independent graders read only anonymous packet pair/source/rubric; mappings remain sealed until their grades freeze.
+
+## Actual fallback verification and comparison artifacts
+
+When a later source acquisition changes format/edition or cannot return exact frozen text, do not silently bind an audit to that new source. A single bounded PMCID-only retry is permitted in this experiment. `validate-frozen-index.mjs` reconstructs the original exhausted index and checks identity, segment ordering, block text SHA and exact frozen block list before invoking the actual exported method validator. Its result is explicitly **not a fresh MCP receipt**.
+
+```sh
+node validate-frozen-index.mjs ORIGINAL_ACQUISITION_DIR FROZEN_PACKET_JSON NORMALIZED_AUDIT_JSON study-or-review RUNTIME_DIST OUTPUT_JSON
+python3 summarize-trial.py PRIVATE_TRIAL_ROOT TECHNICAL_AGGREGATE_JSON
+```
+
+Use `study` or `review` for the type argument. Run the aggregate only after stage completion. It is narrow (does not output raw text, raw responses, receipt tokens or blind mappings); manually inspect for private provider details and locators before committing any excerpt. For full workflow comparison, `../verify-counterevidence-pair.py` checks exact frozen common menu inputs, returned menu equality, selected all/go_on, exact passing checked draft and anonymizes the outputs; raw packets/keys remain private. Freeze independent grades before revealing assignments.
 
 ## Frozen executable inputs
 

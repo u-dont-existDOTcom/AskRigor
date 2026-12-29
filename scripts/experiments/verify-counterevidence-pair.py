@@ -8,10 +8,10 @@ import argparse, hashlib, json, pathlib, secrets
 def sha(data): return hashlib.sha256(data).hexdigest()
 def read_json(p): return json.loads(p.read_text())
 def normalize_menu(x):
-    a = x["args"] if "args" in x else x["a"]
+    a = x.get("args",x.get("a",x.get("outbound_args")))
     a = a.get("later_inputs", a)
     a = a["researchMenu"]
-    r = x["result"] if "result" in x else x["r"]
+    r = x.get("result",x.get("r",x.get("returned_result")))
     r = r.get("structuredContent", r)["researchMenu"]
     return a, r
 def verify_menu(frozen, case, packet):
@@ -36,9 +36,11 @@ def checked_draft(case_dir):
     p=case_dir/"passing-draft.md"
     draft=p.read_bytes()
     packet=read_json(case_dir/"finalizer.json")
-    a=packet["args"] if "args" in packet else packet["a"]
+    if not ("args" in packet or "a" in packet):
+        packet=packet["attempts"][-1]
+    a=packet.get("args",packet.get("a",packet.get("payload")))
     a=a if "answer_draft" in a else a.get("later_inputs",a)
-    r=packet["result"] if "result" in packet else packet["r"]
+    r=packet.get("result",packet.get("r"))
     r=r.get("structuredContent",r)
     assert a["answer_draft"].encode()==draft, "draft not exact finalizer input"
     assert r["checked_answer"].encode()==draft, "draft not exact checked answer"
