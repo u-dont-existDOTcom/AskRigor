@@ -33,7 +33,7 @@ export async function acquireCandidateFullText(
   workingPaper?: SsrnWorkingPaperLookup,
   printLookup?: PrintArticleLookup,
   nberLookup?: NberLookup
-): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup; failure?: ReturnType<typeof upstreamFailureDetails> }> {
+): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup; componentTableLabels?: string[]; failure?: ReturnType<typeof upstreamFailureDetails> }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
     retrieval_provider: "direct", state: "CANDIDATE_FOUND_FETCH_BLOCKED", identity_verification: "not_verified",
@@ -79,9 +79,11 @@ export async function acquireCandidateFullText(
     const isHtml = type !== "text/plain";
     const extracted = isHtml ? extractHtmlText(raw) : { text: raw };
     const inspected = inspectCandidateText(record, identity, extracted, hash, isHtml ? "html_text" : "plain_text", isHtml ? raw : undefined);
+    const componentTableLabels: string[] = [];
     if (isHtml && inspected.index !== undefined) {
       const gaps = htmlComponentGaps(raw, inspected.candidate.extraction === "embedded_block",
-        fragment => htmlFragmentIdentifiesArticle(identity, fragment));
+        fragment => htmlFragmentIdentifiesArticle(identity, fragment),
+        label => { if (componentTableLabels.length < 300) componentTableLabels.push(label); });
       if (gaps !== undefined) {
         inspected.index.html_component_gaps = gaps;
         const note = htmlComponentBoundary(inspected.index)!;
@@ -89,9 +91,10 @@ export async function acquireCandidateFullText(
       }
     }
     // W48: the same decoded page the index was admitted from, only when asked for and only once it is admitted.
+    const comparison = componentTableLabels.length ? { ...inspected, componentTableLabels } : inspected;
     return isHtml && runtime.keepHtmlMarkup === true && inspected.index !== undefined
-      ? { ...inspected, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }
-      : inspected;
+      ? { ...comparison, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }
+      : comparison;
   } catch (error) {
     const status = error instanceof UpstreamHttpError ? error.status : undefined;
     const state = status === 401 || status === 402 ? "PAYWALL_OR_LOGIN_REQUIRED"
