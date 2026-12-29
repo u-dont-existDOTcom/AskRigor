@@ -8,10 +8,10 @@ import argparse, hashlib, json, pathlib, secrets
 def sha(data): return hashlib.sha256(data).hexdigest()
 def read_json(p): return json.loads(p.read_text())
 def normalize_menu(x):
-    a = x["args"]
+    a = x["args"] if "args" in x else x["a"]
     a = a.get("later_inputs", a)
     a = a["researchMenu"]
-    r = x["result"]
+    r = x["result"] if "result" in x else x["r"]
     r = r.get("structuredContent", r)["researchMenu"]
     return a, r
 def verify_menu(frozen, case, packet):
@@ -36,9 +36,9 @@ def checked_draft(case_dir):
     p=case_dir/"passing-draft.md"
     draft=p.read_bytes()
     packet=read_json(case_dir/"finalizer.json")
-    a=packet["args"]
-    a=a.get("later_inputs",a)
-    r=packet["result"]
+    a=packet["args"] if "args" in packet else packet["a"]
+    a=a if "answer_draft" in a else a.get("later_inputs",a)
+    r=packet["result"] if "result" in packet else packet["r"]
     r=r.get("structuredContent",r)
     assert a["answer_draft"].encode()==draft, "draft not exact finalizer input"
     assert r["checked_answer"].encode()==draft, "draft not exact checked answer"
@@ -61,11 +61,14 @@ def main():
     # Report mismatches; do not hide them or make grading impossible.
     drafts=[checked_draft(d) for d in ds]
     pairs=list(zip(arms,drafts))
+    # Optional within-candidate diagnostic: initial draft, not a verified final answer.
+    initial=ds[1]/"initial-draft.md"
+    if initial.is_file(): pairs.append(("candidate_before_unfinalized",initial.read_bytes()))
     secrets.SystemRandom().shuffle(pairs)
     blind=root/"blind"/case; blind.mkdir(parents=True,exist_ok=False)
     sealed=root/"sealed"; sealed.mkdir(mode=0o700,exist_ok=True)
     h={}; m={}
-    for label,(arm,draft) in zip(("U","V"),pairs):
+    for label,(arm,draft) in zip(("U","V","W"),pairs):
         (blind/f"{label}.md").write_bytes(draft)
         h[f"{label}.md"]=sha(draft);m[label]=arm
     (blind/"HASHES.json").write_text(json.dumps(h,indent=2)+"\n")
