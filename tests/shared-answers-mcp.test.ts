@@ -134,8 +134,8 @@ describe("shared questions and answers (owner answer 200a)", () => {
     expect(checked.structuredContent).toMatchObject({ share_offer: { line: SHARE_OFFER_LINE } });
     expect(text(checked)).toContain(`end the answer with this question, as written`);
     expect(text(checked)).toContain(SHARE_OFFER_LINE);
-    const readerDisclosure = "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. " +
-      "The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what " +
+    const readerDisclosure = "It is never published. Only AskRigor's owner can open it, to make test cases and fixes, " +
+      "through an AI app such as Claude or ChatGPT. That app's AI processes it too, and what " +
       "was opened can stay in that chat after AskRigor deletes its copy.";
     expect(checked.structuredContent).toMatchObject({share_offer: {on_yes: expect.stringContaining(readerDisclosure)}});
     expect(text(checked)).toContain(readerDisclosure);

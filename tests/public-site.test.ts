@@ -763,6 +763,9 @@ describe("AskRigor public site", () => {
       "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
       "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
       "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
+      "a question and answer you shared and its deletion code in steps saved before the change took effect on ",
+      "share and delete-shared-answer steps keep only their action, time and outcome, not the shared copy or deletion code, in the research record and full call log.",
+      "An earlier final-check draft or content sent in another call may still be kept there.",
       "or turn the full call log off, which deletes that log.</p>",
     ]) expect(section).toContain(fragment);
   });
@@ -840,6 +843,7 @@ describe("AskRigor public site", () => {
       "apart from your account: it does not store which account sent it.",
       "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "It is deleted after 90 days, or sooner when you ask AskRigor to delete it with the code it gives you when you send it.",
+      "counts them in its server’s memory only and does not save that daily counter.",
       "To delete a shared question and answer sooner, ask AskRigor to delete it with the code it gave you when you sent it",
     ]) expect(privacy).toContain(fragment);
     const support = await pageHtml("site/support/index.html");
