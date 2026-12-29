@@ -1179,11 +1179,14 @@ describe("evidence explorer switch and text fallback", () => {
       ? CHECK_FIT_GUIDANCE.replace("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       : CHECK_FIT_GUIDANCE;
     if (closing >= 0 && lines[closing + 1] !== expected) lines.splice(closing + 1, 0, expected);
-    const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
+    // W382 adds a single express exception for a funding-only sentence.
+    // Compare against the exact reviewed old wording; every other byte remains.
+    const beforeFundingException = FIRST_PASS_GUIDANCE.replace(" (one added sentence on study funding needs no check)", "");
+    const previousFirstPass = beforeFundingException.replace(
       "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
       ") or to add the closing questions this result asks for;",
     );
-    const pass = lines.indexOf(previousFirstPass);
+    const pass = lines.findIndex(line => line === previousFirstPass || line === beforeFundingException);
     if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
     const oldHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
       "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
