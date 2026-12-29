@@ -19,11 +19,11 @@ import {
 // the fake bucket, with invented secret files beside it, comes back with the read key, unlocks with the identity and
 // restores into a second, empty database, where every kept table matches and the left-out tables are empty; the secret
 // files unlock into a new private directory, byte for byte. Then, with the copy hidden and its manifest overwritten as a
-// stolen server key could do, the run's own versions restore into a third and unlock the secrets again. Last, with one
-// left-out log dropped from the source, as in a database that predates it, a new copy restores into a fourth and the
-// restore names the missing log. Run with
+// stolen server key could do, the run's own versions restore into a third and unlock the secrets again. A
+// nine-exclusion legacy copy genuinely carrying held YouTube findings restores without those rows. Finally, with
+// one left-out log dropped from the source, a new copy restores and names the missing log. Run with
 // ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the database
-// askrigor_living_evidence (the backup script's own name for it) does not exist yet. The three recovery databases get
+// askrigor_living_evidence (the backup script's own name for it) does not exist yet. The four recovery databases get
 // names unique to this run. The test drops only the databases it created, and the role askrigor_reader only if it
 // created it. The hermetic version is tests/offsite-backup.test.ts.
 //
@@ -44,10 +44,11 @@ const SOURCE = "askrigor_living_evidence";
 const RUN_SUFFIX = `_${process.pid}_${randomBytes(3).toString("hex")}`;
 const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
 const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
+const LEGACY = `offsite_restore_legacy${RUN_SUFFIX}`;
 const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
 const ROLE = "askrigor_reader";
 const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks", "dossier_reader_pair", "dossier_reader_job",
-  "atlas_research_request_spent", "atlas_research_request_submissions"];
+  "atlas_research_request_spent", "atlas_research_request_submissions", "held_youtube_findings"];
 // The server's secret files the copy sends (owner decision 508, 3c), with invented values, under a directory that stands
 // in for the server's root.
 const SECRET_CONTENT: Record<string, string> = {
@@ -88,6 +89,10 @@ INSERT INTO living_evidence.atlas_research_request_spent(digest,expires_at)
 VALUES (repeat('7',64),now() + interval '24 hours');
 INSERT INTO living_evidence.atlas_research_request_submissions(actor_key)
 VALUES (repeat('d',64));
+INSERT INTO living_evidence.held_youtube_findings(card_sha256,finding_number,question,claim,certainty,
+  applies_to,why_not_usual,what_would_change_it,tags,verified_bases,saved_at)
+VALUES (repeat('a',64),1,'Invented question','synthetic held YouTube sentinel','low','Invented group',
+  'Invented reason','Invented evidence','[]','["comment_audit"]',now());
 `;
 // Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
 const DOCKER = `#!/usr/bin/env bash
@@ -135,7 +140,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
     try {
       const existing = await admin.query("SELECT datname FROM pg_database WHERE datname = $1", [SOURCE]);
       expect(existing.rows, `this test needs a throwaway server without a database named ${SOURCE}`).toEqual([]);
-      for (const database of [SOURCE, TARGET, RECOVERED, WITHOUT_LOG]) {
+      for (const database of [SOURCE, TARGET, RECOVERED, LEGACY, WITHOUT_LOG]) {
         await admin.query(`CREATE DATABASE ${database}`);
         created.push(database);
       }
@@ -272,6 +277,31 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(unlockedAgain.stderr).toBe("");
       expect(unlockedAgain.status).toBe(0);
       expectUnlocked(join(work, "unlocked-by-version"));
+
+      // Simulate the pre-W385 backup script by leaving out only its tenth exclusion. Prove the older locked dump
+      // really holds the table data rather than merely altering the new manifest, then restore it through the new policy.
+      const oldScript = join(work, "old-offsite-backup.sh");
+      writeFileSync(oldScript, readFileSync(script("offsite-backup.sh"), "utf8")
+        .replace("  living_evidence.held_youtube_findings\n", ""));
+      const legacySent = await runScript(oldScript, [], env);
+      expect(legacySent.status).toBe(0);
+      expect(legacySent.stderr).toBe("");
+      const legacyLocked = [...s3.objects.entries()].find(([key]) => key.endsWith(".pgdump.age"))!;
+      const oldDump = spawnSync(toolPath("age"), ["--decrypt", "--identity", join(work, "cfg", "identity")],
+        { input: legacyLocked[1] });
+      const oldToc = spawnSync(toolPath("pg_restore"), ["--list"], { input: oldDump.stdout, encoding: "utf8" });
+      expect(oldToc.status).toBe(0);
+      expect(oldToc.stdout).toContain("TABLE DATA living_evidence held_youtube_findings");
+      const legacyRestored = await runScript(script("restore-offsite-backup.sh"),
+        ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", LEGACY], env);
+      expect(legacyRestored.status).toBe(0);
+      expect(legacyRestored.stderr).toContain("the locked original can still hold them");
+      const legacy = new pg.Client({ connectionString: at(LEGACY) });
+      await legacy.connect();
+      try {
+        expect((await legacy.query("SELECT count(*)::int AS n FROM living_evidence.held_youtube_findings")).rows[0].n).toBe(0);
+        expect((await legacy.query("SELECT count(*)::int AS n FROM living_evidence.research_record_steps")).rows[0].n).toBe(1);
+      } finally { await legacy.end(); }
 
       // A source without one of the left-out logs: the copy restores and the summary names the missing log, where a
       // single statement that both checked and counted it failed on PostgreSQL's lookup of the missing table.

@@ -36,7 +36,8 @@ databases=(askrigor_living_evidence)
 # (owner decision 508, 4b: after a restore every Gemini user signs in once more), and short-lived dossier privacy
 # marks (migration 0071, a 24-hour window), and private-reader pair codes and waiting jobs (0078), and the research
 # requests' 24-hour rows (0088): the digests of spent receipts and the count of a day's submissions. Their tables are
-# still created on restore, empty.
+# still created on restore, empty. W385 also leaves out held YouTube findings: the owner can permanently lose them
+# on recovery instead of keeping or reinstating summaries that YouTube asked to have deleted.
 # tests/offsite-backup.test.ts fails if this list and the documented promises drift.
 excluded_table_data=(
   living_evidence.research_error_log
@@ -48,6 +49,7 @@ excluded_table_data=(
   living_evidence.dossier_reader_job
   living_evidence.atlas_research_request_spent
   living_evidence.atlas_research_request_submissions
+  living_evidence.held_youtube_findings
 )
 # The server's secret files a rebuild needs and the database copy does not hold (owner decision 508, 3c): runtime.env
 # and the database passwords that the runbook and compose.yaml name. An explicit list, never a directory, so
