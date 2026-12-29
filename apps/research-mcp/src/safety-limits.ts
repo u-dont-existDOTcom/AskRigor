@@ -46,7 +46,7 @@ export const SAFETY_LIMIT_PREFIXES: readonly string[] = Object.values(REPORTED_B
 // and AGENTS.md leaves a question of meaning to a model, not a longer pattern. The input's description asks for no address of any kind, and the limit is
 // shown only to the person whose AI wrote it, in words attributed to that AI. A version written like a DOI
 // ("10.1234/5") is refused; that entry is not used, and its note names the field to reword.
-const LINK = /[a-z][a-z0-9+.-]*:\/\/|\bfile:\/|\bmailto:\S|(?:^|[^\w:/])\/\/[^\s/]|\bwww\.|\b10\.\d{4,9}\/\S/iu;
+const LINK = /(?<![a-z0-9+.-])[0-9+.-]*[a-z][a-z0-9+.-]*:\/\/|\bfile:\/|\bmailto:\S|(?:^|[^\w:/])\/\/[^\s/]|\bwww\.|\b10\.\d{4,9}\/\S/iu;
 const words = (max: number) => z.string().trim().min(1).max(max)
   .refine((text) => !LINK.test(text), "No links, web addresses or DOIs: name the kind of content only.");
 

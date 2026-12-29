@@ -141,8 +141,8 @@ function hasPhoneNumber(text: string): boolean {
     let start = match.index;
     // A run ends with a digit or a closing parenthesis; one it does not open is not its own, nor an opening one
     // it does not close.
-    run = run.replace(/[ .(-]+$/u, "");
-    if (count(run, ")") > count(run, "(") && run.endsWith(")")) run = run.slice(0, -1).replace(/[ .(-]+$/u, "");
+    run = run.replace(/(?<![ .(-])[ .(-]+$/u, "");
+    if (count(run, ")") > count(run, "(") && run.endsWith(")")) run = run.slice(0, -1).replace(/(?<![ .(-])[ .(-]+$/u, "");
     if (count(run, "(") > count(run, ")") && run.startsWith("(")) {
       run = run.slice(1);
       start += 1;
@@ -187,7 +187,7 @@ function continuedAfter(text: string, end: number): boolean {
 
 /** A run cut where a separator is longer than a phone number's (more than three characters, or two dashes or dots). */
 function splitAtLongSeparators(run: string): string[] {
-  return run.split(/[ ().-]{4,}|[.-][ ()]*[.-]/u).map((part) => part.replace(/^[ .)-]+|[ .(-]+$/gu, ""))
+  return run.split(/[ ().-]{4,}|[.-][ ()]*[.-]/u).map((part) => part.replace(/^[ .)-]+|(?<![ .(-])[ .(-]+$/gu, ""))
     .filter((part) => DIGIT.test(part));
 }
 

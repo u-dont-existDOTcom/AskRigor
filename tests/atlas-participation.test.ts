@@ -634,7 +634,7 @@ describe("votes and comments on a finding page", () => {
       displayName: "Jane", body: "Write to me at jane.doe@example.org" }, { cookie: session });
     expect(refused.status).toBe(422);
     const body = await refused.text();
-    expect(body).toContain(`<p class="error-line" role="alert">${CONTACT_REFUSAL.replace("'", "&#39;")}</p>`);
+    expect(body).toContain(`<p class="error-line" role="alert">${CONTACT_REFUSAL.replaceAll("'", "&#39;")}</p>`);
     expect(body).toContain("Write to me at jane.doe@example.org</textarea>");
     expect(f.store.snapshot().comments).toEqual([]);
     const badName = await f.post("/atlas/findings/P-1001/comments", { csrf: tokenFor(page, "/atlas/findings/P-1001/comments"),

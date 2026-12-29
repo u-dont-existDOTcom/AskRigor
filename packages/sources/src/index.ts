@@ -353,3 +353,5 @@ export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUID
 
 export type { RegistryByline } from "./registry-byline.js";
 export { acquireStudyVisual } from "./study-visuals.js";
+
+export { replaceAngleMarkup } from "./angle-markup.js";

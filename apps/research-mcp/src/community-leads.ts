@@ -114,7 +114,7 @@ export function communityLeadVideo(source: string): string | undefined {
 
 // The end of a lead that only closes it: white space and . , : ; with their full-width and CJK forms. A ? or ! stays,
 // since it carries meaning ("¿magnesio?"). Structural, the same in any language.
-const LEAD_CLOSING = /[\s.,:;。、：；，．]+$/u;
+const LEAD_CLOSING = /(?<![\s.,:;。、：；，．])[\s.,:;。、：；，．]+$/u;
 
 /**
  * A lead as the limit for leads not searched names it: on one line, without a closing mark, and with a semicolon inside

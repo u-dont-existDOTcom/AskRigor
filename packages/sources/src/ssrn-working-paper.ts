@@ -1,3 +1,4 @@
+import { replaceAngleMarkup } from "./angle-markup.js";
 import { declaredArticleDoi, normalizedHeading, sectionKind } from "./full-text-admission.js";
 
 export interface SsrnWorkingPaper {
@@ -144,7 +145,7 @@ export function matchSsrnWorkingPaper(
   }
   if (suppliedText && paper.abstract !== undefined) {
     const compact = (value: string) => value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
-    const expected = compact(paper.abstract.replace(/<[^>]+>/gu, " "));
+    const expected = compact(replaceAngleMarkup(paper.abstract, " ", false));
     const start = beforeReferences.findIndex((line) => sectionKind(line) === "abstract");
     const end = beforeReferences.findIndex((line, i) => i > start &&
       (sectionKind(line) !== undefined || normalizedHeading(line) === "introduction"));

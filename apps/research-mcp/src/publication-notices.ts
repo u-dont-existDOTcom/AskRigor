@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProvenanceEnvelope, PublicationIntegrityEvent } from "@askrigor/contracts";
 import {
-  checkCrossrefPublicationIntegrity, checkCrossrefPublicationIntegrityBatch, normalizeDoiIdentifier,
+  checkCrossrefPublicationIntegrity, checkCrossrefPublicationIntegrityBatch, normalizeDoiIdentifier, replaceAngleMarkup,
   type CrossrefConfig, type CrossrefPublicationIntegrityData, type RetractionStatusData,
   lookupPubmedNoticeRecords, pubmedNoticeIndex, type PubmedNoticeRecord, type PubmedNoticeLookup,
 } from "@askrigor/sources";
@@ -27,7 +27,7 @@ const doiList = (ids: readonly unknown[]): string[] =>
   [...new Set(ids.map(normalizeDoiIdentifier).filter((id): id is string => id !== undefined))];
 
 const markdown = new MarkdownIt();
-const plainTitle = (value: string) => markdown.utils.unescapeAll(value).replace(/<[^>]*>/gu,"")
+const plainTitle = (value: string) => replaceAngleMarkup(markdown.utils.unescapeAll(value), "", true)
   .replace(/[\p{Cc}\p{Cf}]/gu," ").replace(/\s+/gu," ").trim();
 /** Exact comparison of letters and digits: remove markup, decode HTML escapes, ignore punctuation/case/space. */
 export function normalizedNoticeTitle(value: string | undefined): string {
