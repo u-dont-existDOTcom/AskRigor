@@ -13,6 +13,10 @@ export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as con
 export const FUNDING_READING_POINTER = "Give later_inputs.key_sources rows with id, status (" + KEY_SOURCE_STATUSES.join("/") +
   "), read_depth, answer_marker and funding (not_checked if unchecked); the first research menu lists every value.";
 
+// The real gate accepts both required status values for a forum receipt; use lead_only
+// as a filling convention, not as a study lead. A last-page receipt need not prove the whole thread.
+const FORUM_KEY_SOURCE_GUIDANCE = "Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.";
+
 // Put the complete declaration in the first research menu, before the first final check.
 export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_inputs.key_sources, not a funding-only patch. " +
   "Each row: {id (DOI/PMID/PMCID or read forum link), status (validated: audited/checked Atlas; lead_only: accepted lead), " +
@@ -22,7 +26,7 @@ export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_
   "Funding required for studies; paper_doesnt_say/no_stake_found only with full_text_read/full_text_audited. " +
   "not_checked if unchecked. Known ties take priority over funder_stake_unclear (named funder, stake unresolved); " +
   "state unresolved links beside sources. With named_target: target_components, target_dose_or_intensity, " +
-  "target_frequency_and_duration, target_population, target_outcome, target_time_horizon (" + TARGET_MATCHES.join("/") + ").";
+  "target_frequency_and_duration, target_population, target_outcome, target_time_horizon (" + TARGET_MATCHES.join("/") + "). " + FORUM_KEY_SOURCE_GUIDANCE;
 
 // Same fields and enum values, tighter wording for a client also receiving the full HRP core.
 export const KEY_SOURCE_FIRST_CHECK_COMPACT = "Complete later_inputs.key_sources (not funding patch): {id DOI/PMID/PMCID/read forum link, " +
@@ -31,7 +35,7 @@ export const KEY_SOURCE_FIRST_CHECK_COMPACT = "Complete later_inputs.key_sources
   OTHER_ROUTE_VALUES.join("/") + " (lead_only), funding " + FUNDING_STATUSES.join("/") + ", funding_quote exact paper words if available}. " +
   "Match receipts; outside full read lead_only+other_route read. Studies need funding; no_stake_found/paper_doesnt_say only full read/audit; " +
   "not_checked if unchecked; known ties win, state unresolved named funder links. named_target: target_components,target_dose_or_intensity," +
-  "target_frequency_and_duration,target_population,target_outcome,target_time_horizon (" + TARGET_MATCHES.join("/") + ").";
+  "target_frequency_and_duration,target_population,target_outcome,target_time_horizon (" + TARGET_MATCHES.join("/") + "). " + FORUM_KEY_SOURCE_GUIDANCE;
 
 const keySourceSchema = z.object({
   id: z.string().trim().min(1).max(300)

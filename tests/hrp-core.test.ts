@@ -709,6 +709,7 @@ describe("the core with plan_research, when the registration has no room for it"
       expect(directions).toContain("unseen by AskRigor");
       expect(directions).toContain("abstract/conference abstract");
       expect(directions).toContain("ForumSignalDefaultTrigger");
+      expect(directions).toContain("Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.");
       expect(sizeOf(without, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     }
 

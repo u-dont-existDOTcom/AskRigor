@@ -1,4 +1,4 @@
-import { FUNDING_READING_POINTER, KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_STATUSES, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_READING_POINTER, KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT, KEY_SOURCE_STATUSES, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
 import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withFixtureFunding } from "./helpers/source-reading.js";
 import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
@@ -829,6 +829,9 @@ describe("the tools that read a paper name its words before the first final chec
     }
     expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("complete list");
     expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("only with");
+    for (const menu of [KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT]) {
+      expect(menu).toContain("Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.");
+    }
   });
 
   it("W374 part 2: every required key-source row field is named in both directions", () => {
