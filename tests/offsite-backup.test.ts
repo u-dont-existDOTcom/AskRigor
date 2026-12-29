@@ -38,6 +38,8 @@ const EXCLUDED = [
   "living_evidence.dossier_privacy_marks",
   "living_evidence.dossier_reader_pair",
   "living_evidence.dossier_reader_job",
+  "living_evidence.atlas_research_request_spent",
+  "living_evidence.atlas_research_request_submissions",
 ];
 const TOC = [
   ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
@@ -49,6 +51,8 @@ const TOC = [
   "387; 1259 23712 TABLE living_evidence dossier_reader_pair askrigor_migrator",
   "388; 1259 23713 TABLE living_evidence dossier_reader_job askrigor_migrator",
   "389; 1259 23714 TABLE living_evidence dossier_reader_account askrigor_migrator",
+  "390; 1259 23715 TABLE living_evidence atlas_research_request_spent askrigor_migrator",
+  "391; 1259 23716 TABLE living_evidence atlas_research_request_submissions askrigor_migrator",
   "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
   "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
   "",
@@ -640,7 +644,7 @@ describe("the daily locked copy", () => {
       // Owner decision 508, 4b: rows of Gemini's sign-in links fail the run as well.
       writeFileSync(join(work, "gemini-toc.txt"), TOC + "6295; 0 23710 TABLE DATA living_evidence gemini_oauth_store askrigor_migrator\n");
       writeFileSync(join(work, "marks-toc.txt"), TOC + "6296; 0 23711 TABLE DATA living_evidence dossier_privacy_marks askrigor_migrator\n");
-      for (const table of ["dossier_reader_pair", "dossier_reader_job"]) {
+      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"]) {
         writeFileSync(join(work, table + "-toc.txt"), TOC + `6297; 0 23712 TABLE DATA living_evidence ${table} askrigor_migrator\n`);
       }
       writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
@@ -648,7 +652,7 @@ describe("the daily locked copy", () => {
       writeFileSync(join(work, "statistics-toc.txt"),
         TOC + "6301; 0 0 STATISTICS DATA living_evidence research_error_log_created_at_idx \n");
       const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
-        ...["dossier_reader_pair", "dossier_reader_job"].map((table): [NodeJS.ProcessEnv, RegExp] =>
+        ...["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"].map((table): [NodeJS.ProcessEnv, RegExp] =>
           [{ TOC: join(work, table + "-toc.txt") }, /Nothing was uploaded\./u]),
         [{ FAIL: "dump" }, /locked dump of askrigor_living_evidence failed \(dump 1, .*\)\. Nothing was uploaded\./u],
         [{ FAIL: "age" }, /locked dump of askrigor_living_evidence failed \(.*, age 1, .*\)\. Nothing was uploaded\./u],
@@ -1208,6 +1212,11 @@ describe("what the copy leaves out", () => {
       tables: ["living_evidence.dossier_privacy_marks"] },
     { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "The daily locked copy excludes the data of `dossier_reader_pair` and `dossier_reader_job`",
       tables: ["living_evidence.dossier_reader_pair", "living_evidence.dossier_reader_job"] },
+    // Research requests (migration 0088): two tables whose rows last 24 hours. The heading is given up to its
+    // work number, so the entry survives the day the section stops saying "built off".
+    { doc: PRIVACY_MAP, heading: "### Research requests (W114",
+      sentence: "The daily locked copy excludes the data of `atlas_research_request_spent` and `atlas_research_request_submissions`",
+      tables: ["living_evidence.atlas_research_request_spent", "living_evidence.atlas_research_request_submissions"] },
     { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
       tables: ["living_evidence.research_error_log"] },
     { doc: README, heading: "#### Sign-in diagnostics and full call log",
@@ -1313,6 +1322,46 @@ describe("what the copy leaves out", () => {
     const compose = read("infra/living-evidence-production/compose.yaml");
     expect([...compose.matchAll(/^\s+image: postgres:/gmu)]).toHaveLength(1);
     expect([...compose.matchAll(/^\s+POSTGRES_DB: (\S+)$/gmu)].map(([, name]) => name)).toEqual(list("databases"));
+  });
+
+  it("quotes, in the activation step, deletion statements that still stand word for word in their documents (it cannot find one that is not listed)", () => {
+    const flat = (text: string) => text.replace(/\s+/gu, " ");
+    const activation = flat(section(read(README), "### Turning it on: the statements that change"));
+    // Sentences about deleting rows of tables the copy holds, and the three whose 24-hour or backup words stay true.
+    const fromMap = [
+      "Removing the home removes the additional places.",
+      "Taking down or forgetting the report deletes its keys; withdrawing a glance row deletes its separate key.",
+      "its separate P override is erased with the publication texts or card forget",
+      "is erased when its last non-erased, non-forgotten publication is gone",
+      "The sidecar is removed on card forget or publication text erasure.",
+      "An erased publication deletes both tables' rows, even ended records, and cannot get another record.",
+      "The dispute retention job deletes the private confirming details and empties the folded names 90 days after a record ends",
+      "an existing research-record copy can therefore outlast the 90-day purge",
+      "Clear deletes the live preferences row with a revision check; it does not clear check-back, logs, the research record, app copies or backups.",
+      "general database backups may retain the row under their own expiry and restoration policy",
+      "No new automatic backup, opt-in log or expiry.",
+      "unanswered offers expire after 90 days and are deleted on the next offer or submission anywhere",
+      "Account-page forget erases contributions, including their ownership keys, and the offer/count rows even if the directory is disabled; proposal removal cascades through discussion and votes.",
+      "Erasing a finding’s wording removes its stored label set and comparison lines in the same database transaction",
+      "ordinary backup rotation removes deleted copies after 14 days on a successful daily copy, with older copies retained until success if a copy fails",
+      "The spent receipt digest lasts 24 hours, pruned on later submits",
+      "expired count rows are removed on later offers or submits",
+    ];
+    const fromPage = [
+      "Clearing removes the live preferences, not copies in those records, already received by your AI app or retained in a backup until it expires.",
+      "After each successful copy it removes copies more than 14 days old, so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
+      "After a step is deleted from the research record, daily copies can keep its original values for up to 14 days when daily copies succeed; a failed copy can extend that time.",
+    ];
+    const map = flat(read(PRIVACY_MAP).replace(section(read(PRIVACY_MAP), OWN_MAP_SECTION), ""));
+    const page = flat(read(PRIVACY_PAGE).replace(/<[^>]+>/gu, " "));
+    for (const quote of fromMap) {
+      expect(map.split(quote), `${PRIVACY_MAP}: ${quote}`).toHaveLength(2);
+      expect(activation, quote).toContain(`"${quote}"`);
+    }
+    for (const quote of fromPage) {
+      expect(page.split(quote), `${PRIVACY_PAGE}: ${quote}`).toHaveLength(2);
+      expect(activation, quote).toContain(`"${quote}"`);
+    }
   });
 
   it("quotes, in the activation step, every privacy statement its English phrases for no off-host backup find", () => {
@@ -2048,7 +2097,7 @@ describe("restoring on a trusted machine", () => {
       const marks = await restore(args(), { ROWS_IN: "living_evidence.dossier_privacy_marks" });
       expect(marks.status).toBe(1);
       expect(marks.stderr).toMatch(/holds rows of living_evidence\.dossier_privacy_marks, which the copy should leave out/u);
-      for (const table of ["dossier_reader_pair", "dossier_reader_job"]) {
+      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"]) {
         const reading = await restore(args(), { ROWS_IN: `living_evidence.${table}` });
         expect(reading.status).not.toBe(0);
         expect(reading.stderr).toContain(`holds rows of living_evidence.${table}, which the copy should leave out`);

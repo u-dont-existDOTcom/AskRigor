@@ -113,6 +113,11 @@ left open; see "Decided by the owner" below.
   `f40c76ba22b75a81b49910e186253c8fdf92841d` with the original six-file list. Before installing, rerun the
   acceptance on the reviewed seven-file release candidate (including #556), as install step 1 requires; no
   actual provider or production data was involved in the earlier rehearsal.
+- [ ] The sorting of the 22 tables main gained between 24 and 29 December 2026 (migrations 0052, 0069, 0079 to 0081,
+  0083, 0087 to 0089), proposed on 29 December 2026 and built: 20 copied; two left out, the research requests' spent
+  receipt digests and the count of a day's submissions (24-hour rows; after a restore a receipt from the last day
+  could be used once more and the day's count starts at zero). Confirm or change it in the question about installing
+  the copy. The activation step now also quotes the deletion statements of those 20 tables.
 - [ ] Release installs the scripts and units and runs one copy. The owner's first restore test passes, with the
   secrets file unlocked and its listed names checked. A fresh copy is made just before the timers are enabled.
 - [ ] On day 15 after the first copy, list the versions overdue for deletion and any older than 14 days (runbook owner

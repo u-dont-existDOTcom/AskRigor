@@ -34,7 +34,8 @@ const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
 const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
 const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
 const ROLE = "askrigor_reader";
-const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks", "dossier_reader_pair", "dossier_reader_job"];
+const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store", "dossier_privacy_marks", "dossier_reader_pair", "dossier_reader_job",
+  "atlas_research_request_spent", "atlas_research_request_submissions"];
 // The server's secret files the copy sends (owner decision 508, 3c), with invented values, under a directory that stands
 // in for the server's root.
 const SECRET_CONTENT: Record<string, string> = {
@@ -71,6 +72,10 @@ VALUES (repeat('1',64),repeat('2',64),now() + interval '10 minutes');
 INSERT INTO living_evidence.dossier_reader_job(id,account_key,thread_key,request_key,created_at,expires_at,correct_until,candidate,digest)
 VALUES ('00000000-0000-4000-8000-000000000502',repeat('d',64),repeat('a',64),repeat('b',64),
 now(),now()+interval '7 days',now()+interval '24 hours','{"sentinel":"synthetic waiting dossier"}',repeat('9',64));
+INSERT INTO living_evidence.atlas_research_request_spent(digest,expires_at)
+VALUES (repeat('7',64),now() + interval '24 hours');
+INSERT INTO living_evidence.atlas_research_request_submissions(actor_key)
+VALUES (repeat('d',64));
 `;
 // Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
 const DOCKER = `#!/usr/bin/env bash
