@@ -54,7 +54,8 @@ it("retains the audit continuation and discloses the separate raw-comment store"
   expect(section).not.toContain("When your AI reads a video's comments or searches them with AskRigor's two direct comment tools");
   expect(section).toContain("Names written inside comments stay, and the text and public comment IDs may still reveal who wrote them.");
   expect(section).toContain("The separate Custom GPT comment audit can still return public author details.");
-  expect(section).toContain("at most two such copies per account or address fingerprint and 32 in all per server process.");
+  expect(section).toContain("code made from your network address, not the address itself (calls without an address share one group)");
+  expect(section).toContain("at most two such copies per account or address code and 32 in all per server process.");
   expect(section).toContain("A copy is deleted ten minutes after it is stored, or sooner if the space is needed or the server restarts; reading it again doesn't extend the time.");
   expect(section.indexOf("at most one hour from the start of the audit")).toBeLessThan(section.indexOf("Since the same update, AskRigor keeps a nonempty result"));
   expect(section.indexOf("Since the same update, AskRigor keeps a nonempty result")).toBeLessThan(section.indexOf("During an active controlled research session"));
