@@ -105,7 +105,8 @@ run_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$'
 # compares them): three logs, Gemini's sign-in links (owner decision 508, 4b), and short-lived dossier privacy marks
 # (migration 0071, a 24-hour window), and private-reader pair codes and waiting jobs (0078), and the research requests'
 # 24-hour rows (0088): the digests of spent receipts and the count of a day's submissions. A manifest that does not
-# name all of them is refused, so the row check after the restore never rests on the copy's own manifest alone.
+# name the exact exclusions of a known policy is refused; never rely on the copy's own manifest alone. W385
+# appends held YouTube findings. Keep this list append-only; each prior policy is an exact prefix, not a subset.
 excluded_table_data=(
   living_evidence.research_error_log
   living_evidence.research_full_call_log
@@ -116,6 +117,7 @@ excluded_table_data=(
   living_evidence.dossier_reader_job
   living_evidence.atlas_research_request_spent
   living_evidence.atlas_research_request_submissions
+  living_evidence.held_youtube_findings
 )
 # The server's secret files in each run's locked file of secrets, the same list as offsite-backup.sh's (the tests
 # compare them). The archive names each without its leading "/"; the restore writes each under its last name. Each may
@@ -831,12 +833,18 @@ while IFS= read -r line || [[ -n $line ]]; do
 done < "$work/manifest.txt"
 [[ -n $created && -n $dump_major ]] && ((recipients > 0)) || fail "The manifest is incomplete."
 [[ $manifest_run == "$run" ]] || fail "The manifest belongs to another run."
-# Exactly the listed tables: a manifest naming fewer would let rows of one through, and more would add table scans.
-for table in "${excluded_table_data[@]}"; do
+# Exactly a known policy: each historic length names a complete, exact prefix of the append-only list above.
+# When B appends its own exclusion, add 10 to this list; neither a missing required name nor an extra name is allowed.
+legacy_exclusion_counts=(9)
+policy_count=${#excluded_table_data[@]}
+for count in "${legacy_exclusion_counts[@]}"; do
+  [[ ${#excluded[@]} != "$count" ]] || policy_count=$count
+done
+for table in "${excluded_table_data[@]:0:policy_count}"; do
   [[ " ${excluded[*]} " == *" $table "* ]] ||
     fail "The manifest does not list $table among the tables left out of the copy. The restore refuses such a copy."
 done
-((${#excluded[@]} == ${#excluded_table_data[@]})) ||
+((${#excluded[@]} == policy_count)) ||
   fail "The manifest lists more tables as left out of the copy than the ${#excluded_table_data[@]} this script knows. The restore refuses such a copy."
 [[ -n $file ]] || fail "The manifest has no copy of $source_database."
 if [[ -z $expected_tables || -z $expected_migration ]] || ((${#expected_rows[@]} != ${#core_tables[@]})); then
@@ -987,6 +995,17 @@ if ((${#mismatches[@]} > 0)); then
   printf -v names '%s; ' "${mismatches[@]}"
   fail "The restored copy does not match its manifest: ${names%; }. Remove the container (docker rm -f $container) and do not use this copy."
 fi
+# A nine-exclusion copy may actually hold the old YouTube summaries. Only after checking the original manifest and
+# its facts, erase those rows on this isolated recovery database or refuse success. The locked original is unchanged.
+if ((policy_count == 9)); then
+  if in_target living_evidence.held_youtube_findings; then
+    query "$target" <<< "DELETE FROM living_evidence.held_youtube_findings;" ||
+      fail "Could not clear recovered held YouTube findings. Remove the container (docker rm -f $container) and do not use this copy."
+    [[ $(query "$target" <<< "SELECT count(*) FROM living_evidence.held_youtube_findings;") == 0 ]] ||
+      fail "Recovered held YouTube findings remain. Remove the container (docker rm -f $container) and do not use this copy."
+  fi
+  echo "This older copy did not exclude held YouTube findings. Any recovered held rows have been removed here; the locked original can still hold them." >&2
+fi
 # A key revoked since the dump must not become usable again. A non-null hash is also
 # the enrollment marker: preserve enrollment (no paid fallback) but invalidate all
 # recovered keys. Random UUID bytes are generated per row by PostgreSQL; no key is issued.
@@ -999,6 +1018,21 @@ WHERE reader_hash IS NOT NULL;
 READER_KEYS_SQL
     fail "Could not invalidate the recovered private-reader keys. Remove the container (docker rm -f $container) and do not use this copy."
 fi
+# Only the verified, isolated restore receives a pending marker, even when its dump predates the table.
+query "$target" <<MARKER_SQL ||
+BEGIN;
+SET LOCAL client_min_messages=warning;
+CREATE TABLE IF NOT EXISTS living_evidence.offsite_recovery_marker (
+  singleton boolean PRIMARY KEY CHECK (singleton),
+  copy_date text NOT NULL,
+  reset_done boolean NOT NULL
+);
+REVOKE ALL ON living_evidence.offsite_recovery_marker FROM PUBLIC;
+INSERT INTO living_evidence.offsite_recovery_marker VALUES (true, '${created#created }', false)
+ON CONFLICT (singleton) DO UPDATE SET copy_date=EXCLUDED.copy_date, reset_done=false;
+COMMIT;
+MARKER_SQL
+  fail "Could not mark the verified restore. Remove the container (docker rm -f $container) and do not use this copy."
 tables=$fact_tables latest=$fact_migration
 if ((${#absent[@]} == 0)); then
   logs="the ${#present[@]} tables left out of the copy are empty"

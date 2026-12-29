@@ -19,6 +19,7 @@ import {
 
 import { binaryContrast, binaryGroups, differenceRange, differenceWords, outOf100, zeroInclusiveRangeReason, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
+import { recoveryNotice } from "../recovery-notice.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
 import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH, atlasPlaceOf } from "./health-tree.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
@@ -342,6 +343,7 @@ export interface PageFrame {
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const recovered = recoveryNotice();
   const referrer = frame.noReferrer ? "no-referrer" : frame.referrerPolicy;
   const readerHeader = frame.readerLayout === true || atlasReaderLayout.getStore() === true;
   const navigation = (includeHelp: boolean) => html`<nav aria-label="Atlas navigation"><ul class="nav-list">
@@ -389,7 +391,8 @@ ${navigation(false)}
 ${searchForm("atlas-phone-query")}
 </details></div>` : ""}</header>
 <main id="content" class="shell${frame.readerFinding ? " reader-finding" : ""}">
-${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
+${recovered === undefined ? "" : html`<p class="notice-line" role="status">${recovered}</p>
+`}${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>

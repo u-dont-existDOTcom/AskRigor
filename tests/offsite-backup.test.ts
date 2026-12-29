@@ -40,6 +40,7 @@ const EXCLUDED = [
   "living_evidence.dossier_reader_job",
   "living_evidence.atlas_research_request_spent",
   "living_evidence.atlas_research_request_submissions",
+  "living_evidence.held_youtube_findings",
 ];
 const TOC = [
   ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
@@ -53,6 +54,7 @@ const TOC = [
   "389; 1259 23714 TABLE living_evidence dossier_reader_account askrigor_migrator",
   "390; 1259 23715 TABLE living_evidence atlas_research_request_spent askrigor_migrator",
   "391; 1259 23716 TABLE living_evidence atlas_research_request_submissions askrigor_migrator",
+  "392; 1259 23717 TABLE living_evidence held_youtube_findings askrigor_migrator",
   "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
   "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
   "",
@@ -180,6 +182,17 @@ done
 case $sql in
   *"FROM pg_database WHERE datname"*) echo "\${TARGET_EXISTS:-1}" ;;
   *"FROM pg_class"*) echo "\${TARGET_RELATIONS:-0}" ;;
+  *"DELETE FROM living_evidence.held_youtube_findings;"*)
+    [ "\${FAIL:-}" != held-purge ] || exit 1
+    printf '%s\\n' "$sql" > "$WORK/held-purge.sql" ;;
+  *"count(*) FROM living_evidence.held_youtube_findings;"*)
+    if [ -f "$WORK/held-purge.sql" ] && [ "\${FAIL:-}" != held-remains ]; then echo 0
+    elif [ "\${ROWS_IN:-}" = living_evidence.held_youtube_findings ]; then echo 1
+    else echo "\${EXCLUDED_ROWS:-0}"; fi ;;
+  *"INSERT INTO living_evidence.offsite_recovery_marker"*)
+    printf '%s\\n' "$sql" > "$WORK/recovery-marker.sql"
+    [ "\${FAIL:-}" != marker ] || exit 1
+    ;;
   *"UPDATE living_evidence.dossier_reader_account"*)
     printf '%s\\n' "$sql" > "$WORK/reader-rotation.sql"
     [ "\${FAIL:-}" != reader-rotation ] || exit 1
@@ -644,7 +657,7 @@ describe("the daily locked copy", () => {
       // Owner decision 508, 4b: rows of Gemini's sign-in links fail the run as well.
       writeFileSync(join(work, "gemini-toc.txt"), TOC + "6295; 0 23710 TABLE DATA living_evidence gemini_oauth_store askrigor_migrator\n");
       writeFileSync(join(work, "marks-toc.txt"), TOC + "6296; 0 23711 TABLE DATA living_evidence dossier_privacy_marks askrigor_migrator\n");
-      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"]) {
+      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions", "held_youtube_findings"]) {
         writeFileSync(join(work, table + "-toc.txt"), TOC + `6297; 0 23712 TABLE DATA living_evidence ${table} askrigor_migrator\n`);
       }
       writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
@@ -652,7 +665,7 @@ describe("the daily locked copy", () => {
       writeFileSync(join(work, "statistics-toc.txt"),
         TOC + "6301; 0 0 STATISTICS DATA living_evidence research_error_log_created_at_idx \n");
       const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
-        ...["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"].map((table): [NodeJS.ProcessEnv, RegExp] =>
+        ...["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions", "held_youtube_findings"].map((table): [NodeJS.ProcessEnv, RegExp] =>
           [{ TOC: join(work, table + "-toc.txt") }, /Nothing was uploaded\./u]),
         [{ FAIL: "dump" }, /locked dump of askrigor_living_evidence failed \(dump 1, .*\)\. Nothing was uploaded\./u],
         [{ FAIL: "age" }, /locked dump of askrigor_living_evidence failed \(.*, age 1, .*\)\. Nothing was uploaded\./u],
@@ -1217,6 +1230,8 @@ describe("what the copy leaves out", () => {
     { doc: PRIVACY_MAP, heading: "### Research requests (W114",
       sentence: "The daily locked copy excludes the data of `atlas_research_request_spent` and `atlas_research_request_submissions`",
       tables: ["living_evidence.atlas_research_request_spent", "living_evidence.atlas_research_request_submissions"] },
+    { doc: PRIVACY_MAP, heading: "## Off-server locked daily copy (owner decision 501b; built, not installed)",
+      sentence: "and of the held YouTube store, `held_youtube_findings`", tables: ["living_evidence.held_youtube_findings"] },
     { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
       tables: ["living_evidence.research_error_log"] },
     { doc: README, heading: "#### Sign-in diagnostics and full call log",
@@ -2068,6 +2083,95 @@ describe("restoring on a trusted machine", () => {
       + "living_evidence.research_full_call_log_erasures).");
   });
 
+  it("accepts only the exact nine-name historic policy and removes its held YouTube rows before success",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const key = `daily/${RUN}/manifest.txt`;
+      const legacy = s3.objects.get(key)!.toString("utf8").replace("excluded-table-data living_evidence.held_youtube_findings\n", "");
+      s3.objects.set(key, Buffer.from(legacy));
+      const result = await restore(args(), { ROWS_IN: "living_evidence.held_youtube_findings" });
+      expect(result.status).toBe(0);
+      expect(result.stderr).toContain("the locked original can still hold them");
+      expect(readFileSync(join(work, "held-purge.sql"), "utf8")).toBe("DELETE FROM living_evidence.held_youtube_findings;\n");
+      expect(result.stdout).toContain("the 9 tables left out of the copy are empty");
+      for (const fail of ["held-purge", "held-remains"]) {
+        rmSync(join(work, "held-purge.sql"), { force: true });
+        const failed = await restore(args(), { ROWS_IN: "living_evidence.held_youtube_findings", FAIL: fail });
+        expect(failed.status).toBe(1);
+        expect(failed.stdout).not.toContain("Restored copy");
+      }
+      rmSync(join(work, "held-purge.sql"), { force: true });
+      const mismatched = await restore(args(), { RESTORED_FACTS: FACTS.replace("tables 148", "tables 147") });
+      expect(mismatched.status).toBe(1);
+      expect(existsSync(join(work, "held-purge.sql"))).toBe(false);
+      s3.objects.set(key, Buffer.from(legacy.replace("excluded-table-data living_evidence.gemini_oauth_store",
+        "excluded-table-data living_evidence.held_youtube_findings")));
+      expect((await restore(args())).stderr).toContain("The manifest does not list living_evidence.gemini_oauth_store");
+    });
+
+  it("checks all five running switches and the exact completed copy marker", async () => {
+    const fake = join(work, "check-bin");
+    mkdirSync(fake);
+    writeFileSync(join(fake, "docker"), `#!/bin/sh
+set -eu
+while [ "$1" != exec ]; do shift; done
+shift 2
+service=$1
+shift
+case "$service" in
+  research-mcp) exec "$@" ;;
+  living-evidence-postgres) [ "\${MARKER_FAIL:-}" != yes ] || exit 1; printf '%s\\n' "\${MARKER:-}" ;;
+  *) exit 99 ;;
+esac
+`, { mode: 0o755 });
+    const switches = ["ATLAS_PARTICIPATION", "ATLAS_RESEARCH_REQUESTS", "ATLAS_RESEARCH_REQUESTS_PLUGIN",
+      "PUBLIC_DOSSIERS", "EVIDENCE_GAP_INTAKE_ENABLED"].map(name => "ASKRIGOR_" + name);
+    const date = "2026-12-13T03:10:02Z";
+    const settings = { ...Object.fromEntries(switches.map(name => [name, "off"])),
+      ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
+      ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@living-evidence-postgres:5432/askrigor_living_evidence" };
+    const check = (extra: NodeJS.ProcessEnv = {}) => runScript(path("infra/living-evidence-production/check-offsite-recovery.sh"),
+      [], { ...process.env, PATH: fake + ":" + process.env.PATH, ...settings, ASKRIGOR_RECOVERY_COPY_DATE: date, MARKER: date, ...extra });
+    expect(await check()).toEqual({ status: 0, stdout: "OPEN\n", stderr: "" });
+    for (const name of switches) {
+      for (const value of ["on", "", "false"]) {
+        const result = await check({ [name]: value });
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(name);
+        expect(result.stdout).not.toContain("OPEN");
+      }
+    }
+    for (const extra of [{ MARKER: "" }, { MARKER: "2026-12-12T03:10:02Z" }, { MARKER_FAIL: "yes" },
+      { ASKRIGOR_RECOVERY_COPY_DATE: "" }, { ASKRIGOR_RECOVERY_COPY_DATE: "2026-02-30T03:10:02Z" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@old-db/askrigor_living_evidence" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@living-evidence-postgres/askrigor_living_evidence?host=old-db" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_SCHEMA: "other" }]) {
+      const result = await check(extra);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("STAY CLOSED");
+      expect(result.stderr).not.toContain("not-a-secret");
+      expect(result.stdout).not.toContain("OPEN");
+    }
+  });
+
+  it("writes a pending marker only after a verified restore and refuses marker failure", { timeout: 60_000 }, async () => {
+    await made();
+    const marker = join(work, "recovery-marker.sql");
+    const wrong = await restore(args(), { RESTORED_FACTS: FACTS.replace("tables 148", "tables 147") });
+    expect(wrong.status).toBe(1);
+    expect(existsSync(marker)).toBe(false);
+    expect((await restore(args(), { FAIL: "reader-rotation" })).status).toBe(1);
+    expect(existsSync(marker)).toBe(false);
+    const failed = await restore(args(), { FAIL: "marker" });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).not.toContain("Restored copy");
+    expect(failed.stderr).toContain("Could not mark the verified restore");
+    expect((await restore(args())).status).toBe(0);
+    expect(readFileSync(marker, "utf8")).toContain("VALUES (true, '2026-12-13T03:10:02Z', false)");
+    expect(readFileSync(marker, "utf8")).toContain("reset_done=false");
+  });
+
   it("invalidates recovered reader keys before success and refuses a rotation error", { timeout: 60_000 }, async () => {
     await made();
     const result = await restore(args());
@@ -2097,7 +2201,7 @@ describe("restoring on a trusted machine", () => {
       const marks = await restore(args(), { ROWS_IN: "living_evidence.dossier_privacy_marks" });
       expect(marks.status).toBe(1);
       expect(marks.stderr).toMatch(/holds rows of living_evidence\.dossier_privacy_marks, which the copy should leave out/u);
-      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions"]) {
+      for (const table of ["dossier_reader_pair", "dossier_reader_job", "atlas_research_request_spent", "atlas_research_request_submissions", "held_youtube_findings"]) {
         const reading = await restore(args(), { ROWS_IN: `living_evidence.${table}` });
         expect(reading.status).not.toBe(0);
         expect(reading.stderr).toContain(`holds rows of living_evidence.${table}, which the copy should leave out`);

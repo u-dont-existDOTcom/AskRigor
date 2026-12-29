@@ -1,6 +1,7 @@
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
+import { recoveryNotice } from "./recovery-notice.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { noteFollowUp, splitFollowUp } from "./conversation-learning.js";
 import { splitAtlasClassificationCall, classificationProblems, type ClassificationEntry } from "./atlas/classification.js";
@@ -6488,7 +6489,11 @@ function collectResearchOperations(
       const finalExecute: ResearchOperationHandler = name === "finalize_research"
         ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
-        : ordinaryExecute;
+        : name === "manage_research_access" ? async (input, extra) => {
+          const result = await ordinaryExecute(input, extra);
+          const recovered = recoveryNotice();
+          return recovered === undefined ? result : { ...result, content: [...result.content, guidanceText(recovered)] };
+        } : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
