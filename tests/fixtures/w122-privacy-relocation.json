@@ -1359,11 +1359,11 @@
     {
       "id": "45.6.2",
       "old": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, and any note your AI sends with a call.",
-      "new": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, and any note your AI sends with a call.",
+      "new": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, except for the steps named below, and any note your AI sends with a call.",
       "section": "research-record",
       "paragraph": 1,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 92
     },
     {

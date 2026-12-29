@@ -259,7 +259,7 @@ export class ResearchRecordCapture {
       let notice: ResearchRecordReply;
       const omitResult = isYoutubeResearchTool(call.tool);
       if (shareEvent !== undefined) {
-        notice = "Only the action, time and outcome of this step were kept in your research record.";
+        notice = "This step was kept without the shared copy or its code.";
       } else if (omitResult) {
         if (gemini) {
           const noteStatus = note.invalid ? "The submitted note value is in the arguments."

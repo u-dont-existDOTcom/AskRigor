@@ -843,8 +843,8 @@ of a question or an answer is kept by default.
   secret `ASKRIGOR_SHARED_ANSWERS_KEY_BASE64URL` (32 random bytes, in `runtime.env` only, never printed). At most
   5,000 copies are kept; when full, sharing is refused. Not kept: the account key or reference, the OAuth subject,
   any conversation, session or request identity, an IP address, and the deletion code itself.
-- **Optional account records (new steps only):** the research record and full call log keep only the action, time
-  and outcome of share/delete attempts when those records are on and the step is saved. This also covers refused or
+- **Optional account records (new steps only):** the research record and full call log keep the action and outcome
+  with the usual call details (including receipt time, tool and account key) of share/delete attempts when those records are on and the step is saved. This also covers refused or
   interrupted `manage_research_access` calls with `sharedAnswer` or `shareCode` at top level or in `later_inputs`,
   even with a wrong or missing action (unrecognized actions use a fixed marker). Neither record keeps the copy,
   code, other supplied fields, error text or response echoes from those steps. Projection happens before cutting

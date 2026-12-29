@@ -54,7 +54,8 @@ describe("W374 part 3: only the share/delete event survives in the two optional 
   ] as const)("both write paths retain only the action and known outcome: %s", async (_label, input, result, outcome, expected) => {
     const before = structuredClone({ input, result });
     const { rows, capture } = recordFixture();
-    await capture.finished({ ...base, outcome, arguments: input, result }, {}, [], { callId: id });
+    expect(await capture.finished({ ...base, outcome, arguments: input, result }, {}, [], { callId: id }))
+      .toBe("This step was kept without the shared copy or its code.");
     expect(rows).toHaveLength(1);
     const saved = rows[0]!;
     expect(saved).toMatchObject({ receivedAt: when, outcome, arguments: { action: input.action }, callId: id });

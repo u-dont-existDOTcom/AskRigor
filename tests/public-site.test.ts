@@ -768,6 +768,7 @@ describe("AskRigor public site", () => {
       "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
       "We exclude these logs from backups.</p>",
       "<p><strong>Your research record.</strong> On your Atlas account page",
+      "in full, private details included, except for the steps named below",
       "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and the time, and never what YouTube returned.",
       "Turning the record off stops recording and keeps what is saved.",
       "Deleting a step also deletes its matching copy in the full call log.",
@@ -775,7 +776,7 @@ describe("AskRigor public site", () => {
       "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
       "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
       "a question and answer you shared and its deletion code in steps saved before the change took effect on ",
-      "share and delete-shared-answer steps keep only their action, time and outcome, not the shared copy or deletion code, in the research record and full call log.",
+      "share and delete-shared-answer steps keep their action and outcome with the usual call details (including time, tool and account key), not the shared copy or deletion code, in the research record and full call log.",
       "An earlier final-check draft or content sent in another call may still be kept there.",
       "or turn the full call log off, which deletes that log.</p>",
     ]) expect(section).toContain(fragment);
