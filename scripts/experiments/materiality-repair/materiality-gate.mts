@@ -24,10 +24,20 @@ function locate(text:string, span:string):number {
   if(!nonempty(span))return -1; const i=text.indexOf(span);
   return i>=0&&text.indexOf(span,i+1)<0?i:-1;
 }
-// Match a full decimal token (no partial matches in 120, 12%, 12.5, scientific notation).
-function tokenCount(text:string, token:string):number {
+// Tokenize the containing source/answer, not a selected substring: clipping a
+// substring inside 145 to 45 or inside 40% to 40 must not authenticate it.
+function tokens(text:string):{token:string;start:number;end:number}[] {
   const re=/[+−-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+−-]?\d+)?%?|[+−-]?\.\d+(?:[eE][+−-]?\d+)?%?/gu;
-  return [...text.matchAll(re)].filter(m=>m[0]===token).length;
+  return [...text.matchAll(re)].map(m=>({token:m[0],start:m.index!,end:m.index!+m[0].length}));
+}
+function exactToken(text:string, start:number, span:string, token:string){
+  const matches=tokens(text).filter(x=>x.token===token&&x.start>=start&&x.end<=start+span.length);
+  const local=tokens(span).filter(x=>x.token===token);
+  return matches.length===1&&local.length===1&&matches[0]!.start===start+local[0]!.start?matches[0]:null;
+}
+function otherTokens(span:string, token:string):string[]{
+  const arr=tokens(span).map(x=>x.token),i=arr.indexOf(token);if(i<0)throw Error('patch token absent');
+  arr.splice(i,1);return arr.sort();
 }
 function number(token:string):Q|null {
   if(typeof token!=='string'||token.length>96)return null;
@@ -50,14 +60,17 @@ function same(a:Q,b:Q,rounding:Check['rounding']):boolean {
 function inspect(c:Check, text:string, blocks:Map<string,string>):Decision {
   const res=(status:Decision['status'],reason:string,start?:number):Decision=>({id:c.id,status,reason,...(start===undefined?{}:{start,end:start+c.target.length})});
   if(!nonempty(c.id)||!nonempty(c.target)||c.target.length>800||!nonempty(c.token)||!nonempty(c.unit)||!nonempty(c.why)||!['same','contradiction','uncertain'].includes(c.scope)||!['conclusion','confidence','recommendation','minor','none'].includes(c.impact))return res('invalid','missing_explicit_claim_or_judgment');
-  const start=locate(text,c.target);if(start<0||tokenCount(c.target,c.token)!==1)return res('invalid','target_span_or_token_not_unique');
+  const start=locate(text,c.target);if(start<0||!exactToken(text,start,c.target,c.token))return res('invalid','target_span_or_token_not_unique');
   const out=number(c.token);if(!out||c.token.endsWith('%')!==(c.unit==='%'))return res('invalid','invalid_target_token_or_unit',start);
   if(!Array.isArray(c.anchors)||!c.anchors.length||c.anchors.length>12)return res('advisory','missing_exact_source_evidence',start);
   const inputs:Q[]=[];const unique=new Set<string>();
   for(const a of c.anchors){
     const block=blocks.get(a.source); const val=number(a.token);
-    if(block===undefined||locate(block,a.quote)<0||tokenCount(a.quote,a.token)!==1||!val||!nonempty(a.unit)||a.token.endsWith('%')!==(a.unit==='%'))return res('advisory','unverified_or_ambiguous_source_anchor',start);
-    const origin=JSON.stringify([a.source,a.quote,a.token]);if(unique.has(origin))return res('advisory','duplicate_source_operand',start);unique.add(origin);inputs.push(val);
+    const pos=block===undefined?-1:locate(block,a.quote);
+    const actual=block===undefined||pos<0?null:exactToken(block,pos,a.quote,a.token);
+    if(!actual||!val||!nonempty(a.unit)||a.token.endsWith('%')!==(a.unit==='%'))return res('advisory','unverified_or_ambiguous_source_anchor',start);
+    // Different quotations around one printed operand are still the same operand.
+    const origin=JSON.stringify([a.source,actual.start,actual.end]);if(unique.has(origin))return res('advisory','duplicate_source_operand',start);unique.add(origin);inputs.push(val);
   }
   if(c.kind==='unresolved'||c.scope==='uncertain')return res('advisory','scope_or_context_unresolved',start);
   // A semantic contradiction is a declared model judgment, NOT a code-proven mismatch.
@@ -101,6 +114,7 @@ export function apply(input:Input,patches:Patch[]){
     // Avoid switching a proved arithmetic discrepancy into a merely declared semantic match.
     if(c.kind!=='semantic'&&(p.after.kind!==c.kind||p.after.operation!==c.operation||p.after.rounding!==c.rounding||p.after.unit!==c.unit))throw Error('patch changes calculation/binding instead of correcting value');
     if(p.after.kind==='unresolved')throw Error('unresolved is not a resolved repair');
+    if(!equal(otherTokens(c.target,c.token),otherTokens(p.replacement,p.after.token)))throw Error('patch changes unrelated numeric tokens within target');
     if(c.kind==='semantic'&&p.after.kind==='semantic'&&(p.after.token!==c.token||p.after.unit!==c.unit))throw Error('semantic-only patch cannot silently change numeric value or unit');
     const second=assess({text:p.replacement,sources:input.sources,checks:[p.after]});
     if(second.decisions[0]?.status!=='consistent')throw Error('replacement does not pass exact recheck');
@@ -110,5 +124,6 @@ export function apply(input:Input,patches:Patch[]){
   const afterChecks=input.checks.map(c=>patches.find(p=>p.id===c.id)?.after??c);
   const after=assess({...input,text:out,checks:afterChecks});
   for(const p of patches)if(after.decisions.find(d=>d.id===p.id)?.status!=='consistent')throw Error('final replacement not uniquely reverified');
+  for(const d of prior.decisions)if(d.status==='consistent'&&!patches.some(p=>p.id===d.id)&&after.decisions.find(x=>x.id===d.id)?.status!=='consistent')throw Error('patch degraded another previously consistent claim');
   return {text:out,checks:afterChecks,before_sha256:prior.text_sha256,after_sha256:after.text_sha256,applied:patches.map(p=>p.id),remaining:after,semantic_limit:'Declared scope/materiality and semantic resolution require independent review.'};
 }
