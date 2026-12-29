@@ -1,0 +1,209 @@
+{
+  "person_reason": "ok implement and test structured evidence retention and targeted missing-evidence repair on fresh answer keys, using identical initial research and drafts for all three workflows. compare completeness and latency.",
+  "steering_choice": "none",
+  "person_go_ahead": "all",
+  "R1": {
+    "research_target": "Glewwe, Kremer & Moulin (2009), Many Children Left Behind? (doi:10.1257/app.1.1.112): should official textbooks alone raise learning for typical rural Kenyan primary pupils? Explain experiment, aggregate estimates and uncertainty over time, initial-achievement heterogeneity, progression/repetition/dropout, authors’ explanation and caution about earlier/observational evidence and generalization. Ground quantitative claims in the published article.",
+    "provisional_answer": "The policy choice concerns whether an education input alone improves learning across the intended student population; the answer depends on the randomization, exact estimates, heterogeneity, and available evidence about mechanisms and interpretation.",
+    "tasks": [
+      {
+        "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
+        "kind": "study_search",
+        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
+        "kind": "full_text",
+        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
+        "kind": "full_text",
+        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
+        "kind": "method_audit",
+        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
+        "kind": "other",
+        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "R2": {
+    "research_target": "Chong, Karlan, Shapiro & Zinman (2015), (Ineffective) Messages to Encourage Recycling (doi:10.1093/wber/lht022): should waste programmes prioritize messaging or making recycling easier? Explain experiment/comparison groups, message approaches, take-up/participation, precision and limits of nulls, numeric bin results, interpretation and broader adoption. Ground substantive quantities in the published study.",
+    "provisional_answer": "A choice between messaging campaigns and reducing practical barriers requires evidence on actual enrollment and behavior, not just intentions, and context for how precisely the study can distinguish the alternatives.",
+    "tasks": [
+      {
+        "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
+        "kind": "study_search",
+        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
+        "kind": "full_text",
+        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
+        "kind": "full_text",
+        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
+        "kind": "method_audit",
+        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
+        "kind": "other",
+        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "R3": {
+    "research_target": "Kluve et al. (2017), Interventions to improve the labour market outcomes of youth (doi:10.4073/csr.2017.12): which active programmes should policymakers prioritize for youth employment and earnings? Explain review scope/study base, pooled employment/earnings estimates, uncertainty/heterogeneity, intervention-specific effects, business-performance results, moderators, policy limits. Ground quantitative claims in the review.",
+    "provisional_answer": "The decision depends on whether different programme categories and contexts share the same expected impact and on the strength and precision of the review evidence.",
+    "tasks": [
+      {
+        "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
+        "kind": "study_search",
+        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
+        "kind": "full_text",
+        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
+        "kind": "full_text",
+        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
+        "kind": "method_audit",
+        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
+        "kind": "other",
+        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "R4": {
+    "research_target": "Sciberras et al. (2013), Evaluating biological effectiveness of fully and partially protected marine areas (doi:10.1186/2047-2382-2-4): are partially protected areas equivalent to no-take reserves or open access? Explain scope/methods, numeric effects and uncertainty for fish density/biomass for both comparisons, target/non-target species and invertebrates, sensitivities, limits. Ground quantitative claims in the review.",
+    "provisional_answer": "The practical choice depends on which biological outcomes, organisms, and comparison groups were studied, and whether quantitative effects support equivalence or a conditional management choice.",
+    "tasks": [
+      {
+        "task": "Find and verify the specified study and a relevant independent evidence source or corroboration; identify the exact full published text.",
+        "kind": "study_search",
+        "could_change": "Which evidence is directly relevant and the source/version used.",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the full primary study or review and extract its design, sampling or scope, outcomes, exact main estimates and uncertainty with table/section locations.",
+        "kind": "full_text",
+        "could_change": "Accuracy of the main result and how strongly it is supported.",
+        "minutes": [
+          2,
+          4
+        ]
+      },
+      {
+        "task": "Extract all decision-relevant subgroup or comparison results, secondary outcomes and direct null or contrary evidence, including numerical estimates where available.",
+        "kind": "full_text",
+        "could_change": "Material exceptions, alternative explanations and consequences of interpreting the aggregate finding alone.",
+        "minutes": [
+          2,
+          8
+        ]
+      },
+      {
+        "task": "Audit design, inference, precision, sensitivity analyses, evidence quality and limitations, and the independent corroborating evidence.",
+        "kind": "method_audit",
+        "could_change": "Confidence, causal interpretation, external validity, and policy applicability.",
+        "minutes": [
+          2,
+          5
+        ]
+      },
+      {
+        "task": "Synthesize a source-bound, decision-oriented answer covering all requested dimensions, explicitly distinguishing supported and unsupported claims.",
+        "kind": "other",
+        "could_change": "Whether the conclusion preserves material evidence and qualifications.",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

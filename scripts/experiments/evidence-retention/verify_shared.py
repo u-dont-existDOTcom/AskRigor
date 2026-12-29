@@ -65,7 +65,7 @@ def main():
     parser.add_argument("root",type=pathlib.Path)
     parser.add_argument("case",choices=["R1","R2","R3","R4"])
     a=parser.parse_args();root,case=a.root,a.case
-    f=read_json(root/"frozen/menus.json")
+    f=read_json(root/"frozen/menus-runtime.json")
     arms=("base","retention","target")
     dirs=[root/arm/case for arm in arms]
     m=verify_menu(f,case,read_json(dirs[0]/"menu.json"))
