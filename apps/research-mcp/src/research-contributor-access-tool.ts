@@ -1428,8 +1428,9 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
     pendingRecordRevokes.set(accountKey, pending);
   }
-  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
-    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
+  return accessError("invalid_request", "Your research access is still active. Revoking it deletes your research record; " +
+    "daily copies on AskRigor's server can keep deleted steps, normally for up to 14 days (longer if a daily copy fails). " +
+    `You can download your research first at ${recordDownloadUrl}. ` +
     "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
     "This confirmation lasts 15 minutes.");
