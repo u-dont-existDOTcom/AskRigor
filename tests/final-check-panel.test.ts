@@ -1296,7 +1296,10 @@ describe("evidence explorer switch and text fallback", () => {
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
-    let wire = text.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE)
+    // Once the archived base also uses this exact short pointer, keep the pointer
+    // byte-for-byte on both sides of the wire comparison. Only expand it when
+    // comparing to an older producer that does not yet have it.
+    let wire = (baseHasSameFundingPassPointer ? text : text.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE))
       .replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
     // W187: only the exact sentence computed from the fixture's three counts may change.
     // Match its summary line, structured field, and field inside the JSON text separately.
@@ -2296,11 +2299,15 @@ describe("evidence explorer switch and text fallback", () => {
       const keyedPass = passingResult(off!.result) && ((call.key_sources as unknown[] | undefined)?.length ?? 0) > 0;
       if (occurrences(draftWire!, FUNDING_PASS_POINTER) > 0) expect(keyedPass).toBe(true);
       const w55Wire = draftWire!.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE);
+      // For W55's separate historical description occurrence counts only, expand
+      // the identical pointer on the archived base too; the wire above is exact.
+      const baseW55Wire = baseHasSameFundingPassPointer
+        ? mainWire!.replaceAll(FUNDING_PASS_POINTER, baseFundingGuidance!) : mainWire!;
       for (const [draft, main] of W55_WORDINGS) {
         expect(occurrences(w55Wire, main), main).toBe(0);
         expect(occurrences(w55Wire, draft), draft)
-          .toBe(occurrences(mainWire!, withBaseFundingWordings(main)) +
-            occurrences(mainWire!, withBaseFundingWordings(draft)));
+          .toBe(occurrences(baseW55Wire, withBaseFundingWordings(main)) +
+            occurrences(baseW55Wire, withBaseFundingWordings(draft)));
       }
       if (passingResult(base.result)) {
         for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
@@ -2355,6 +2362,7 @@ describe("evidence explorer switch and text fallback", () => {
   let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let baseFundingGuidance: string | undefined;
+  let baseHasSameFundingPassPointer = false;
   let baseHasShortComparison = false;
   let baseUsesUnscopedSourceLines = false;
   let baseUsesOldRefreshHint = false;
@@ -2393,6 +2401,7 @@ describe("evidence explorer switch and text fallback", () => {
       // the earlier declaration prefix. Normalize both wires to the actual base version.
       const baseFunding = await import(/* @vite-ignore */ join(source, "study-funding.ts"));
       baseFundingGuidance = baseFunding.FUNDING_INPUT_GUIDANCE ?? baseFunding.FUNDING_DECLARATION_GUIDANCE;
+      baseHasSameFundingPassPointer = baseFunding.FUNDING_PASS_POINTER === FUNDING_PASS_POINTER;
     }
   });
   afterAll(() => {
