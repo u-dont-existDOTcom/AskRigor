@@ -73,6 +73,10 @@ describe("bounded text processing", () => {
       .toEqual({ title: "A title", text: "A title\np < 0.05. 31 m²." });
     expect(extractHtmlText('<div hidden data-example="<b>">hidden text</div><p>Visible.</p>').text).toBe("Visible.");
     expect(extractHtmlText(`<script>var s = "<foo blah '";</script><p>Visible.</p>`).text).toBe("Visible.");
+    // An opener left open inside a hidden element ends with it; the next one of its name is still hidden.
+    expect(extractHtmlText("<div hidden><p hidden>one</div><p hidden>two</p><p>Visible.</p>").text).toBe("Visible.");
+    // An element whose name only begins like an unread one is read.
+    expect(extractHtmlText("<nav>menu</nav><nav-note>Visible.</nav-note>").text).toBe("Visible.");
     withinLimit(() => {
       const unclosed = "<h1>".repeat(SIZE / 5);
       expect(firstElementBody(unclosed, "h1")).toBeUndefined();
@@ -80,6 +84,18 @@ describe("bounded text processing", () => {
       expect(extractHtmlText("<p>".repeat(Math.floor(SIZE / 3)) + "<p>visible</p>").text).toBe("visible");
       expect(extractHtmlText("<sup>".repeat(Math.floor(SIZE / 5)) + "visible").text).toBe("visible");
       expect(extractHtmlText("<!--".repeat(SIZE / 4)).text).not.toContain("<!--");
+      // Closing tags that never close, or that close nothing.
+      for (const unit of ["</script", "</script ", "</nav-", "</p>", "</script>"]) {
+        expect(extractHtmlText(unit.repeat(SIZE / unit.length) + "<p>Visible.</p>").text.endsWith("Visible.")).toBe(true);
+      }
+      expect(extractHtmlText("</script" + " ".repeat(SIZE) + "<p>Visible.</p>").text.endsWith("Visible.")).toBe(true);
+      // Split markup in many layers: a few are put together again and removed, thousands don't hold the server.
+      const layers = (n: number) => "<scr".repeat(n) + "<script></script>" + "ipt>secret</script>".repeat(n) + "<p>Visible.</p>";
+      expect(extractHtmlText(layers(3)).text).toBe("Visible.");
+      for (const text of [extractHtmlText(layers(20_000)).text, extractHtmlText("<".repeat(SIZE / 2) + "<b>" + "b>".repeat(SIZE / 2) + "Visible.").text]) {
+        expect(text.endsWith("Visible.")).toBe(true);
+        expect(text).not.toMatch(/<[a-z/!?]/iu);
+      }
     });
   }, 15_000);
 

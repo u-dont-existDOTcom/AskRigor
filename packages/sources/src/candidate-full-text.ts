@@ -330,11 +330,12 @@ export function extractHtmlText(html: string): { text: string; title?: string; d
   const citationTitle = meta.get("citation_title");
   const h1 = firstElementBody(html, "h1");
   const title = citationTitle ?? (h1 === undefined ? undefined : withoutTags(h1, " "));
-  // Removal repeats until nothing changes, so nested or split markup cannot reassemble a comment or script.
+  // Removal repeats, so nested or split markup does not reassemble a comment or script (repeatUntilStable's limit aside).
   const visible = repeatUntilStable(repeatUntilStable(html, stripComments),
-    (text) => replaceElementBlocks(text, (name) => UNREAD_ELEMENTS.has(name), () => ""));
-  const unhidden = replaceElementBlocks(visible, (_name, tag) => HIDDEN_ATTRIBUTE.test(tag), () => "");
-  const withSuperscripts = replaceElementBlocks(unhidden, (name) => name === "sup", superscript);
+    (text) => replaceElementBlocks(text, UNREAD_ELEMENTS, () => true, () => ""));
+  const unhidden = HIDDEN_ATTRIBUTE.test(visible)
+    ? replaceElementBlocks(visible, ANY_ELEMENT, (tag) => HIDDEN_ATTRIBUTE.test(tag), () => "") : visible;
+  const withSuperscripts = replaceElementBlocks(unhidden, "sup", () => true, superscript);
   const laidOut = replaceMarkupSpans(withSuperscripts, LINE_TAG_OPEN, "\n");
   return { text: decodeEntities(withoutTags(laidOut, " ")).replace(/[ \t\f\v]+/gu, " ").replace(/(?<!\s)\s*\n\s*/gu, "\n").trim(),
     ...(title === undefined ? {} : { title: decodeEntities(title).replace(/\s+/gu, " ").trim() }),
@@ -397,13 +398,17 @@ function withoutTags(html: string, replacement = ""): string {
     .replace(/<(?=[A-Za-z!/?])/gu, "");
 }
 
+// Each pass reads the whole text and may take off only one layer of split markup ("<scr<script></script>ipt>"), so a
+// page made of thousands of layers would hold the server for minutes. No real page needs more than a few passes. What
+// is left after the last one is read as text: withoutTags drops every "<" that could still begin a tag.
+const MAXIMUM_PASSES = 20;
 function repeatUntilStable(text: string, change: (value: string) => string): string {
-  let previous: string;
   let current = text;
-  do {
-    previous = current;
+  for (let pass = 0; pass < MAXIMUM_PASSES; pass += 1) {
+    const previous = current;
     current = change(current);
-  } while (current !== previous);
+    if (current === previous) break;
+  }
   return current;
 }
 
@@ -442,17 +447,19 @@ function stripComments(text: string): string {
 }
 
 type ElementTag = { name: string; text: string; start: number; end: number; closing: boolean };
-function* elementTags(html: string): Generator<ElementTag> {
+const ANY_ELEMENT = "[a-z][\\w:-]*";
+/** The start and end tags of the elements `names` allows (as startTags takes them), in the page's order. */
+function* elementTags(html: string, names: string): Generator<ElementTag> {
   // Use the quote-aware, linear start-tag reader already used for metadata.
   // Read closers independently: a malformed tag inside script text must
   // not consume a real script closing tag. Merge the two ordered streams.
-  const closing = html.matchAll(/<\/([a-z][\w:-]*)(?![\w:-])\s*>/giu);
+  const closing = html.matchAll(new RegExp(`</(${names})(?![\\w:-])\\s*>`, "giu"));
   let close = closing.next();
   const closeTag = (match: RegExpMatchArray): ElementTag => ({
     name: match[1]!.toLowerCase(), text: match[0], start: match.index!, end: match.index! + match[0].length, closing: true
   });
   let at = 0;
-  for (const text of startTags(html, "[a-z][\\w:-]*")) {
+  for (const text of startTags(html, names)) {
     const start = html.indexOf(text, at);
     const end = start + text.length;
     at = end;
@@ -471,7 +478,7 @@ function* elementTags(html: string): Generator<ElementTag> {
 
 export function firstElementBody(html: string, name: string): string | undefined {
   let from: number | undefined;
-  for (const tag of elementTags(html)) {
+  for (const tag of elementTags(html, name)) {
     if (tag.name !== name) continue;
     if (tag.closing && from !== undefined && tag.start >= from) return html.slice(from, tag.start);
     if (!tag.closing && from === undefined) from = tag.end;
@@ -479,24 +486,29 @@ export function firstElementBody(html: string, name: string): string | undefined
   return undefined;
 }
 
-const UNREAD_ELEMENTS = new Set(["script", "style", "template", "noscript", "nav", "footer"]);
+const UNREAD_ELEMENTS = "script|style|template|noscript|nav|footer";
 const HIDDEN_ATTRIBUTE = /\shidden(?=\s|=|>)|aria-hidden\s*=\s*["']true["']|style\s*=\s*["'][^"']*display\s*:\s*none/iu;
 
 // Pair the earliest qualifying opener of each name with its first closer,
 // as the old non-greedy expressions did. Sort completed spans by opening
-// position and skip overlaps, preserving leftmost replacement order.
-function replaceElementBlocks(html: string, select: (name: string, tag: string) => boolean,
+// position and skip overlaps, preserving leftmost replacement order. An
+// opener inside a completed span goes with it: left open there, it must not
+// stand in for a later element of its own name ("<div hidden><p hidden></div><p hidden>x</p>").
+function replaceElementBlocks(html: string, names: string, select: (tag: string) => boolean,
   replace: (element: string, body: string) => string): string {
+  // "nav" also starts "<nav-bar>", an element of its own.
+  const named = new RegExp(`^(?:${names})$`, "iu");
   const opened = new Map<string, ElementTag>();
   const spans: Array<{ open: ElementTag; close: ElementTag }> = [];
-  for (const tag of elementTags(html)) {
+  for (const tag of elementTags(html, names)) {
     if (!tag.closing) {
-      if (!opened.has(tag.name) && select(tag.name, tag.text)) opened.set(tag.name, tag);
+      if (!opened.has(tag.name) && named.test(tag.name) && select(tag.text)) opened.set(tag.name, tag);
     } else {
       const open = opened.get(tag.name);
       if (open !== undefined && tag.start >= open.end) {
         spans.push({ open, close: tag });
         opened.delete(tag.name);
+        for (const [name, inner] of opened) if (inner.start > open.start) opened.delete(name);
       }
     }
   }

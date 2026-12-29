@@ -6,6 +6,8 @@ import { expect, it } from "vitest";
 // raw-pattern receipts cover each replaced literal site, including private
 // helpers that are not reachable at this size through their request schema.
 // Bind every pattern to actual source rather than testing an orphan copy.
+// elementTags in candidate-full-text.ts builds its closing-tag pattern from the names it is asked for;
+// w375-text-patterns.test.ts times it through the page reader instead.
 const sites: Array<[string, number, string, string]> = [
   ["apps/research-mcp/src/actions/gemini-scout-route.ts", 988, "(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", "iu"],
   ["apps/research-mcp/src/actions/research-bounded-evidence.ts", 18, "(?:(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\\.[A-Z]{2,}\\b|(?:\\+?\\d[\\d .()-]{6,}\\d)|https?:\\/\\/|(?:^|\\s)@[A-Za-z0-9_.-]{2,})", "iu"],
@@ -31,10 +33,10 @@ const sites: Array<[string, number, string, string]> = [
   ["packages/sources/src/candidate-full-text.ts", 303, "<\\/?(?:h[1-6]|p|div|section|article|li|tr|br|title|strong|b)\\b", "giu"],
   ["packages/sources/src/candidate-full-text.ts", 307, "<(?:[A-Za-z]|[/!?])", "gu"],
   ["packages/sources/src/candidate-full-text.ts", 323, "(?<![\\w:-])([\\w:-]+)\\s*=\\s*([\"'])(.*?)\\2", "gsu"],
-  ["packages/sources/src/candidate-full-text.ts", 339, "(?<!\\s)\\s*\\n\\s*", "gu"],
-  ["packages/sources/src/candidate-full-text.ts", 470, "\\shidden(?=\\s|=|>)|aria-hidden\\s*=\\s*[\"']true[\"']|style\\s*=\\s*[\"'][^\"']*display\\s*:\\s*none", "iu"],
-  ["packages/sources/src/candidate-full-text.ts", 503, "<input\\b[^<>]*type\\s*=\\s*[\"']password[\"']", "iu"],
-  ["packages/sources/src/candidate-full-text.ts", 512, "<(?:div|form|iframe)\\b[^<>]*(?:id|class|src)\\s*=\\s*[\"'][^\"']*(?:cf-challenge|challenge-form|g-recaptcha|h-captcha|challenges\\.cloudflare\\.com)[^\"']*[\"']", "iu"],
+  ["packages/sources/src/candidate-full-text.ts", 340, "(?<!\\s)\\s*\\n\\s*", "gu"],
+  ["packages/sources/src/candidate-full-text.ts", 490, "\\shidden(?=\\s|=|>)|aria-hidden\\s*=\\s*[\"']true[\"']|style\\s*=\\s*[\"'][^\"']*display\\s*:\\s*none", "iu"],
+  ["packages/sources/src/candidate-full-text.ts", 528, "<input\\b[^<>]*type\\s*=\\s*[\"']password[\"']", "iu"],
+  ["packages/sources/src/candidate-full-text.ts", 537, "<(?:div|form|iframe)\\b[^<>]*(?:id|class|src)\\s*=\\s*[\"'][^\"']*(?:cf-challenge|challenge-form|g-recaptcha|h-captcha|challenges\\.cloudflare\\.com)[^\"']*[\"']", "iu"],
   ["packages/sources/src/forum-page.ts", 289, "(?<![\\w:-])([\\w:-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "gu"],
   ["packages/sources/src/full-text-admission.ts", 251, "^[^\\S\\r\\n\\u2028\\u2029]*pii[^\\S\\r\\n]*:[^\\S\\r\\n]*\\S", "imu"],
   ["packages/sources/src/full-text-admission.ts", 260, "^[^\\S\\r\\n\\u2028\\u2029]*(?:first.author|author)[^\\S\\r\\n]*:[^\\S\\r\\n]*\\S", "imu"],
@@ -45,7 +47,6 @@ const sites: Array<[string, number, string, string]> = [
   ["packages/sources/src/print-article.ts", 62, "^ISSN\\s*(?::\\s*)?(\\d{4}-\\d{3}[\\dX])$", "iu"],
   ["packages/sources/src/study-check-literal.ts", 92, "(?<!\\p{Nd})(\\p{Nd}+)\\.\\s+$", "u"],
   ["packages/sources/src/unpaywall-full-text.ts", 521, "(?<!\\s)\\s*\\n\\s*", "gu"],
-  ["packages/sources/src/candidate-full-text.ts", 448, "<\\/([a-z][\\w:-]*)(?![\\w:-])\\s*>", "giu"],
 ];
 
 it.each(sites)("does not repeatedly scan a long failed candidate at %s:%d", (path, _line, pattern, flags) => {
