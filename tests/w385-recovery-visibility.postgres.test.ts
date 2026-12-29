@@ -1,5 +1,4 @@
 import pg from "pg";
-import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { PostgresAtlasPageSource, PostgresAtlasPublicationStore, PostgresEvidenceRepository } from "@askrigor/evidence-repository";
 import { createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -83,11 +82,24 @@ describe.skipIf(!URL)("W385 restored Atlas: what the switches actually conceal",
         checked: { on: SAVED_AT, askrigor_version: "0.1.0", receipts_checked: 0, checks: [], not_checked: [], privacy_reading: true },
       };
       // An accepted, detached copy is deliberately still shown by the database view, independently of its former account.
-      await client.query("INSERT INTO research_dossier_publications(public_number,created_at,detached_at) VALUES ('D-1001',now(),now())");
       const json = JSON.stringify(payload);
-      await client.query(`INSERT INTO research_dossier_public_versions(public_number,version_number,detached_at,state,topic_key,
-        public_payload,public_sha256,origin,privacy_read,names_living_person,accepted_at,decided_at,created_at)
-        VALUES ('D-1001',1,now(),'shown','w385-invented',$1,$2,'{}',true,false,now(),now(),now())`, [json,createHash("sha256").update(json).digest("hex")]);
+      // Enter this synthetic detached copy through the actual conflict-admission gate, which authorizes exactly
+      // one shown write of the PostgreSQL-canonical payload in the same transaction. Do not set the guard marker ourselves.
+      await client.query("BEGIN");
+      try {
+        await client.query("INSERT INTO research_dossier_publications(public_number,created_at,detached_at) VALUES ('D-1001',now(),now())");
+        const gate = await client.query(`SELECT refusal,candidates FROM research_dossier_show_refusal(
+          $1::jsonb,'D-1001',1,false,'{}'::text[],'read','{}'::text[],NULL,'{}'::text[])`, [json]);
+        expect(gate.rows).toEqual([{ refusal: null, candidates: [] }]);
+        await client.query(`INSERT INTO research_dossier_public_versions(public_number,version_number,detached_at,state,topic_key,
+          public_payload,public_sha256,origin,privacy_read,names_living_person,accepted_at,decided_at,created_at)
+          VALUES ('D-1001',1,now(),'shown','w385-invented',$1::jsonb,
+            encode(sha256(convert_to(($1::jsonb)::text,'UTF8')),'hex'),'{}',true,false,now(),now(),now())`, [json]);
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
 
       const key = (i: number) => Buffer.alloc(32,i).toString("base64url");
       const env = {
