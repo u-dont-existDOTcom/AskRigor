@@ -1,6 +1,6 @@
 import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
@@ -254,10 +254,11 @@ describe("full_text_read receipts through the MCP endpoint", () => {
   it("names the reading's words once the full text is read to its end", async () => {
     // W55 point 4 (owner answer 493): the bracket's words, then the bracket's form.
     const sentence = "With this study's full text read to its end, say \"full text read, not audited\" beside it in the " +
-      "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-      "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
-      "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_INPUT_GUIDANCE}`;
+      "answer, in the answer's language. First check: later_inputs.source_reading {source, reading, quote}: " +
+      `key_sources id, full_text_read, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ` +
+      "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, answer_marker and " +
+      "funding (not_checked if unchecked); the first research menu lists every value." +
+      FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length);
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);

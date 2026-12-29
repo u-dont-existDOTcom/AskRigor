@@ -24,6 +24,15 @@ export const KEY_SOURCE_FIRST_CHECK_GUIDANCE = "Give the complete list in later_
   "state unresolved links beside sources. With named_target: target_components, target_dose_or_intensity, " +
   "target_frequency_and_duration, target_population, target_outcome, target_time_horizon (" + TARGET_MATCHES.join("/") + ").";
 
+// Same fields and enum values, tighter wording for a client also receiving the full HRP core.
+export const KEY_SOURCE_FIRST_CHECK_COMPACT = "Complete later_inputs.key_sources (not funding patch): {id DOI/PMID/PMCID/read forum link, " +
+  "status " + KEY_SOURCE_STATUSES[0] + " (audited/checked Atlas)/" + KEY_SOURCE_STATUSES[1] + " (accepted lead), read_depth " +
+  READ_DEPTH_VALUES.join("/") + ", answer_marker exact visible link label 3–80 chars, reason, other_route " +
+  OTHER_ROUTE_VALUES.join("/") + " (lead_only), funding " + FUNDING_STATUSES.join("/") + ", funding_quote exact paper words if available}. " +
+  "Match receipts; outside full read lead_only+other_route read. Studies need funding; no_stake_found/paper_doesnt_say only full read/audit; " +
+  "not_checked if unchecked; known ties win, state unresolved named funder links. named_target: target_components,target_dose_or_intensity," +
+  "target_frequency_and_duration,target_population,target_outcome,target_time_horizon (" + TARGET_MATCHES.join("/") + ").";
+
 const keySourceSchema = z.object({
   id: z.string().trim().min(1).max(300)
     .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),

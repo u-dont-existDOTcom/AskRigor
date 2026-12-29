@@ -40,6 +40,10 @@ export const COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE = "For new leads in reports re
   "search_query (exact study search, pass receipt), studies (" + COMMUNITY_LEAD_STUDIES.join("/") + "), " +
   "answer_quote (exact answer words), reason (not_searched)}. Empty list if no new leads; contradicted requires same option, people, outcome and time.";
 
+export const COMMUNITY_LEADS_FIRST_CHECK_COMPACT = "New report leads later_inputs.community_leads {lead,from read thread URL/video:<id>,state " +
+  COMMUNITY_LEAD_STATES.join("/") + ",search_query exact+receipt,studies " + COMMUNITY_LEAD_STUDIES.join("/") +
+  ",answer_quote exact,reason if not_searched}; [] if none. Contradicted only same option,people,outcome,time.";
+
 export const communityLeadSchema = z.object({
   // A lead names something, so it holds a letter or digit in some script; "..." names nothing (review of 5 Nov 2026).
   // A lead too short to name anything gets the length note alone.

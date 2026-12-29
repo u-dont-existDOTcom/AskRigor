@@ -2291,9 +2291,14 @@ describe("evidence explorer switch and text fallback", () => {
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
       const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(withoutDeliveryGuidance(run.result)));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
+      // W374 shortens only the approved funding paragraph on a keyed pass. Count the older W55
+      // clause in the otherwise identical description, whether its funding paragraph is full or short.
+      const keyedPass = passingResult(off!.result) && ((call.key_sources as unknown[] | undefined)?.length ?? 0) > 0;
+      if (occurrences(draftWire!, FUNDING_PASS_POINTER) > 0) expect(keyedPass).toBe(true);
+      const w55Wire = draftWire!.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE);
       for (const [draft, main] of W55_WORDINGS) {
-        expect(occurrences(draftWire!, main), main).toBe(0);
-        expect(occurrences(draftWire!, draft), draft)
+        expect(occurrences(w55Wire, main), main).toBe(0);
+        expect(occurrences(w55Wire, draft), draft)
           .toBe(occurrences(mainWire!, withBaseFundingWordings(main)) +
             occurrences(mainWire!, withBaseFundingWordings(draft)));
       }

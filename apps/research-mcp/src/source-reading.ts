@@ -501,6 +501,15 @@ export const OWN_READING_PLAN = "Before the first final check, give later_inputs
   ", and copy the answer's words about that reading into quote. " + BRACKET_FORM + " " +
   "Placement is writing guidance. The final check verifies that the quoted words appear in the answer.";
 
+// Compact structured delivery beside the full core; retain the reading and placement rules here
+// because the full StudyReadDepthDisclosure rule itself may be in a further section.
+export const OWN_READING_PLAN_COMPACT = "First check: later_inputs.source_reading {source,reading,quote} for every unrecorded link/marker " +
+  "(exact source, exact answer words), reading: " + OWN_READINGS.join("/") + ". " +
+  "In answer language, bracket right after first evidential citation (table row/spoken phrase): all/which part/which summary or search/unread; " +
+  "name transcript/captions, missing figures/tables, cut-off text, data query; study: full methods/results, partial, abstract/conference abstract, " +
+  "search, secondary or unread; audited or not (examined ≠ audited). Group same readings, repeat changes, no end list. " +
+  "Mark \"unseen by AskRigor\". Placement guidance; check verifies quote.";
+
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 
 export function isOwnReading(value: unknown): value is OwnReading {
