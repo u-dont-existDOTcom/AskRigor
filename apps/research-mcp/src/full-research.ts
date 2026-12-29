@@ -44,7 +44,7 @@ export const FULL_RESEARCH_RESTORE =
   "A revised draft alone does not settle an outstanding research action.";
 
 export const FULL_RESEARCH_CONTINUE =
-  "The answer passed the final check's six rules. The person authorized a complete research pass, and " +
+  "The answer passed the final check's seven rules. The person authorized a complete research pass, and " +
   "decision-important work remains. Continue the work listed in full_research_next before answering. " +
   "This interim check does not issue a save receipt. " +
   "For a key study, use acquire_open_full_text. For a forum page, use the still-current next page or cursor " +

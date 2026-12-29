@@ -1,8 +1,9 @@
 import type { Pool } from "pg";
 import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
-import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
+import { publicationIntegrityAssessmentSchema, integrityCapability, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
+import { checkedAtlasRecordCitationsSchema, hasReadAtlasRecord, recheckedAtlasRecords } from "./atlas-record-citations.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
@@ -330,6 +331,7 @@ export const atlasResearchSchema = z.object({
   source_reading: z.array(canonicalResearch.reading).min(1).max(10).optional(),
   figure_sources: z.array(atlasText(300).nullable()).min(1).max(20).optional(),
   forum_signal: canonicalResearch.forumSignal.optional(),
+  record_citations: checkedAtlasRecordCitationsSchema.optional(),
   // Owner answer 307b: the videos the person named that the finding is about, each as its watch page.
   named_videos: atlasNamedVideosSchema.optional(),
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings.
@@ -442,11 +444,11 @@ const storedAcceptIntentSchema = z.object({
   if ((intent.entryKind === "lead") !== (intent.leadOrigin !== null)) {
     issue(["leadOrigin"], "a lead names its origin; a finding has none");
   }
-  const bases = intent.content.verifiedBases.length;
-  if (intent.entryKind === "finding" && bases === 0) {
+  const hasBases = hasAtlasBasis(intent.content);
+  if (intent.entryKind === "finding" && !hasBases) {
     issue(["content", "verifiedBases"], "a finding without a verified basis is accepted as a lead (3b)");
   }
-  if (intent.entryKind === "lead" && bases > 0) {
+  if (intent.entryKind === "lead" && hasBases) {
     issue(["content", "verifiedBases"], "a lead has no verified basis");
   }
   if (intent.leadOrigin === "open_lead") {
@@ -463,8 +465,9 @@ const storedAcceptIntentSchema = z.object({
       intent.content.verifiedBases.includes("forum_read");
     const searchOnly = hasStoredAtlasSearchScope({ kind: intent.content.kind, direction: intent.content.direction,
       searches: intent.content.searchScope, verifiedBases: intent.content.verifiedBases });
-    if (intent.sources.length === 0 && !forumOnly && !searchOnly) {
-      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, its verified forum signal, " +
+    if (intent.sources.length === 0 && !forumOnly && !searchOnly &&
+        intent.content.research?.record_citations === undefined) {
+      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, a record citation, its verified forum signal, " +
         "or a verified bounded search absence (community_only is refused)");
     }
     if (intent.content.appliesTo === null || intent.content.certainty === null ||
@@ -484,11 +487,28 @@ const storedAcceptIntentSchema = z.object({
 export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((intent, context) => {
   const c = intent.content;
   if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" &&
+      !(c.kind !== ATLAS_SEARCH_KIND && c.research?.record_citations !== undefined) &&
       !(c.research?.forum_signal && c.verifiedBases.includes("forum_read")) &&
       !hasAtlasSearchOnlyBasis({ kind: c.kind, direction: c.direction, searches: c.searchScope, verifiedBases: c.verifiedBases })) {
     context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
   }
 });
+
+/** Admission of a revision depends on the latest stored version, not the versioned intent decoder. */
+export function atlasRevisionConflict(
+  finding: AtlasStateFinding, content: AtlasVersionContent, sourceCount: number,
+): "kind" | "sources" | undefined {
+  const latest = finding.versions.at(-1)!;
+  const before = latest.content.kind;
+  if (before !== undefined && (content.kind === undefined ||
+      (before === ATLAS_SEARCH_KIND) !== (content.kind === ATLAS_SEARCH_KIND))) return "kind";
+  if (sourceCount === 0 && latest.bindings.length > 0 && finding.leadOrigin !== "open_lead" &&
+      !(content.kind !== ATLAS_SEARCH_KIND && content.research?.record_citations !== undefined) &&
+      !(content.research?.forum_signal && content.verifiedBases.includes("forum_read")) &&
+      !hasAtlasSearchOnlyBasis({ kind: content.kind, direction: content.direction,
+        searches: content.searchScope, verifiedBases: content.verifiedBases })) return "sources";
+  return undefined;
+}
 
 /** A later card whose normalized question and claim match an accepted finding: a new research date (design 3). */
 export const atlasRecheckIntentSchema = z.object({
@@ -496,6 +516,7 @@ export const atlasRecheckIntentSchema = z.object({
   kind: z.literal("recheck"),
   publicNumber: publicNumberSchema,
   cardWordingKey: sha256Hex,
+  recordCitations: checkedAtlasRecordCitationsSchema.optional(),
   verifiedBases: z.array(z.enum(ATLAS_VERIFIED_BASES)).max(ATLAS_VERIFIED_BASES.length),
   sources: sourcesSchema,
   researchCheckedOn: isoDateSchema,
@@ -634,6 +655,12 @@ function readStoredIntent(input: unknown, expected: { kind: AtlasIntentKind; pub
   return verifyIntent(storedIntentSchema.parse(input), expected);
 }
 
+/** Only known, deterministic failures of reading the stored payload, not arbitrary runtime errors. */
+export function invalidStoredIntent(error: unknown): boolean {
+  return error instanceof z.ZodError || error instanceof AtlasIntentMismatchError ||
+    (error instanceof Error && error.message.startsWith("PROHIBITED_PERSISTENT_KEY path="));
+}
+
 function verifyIntent(parsed: AtlasFindingIntent, expected: NonNullable<Parameters<typeof prepareAtlasFindingIntent>[1]>):
   PreparedAtlasFindingIntent {
   const payload = JSON.parse(JSON.stringify(parsed)) as AtlasFindingIntent;
@@ -722,9 +749,13 @@ export function atlasPromotionFailureCode(error: unknown): AtlasFindingPromotion
 
 // Labels ------------------------------------------------------------------------------------------------------------
 
+export function hasAtlasBasis(content: AtlasVersionContent): boolean {
+  return content.verifiedBases.length > 0 || hasReadAtlasRecord(content.research?.record_citations);
+}
+
 export interface AtlasLabelContext {
   /** latestStatus is the status of the finding's latest claim version; verifiedBases are that version's. */
-  findings: ReadonlyArray<{ findingId: string; latestStatus: string; verifiedBases: readonly string[] }>;
+  findings: ReadonlyArray<{ findingId: string; latestStatus: string; verifiedBases: readonly string[]; recordRead?: boolean }>;
   links: ReadonlyArray<{ fromFindingId: string; toFindingId: string; relation: string; withdrawn: boolean }>;
 }
 
@@ -748,7 +779,7 @@ export function atlasLabelOf(findingId: string, context: AtlasLabelContext): Atl
     if (context.links.some((link) => !link.withdrawn && link.relation === "replaces" && link.toFindingId === id)) {
       return "superseded";
     }
-    if (!finding.verifiedBases.some((basis) => VERIFIED_BASIS_SET.has(basis))) return "lead";
+    if (!finding.recordRead && !finding.verifiedBases.some((basis) => VERIFIED_BASIS_SET.has(basis))) return "lead";
     return undefined;
   };
   const own = ruled(findingId);
@@ -933,13 +964,14 @@ export function atlasQuestionUse(state: AtlasState, findingId: string): AtlasQue
 }
 
 function labelContextOf(findings: readonly AtlasStateFinding[], links: readonly AtlasStateLink[]): {
-  findings: Array<{ findingId: string; latestStatus: string; verifiedBases: string[] }>;
+  findings: Array<{ findingId: string; latestStatus: string; verifiedBases: string[]; recordRead: boolean }>;
   links: Array<{ fromFindingId: string; toFindingId: string; relation: string; withdrawn: boolean; linkId: string }>;
 } {
   return {
     findings: findings.map((finding) => {
       const latest = finding.versions.at(-1)!;
-      return { findingId: finding.findingId, latestStatus: latest.status, verifiedBases: [...latest.content.verifiedBases] };
+      return { findingId: finding.findingId, latestStatus: latest.status, verifiedBases: [...latest.content.verifiedBases],
+        recordRead: hasReadAtlasRecord(latest.content.research?.record_citations) };
     }),
     links: links.map(({ linkId, fromFindingId, toFindingId, relation, withdrawn }) =>
       ({ linkId, fromFindingId, toFindingId, relation, withdrawn })),
@@ -961,6 +993,17 @@ export interface AtlasStoredIntent {
 
 export interface PreparedAtlasStoredIntent extends AtlasStoredIntent {
   payload: AtlasFindingIntent;
+}
+
+/** An intact stored JSON payload can be unreadable to an older or more restrictive writer. */
+function intactStoredAtlasIntent(intent: AtlasStoredIntent): boolean {
+  const payload = intent.payload;
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload) ||
+      !PUBLIC_NUMBER.test(intent.publicNumber)) return false;
+  const fields = payload as Record<string, unknown>;
+  return fields.kind === intent.intentKind &&
+    (intent.intentKind === "accept" || fields.publicNumber === intent.publicNumber) &&
+    sha256(stableJson(payload)) === intent.payloadSha256;
 }
 
 /** Re-validates a stored intent: its payload parses, and its kind, number and hash are the row's. */
@@ -1176,6 +1219,14 @@ export interface AtlasIntentErasure {
   questionErased: boolean;
 }
 
+/** A failed payload that cannot be read has no trustworthy text fields to erase individually. */
+export const ATLAS_ERASED_UNREADABLE_INTENT = {
+  schema: "askrigor.atlas-erased-unreadable-intent.v1", wording: ATLAS_ERASED_TEXT,
+} as const;
+export function isAtlasErasedUnreadableIntent(payload: unknown): boolean {
+  return stableJson(payload) === stableJson(ATLAS_ERASED_UNREADABLE_INTENT);
+}
+
 /**
  * An earlier intent's payload with the texts an erasure removed set to the fixed marker, or undefined when nothing in
  * it changes (decision 7: the runner clears them from the finding's earlier intent payloads). Every intent that names
@@ -1216,10 +1267,13 @@ export function atlasErasedIntentPayload(
         acceptedWordingKey: ATLAS_ERASED_KEY,
       };
       break;
-    case "recheck":
+    case "recheck": {
       if (!subject) return undefined;
-      erased = { ...payload, cardWordingKey: ATLAS_ERASED_KEY, sources: withoutIntegrityText(payload.sources) };
+      // A recheck carries its citations outside content.research.
+      const { recordCitations: _removed, ...kept } = payload;
+      erased = { ...kept, cardWordingKey: ATLAS_ERASED_KEY, sources: withoutIntegrityText(payload.sources) };
       break;
+    }
     case "withdraw":
       if (!subject) return undefined;
       erased = { ...payload, note: ATLAS_ERASED_TEXT };
@@ -1377,6 +1431,12 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
     };
   });
 
+  const checkIntegrityBinding = (resolved: ResolvedSource, wording: string) => {
+    const review = resolved.integrityAssessment;
+    if (review !== undefined && (review.assessed_claim !== wording ||
+        review.publication_status !== resolved.retractionStatus)) throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+  };
+
   const bindResolved = (claimVersionId: string, resolved: ResolvedSource, hasBases: boolean, wording: string) => {
     if (resolved.createSourceVersion && !plan.sourceVersions.some(({ versionId: id }) => id === resolved.sourceVersionId)) {
       plan.sourceVersions.push({
@@ -1387,9 +1447,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
     }
     // A publication label is not a validity verdict. Unassessed material concerns stay uncertain, not disproved.
     const review = resolved.integrityAssessment;
-    if (review !== undefined) assertIntegrityAssessmentBinding(review, {
-      claim: wording, publicationStatus: resolved.retractionStatus,
-    });
+    checkIntegrityBinding(resolved, wording);
     const capability = review === undefined
       ? (["retracted", "expression_of_concern", "unknown"].includes(resolved.retractionStatus) || !hasBases
         ? "uncertain" : "can_support")
@@ -1453,7 +1511,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       acceptedWordingKey: latest.acceptedWordingKey,
       editedAtAcceptance: false,
     });
-    const hasBases = latest.content.verifiedBases.length > 0;
+    const hasBases = hasAtlasBasis(latest.content);
     for (const binding of latest.bindings) copyBinding(version.claimVersionId, binding, hasBases);
     return version;
   };
@@ -1484,8 +1542,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       }
       const storedQuestion = state.questions.find((question) =>
         question.topicId === topicId && question.normalizedQuestion === payload.question);
+      // A new UUID must not fingerprint the question's wording or collide with its erased row on a later accept.
+      // The allocated finding number is stable on retry; the lookup above still shares any live exact question.
       const questionId = storedQuestion?.questionId ??
-        deterministicUuid(`askrigor:atlas-question:${topicId}:${payload.question}`);
+        deterministicUuid(`askrigor:atlas-question:${intent.publicNumber}`);
       if (storedQuestion === undefined) plan.question = { questionId, topicId, normalizedQuestion: payload.question };
       const claimId = deterministicUuid(`askrigor:atlas-claim:${intent.publicNumber}`);
       const findingId = deterministicUuid(`askrigor:atlas-finding:${intent.publicNumber}`);
@@ -1507,9 +1567,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         acceptedWordingKey: payload.wordingKeys.accepted,
         editedAtAcceptance: payload.editedAtAcceptance,
       });
-      const hasBases = payload.content.verifiedBases.length > 0;
+      const hasBases = hasAtlasBasis(payload.content);
       for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
-      after.findings.push({ findingId, latestStatus: "current", verifiedBases: [...payload.content.verifiedBases] });
+      after.findings.push({ findingId, latestStatus: "current", verifiedBases: [...payload.content.verifiedBases],
+        recordRead: hasReadAtlasRecord(payload.content.research?.record_citations) });
       primary = {
         findingId,
         version,
@@ -1536,30 +1597,42 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         throw new AtlasWriteConflict("ATLAS_RECHECK_KEY_MISMATCH");
       }
       const latest = latestOf(finding);
+      if (latest.content.verifiedBases.includes("zero_record_search") &&
+          !payload.verifiedBases.includes("zero_record_search")) {
+        throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+      }
       const resolved = resolveSources(payload.sources);
+      for (const source of resolved) checkIntegrityBinding(source, latest.content.wording);
       const bound = new Set(latest.bindings.map(({ familyId }) => familyId));
       const newBases = payload.verifiedBases.filter((basis) => !latest.content.verifiedBases.includes(basis));
       let version: AtlasPlannedFindingVersion | null = null;
-      // A re-check makes a new version only if it brings sources or a basis (design section 3).
-      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0) {
+      const oldRecords = latest.content.research?.record_citations ?? [];
+      const recordCitations = payload.recordCitations === undefined
+        ? oldRecords : recheckedAtlasRecords(oldRecords, payload.recordCitations);
+      const recordsChanged = stableJson(recordCitations) !== stableJson(oldRecords);
+      const research = recordsChanged ? { ...latest.content.research, record_citations: recordCitations }
+        : latest.content.research;
+      // A citation outside the current three does not, by itself, make a new version.
+      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0 || recordsChanged) {
         const verifiedBases = ATLAS_VERIFIED_BASES.filter((basis) =>
           latest.content.verifiedBases.includes(basis) || payload.verifiedBases.includes(basis));
         version = nextVersion(finding, latest, {
           status: "current",
-          content: { ...latest.content, verifiedBases },
+          content: { ...latest.content, verifiedBases, ...(research === undefined ? {} : { research }) },
           researchCheckedOn: payload.researchCheckedOn,
           madeWith: payload.madeWith,
           cardWordingKey: payload.cardWordingKey,
           acceptedWordingKey: latest.acceptedWordingKey,
           editedAtAcceptance: false,
         });
-        const hasBases = verifiedBases.length > 0;
+        const hasBases = hasAtlasBasis(version.content);
         const rechecked = new Set(resolved.map(({ familyId }) => familyId));
         for (const binding of latest.bindings) {
           if (!rechecked.has(binding.familyId)) copyBinding(version.claimVersionId, binding, hasBases);
         }
         for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
         afterFinding(finding.findingId).verifiedBases = [...verifiedBases];
+        afterFinding(finding.findingId).recordRead = hasReadAtlasRecord(research?.record_citations);
       }
       primary = {
         findingId: finding.findingId,
@@ -1584,6 +1657,9 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       assertWritable(finding, "ATLAS_FINDING_WITHDRAWN");
       assertVersion(finding, payload.version);
       const latest = latestOf(finding);
+      if (atlasRevisionConflict(finding, payload.content, payload.sources.length) !== undefined) {
+        throw new AtlasWriteConflict("CANONICAL_CHECK_VIOLATION");
+      }
       const resolved = resolveSources(payload.sources);
       const version = nextVersion(finding, latest, {
         status: "current",
@@ -1594,9 +1670,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         acceptedWordingKey: payload.acceptedWordingKey,
         editedAtAcceptance: false,
       });
-      const hasBases = payload.content.verifiedBases.length > 0;
+      const hasBases = hasAtlasBasis(payload.content);
       for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
       afterFinding(finding.findingId).verifiedBases = [...payload.content.verifiedBases];
+      afterFinding(finding.findingId).recordRead = hasReadAtlasRecord(payload.content.research?.record_citations);
       primary = {
         findingId: finding.findingId,
         version,
@@ -1645,7 +1722,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       assertWritable(from, "ATLAS_FINDING_WITHDRAWN");
       assertWritable(to, "ATLAS_LINK_TARGET_WITHDRAWN");
       // A lead takes no part in same_as, narrows or contradicts, and may only be the older side of replaces.
-      const isLead = (finding: AtlasStateFinding) => latestOf(finding).content.verifiedBases.length === 0;
+      const isLead = (finding: AtlasStateFinding) => !hasAtlasBasis(latestOf(finding).content);
       if (isLead(from) || (payload.relation !== "replaces" && isLead(to))) {
         throw new AtlasWriteConflict("ATLAS_LINK_LEAD");
       }
@@ -1866,8 +1943,8 @@ export interface AtlasIntentView {
   queuePosition: number;
   intentKind: AtlasIntentKind;
   publicNumber: string;
-  /** The payload as stored; its wording may have been erased (textsErasedAt), and then its hash no longer matches. */
-  payload: AtlasFindingIntent;
+  /** The payload as stored; its wording may have been erased. Null only for an unreadable FAILED item. */
+  payload: AtlasFindingIntent | null;
   payloadSha256: string;
   ownerReason: string | null;
   status: "PENDING" | "COMPLETED" | "FAILED";
@@ -2046,6 +2123,7 @@ function preparedOrInvalid(
 }
 
 interface StoredAtlasIntent {
+  dependencyFailed: boolean;
   intentId: string;
   queuePosition: number;
   intentKind: AtlasIntentKind;
@@ -2263,12 +2341,13 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
   }
 
   /** The oldest pending intent: the in-memory runner's queue head. */
-  oldestPending(): AtlasStoredIntent | undefined {
+  oldestPending(): (AtlasStoredIntent & { dependencyFailed: boolean }) | undefined {
     const intent = [...this.intents.values()].find(({ status }) => status === "PENDING");
     return intent === undefined ? undefined : {
       intentId: intent.intentId,
       intentKind: intent.intentKind,
       publicNumber: intent.publicNumber,
+      dependencyFailed: intent.dependencyFailed,
       payload: structuredClone(intent.payload),
       payloadSha256: intent.payloadSha256,
       createdAt: intent.createdAt,
@@ -2291,6 +2370,25 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
     const intent = this.intents.get(intentId);
     if (intent?.status !== "PENDING") throw new Error("ATLAS_PROMOTION_FAILURE_CONFLICT");
     this.intents.set(intentId, { ...intent, status: "FAILED", failureCode, failedAt: at });
+    // A blocked decision does not create a new embargo: fresh decisions after the original failure stay fresh.
+    if (!["accept", "revise", "withdraw"].includes(intent.intentKind)) return;
+    for (const later of this.intents.values()) {
+      if (later.status !== "PENDING" || later.queuePosition <= intent.queuePosition) continue;
+      const touches = later.publicNumber === intent.publicNumber ||
+        ("toPublicNumber" in later.payload && later.payload.toPublicNumber === intent.publicNumber);
+      if (!touches || later.intentKind === "withdraw") continue;
+      if (later.payload.kind === "erase") {
+        // The review queues an erasure directly behind its version-bound edit or withdrawal (decision 7).
+        const failed = intent.payload;
+        if ((failed.kind !== "revise" && failed.kind !== "withdraw") ||
+          later.payload.scope !== (failed.kind === "revise" ? "earlier_versions" : "all_versions") ||
+          (later.createdAt !== intent.createdAt && later.payload.version !== failed.version + 1) ||
+          [...this.intents.values()].some((between) => between.publicNumber === intent.publicNumber &&
+            between.queuePosition > intent.queuePosition && between.queuePosition < later.queuePosition &&
+            (between.intentKind === "revise" || between.intentKind === "withdraw"))) continue;
+      } else if (intent.dependencyFailed) continue;
+      later.dependencyFailed = true;
+    }
   }
 
   private liveAccept(publicNumber: string): boolean {
@@ -2311,6 +2409,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
     if (this.intents.has(input.intentId)) throw reviewError("INTENT_CONFLICT");
     if (input.intentKind === "accept" && this.liveAccept(input.publicNumber)) throw reviewError("DECISION_CONFLICT");
     const stored: StoredAtlasIntent = {
+      dependencyFailed: false,
       intentId: input.intentId,
       queuePosition: this.nextQueuePosition++,
       intentKind: input.intentKind,
@@ -2350,7 +2449,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
   }
 }
 
-function intentView(intent: StoredAtlasIntent): AtlasIntentView {
+function intentView({ dependencyFailed: _dependencyFailed, ...intent }: StoredAtlasIntent): AtlasIntentView {
   return structuredClone(intent);
 }
 
@@ -2574,17 +2673,28 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
 
 /**
  * An intent row as the review sees it. Its payload is re-validated against its hash unless its wording was erased,
- * and a completed intent's receipt against the receipt hash.
+ * and a completed intent's receipt against the receipt hash. A refused unreadable item retains only its trusted
+ * row metadata in the view: do not let its invalid payload hide the failure or the other refused items.
  */
 function intentFromRow(row: IntentRow): AtlasIntentView {
   const textsErasedAt = nullableInstant(row.texts_erased_at);
-  const payload = textsErasedAt === null
-    ? readStoredIntent(row.payload_json, {
-      kind: row.intent_kind,
-      publicNumber: row.public_number,
-      payloadSha256: row.payload_sha256,
-    }).payload
-    : row.payload_json as AtlasFindingIntent;
+  let payload: AtlasFindingIntent | null;
+  if (textsErasedAt !== null) {
+    // An erased, unreadable failed item still must not be treated as a trusted payload.
+    payload = row.status === "FAILED" && isAtlasErasedUnreadableIntent(row.payload_json)
+      ? null : row.payload_json as AtlasFindingIntent;
+  } else {
+    try {
+      payload = readStoredIntent(row.payload_json, {
+        kind: row.intent_kind,
+        publicNumber: row.public_number,
+        payloadSha256: row.payload_sha256,
+      }).payload;
+    } catch (error) {
+      if (row.status !== "FAILED" || !invalidStoredIntent(error)) throw error;
+      payload = null;
+    }
+  }
   const receipt = row.receipt_json === null ? null : atlasPromotionReceiptSchema.parse(row.receipt_json);
   if (receipt !== null && sha256(stableJson(receipt)) !== row.receipt_sha256) {
     throw new Error("ATLAS_PROMOTION_RECEIPT_SHA256_MISMATCH");
@@ -2693,7 +2803,7 @@ export class InMemoryAtlasCanonicalStore implements AtlasCanonicalWriter, AtlasS
   }
 
   /** Applies a prepared intent atomically: it plans first, and a conflict leaves every row as it was. */
-  apply(intent: PreparedAtlasStoredIntent, appliedAt: string): AtlasWriterReceipt {
+  apply(intent: PreparedAtlasStoredIntent, appliedAt: string, dependencyFailed = false): AtlasWriterReceipt {
     const applied = this.rows.applications.find(({ intentId }) => intentId === intent.intentId);
     if (applied !== undefined) {
       if (applied.intentKind !== intent.intentKind || applied.publicNumber !== intent.publicNumber ||
@@ -2702,6 +2812,7 @@ export class InMemoryAtlasCanonicalStore implements AtlasCanonicalWriter, AtlasS
       }
       return this.replayReceipt(intent);
     }
+    if (dependencyFailed) throw new AtlasWriteConflict("ATLAS_VERSION_STALE");
     const plan = planAtlasWrite(intent, this.state());
     const next = structuredClone(this.rows);
     const runId = plan.run.runId;
@@ -2907,6 +3018,8 @@ export type AtlasFindingPromotionResult =
   | { status: "atlas_queue_busy" }
   /** The oldest pending intent is of a kind this build does not apply yet; it stays pending, and so does the queue. */
   | { status: "intent_kind_not_applied"; intentId: string; intentKind: AtlasIntentKind }
+  /** An intact payload this writer cannot interpret; a compatible writer can retry the same row. */
+  | { status: "intent_payload_not_applied"; intentId: string; intentKind: AtlasIntentKind }
   | AtlasFindingPromotionFailure;
 
 /** One activation: at most one promotion, after any intents that ended FAILED on the way to it. */
@@ -2974,24 +3087,39 @@ export class AtlasFindingPromotionRunner {
         await unit.abandon();
         return { status: "intent_kind_not_applied", intentId: stored.intentId, intentKind: stored.intentKind };
       }
-      // A stored payload that no longer parses or hashes as recorded is an incident, not a conflict: it stays pending.
-      const intent = prepareStoredAtlasIntent(stored);
+      const fail = async (failureCode: AtlasFindingPromotionFailureCode): Promise<AtlasFindingPromotionFailure> => {
+        const failedAt = this.now();
+        await unit.fail(failureCode, failedAt);
+        return {
+          status: "failed",
+          intentId: stored.intentId,
+          intentKind: stored.intentKind,
+          publicNumber: stored.publicNumber,
+          failureCode,
+          failedAt,
+        };
+      };
+      let intent: PreparedAtlasStoredIntent;
+      try {
+        intent = prepareStoredAtlasIntent(stored);
+      } catch (error) {
+        if (!invalidStoredIntent(error)) throw error;
+        // Check the original JSON, not the output of this writer's schema. A matching digest and row identity
+        // mean an earlier/newer writer may understand it; do not permanently refuse it or mark dependents.
+        if (intactStoredAtlasIntent(stored) &&
+            !(error instanceof AtlasIntentMismatchError && error.code !== "ATLAS_INTENT_PAYLOAD_SHA256_MISMATCH")) {
+          await unit.abandon();
+          return { status: "intent_payload_not_applied", intentId: stored.intentId, intentKind: stored.intentKind };
+        }
+        return await fail("CANONICAL_VALUE_INVALID");
+      }
       let writerReceipt: AtlasWriterReceipt;
       try {
         writerReceipt = await unit.apply(intent, this.now());
       } catch (error) {
         const failureCode = atlasPromotionFailureCode(error);
         if (failureCode === undefined) throw error;
-        const failedAt = this.now();
-        await unit.fail(failureCode, failedAt);
-        return {
-          status: "failed",
-          intentId: intent.intentId,
-          intentKind: intent.intentKind,
-          publicNumber: intent.publicNumber,
-          failureCode,
-          failedAt,
-        };
+        return await fail(failureCode);
       }
       if (writerReceipt.intentId !== intent.intentId || writerReceipt.payloadSha256 !== intent.payloadSha256 ||
         writerReceipt.publicNumber !== intent.publicNumber) {
@@ -3034,7 +3162,7 @@ export class InMemoryAtlasPromotionStore implements AtlasPromotionStore {
     const unit: AtlasPromotionUnit = {
       intent,
       apply: async (prepared, appliedAt) => {
-        const receipt = this.canonical.apply(prepared, appliedAt);
+        const receipt = this.canonical.apply(prepared, appliedAt, intent.dependencyFailed);
         // An erasure that erased a version also clears the same texts from the finding's earlier intents (decision 7).
         if (prepared.payload.kind === "erase" && receipt.claimVersionIds.length > 0) {
           this.review.eraseIntentTexts({

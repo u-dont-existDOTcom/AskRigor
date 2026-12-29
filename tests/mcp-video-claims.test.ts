@@ -115,9 +115,12 @@ describe("extract_youtube_video_claims", () => {
     const output = done.result.structuredContent as any;
     expect(output.claims).toHaveLength(1);
     expect(output.sponsorships.map(({ relationship_type }: any) => relationship_type)).toEqual([
-      "outside_paid_placement", "affiliate_commission", "gift", "own_offering", "declined_sponsorship_offer", "research_funding", "unknown"
+      "outside_paid_placement", "affiliate_commission", "gift", "own_offering", "declined_sponsorship_offer", "research_funding", "unknown",
+      "creator_product_advisory", "research_author_employment_or_equity"
     ]);
     expect(output.sponsorships[3]).toMatchObject({ actor: "creator", counterparty: "Creator's membership", content_access: "model_report_unverified" });
+    expect(output.sponsorships[7]).toMatchObject({ relationship_scope: "creator_other_business", quote: "I advise Example Seller." });
+    expect(output.sponsorships[8]).toMatchObject({ relationship_scope: "underlying_study", quote: "The author owns shares in Example Lab." });
     expect(output.caveats).toHaveLength(5);
     expect(output.caveats[4]).toMatchObject({ kind: "funding", start: "12:20", link: `https://www.youtube.com/watch?v=${VIDEO}&t=740s`,
       quote: report.caveats[4].quote });
@@ -422,7 +425,8 @@ describe("extract_youtube_video_claims", () => {
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
     expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video: part of the video only, not the whole.");
     // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
-    expect(text(done)).not.toContain("the video read by Gemini");
+    expect(text(done)).not.toContain('"the video read by Gemini, not audited"');
+    expect(text(done)).toContain('"part of the video read by Gemini, not audited"');
     expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
   });
 

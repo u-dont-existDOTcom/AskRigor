@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
@@ -13,6 +14,7 @@ const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
   ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
 }));
+const { invokeOpenFullTextMcp } = await import("../apps/research-mcp/src/register-tools.js");
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const SECRET = "full-text-reading-test-secret-0123456789ab";
 const DOI = "10.1234/reading";
@@ -55,7 +57,8 @@ async function call(name: string, input: Record<string, unknown>) {
   } };
 }
 async function readEuropePmcArticle(xml: string) {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  vi.stubGlobal("fetch", vi.fn(async (url: URL) => url.hostname === "eutils.ncbi.nlm.nih.gov"
+    ? new Response(null, { status: 404 }) : new Response(xml)));
   acquire.mockImplementationOnce((input) => acquireOpenFullText(input, undefined, {
     searchEuropePmc: async () => okEnvelope({
       provider: "europe_pmc", recordType: "europe_pmc_search_result",
@@ -150,7 +153,8 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
     expect(result.structuredContent).not.toHaveProperty("blocks");
@@ -171,9 +175,35 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
+  });
+});
+
+describe("W74 full-text refusals and the next call", () => {
+  it("names the invalid identifier and recovers with a real acquisition", async () => {
+    const first = await invokeOpenFullTextMcp("acquire_open_full_text", { doi: "not-a-doi" });
+    console.log("W74 action_input_invalid bytes", Buffer.byteLength(JSON.stringify(first)));
+    const text = (first.content as Array<{ text: string }>)[0]!.text;
+    expect(first.isError).toBe(true);
+    expect(text).toContain("action_input_invalid");
+    expect(text).toContain("doi, pmcid or pmid");
+    expect(text).toContain("acquire_open_full_text");
+    const next = await readEuropePmcArticle(await readFile(EUROPE_PMC_FIXTURE, "utf8"));
+    expect(next.isError).not.toBe(true);
+  });
+  it("names an invalid document_handle and reacquires instead of retrying it", async () => {
+    const first = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: "aft1_" + "x".repeat(32) } });
+    console.log("W74 invalid handle bytes", Buffer.byteLength(JSON.stringify(first)));
+    const text = (first.content as Array<{ text: string }>)[0]!.text;
+    expect(first.isError).toBe(true);
+    expect(text).toContain("open_full_text_handle_invalid_or_expired");
+    expect(text).toContain("document_handle");
+    expect(text).toContain("acquire_open_full_text");
+    const next = await readEuropePmcArticle(await readFile(EUROPE_PMC_FIXTURE, "utf8"));
+    expect(next.isError).not.toBe(true);
   });
 });
 
@@ -203,6 +233,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     expect(result).toMatchObject({ status: "possibly_useful_lead",
       access_boundary: "Give at least one paper identifier: doi, pmcid or pmid." });
     expect(result.research_receipt).toBeUndefined();
+    expect(result).not.toHaveProperty("full_text_guidance");
   });
 
   // 5 Nov 2026: the result that finishes the reading names its words for the answer and source_reading, before the
@@ -213,7 +244,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`;
+      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_INPUT_GUIDANCE}`;
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);

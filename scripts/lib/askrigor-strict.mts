@@ -1,9 +1,16 @@
 /** Event decoding and gate decisions only: no process, filesystem or network IO. */
-// A passing check gives closing lines for the answer's end (its plain-answer note and saved line when it gives them,
-// then its check line, then the offer to share a de-identified copy when it gives one, owner answer 200a) after reading
-// the draft, which therefore cannot hold them.
+// The short quick-answer comparison is part of the checked draft. Only older servers' exact note and the other
+// server-written closing lines can follow the draft.
+const COMPARISON_LABEL = "Quick-answer comparison:";
+const COMPARISON_DRAFT_GUIDANCE = "Before the first final check, write one or two short, plain sentences in the answer's language " +
+  "on what this research changed, limited or confirmed compared with the registered quick answer, as the last paragraph of answer_draft. " +
+  "Start that paragraph with the exact label \"" + COMPARISON_LABEL + "\". If nothing changed, was limited or was confirmed, leave it out. " +
+  "Sum up only what the rest of the draft already shows; introduce no new claims, figures or sources here. " +
+  "When the final check asks for a short comparison near the end, it is already in the checked draft: add nothing and change nothing. " +
+  "If an older check instead asks for its full note, give that note as written.";
 const CHECKED_FINAL = "give exactly the checked draft as your final message, followed only by the closing lines the check gives, exactly as it wrote them";
-export const PREAMBLE = "Answer as AskRigor would, using the AskRigor app's tools as its instructions say. Use only the AskRigor app's tools and your own web search. Before giving a research answer, call finalize_research with the answer you will give as answer_draft, and " + CHECKED_FINAL + ".";
+export const PREAMBLE = "Answer as AskRigor would, using the AskRigor app's tools as its instructions say. Use only the AskRigor app's tools and your own web search. " +
+  COMPARISON_DRAFT_GUIDANCE + " Before giving a research answer, call finalize_research with the answer you will give as answer_draft, and " + CHECKED_FINAL + ".";
 // The runner's own messages arrive as user turns; without this the AI took a second-reading prompt for the user's
 // correction, offered a bug report and described its declarations in the answer (owner's test, 17 Oct 2026).
 export const AUTOMATED_MARK = "[Automated message from the AskRigor strict runner on the user's computer, not from the user.]";
@@ -63,7 +70,9 @@ export interface FinalizeCall extends ToolCall {
   researchNext?: string;
   caveats: string[];
   checkLine?: string;
-  /** The passing check's closing lines, in the order the answer gives them: plain-answer note, saved line, check line, share offer. */
+  /** A recognized server instruction for a short comparison, not a judgment of its meaning. */
+  shortComparisonRequested?: boolean;
+  /** The passing check's closing lines, in order: legacy plain-answer note, saved line, check line, share offer. */
   closingLines: string[];
   carryForward?: string;
 }
@@ -110,6 +119,58 @@ function structuredResult(value: unknown): ObjectValue | undefined {
   return undefined;
 }
 
+/** An actual go-ahead for a registered question cannot be canceled by the model's classification alone. */
+function hasApprovedResearchPlan(turn: ParsedTurn): boolean {
+  for (const call of turn.tools.toReversed()) {
+    if (!isAskRigorTool(call.server, call.tool) || call.tool.slice(call.tool.indexOf(".") + 1) !== "manage_research_access" ||
+      call.error != null || !object(call.arguments) || call.arguments.action !== "plan_research" ||
+      (object(call.result) && call.result.isError === true)) continue;
+    const result = structuredResult(call.result);
+    if (result?.ok !== true || !object(result.researchMenu)) continue;
+    const menu = result.researchMenu;
+    return menu.next === "go_on" && menu.target_matches_plain_answer === true;
+  }
+  return false;
+}
+
+// W173 returns its server-authored short-comparison direction in ai_guidance for non-ChatGPT clients and in the
+// display text immediately before the exact note. Its JSON mirror may omit ai_guidance. Recognize only that
+// direction; a quoted claim or arbitrary text elsewhere is not an instruction. An unrecognized receipt keeps the
+// legacy exact-line behavior. This is not a semantic judgment of the draft.
+function comparisonMode(result: unknown, receipt: ObjectValue | undefined): "short" | "none" | undefined {
+  const note = receipt?.plain_answer_note;
+  if (typeof note !== "string" || !note.trim()) return undefined;
+  function mode(direction: string): "short" | "none" | undefined {
+    if ((direction.startsWith("Before the check line, say in one or two short, plain sentences in the answer's language ") ||
+         direction.startsWith("Before the saved and check lines, say in one or two short, plain sentences in the answer's language ")) &&
+        direction.includes(". Use only these points of `plain_answer_note`, in its order: ") &&
+        direction.endsWith("This needs no new final check.")) return "short";
+    if (direction === "The full comparison is in `plain_answer_note`; no closing comparison." ||
+        direction === "The full comparison is in `plain_answer_note`; no closing comparison while research continues." ||
+        (direction.startsWith("Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. ") &&
+         direction.endsWith("No new check is needed."))) return "none";
+    return undefined;
+  }
+  for (const direction of strings(receipt?.ai_guidance)) {
+    const found = mode(direction);
+    if (found !== undefined) return found;
+  }
+  if (!object(result) || !Array.isArray(result.content)) return undefined;
+  const display = result.content[0];
+  if (!object(display) || display.type !== "text" || typeof display.text !== "string") return undefined;
+  const noteStart = display.text.indexOf("\n" + note);
+  if (noteStart < 0) return undefined;
+  const directionStart = display.text.lastIndexOf("\n", noteStart - 1) + 1;
+  return mode(display.text.slice(directionStart, noteStart));
+}
+
+/** The label is a local, advisory presence check, not a semantic check or part of the gate. */
+function missingShortComparison(call: FinalizeCall | undefined): boolean {
+  if (call?.shortComparisonRequested !== true) return false;
+  const last = normalizeAnswer(call.answerDraft ?? "").split(/\n[ \t]*\n/u).at(-1) ?? "";
+  return !last.startsWith(COMPARISON_LABEL) || !last.slice(COMPARISON_LABEL.length).trim();
+}
+
 function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
   const receipt = structuredResult(call.result);
   const args = object(call.arguments) ? call.arguments : {};
@@ -118,6 +179,7 @@ function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
   const failed = call.error != null || item.status === "failed"
     || (object(call.result) && call.result.isError === true)
     || receipt?.error != null || typeof receipt?.status !== "string";
+  const comparison = comparisonMode(call.result, receipt);
   return {
     ...call,
     status: failed ? "failed" : receipt!.status as string,
@@ -128,7 +190,8 @@ function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
     ...(researchNext === undefined ? {} : { researchNext }),
     caveats: strings(receipt?.caveats),
     checkLine: typeof receipt?.check_line === "string" ? receipt.check_line : undefined,
-    closingLines: [...["plain_answer_note", "saved_line", "check_line"].map((name) => receipt?.[name]),
+    ...(comparison === "short" ? { shortComparisonRequested: true } : {}),
+    closingLines: [comparison === undefined ? receipt?.plain_answer_note : undefined, receipt?.saved_line, receipt?.check_line,
       object(receipt?.share_offer) ? receipt.share_offer.line : undefined].flatMap((line) =>
       typeof line === "string" && normalizeAnswer(line) ? [line] : []),
     carryForward: typeof receipt?.carry_forward === "string" ? receipt.carry_forward : undefined,
@@ -359,6 +422,30 @@ export function toolWarnings(turn: ParsedTurn): string[] {
   ];
 }
 
+function inspectCarriedState(finalizations: readonly FinalizeCall[], expected?: string): {
+  lastMatches: boolean; latestPassing: string | undefined;
+} {
+  let lastMatches = true;
+  let latestPassing: string | undefined;
+  let provisional: string | undefined;
+  for (const call of finalizations) {
+    lastMatches = call.carriedState === expected ||
+      (provisional !== undefined && call.carriedState === provisional);
+    if (!lastMatches || call.failed || call.carryForward === undefined) continue;
+    // A pending research pass may supply the retry token in this turn, but cannot replace saved state.
+    if (call.researchNext !== undefined) {
+      provisional = call.carryForward;
+      continue;
+    }
+    provisional = undefined;
+    const passed = call.status === "ready" || call.status === "ready_with_limits";
+    if (passed) latestPassing = call.carryForward;
+    // An unfinished check can carry state into the next attempt, but only a passing one replaces the saved token.
+    if (passed || call.status === "not_ready" || call.status === "stopped") expected = call.carryForward;
+  }
+  return { lastMatches, latestPassing };
+}
+
 export function gate(turn: ParsedTurn, carriedState?: string, classified = false): GateDecision {
   const last = turn.finalizations.at(-1);
   const steps = last?.nextSteps ?? [];
@@ -387,17 +474,15 @@ export function gate(turn: ParsedTurn, carriedState?: string, classified = false
     kind: "fix", prompt: DRAFT_PROMPT,
     reason: "the final message is not the checked answer_draft", steps: [DRAFT_PROMPT],
   };
-  if (carriedState !== undefined && last.carriedState !== carriedState) return {
+  if (!inspectCarriedState(turn.finalizations, carriedState).lastMatches) return {
     kind: "fix", prompt: CARRIED_STATE_PROMPT,
     reason: "the final check did not include the required carried_state", steps: [CARRIED_STATE_PROMPT],
   };
   return { kind: "passed", status: last.status, answer: turn.answer, closingLines };
 }
 
-export function latestCarryForward(turn: ParsedTurn): string | undefined {
-  return turn.finalizations.findLast((call) => !call.failed
-    && (call.status === "ready" || call.status === "ready_with_limits")
-    && call.researchNext === undefined && call.carryForward !== undefined)?.carryForward;
+export function latestCarryForward(turn: ParsedTurn, carriedState?: string): string | undefined {
+  return inspectCarriedState(turn.finalizations, carriedState).latestPassing;
 }
 
 export interface StrictOutcome {
@@ -461,6 +546,7 @@ export async function runStrictTurn(
       return {
         kind: "passed", turn, fixes,
         output: `${decision.answer}\n\n— Checked by AskRigor's final check (${decision.status}). The answer above is the checked draft, word for word${decision.closingLines > 0 ? ", then the check's own closing lines" : ""} (strict runner).` +
+          (missingShortComparison(turn.finalizations.at(-1)) ? "\nQuick-answer comparison missing: no labeled comparison in the last checked draft paragraph." : "") +
           (turn.commandCount > 0 ? `\nShell commands used: ${turn.commandCount}.` : "") + localReadingOutput(reading, turn),
       };
     }
@@ -477,7 +563,7 @@ export async function runStrictTurn(
       const earlierAnswer = turn.answer;
       classified = true;
       turn = mergeTurns(turn, await execute(decision.prompt, turn.threadId));
-      if (turn.finalizations.length === 0 && turn.answer === "NOT RESEARCH"
+      if (turn.finalizations.length === 0 && !hasApprovedResearchPlan(turn) && turn.answer === "NOT RESEARCH"
         && !turn.failure && turn.completed && otherTools(turn).length === 0) {
         return { kind: "not_research", turn, fixes, output: `Not a research answer (no final check).\n\n${earlierAnswer}` };
       }

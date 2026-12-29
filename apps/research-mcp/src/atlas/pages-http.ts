@@ -1,4 +1,12 @@
+import { RESEARCH_PROGRESS_STAGES, type AtlasResearchRequestStore, type AtlasResearchRequestModeration } from "@askrigor/evidence-repository";
+import { atlasResearchRequestDoorFromEnv, atlasResearchRequestModerationFromEnv } from "./research-request-door.js";
+import { requestCategorySchema, researchProgressReference, requestIdSchema } from "./research-request-contract.js";
+import { AtlasTraditionCatalogCache, atlasTraditionsContext, catalogForFinding, loadTraditionCatalog, traditionCatalogKey } from "./traditions-data.js";
+import { renderAtlasTraditions, renderAtlasTradition } from "./traditions-pages.js";
+import { traditionsPath, traditionSectionOf } from "./traditions-tree.js";
 import { readerTrial } from "../findings/dossier.js";
+import { accountPreferencesEnabled } from "../account-preferences.js";
+import { PREFERENCES_PATH, renderPreferences, revisionOf, preferencesOf, checkBackValue } from "./account-preferences.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fullCallLogByDefault, fullCallLogPreference } from "../research-full-call-log.js";
@@ -15,9 +23,11 @@ import {
   PostgresAtlasReportStore,
   PostgresResearchContributorAccessStore,
   ResearchContributorAccessService,
+  RESEARCH_PRIVACY_LEVELS,
   researchAccountKeyForSubject,
   PostgresPublicDossierPageSource,
   PUBLIC_DOSSIER_TOPIC_LABEL_LIMIT,
+  type AtlasPageReads,
   type AtlasPageSource,
   type AtlasParticipationStore,
   type AtlasReportStore,
@@ -29,7 +39,10 @@ import {
 } from "@askrigor/evidence-repository";
 
 import {
+  PUBLIC_MCP_CONCURRENCY_LIMIT,
+  PUBLIC_RATE_LIMIT,
   atlasPagesEnabledFromEnv,
+  atlasReaderPagesEnabledFromEnv,
   devAccountKeysFromEnv,
   geminiFinalCheckModeFromEnv,
   livingEvidenceReuseConfigFromEnv,
@@ -38,6 +51,7 @@ import {
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
 } from "../config.js";
+import type { Admission, LimitRefusal } from "../account-request-limit.js";
 import { geminiFinalCheckForAccount } from "../research-trial.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import {
@@ -62,6 +76,7 @@ import {
 } from "./dossier-pages.js";
 import {
   addressLimitKey,
+  createConcurrencyLimiter,
   createTokenBucketLimiter,
   normalizeClientIp,
   type TokenBucketLimiter,
@@ -73,7 +88,7 @@ import {
 } from "./account-features.js";
 import { announcingParticipationStore, atlasChanges, type AtlasChangeSignal } from "./change-signal.js";
 import { loadAtlasHealth, loadAtlasSubcategory, renderAtlasHealth, renderAtlasSubcategory } from "./health-pages.js";
-import { HEALTH } from "./health-tree.js";
+import { HEALTH, SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
 import {
   OWN_REPORTS_PATH,
   SHARE_PATH,
@@ -90,6 +105,7 @@ import {
 import {
   loadAtlasChanges,
   loadAtlasFinding,
+  loadAtlasFindingPage,
   loadAtlasChallenges,
   loadAtlasFindings,
   loadAtlasMap,
@@ -104,6 +120,8 @@ import {
   loadAtlasHome,
   loadAtlasOwnComments,
   loadAtlasTopic,
+  atlasReaderPlacement,
+  withReaderTexts,
   type AtlasFindingModel,
   type AtlasFindingParticipationView,
 } from "./page-data.js";
@@ -113,11 +131,15 @@ import {
   RECORD_PATH, RECORD_ALL_DOWNLOAD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
+import { selectedPassages, suggestPassages } from "./research-preview.js";
+import {
+  PRIVACY_PATH, PREVIEW_PATH, SELECTION_PATH, TOPIC_LIMIT, previewSnapshot, privacySection, renderPreview, renderSelection,
+} from "./research-privacy-pages.js";
 import { researchRecordAttachment } from "./research-record-download.js";
-import { renderAtlasResearchRequests } from "./research-requests-page.js";
+import { renderAtlasResearchRequests, renderResearchRequestDirectory, renderResearchRequestDetail, renderResearchRequestReview, researchRequestPath, researchRequestReviewPath } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
-  ATLAS_CSS,
+  ATLAS_CSS, ATLAS_READER_CSS, atlasStylesheetAt,
   ACCOUNT_PATH,
   RESEARCH_REQUESTS_PATH,
   CHALLENGES_PATH,
@@ -125,7 +147,7 @@ import {
   OWN_COMMENTS_PATH,
   PRIVATE_PAGES_PATH,
   atlasPageProblems,
-  atlasResearchRequests,
+  atlasReaderLayout, atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
   readerSection,
@@ -141,7 +163,9 @@ import {
   renderAtlasHome,
   renderAtlasMessage,
   renderAtlasNotFound,
+  renderAtlasFindingUpdating,
   renderAtlasOwnComments,
+  ATLAS_FORM_NOT_SENT,
   renderAtlasTooManyRequests,
   renderAtlasTopic,
   renderAtlasUnavailable,
@@ -236,14 +260,6 @@ export const ATLAS_CLIENT_IP_HEADER = "x-askrigor-client-ip";
 /** The header that proves a request came through the apex site's Caddy: the shared secret the installer writes there. */
 export const ATLAS_PROXY_SECRET_HEADER = "x-askrigor-proxy-secret";
 
-/** Per address, as the evidence-gap page limits its routes: a burst of 60 pages, then one a second. */
-export const ATLAS_PAGES_RATE_LIMIT = {
-  capacity: 60,
-  refillTokensPerMinute: 60,
-  maxKeys: 10_000,
-  idleTtlMs: 15 * 60_000,
-} as const;
-
 /** The most comment text, as escaped bytes, one page renders; older comments are a link away. */
 export const ATLAS_COMMENT_PAGE_BYTES = 64 * 1_024;
 
@@ -288,16 +304,22 @@ export type AtlasRoute =
   | { kind: "home" }
   | { kind: "stylesheet" }
   | { kind: "changes" }
-  | { kind: "findings"; before?: string; filter?: AtlasFindingFilter }
+  | { kind: "findings"; before?: string; filter?: AtlasFindingFilter; tag?: {from:string;name:string} }
   // The owner, 6 Nov 2026: the findings that challenge the usual view.
   | { kind: "challenges"; before?: string }
   // after: AskRigor#477 stage 2, while dossiers show, the topics after this label and key (?after=&after_label=).
   | { kind: "topics"; after?: { label: string; key: string } }
   | { kind: "health" }
+  | { kind: "traditions" }
+  | { kind: "tradition"; key: string }
+  | { kind: "society-and-history" }
   | { kind: "subcategory"; subcategoryKey: string }
   | { kind: "map" }
   | { kind: "comment-maps" }
   | { kind: "research-requests" }
+  | { kind: "research-request"; id: string }
+  | { kind: "research-request-action"; id: string }
+  | { kind: "research-request-review" }
   | { kind: "search" }
   | { kind: "sitemap" }
   // The public user count (user-counts.ts): its text page, and the image the home page shows.
@@ -320,7 +342,9 @@ export type AtlasRoute =
   | { kind: "rename" }
   | { kind: "keep-failed-searches" }
   | { kind: "keep-full-call-log" }
+  | { kind: "preferences-save" | "preferences-clear" | "preferences-time" }
   | { kind: "reader-pair" | "reader-revoke" }
+  | { kind: "research-privacy" | "research-preview" | "research-select" | "conversation-learning" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
   | { kind: "record-delete"; groupId: string }
@@ -339,11 +363,11 @@ export type AtlasRoute =
   | { kind: "person-claim"; publicationNumber: string };
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
-  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
-  "record-delete" | "report-answer" | "take-down-report" }>;
+  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "preferences-save" | "preferences-clear" | "preferences-time" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
+  "research-privacy" | "research-preview" | "research-select" | "conversation-learning" | "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
-  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
-  "record-delete", "report-answer", "take-down-report"]);
+  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "preferences-save", "preferences-clear", "preferences-time", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
+  "research-privacy", "research-preview", "research-select", "conversation-learning", "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
 /** Whether a path is the Atlas's: /atlas or below it. */
@@ -360,17 +384,30 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false,
+  pluginRequests = false, readerPages = false, traditions = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
-  if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
+  if (pathname === "/atlas/atlas.css" || atlasStylesheetAt(pathname) !== undefined) return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
   if (pathname === "/atlas/findings") return { kind: "findings" };
   if (pathname === CHALLENGES_PATH) return { kind: "challenges" };
   if (pathname === "/atlas/topics") return { kind: "topics" };
   if (pathname === "/atlas/health") return { kind: "health" };
+  if (readerPages && traditions) {
+    if (pathname === traditionsPath()) return {kind:"traditions"};
+    const section = /^\/atlas\/traditions\/([a-z][a-z0-9-]*)$/u.exec(pathname);
+    if (section && traditionSectionOf(section[1]!) !== undefined) return {kind:"tradition",key:section[1]!};
+  }
+  if (readerPages && pathname === SOCIETY_AND_HISTORY_PATH) return { kind: "society-and-history" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
   if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
+  if (researchRequests && pluginRequests) {
+    if (participation && pathname === RESEARCH_REQUESTS_PATH + "/review") return { kind: "research-request-review" };
+    const matched = /^\/atlas\/research-requests\/(RR-(?:0001|[1-9][0-9]{3,15}))(\/action)?$/u.exec(pathname);
+    if (matched) return matched[2] ? (participation ? {kind:"research-request-action",id:matched[1]!} : undefined)
+      : {kind:"research-request",id:matched[1]!};
+  }
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -396,6 +433,13 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/account/reader-pair") return { kind: "reader-pair" };
   if (pathname === "/atlas/account/reader-revoke") return { kind: "reader-revoke" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
+  if (pathname === PREFERENCES_PATH) return { kind: "preferences-save" };
+  if (pathname === PREFERENCES_PATH+"/clear") return { kind: "preferences-clear" };
+  if (pathname === PREFERENCES_PATH+"/time") return { kind: "preferences-time" };
+  if (pathname === "/atlas/account/conversation-learning") return { kind: "conversation-learning" };
+  if (pathname === PRIVACY_PATH) return { kind: "research-privacy" };
+  if (pathname === PREVIEW_PATH) return { kind: "research-preview" };
+  if (pathname === SELECTION_PATH) return { kind: "research-select" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
   if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
   if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
@@ -467,7 +511,7 @@ export class AtlasSearchIndexCache {
 }
 
 export interface RenderedAtlasPage {
-  status: 200 | 403 | 404 | 422;
+  status: 200 | 403 | 404 | 422 | 503;
   html: string;
 }
 
@@ -559,9 +603,15 @@ export class AtlasPageCache {
 export interface AtlasPagesDispatchOptions {
   pathname: string;
   clientIp: string;
+  requestLimits?: {
+    authentication(): (() => void) | undefined;
+    account(key: string): { admission: Admission; confirmedFree: boolean };
+    public(key: string): Admission;
+  };
 }
 
 export interface AtlasPagesHandler {
+  learningControlsConfigured?: boolean;
   /** Answers an /atlas path, and returns whether it did. */
   dispatch(request: IncomingMessage, response: ServerResponse, options: AtlasPagesDispatchOptions): Promise<boolean>;
   /** Answers 404, with the pages' headers, a raw /atlas target the server refuses before routing. */
@@ -587,6 +637,17 @@ export interface AtlasParticipationRuntime {
   readerCommand?: ResearchDossierStore["readerCommand"];
   readerAvailable?: boolean;
   fullCallLog?: AtlasParticipationRuntime["failedSearches"];
+  preferences?: {
+    service: Pick<ResearchContributorAccessService, "readAnswerPreferences" | "saveAnswerPreferences" |
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "activeAccountByKey">;
+    enabled(accountKey:string):boolean;
+  };
+  privacyChoiceRevision?: (key: string) => Promise<string | undefined>;
+  conversationLearning?: { available?(key: string): boolean; read(key: string): Promise<boolean | undefined>; write(key: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> };
+  researchPrivacy?: {
+    read: ResearchContributorAccessService["storedResearchPrivacy"];
+    write: ResearchContributorAccessService["setResearchPrivacy"];
+  };
   researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
   owner?: AtlasOwnerRuntime;
@@ -610,6 +671,18 @@ export interface CreateAtlasPagesHandlerOptions {
   enabled: boolean;
   /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
   researchRequests?: boolean;
+  requestStore?: AtlasResearchRequestStore;
+  requestModeration?: AtlasResearchRequestModeration;
+  requestsPlugin?: boolean;
+  requestsReadOnly?: boolean;
+  /**
+   * ASKRIGOR_ATLAS_READER_PAGES=enabled (the owner's direction 350a, 18 Nov 2026; 1 Dec 2026): findings are listed by
+   * their reader texts' takeaways, a finding's page leads with it at a glance, and topic pages link the sites that track
+   * their research. Off, the pages are as before.
+   */
+  readerPages?: boolean;
+  /** ASKRIGOR_ATLAS_TRADITIONS=enabled, and only with the reader layout. */
+  traditions?: boolean;
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -665,6 +738,13 @@ function write(
 /** What a response for one reader carries: no cache, the browser's own or a shared one, keeps it. */
 const PRIVATE = "private, no-store";
 
+/** Only the direct pending-finding renderer returns 503; never cache that temporary response. */
+function writeRenderedPage(response: ServerResponse, page: RenderedAtlasPage, extra: Record<string, string> = {},
+  cookies: readonly string[] = []): void {
+  write(response, page.status, HTML, page.html, page.status === 503
+    ? { ...extra, "retry-after": "300", "cache-control": PRIVATE } : extra, cookies);
+}
+
 /** A redirect, never cached: 303 after a form or a sign-in, 302 to the tenant's sign-in. */
 function redirect(response: ServerResponse, status: 302 | 303, location: string, cookies: readonly string[] = []): void {
   write(response, status, TEXT, "", { location, "cache-control": PRIVATE }, cookies);
@@ -702,6 +782,11 @@ const NOTICES: Readonly<Record<string, string>> = {
   "reader-paired": "Code confirmed. Keep the helper running until it confirms pairing.",
   "reader-revoked": "Reader access revoked. Waiting copies have been erased.",
   "full-call-log-saved": "Your full call log preference is saved.",
+  "preferences-saved": "Your answer preferences are saved.",
+  "preferences-cleared": "Cleared. AskRigor will use the defaults.",
+  "preferences-time-saved": "Your check-back time is saved.",
+  "conversation-learning-saved": "Your conversation learning choice is saved.",
+  "research-privacy-saved": "Your research privacy level is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
   "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
   "forgotten-with-record": "Your votes, comments, reports and saved research record have been deleted.",
@@ -791,16 +876,26 @@ function hostOf(origin: string | null | undefined): string | null {
 }
 
 export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions): AtlasPagesHandler {
+  // ASKRIGOR_ATLAS_READER_PAGES: each listed or shown finding carries its reader text; off, every model is as loaded.
+  const readerModel = <T,>(model: T): T => options.readerPages === true ? withReaderTexts(model) : model;
+  const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
+    options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
   const researchRequests = options.researchRequests === true;
-  const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
+  const traditions = options.readerPages === true && options.traditions === true;
+  // Standalone handlers use the same anonymous policy, independently of connector admission.
+  const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const publicConcurrencyLimiter = createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
   const cache = new AtlasPageCache({ ...ATLAS_PAGE_CACHE_LIMITS, ...options.cache, now: options.now });
+  const traditionCache = new AtlasTraditionCatalogCache(options.now);
+  const getTraditionCatalog = (source: AtlasPageSource) => traditionCache.get(() => loadTraditionCatalog(source)).catch(() => undefined);
   const searchIndex = new AtlasSearchIndexCache({ ...ATLAS_SEARCH_INDEX_LIMITS, ...options.searchIndex, now: options.now });
   if (options.enabled) {
     (options.signal ?? atlasChanges).subscribe(() => {
       cache.clear();
       searchIndex.clear();
+      traditionCache.clear();
     });
   }
   const participation = options.participation;
@@ -922,9 +1017,18 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const findingPage = async (source: AtlasPageSource, publicationNumber: string, session: AtlasSession | undefined,
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
-    const model = await loadAtlasFinding(source, publicationNumber, participation === undefined ? { now }
-      : { now, participation: { participantKey: session?.participantKey ?? null,
-        ...(extras.before === undefined ? {} : { before: extras.before }) } });
+    // Load outside the detail's transaction (also safe with a one-connection pool). The target's
+    // current binding is then checked inside the detail read; old cached labels cannot relabel it.
+    const catalog = traditions ? await getTraditionCatalog(source) : undefined;
+    const { model, pending, traditions: detailTraditions } = await loadAtlasFindingPage(source, publicationNumber, {
+      ...(catalog === undefined ? {} : { readTraditions: (reads: AtlasPageReads) => catalogForFinding(reads, catalog, publicationNumber) }),
+      now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true, checkPending: extras.status === undefined,
+      ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
+        ...(extras.before === undefined ? {} : { before: extras.before }) } }),
+    });
+    const traditionContext = atlasTraditionsContext.getStore();
+    if (traditionContext !== undefined) traditionContext.catalog = detailTraditions;
+    if (pending === true) return checked({ status: 503, html: renderAtlasFindingUpdating() });
     if (model === undefined) return checked({ status: 404, html: renderAtlasNotFound(participation === undefined ? undefined
       : await readerFor(participation, findingPath(publicationNumber), session)) });
     const view = participationView(model, session, now, extras);
@@ -932,7 +1036,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (reader !== undefined && view?.viewer) {
       reader.viewer = { displayName: view.viewer.displayName, ...(isOwner(session) ? { owner: true } : {}) };
     }
-    return checked({ status: extras.status ?? 200, html: renderAtlasFinding(model, view, reader) });
+    return checked({ status: extras.status ?? 200, html: renderAtlasFinding(readerLayout(model), view, reader) });
   };
 
   /** A published report's page (owner answer 229a): the answer form for a signed-in reader, the sign-in link otherwise. */
@@ -940,18 +1044,22 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     Promise<RenderedAtlasPage> => {
     const path = reportPath(publicId);
     const [report, placements] = await source.read(async (reads) =>
-      [await reads.readReport(publicId, session?.participantKey ?? null), await reads.listPlacements()] as const);
+      [await reads.readReport(publicId, session?.participantKey ?? null),
+        await reads.listPlacements(options.readerPages === true ? { alsoIn: true, items: [publicId] } : undefined)] as const);
     const reader = participation === undefined ? undefined
       : session === undefined ? signedOutReader(path) : await readerFor(participation, path, session, done);
     // A report with a text a page would refuse is left out, as on the lists (the review of #422, fourth round).
     if (report === null || !reportShowable(report)) return checked({ status: 404, html: renderAtlasNotFound(reader) });
     const placed = placements.find(({ itemNumber }) => itemNumber === publicId);
+    const readerPlacement = options.readerPages === true
+      ? atlasReaderPlacement([publicId], new Map(placements.map((row) => [row.itemNumber, row]))) : undefined;
     const subcategory = placed?.categoryKey === HEALTH.key
       ? HEALTH.subcategories.find(({ key }) => key === placed.subcategoryKey) ?? null : null;
+    const placeView = options.readerPages === true ? { readerPlacement } : { subcategory };
     const answersOn = participation?.reports !== undefined;
-    const view = !answersOn ? { subcategory }
-      : session === undefined ? { subcategory, signInHref: signInHref(participation!.settings, path) }
-        : { subcategory, viewer: { csrf: csrfToken(participation!.settings, session, `answer:${publicId}`),
+    const view = !answersOn ? placeView
+      : session === undefined ? { ...placeView, signInHref: signInHref(participation!.settings, path) }
+        : { ...placeView, viewer: { csrf: csrfToken(participation!.settings, session, `answer:${publicId}`),
           own: report.viewer?.own ?? false, answer: report.viewer?.answer ?? null } };
     return checked({ status: 200, html: renderAtlasReport(report, view, reader) });
   };
@@ -967,7 +1075,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "traditions" | "tradition" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
       case "research-requests":
@@ -976,14 +1084,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         // Fixed text: it reads nothing from the source.
         return checked({ status: 200, html: renderAtlasCommentMaps(reader) });
       case "home":
-        return checked({ status: 200, html: renderAtlasHome(await loadAtlasHome(source), reader) });
+        return checked({ status: 200, html: renderAtlasHome(readerLayout(await loadAtlasHome(source)), reader) });
       case "changes":
         return checked({ status: 200, html: renderAtlasChanges(await loadAtlasChanges(source), reader) });
       case "findings":
-        return checked({ status: 200, html: renderAtlasFindings(await loadAtlasFindings(source, route), reader) });
+        return checked({ status: 200, html: renderAtlasFindings(readerModel(await loadAtlasFindings(source, route)), reader) });
       case "challenges":
-        return checked({ status: 200, html: renderAtlasChallenges(await loadAtlasChallenges(source,
-          route.before === undefined ? {} : { before: route.before }), reader) });
+        return checked({ status: 200, html: renderAtlasChallenges(readerModel(await loadAtlasChallenges(source,
+          route.before === undefined ? {} : { before: route.before })), reader) });
       case "topics": {
         const model = await loadAtlasTopics(source);
         // AskRigor#477 stage 2 (Codex's re-review): the topics that research dossiers show join the findings' own, as one
@@ -1002,15 +1110,26 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         return checked({ status: 200, html: renderAtlasTopics(model, reader) });
       }
+      case "traditions":
+      case "tradition": {
+        const catalog=atlasTraditionsContext.getStore()?.catalog;
+        if (catalog===undefined) return checked({status:503,html:renderAtlasUnavailable(reader)});
+        const html=route.kind==="traditions" ? (catalog.sections.length ? renderAtlasTraditions(catalog,reader) : undefined)
+          : renderAtlasTradition(catalog,route.key,reader);
+        return checked(html===undefined ? {status:404,html:renderAtlasNotFound(reader)} : {status:200,html});
+      }
       case "health":
-        return checked({ status: 200, html: renderAtlasHealth(await loadAtlasHealth(source), reader) });
+        return checked({ status: 200, html: renderAtlasHealth(await loadAtlasHealth(source, options.readerPages === true), reader) });
+      case "society-and-history":
       case "subcategory": {
-        const model = await loadAtlasSubcategory(source, route.subcategoryKey);
+        const model = route.kind === "society-and-history"
+          ? await loadAtlasSubcategory(source, SOCIETY_AND_HISTORY.key, true, SOCIETY_AND_HISTORY)
+          : await loadAtlasSubcategory(source, route.subcategoryKey, options.readerPages === true);
         return checked(model === undefined ? { status: 404, html: renderAtlasNotFound(reader) }
-          : { status: 200, html: renderAtlasSubcategory(model, reader) });
+          : { status: 200, html: renderAtlasSubcategory(readerModel(model), reader) });
       }
       case "map":
-        return checked({ status: 200, html: renderAtlasMap(await loadAtlasMap(source, clock()), reader) });
+        return checked({ status: 200, html: renderAtlasMap(readerModel(await loadAtlasMap(source, clock())), reader) });
       case "topic": {
         // AskRigor#477 stage 2: a later page of the topic's research dossiers is theirs alone (Codex's review, 8).
         if (route.page !== undefined && route.page > 1) {
@@ -1019,7 +1138,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return checked(later === undefined ? { status: 404, html: renderAtlasNotFound(reader) }
             : { status: 200, html: fitDossierPage((size) => renderDossierTopicPage(later, reader, size)) });
         }
-        const model = await loadAtlasTopic(source, route.topicKey);
+        const loaded = await loadAtlasTopic(source, route.topicKey);
+        const model = loaded === undefined ? undefined : readerLayout(loaded);
         // AskRigor#477 stage 2: the topic's research dossiers lead it, or make its page when no finding has the topic.
         const dossiers = options.dossiers === undefined ? undefined
           : await loadDossierTopic(options.dossiers, route.topicKey, cardTopicLabel(source));
@@ -1059,8 +1179,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
    * When the store cannot say, a page is read as by a reader who is not signed in (no forms, the cookie kept), and a
    * form fails safe: the error reaches the dispatcher, which answers 503 having changed nothing.
    */
+  // A request authenticated for the account limiter uses that same verified session for routing.
+  const admittedSessions = new WeakMap<IncomingMessage, { session: AtlasSession | undefined; clear: string[] }>();
   const currentSession = async (request: IncomingMessage, runtime: AtlasParticipationRuntime, now: Date,
     unknown: "read-as-signed-out" | "fail" = "fail"): Promise<{ session: AtlasSession | undefined; clear: string[] }> => {
+    const admitted = admittedSessions.get(request);
+    if (admitted !== undefined) return admitted;
     const cookie = readCookie(request, ATLAS_SESSION_COOKIE);
     const opened = openSession(runtime.settings, cookie, now);
     let current = false;
@@ -1152,7 +1276,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       form = await readForm(request);
     } catch (error) {
       if (!(error instanceof AtlasFormError)) throw error;
-      write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+      write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
         { connection: "close", "cache-control": PRIVATE });
       return;
     }
@@ -1172,7 +1296,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     if (!limits.comments.consume(key)) {
-      write(response, 429, HTML, renderAtlasTooManyRequests(), { "retry-after": "60", "cache-control": PRIVATE,
+      write(response, 429, HTML, renderAtlasTooManyRequests(undefined, undefined, true), { "retry-after": "60", "cache-control": PRIVATE,
         vary: "Cookie" }, clear);
       return;
     }
@@ -1246,8 +1370,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       notice: noticeOf(query.get("done") ?? ""),
     }, reader);
     const page = checked({ status: 200, html });
-    write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
+    writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
   };
+
+  // An unreadable store is not evidence that there are no request contributions to erase.
+  const hasRequestData = async (participantKey: string): Promise<boolean> =>
+    options.requestStore === undefined ? options.requestsPlugin === true
+      : options.requestStore.hasStored(participantKey).catch(() => true);
 
   const accountRoute = async (request: IncomingMessage, response: ServerResponse, runtime: AtlasParticipationRuntime,
     now: Date) => {
@@ -1258,9 +1387,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
+    // Read this first: if the row changes before its values are read, the save refuses.
+    const privacyRevision = typeof key === "string" ? await runtime.privacyChoiceRevision?.(key).catch(() => undefined) : undefined;
+    const revisionAvailable = !runtime.privacyChoiceRevision || privacyRevision !== undefined;
+    const [preference, fullLog, privacy, learning, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
+      runtime.researchPrivacy?.read(key).catch(() => null),
+      runtime.conversationLearning?.read(key).catch(() => null),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
       ]).then(async ([enabled, { groups, notices }]) => {
@@ -1272,7 +1406,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
           (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
-          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes }, token, deletion, contextOnly),
+          hasSavedRecords: groups.some(group => group.finalized && /^[a-f0-9]{64}$/u.test(group.id)),
+          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes, learningNotice: runtime.conversationLearning?.available?.(key) === true }, token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
@@ -1281,14 +1416,44 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         readerSection(data, !!runtime.readerAvailable && readerTrial(key), token, now))
         .catch(() => readerTrial(key) ? html`<p>Reader unavailable. Reload this page to check again.</p>` : undefined),
     ]);
+    let preferences;
+    const preferenceNotice=queryOf(request).get("done");
+    let preferencesReadback=false;
+    if (typeof key === "string" && runtime.preferences) {
+      const prefs=runtime.preferences;
+      const enabled=prefs.enabled(key);
+      try {
+        const saved=await prefs.service.readAnswerPreferences(key);
+        preferencesReadback=preferenceNotice==="preferences-cleared"?saved===null:
+          preferenceNotice==="preferences-saved"?saved!==null:false;
+        if (enabled || saved) {
+          const minutes=enabled?(await prefs.service.activeAccountByKey(key).catch(()=>undefined))?.steering.checkBackMinutes:undefined;
+          if (preferenceNotice==="preferences-time-saved") preferencesReadback=minutes!==undefined;
+          preferences=renderPreferences({enabled,saved,...(minutes===undefined?{}:{minutes}),
+            confirmClear:queryOf(request).get("clear-preferences")==="1",
+            tokens:{save:token("preferences-save"),clear:token("preferences-clear"),time:token("preferences-time")}});
+        }
+      } catch {
+        if (enabled) preferences=renderPreferences({enabled,saved:null,failed:true,confirmClear:false,
+          tokens:{save:"",clear:"",time:""}});
+      }
+    }
     const rendered = renderAtlasAccount({
+      ...(preferences===undefined?{}:{preferences}),
+      ...(session !== undefined && await hasRequestData(session.participantKey) ? { researchRequests: true } : {}),
       readings,
-      reader,
+      // Never announce a preference save/clear if the reload cannot read the corresponding state.
+      reader: preferenceNotice?.startsWith("preferences-") && !preferencesReadback ? {...reader,notice:null} : reader,
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
+      learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
+      conversationLearning: typeof learning === "boolean" && revisionAvailable ? { enabled: learning, csrf: token("conversation-learning"), revision: privacyRevision } : undefined,
+      researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(revisionAvailable ? privacy : null, token,
+        typeof learning === "boolean" && revisionAvailable ? learning ? "on" : "off" : learning === null ? "unavailable" : "not-offered",
+        !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty", privacyRevision),
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
@@ -1467,12 +1632,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         form = await readForm(request);
       } catch (error) {
         if (!(error instanceof AtlasFormError)) throw error;
-        write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+        write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
           { connection: "close", "cache-control": PRIVATE });
         return;
       }
     }
-    const model = await loadAtlasFinding(source, publicationNumber);
+    const loaded = await loadAtlasFinding(source, publicationNumber);
+    const model = loaded === undefined ? undefined : readerModel(loaded);
     if (model === undefined || model.finding.personClaims === undefined) {
       await failurePage(request, response, 404, renderAtlasNotFound);
       return;
@@ -1490,27 +1656,36 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     let result = await store.submitDispute(parsed.input);
-    // Codex's second review of B: an automatic removal stands only if the finding did not change while it was judged.
-    // The page is read again after it; a change to its texts or evidence puts the sentence back and hands the dispute
-    // to the main session (the transaction itself held the reading's row against a new reading).
-    if (result.outcome === "taken_off" && !result.duplicate && result.disputeNumber !== null) {
-      // Recorded as unchecked in the same transaction: if this check never runs, the reconciliation pass makes it.
-      const after = await loadAtlasFinding(source, publicationNumber);
-      const unchanged = after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
-      await store.decide({ publicationNumber, sentenceKey: parsed.input.sentenceKey,
-        action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
-        disputeNumber: result.disputeNumber, resolution: unchanged ? "checked again: unchanged"
-          : "the finding changed while the dispute was judged", at: new Date().toISOString() });
-      if (!unchanged) result = { ...result, outcome: "queued" };
-    }
-    if (result.outcome === "taken_off" || result.outcome === "marked_disputed") {
-      cache.clear();
-      searchIndex.clear();
+    try {
+      // Codex's second review of B: an automatic removal stands only if the finding did not change while it was judged.
+      // The page is read again after it; a change to its texts or evidence puts the sentence back and hands the dispute
+      // to the main session (the transaction itself held the reading's row against a new reading).
+      if (result.outcome === "taken_off" && !result.duplicate && result.disputeNumber !== null) {
+        // Recorded as unchecked in the same transaction: if this check never runs, the reconciliation pass makes it.
+        const after = await loadAtlasFinding(source, publicationNumber);
+        const unchanged = parsed.input.contentDigest === parsed.input.sentenceKey ||
+          after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
+        await store.decide({ publicationNumber, sentenceKey: parsed.input.sentenceKey,
+          action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
+          disputeNumber: result.disputeNumber, resolution: unchanged ? "checked again: unchanged"
+            : "the finding changed while the dispute was judged", at: new Date().toISOString() });
+        if (!unchanged) result = { ...result, outcome: "queued" };
+      }
+    } finally {
+      // Every newly stored dispute can end a claim-source record, even when it waits for review.
+      // A repeated form or a rate-limited report changes nothing.
+      if (!result.duplicate && result.disputeNumber !== null) {
+        cache.clear();
+        searchIndex.clear();
+      }
     }
     // The same form sent twice is one dispute: the second changes nothing, whatever it names.
     const reply = result.duplicate ? { status: 200, title: "Already received",
       text: "AskRigor already has this report, so nothing more was changed. To report another sentence, open the form again." }
-      : personDisputeReply(result.outcome, parsed.input.legal, parsed.input.kind === "missed");
+      : personDisputeReply(result.outcome, parsed.input.legal, parsed.input.kind === "missed",
+        model.finding.personClaims.sentences.some(sentence => sentence.key === parsed.input.sentenceKey &&
+          sentence.label === "organization" && sentence.checkedByReviewers === true),
+        parsed.input.contentDigest === parsed.input.sentenceKey);
     await requestMessage(request, response, reply.status, reply.title, reply.text, back, [], "Back to the finding");
   };
 
@@ -1528,14 +1703,16 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       form = await readForm(request);
     } catch (error) {
       if (!(error instanceof AtlasFormError)) throw error;
-      write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+      write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
         { connection: "close", "cache-control": PRIVATE });
       return;
     }
     const { session, clear } = await currentSession(request, runtime, now);
+    const privacyForm = route.kind === "conversation-learning" || route.kind === "research-privacy" || route.kind === "research-preview" || route.kind === "research-select";
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
     const back = route.kind === "reader-pair" || route.kind === "reader-revoke" ||
-      route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+      route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" || privacyForm ||
+      route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ||
       route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
         safeReturnPath(form.get("return")) === OWN_COMMENTS_PATH ? OWN_COMMENTS_PATH
@@ -1554,7 +1731,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     };
     const tooMany = async () => write(response, 429, HTML,
       // A refused request costs nothing more: no database read for the header.
-      renderAtlasTooManyRequests(),
+      renderAtlasTooManyRequests(undefined, undefined, true),
       { "retry-after": "60", "cache-control": PRIVATE, vary: "Cookie" }, clear);
 
     if (route.kind === "report-comment") {
@@ -1578,15 +1755,18 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const purpose = route.kind === "record-delete" || route.kind === "record-delete-all"
       ? `record-delete:${route.kind === "record-delete" ? route.groupId : "all"}:${form.get("snapshot")}`
-      : route.kind === "record-preference" || route.kind === "reader-pair" || route.kind === "reader-revoke" ? route.kind
+      : route.kind === "research-select" ? `research-select:${form.get("snapshot")}`
+      : route.kind === "record-preference" || privacyForm || route.kind === "reader-pair" || route.kind === "reader-revoke" ? route.kind
       : route.kind === "vote" ? `vote:${route.publicationNumber}`
       : route.kind === "comment" ? `comment:${route.publicationNumber}`
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
           : route.kind === "report-answer" ? `answer:${route.publicId}`
             : route.kind === "take-down-report" ? `take-down:${route.publicId}`
-          : route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ? route.kind
+          : route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+            route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ? route.kind
             : route.kind === "rename" ? "name" : route.kind === "forget" ? "forget"
             : route.kind === "sign-out-everywhere" ? "sign-out-everywhere" : "sign-out";
+    if (privacyForm && form.getAll("csrf").length !== 1) return expired();
     if (!validCsrfToken(settings, session, purpose, form.get("csrf"))) return expired();
     const key = session.participantKey;
     const at = now.toISOString();
@@ -1621,7 +1801,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const draft = { body, displayName: named };
           const refuse = async (status: 403 | 422, error: string) => {
             const page = await findingPage(source, route.publicationNumber, session, now, { status, error, draft });
-            write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" });
+            writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" });
           };
           const participant = await runtime.store.inspectParticipant(key);
           if (participant?.stopped === true) return await refuse(403, "Your account can't comment in the Atlas.");
@@ -1713,6 +1893,113 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           }
           return done(pair ? "reader-paired" : "reader-revoked", "readings");
         }
+        case "preferences-save":
+        case "preferences-clear":
+        case "preferences-time": {
+          const prefs=runtime.preferences, account=session.accountKey;
+          if (!account || !prefs || (route.kind!=="preferences-clear" && !prefs.enabled(account))) {
+            return message(response,404,"Preferences unavailable","Preferences are unavailable for this account.",back);
+          }
+          const stale=()=>message(response,409,"Preferences changed","These preferences changed while this page was open. Nothing was overwritten. Review the current choices and save again.",back);
+          try {
+            if (route.kind==="preferences-time") {
+              const previous=checkBackValue(form.get("previous")), minutes=checkBackValue(form.get("minutes"));
+              if (previous===undefined || minutes===undefined || form.getAll("previous").length!==1 || form.getAll("minutes").length!==1 ||
+                [...form.keys()].some(k=>!["csrf","return","previous","minutes"].includes(k))) {
+                return message(response,400,"Check-back time not saved","Enter a whole number from 1 to 120.",back);
+              }
+              if (!await prefs.service.setCheckBackMinutesByKey(account,previous,minutes)) return stale();
+              return done("preferences-time-saved","preferences");
+            }
+            const expected=revisionOf(form);
+            if (route.kind==="preferences-clear") {
+              if (typeof expected!=="string" || form.getAll("confirm").length!==1 || form.get("confirm")!=="yes" ||
+                [...form.keys()].some(k=>!["csrf","return","revision","confirm"].includes(k))) {
+                return message(response,400,"Preferences not cleared","Confirm that you want to clear your saved answer preferences.",back);
+              }
+              if (!await prefs.service.clearAnswerPreferences(account,expected)) return stale();
+              return done("preferences-cleared","preferences");
+            }
+            const choices=preferencesOf(form);
+            if (expected===undefined || choices===undefined) {
+              return message(response,400,"Preferences not saved","Your preferences were not saved. Check your choices and try again.",back);
+            }
+            if (!await prefs.service.saveAnswerPreferences(account,expected,choices)) return stale();
+            return done("preferences-saved","preferences");
+          } catch {
+            return message(response,503,route.kind==="preferences-clear"?"Preferences not cleared":"Preferences not saved",
+              route.kind==="preferences-clear"?"Your preferences were not cleared. Try again.":route.kind==="preferences-time"?
+                "Your check-back time was not saved. Check that research access is active and try again.":
+                "Your preferences were not saved. Check your choices and try again.",back);
+          }
+        }
+        case "conversation-learning": {
+          const keep = form.get("keep"), previous = form.get("previous");
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          if (form.getAll("keep").length !== 1 || form.getAll("previous").length !== 1 ||
+              (keep !== "on" && keep !== "off") || (previous !== "on" && previous !== "off")) {
+            return message(response, 400, "Preference not saved", "Choose on or off.", back);
+          }
+          if (!session.accountKey || !await runtime.conversationLearning?.write(session.accountKey, keep === "on", previous === "on", revision)) {
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          }
+          return done("conversation-learning-saved", route.kind);
+        }
+        case "research-privacy": {
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          const levels = form.getAll("level");
+          const expected = RESEARCH_PRIVACY_LEVELS.find(level => level === form.get("previous"));
+          const choice = RESEARCH_PRIVACY_LEVELS.find((_, index) => String(index + 1) === levels[0]);
+          if (levels.length !== 1 || choice === undefined || !expected || form.getAll("previous").length !== 1) {
+            return message(response, 400, "Privacy level not saved", "Choose one privacy level.", back);
+          }
+          if (session.accountKey === null || !await runtime.researchPrivacy?.write(session.accountKey, choice, expected, revision)) {
+            return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          }
+          return done("research-privacy-saved", route.kind);
+        }
+        case "research-preview":
+        case "research-select": {
+          const account = session.accountKey;
+          const record = runtime.researchRecord;
+          if (account === null || await runtime.researchPrivacy?.read(account) !== "personalized") {
+            return message(response, 403, "Preview unavailable", "Save Personalized to preview passages.", back);
+          }
+          if (!record) return message(response, 404, "Preview unavailable", "Your research record is unavailable.", back);
+          const topics = form.getAll("topic");
+          const topic = topics[0];
+          if (topics.length !== 1 || !topic?.trim() || topic.length > TOPIC_LIMIT || /[\u0000\r\n]/u.test(topic)) {
+            return message(response, 400, "Check your topic", `Enter a topic of up to ${TOPIC_LIMIT} characters.`, back);
+          }
+          // Never trust posted text or a posted account. Read the current record on both submissions.
+          const suggestions = await suggestPassages(record, account, topic);
+          const snapshot = previewSnapshot(topic, suggestions);
+          const reader = await readerFor(runtime, ACCOUNT_PATH, session);
+          let rendered: string;
+          if (route.kind === "research-preview") {
+            rendered = renderPreview(reader, topic, suggestions, snapshot, csrfToken(settings, session, `research-select:${snapshot}`));
+          } else {
+            if (form.getAll("snapshot").length !== 1 || form.get("snapshot") !== snapshot) {
+              return message(response, 409, "Preview changed", "Preview these passages again before choosing.", back);
+            }
+            const ids = form.getAll("passage");
+            const text = selectedPassages(suggestions, ids);
+            if (text === undefined) {
+              return message(response, 400, "Check your selection", "Select one or more passages from this preview.", back);
+            }
+            rendered = renderSelection(reader, text);
+          }
+          if (await runtime.researchPrivacy?.read(account) !== "personalized") return message(response, 403, "Preview unavailable", "Save Personalized to preview passages.", back);
+          if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
+          // Preserve the same-origin POST's Origin header for the selection form. Nothing leaves this origin.
+          write(response, 200, HTML, rendered, { "cache-control": PRIVATE, vary: "Cookie", "x-robots-tag": "noindex, nofollow",
+            "referrer-policy": route.kind === "research-preview" ? "same-origin" : "no-referrer" }, clear);
+          return;
+        }
         case "keep-failed-searches":
         case "keep-full-call-log": {
           const full = route.kind === "keep-full-call-log";
@@ -1741,7 +2028,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         case "forget": {
           if (form.get("confirm") !== "yes") {
-            await message(response, 422, "Nothing was deleted", "Confirm that you want to delete your votes, comments and reports.", back);
+            await message(response, 422, "Nothing was deleted", await hasRequestData(key)
+              ? "Confirm that you want to delete your votes, comments, reports and research requests, and everyone's comments and progress reports on those requests."
+              : "Confirm that you want to delete your votes, comments and reports.", back);
             return;
           }
           const choices = form.getAll("includeResearchRecord");
@@ -1761,6 +2050,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
+          // This data must be erased even when its directory is off; no change to the research-record choice.
+          if (options.requestStore && !(await options.requestStore.write(key,"forget",null)).ok) throw new Error("REQUEST_FORGET_FAILED");
           await runtime.store.forgetParticipant(key, at);
           const notice = includeRecord ? "forgotten-with-record" : runtime.researchRecord ? "forgotten-record-kept" : "forgotten";
           return done(notice, "comments", [clearSession]);
@@ -1789,6 +2080,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   };
 
   const handler: AtlasPagesHandler = {
+    learningControlsConfigured: participation?.conversationLearning !== undefined && participation.researchPrivacy !== undefined,
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
       write(response, 404, TEXT, "Not found\n");
@@ -1817,27 +2109,75 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, options.requestsPlugin === true, options.readerPages === true, traditions);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
         } else {
-          write(response, 200, "text/css; charset=utf-8", ATLAS_CSS, { "cache-control": "public, max-age=3600" });
+          const hashed = atlasStylesheetAt(pathname);
+          write(response, 200, "text/css; charset=utf-8", method === "HEAD" ? "" : hashed ?? (options.readerPages === true ? ATLAS_READER_CSS : ATLAS_CSS),
+            { "cache-control": hashed === undefined ? "public, max-age=3600" : "public, max-age=31536000, immutable" });
         }
         return true;
       }
       const addressKey = addressLimitKey(atlasReaderAddress(request, publicHost, dispatchOptions.clientIp, proxySecret));
-      if (!rateLimiter.consume(addressKey)) {
-        // Over the limit or unavailable: the plain header, with no session or database read.
-        plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
-        return true;
-      }
+      const shared = options.rateLimiter === undefined ? dispatchOptions.requestLimits : undefined;
+      let releaseRequest: (() => void) | undefined;
+      let releaseAuthentication: (() => void) | undefined;
+      const refuse = (refusal: LimitRefusal, scope?: "account" | "address") => {
+        const seconds = refusal.retryAfterSeconds === 1 ? "1 second" : `${refusal.retryAfterSeconds} seconds`;
+        const message = refusal.reason === "concurrency" ? "AskRigor is busy right now. Wait a few seconds, then reload this page."
+          : scope === "account"
+            ? `Your account has reached its limit for now. AskRigor chats on the same account count too. Wait ${seconds}, then reload this page.`
+            : `Too many pages were opened from your connection in a short time. Wait ${seconds}, then reload this page.`;
+        plainFailure(response, refusal.reason === "concurrency" ? 503 : 429,
+          renderAtlasTooManyRequests(undefined, message, method === "POST"),
+          { "retry-after": String(refusal.retryAfterSeconds), ...(method === "POST" ? { connection: "close" } : {}) });
+      };
+      try {
+        if (shared === undefined) {
+          // Standalone fixture handlers use the same anonymous table.
+          const wait = rateLimiter.consumeWithRetry?.(addressKey) ?? (rateLimiter.consume(addressKey) ? 0 : 60);
+          if (wait > 0) {
+            refuse({ reason: "rate", retryAfterSeconds: wait }, "address");
+            return true;
+          }
+          releaseRequest = publicConcurrencyLimiter.tryAcquire();
+          if (!releaseRequest) {
+            refuse({ reason: "concurrency", retryAfterSeconds: 2 });
+            return true;
+          }
+        } else {
+          let account: string | null | undefined;
+          if (route?.kind !== "search" && participation !== undefined && openSession(participation.settings, readCookie(request, ATLAS_SESSION_COOKIE), clock()) !== undefined) {
+            releaseAuthentication = shared.authentication();
+            if (releaseAuthentication === undefined) { refuse({reason: "concurrency", retryAfterSeconds: 2}); return true; }
+            try {
+              const current = await currentSession(request, participation, clock(), method === "POST" ? "fail" : "read-as-signed-out");
+              admittedSessions.set(request, current);
+              account = current.session?.accountKey;
+            } catch {
+              plainFailure(response, 503, renderAtlasUnavailable());
+              return true;
+            }
+          }
+          if (account) {
+            const {admission} = shared.account(account);
+            if (!("release" in admission)) { refuse(admission, "account"); return true; }
+            releaseRequest = admission.release;
+          } else {
+            releaseAuthentication?.(); releaseAuthentication = undefined;
+            const admission = shared.public(addressKey);
+            if (!("release" in admission)) { refuse(admission, "address"); return true; }
+            releaseRequest = admission.release;
+          }
+        }
       if (route === undefined) {
         await failurePage(request, response, 404, renderAtlasNotFound);
         return true;
       }
-      const allowed = FORM_KINDS.has(route.kind) ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
-        : route.kind === "share" || route.kind === "person-claim" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
+      const allowed = FORM_KINDS.has(route.kind) || route.kind === "research-request-action" ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
+        : route.kind === "share" || route.kind === "person-claim" || route.kind === "research-request-review" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
       if (!allowed.includes(method)) {
         write(response, 405, TEXT, "Method not allowed\n", { allow: allowed.join(", "), connection: "close" });
         return true;
@@ -1846,7 +2186,144 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 400, TEXT, "Bad request\n", { connection: "close" });
         return true;
       }
+
+      if (route.kind === "research-request-review") {
+        const query = queryOf(request);
+        const rawKind = query.get("kind");
+        const kindFilter = rawKind==="proposal" || rawKind==="comment" || rawKind==="progress" ? rawKind : undefined;
+        const rawOffset = Number(query.get("offset") ?? "0");
+        const reviewOffset = Number.isSafeInteger(rawOffset) && rawOffset>0
+          ? Math.floor(Math.min(rawOffset,2_147_483_600)/100)*100 : 0;
+        const back = researchRequestReviewPath(kindFilter, reviewOffset);
+        try {
+          const runtime = participation;
+          const moderation = options.requestModeration;
+          if (!runtime || !moderation) { plainFailure(response,404,renderAtlasNotFound()); return true; }
+          const {session,clear} = await currentSession(request,runtime,clock(),method==="POST"?"fail":"read-as-signed-out");
+          if (!isOwner(session) || !session) { plainFailure(response,404,renderAtlasNotFound(),{"cache-control":PRIVATE}); return true; }
+          const reader = await readerFor(runtime,back,session);
+          const fail = (status:number,title:string,body:string) => messageFor(reader)(response,status,title,body,back,clear);
+          if (method==="POST") {
+            if (!sameSitePost(request,runtime.settings.publicOrigin)) { fail(403,"Form refused","Nothing changed."); return true; }
+            const form = await readForm(request);
+            if (!validCsrfToken(runtime.settings,session,"research-request-review",form.get("csrf"))) { fail(403,"Expired form","Reload the reading page. Nothing changed."); return true; }
+            const kind=form.get("kind"), id=form.get("id"), target=form.get("request"), token=form.get("token"), action=form.get("action");
+            if ((kind!=="proposal"&&kind!=="comment"&&kind!=="progress") || !id || !/^[1-9][0-9]{0,18}$/u.test(id) ||
+                !target || !requestIdSchema.safeParse(target).success || !token || !/^[0-9a-f]{64}$/u.test(token)) {
+              fail(400,"Invalid submission","Nothing changed."); return true;
+            }
+            let ok=false;
+            if (action==="approve" && !options.requestsReadOnly) ok=await moderation.approve(kind,id,token);
+            else if (action==="remove") ok=kind==="progress"?await moderation.moderateProgress(target,id):
+              await moderation.moderate(target,kind==="proposal"?null:id);
+            if (!ok) { fail(422,"Nothing changed","The text changed, was removed, or publication is paused. Reload and read the current copy."); return true; }
+            redirect(response,303,back,clear); return true;
+          }
+          const page = checked({status:200,html:renderResearchRequestReview(await moderation.pending(kindFilter,reviewOffset),reader,
+            csrfToken(runtime.settings,session,"research-request-review"),!options.requestsReadOnly,kindFilter,reviewOffset)});
+          writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
+        } catch (error) {
+          if (error instanceof AtlasFormError) write(response,error.status,TEXT,error.status === 408 ? "Request timeout\n" : "Invalid form\n",{"cache-control":PRIVATE,connection:"close"});
+          else if (!response.headersSent) plainFailure(response,503,renderAtlasUnavailable(),{"cache-control":PRIVATE});
+        }
+        return true;
+      }
+      if ((route.kind === "research-requests" && options.requestsPlugin) || route.kind === "research-request" || route.kind === "research-request-action") {
+        try {
+          const store = options.requestStore;
+          if (!store) { plainFailure(response,503,renderAtlasUnavailable()); return true; }
+          const now=clock();
+          const runtime=participation;
+          const {session,clear}=runtime ? await currentSession(request,runtime,now,method==="POST"?"fail":"read-as-signed-out") : {session:undefined,clear:[]};
+          const id=route.kind==="research-requests"?null:route.id;
+          const back=id===null?RESEARCH_REQUESTS_PATH:researchRequestPath(id);
+          const reader=runtime?await readerFor(runtime,back,session):undefined;
+          const fail=(status:number,title:string,body:string)=>messageFor(reader)(response,status,title,body,back,clear);
+          if (route.kind==="research-request-action") {
+            if (!runtime || !session) { if(runtime) signInFirst(response,runtime,back,clear); else fail(403,"Sign in required","Nothing changed."); return true; }
+            if (!sameSitePost(request,runtime.settings.publicOrigin)) {fail(403,"Form refused","Nothing changed.");return true;}
+            const form=await readForm(request);
+            if(!validCsrfToken(runtime.settings,session,"research-request:"+id,form.get("csrf"))) {fail(403,"Expired form","Reload the proposal. Nothing changed.");return true;}
+            const action=form.get("action");
+            // A publication pause must not stop contributors from removing their own data.
+            if(options.requestsReadOnly && !["withdraw","delete","unvote","delete_progress","moderate","moderate_progress"].includes(action??"")) {
+              fail(503,"Discussion temporarily closed","Nothing changed.");return true;
+            }
+            if (!["withdraw","delete","unvote","delete_progress","moderate","moderate_progress"].includes(action??"") && !limits[action==="comment"||action==="progress"?"comments":action==="flag"||action==="flag_progress"?"reports":"votes"].consume(session.participantKey)) {
+              fail(429,"Too many requests","Try again later. " + ATLAS_FORM_NOT_SENT);return true;
+            }
+            const comment=form.get("comment");
+            if (comment!==null && !/^[1-9][0-9]{0,18}$/u.test(comment)) {fail(400,"Invalid comment","Nothing changed.");return true;}
+            const progress=form.get("progress");
+            if(progress!==null && !/^[1-9][0-9]{0,18}$/u.test(progress)) {fail(400,"Invalid research update","Nothing changed.");return true;}
+            let ok=false;
+            if(action==="progress") {
+              const stage=RESEARCH_PROGRESS_STAGES.find(s=>s===form.get("stage"));
+              const body=normalizedComment(form.get("body"));
+              const problem=commentProblem(body);
+              const rawReference=(form.get("reference")??"").trim();
+              const reference=rawReference===""?null:researchProgressReference(rawReference);
+              if(!stage||problem!==undefined||reference===undefined||form.get("confirm")!=="yes") {
+                fail(422,"Research update refused",problem??"Choose a status, use a public DOI, PMID, PMCID or NCT number if giving a reference, and agree to send the exact text for reading and publication.");
+                return true;
+              }
+              const result=await store.write(session.participantKey,"progress",id,{stage,body,reference});
+              if (!result.ok && result.waitingKind==="progress" && typeof result.waiting==="number") {
+                fail(422,"Research update not sent",`You have ${result.waiting} progress reports waiting to be read. A place is free again once one has been read.`); return true;
+              }
+              ok=result.ok;
+            } else if(action==="delete_progress") {
+              ok=(await store.write(session.participantKey,"delete_progress",id)).ok;
+            } else if(action==="flag_progress" && progress!==null) {
+              ok=(await store.write(session.participantKey,"flag_progress",id,{progress})).ok;
+            } else if(action==="moderate_progress" && progress!==null) {
+              if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
+              ok=await options.requestModeration.moderateProgress(id!,progress);
+            } else if(action==="moderate") {
+              if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
+              ok=await options.requestModeration.moderate(id!,comment);
+            } else if(action==="vote"||action==="unvote"||action==="withdraw"||action==="delete"||action==="flag"||action==="comment") {
+              const body=normalizedComment(form.get("body"));
+              if(action==="comment") {
+                const problem=commentProblem(body);
+                if(problem!==undefined || form.get("confirm")!=="yes") {fail(422,"Comment refused",problem??"Agree to send this exact comment for reading and publication.");return true;}
+              }
+              const result=await store.write(session.participantKey,action,id,{...(comment?{comment}:{}),...(action==="comment"?{body}:{})});
+              if (!result.ok && result.waitingKind==="comment" && typeof result.waiting==="number") {
+                fail(422,"Comment not sent",`You have ${result.waiting} comments waiting to be read. A place is free again once one has been read.`); return true;
+              }
+              ok=result.ok;
+            }
+            if(!ok) {fail(422,"Nothing changed","The proposal or requested action is unavailable.");return true;}
+            redirect(response,303,action==="withdraw"||(action==="moderate"&&comment===null)?RESEARCH_REQUESTS_PATH:back,clear);
+            return true;
+          }
+          const query=queryOf(request);
+          const category=requestCategorySchema.safeParse(query.get("category"));
+          const newest=query.get("sort")==="new";
+          const offset=Math.min(10000,Math.max(0,Number.parseInt(query.get("offset")??"0",10)||0));
+          const rows=(await store.read(session?.participantKey??null,id,id===null&&category.success?category.data:null,newest,offset))
+            .filter(row=>row.reviewed||(session!==undefined&&row.owned));
+          if(id!==null&&rows.length===0){fail(404,"Proposal not found","This proposal is no longer listed.");return true;}
+          const reviewCount = id===null && isOwner(session) && options.requestModeration
+            ? (await options.requestModeration.pending()).total : undefined;
+          const rendered=id===null?renderResearchRequestDirectory(rows,category.success?category.data:null,newest,offset,reader,!options.requestsReadOnly,reviewCount)
+            :renderResearchRequestDetail(rows[0]!,offset,reader,runtime&&session?csrfToken(runtime.settings,session,"research-request:"+id):undefined,isOwner(session)&&options.requestModeration!==undefined,!options.requestsReadOnly);
+          const page=checked({status:200,html:rendered});
+          writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
+        } catch(error) {
+          if(error instanceof AtlasFormError) write(response,error.status,TEXT,error.status === 408 ? "Request timeout\n" : "Invalid form\n",{"cache-control":PRIVATE,connection:"close"});
+          else if(!response.headersSent) plainFailure(response,503,renderAtlasUnavailable());
+        }
+        return true;
+      }
       const source = options.source;
+      // After the ordinary request admission. Only label-bearing publications are read;
+      // a failed optional catalogue never prevents an ordinary Atlas page from loading.
+      const traditionContext = atlasTraditionsContext.getStore();
+      if (traditionContext !== undefined && source !== undefined && method !== "POST" && route.kind!=="sitemap" && route.kind!=="finding") {
+        traditionContext.catalog = await getTraditionCatalog(source);
+      }
       if (route.kind === "search") {
         // Queries are transient: no cache key, cached HTML, session inspection, account data, query log or write. The
         // search index they match against holds only the pages' public text. This still uses the common address
@@ -1855,11 +2332,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const parsed = atlasSearchQuery(query.get("q"));
         try {
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
-          const results = parsed.query === null ? null : searchAtlasIndex(
-            await searchIndex.get(() => loadAtlasSearchIndex(source!)), { search: parsed.query, page: searchPage(query) });
-          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results },
+          const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true,options.readerPages === true));
+          const results = parsed.query === null || index === null ? null : searchAtlasIndex(index,
+            {search:parsed.query,page:searchPage(query)});
+          const page = checked({ status: 200, html: renderAtlasSearch(readerLayout({ ...parsed, results }),
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
-          write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
+          writeRenderedPage(response, page, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         } catch {
           plainFailure(response, 503, renderAtlasUnavailable(), { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         }
@@ -1879,7 +2357,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         const page = checked({ status: 200,
           html: renderUserCountsPage(view, participation === undefined ? undefined : signedOutReader(pathname)) });
-        write(response, page.status, HTML, page.html);
+        writeRenderedPage(response, page);
         return true;
       }
       if (participation !== undefined && route.kind === "private-pages") {
@@ -1912,7 +2390,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (route.kind === "sitemap") {
           // Owner answer 224a: only reviewed findings and the pages that hold them, kept like a page.
           const sitemap = await cache.get(pathname, async () => ({ status: 200,
-            html: renderAtlasSitemap(await loadAtlasSitemap(source)) }));
+            html: renderAtlasSitemap(await loadAtlasSitemap(source, options.readerPages === true)) }));
           write(response, 200, "application/xml; charset=utf-8", sitemap.html);
           return true;
         }
@@ -1945,15 +2423,20 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "traditions" | "tradition" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);
           const before = publicationCursor(query);
           const raw = query.get("filter");
           const filter = ATLAS_FINDING_FILTERS.find((value) => value === raw) ?? "all";
-          pageRoute = { kind: "findings", filter, ...(before === undefined ? {} : { before }) };
-          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}`;
+          const from = query.get("from"), name = query.get("tag");
+          const tag = options.readerPages === true && from !== null && /^P-[1-9][0-9]{3,}$/u.test(from) &&
+            name !== null && [...name].length <= 40 && name.trim() === name && name.length > 0
+            ? {from,name} : undefined;
+          pageRoute = { kind: "findings", filter, ...(before === undefined ? {} : { before }),
+            ...(tag === undefined ? {} : {tag}) };
+          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}${tag === undefined ? "" : `&from=${tag.from}&tag=${encodeURIComponent(tag.name)}`}`;
         }
         if (pageRoute.kind === "challenges") {
           const before = publicationCursor(queryOf(request));
@@ -1992,8 +2475,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             dossierCache = false;
           }
         }
+        // The catalogue key tracks the gated public projection after the next catalogue read
+        // (at most ten seconds between processes; immediate on our signal). Detail HTML still
+        // reads afresh: the target's label binding and finding must share a snapshot.
         const cachedPage = (key: string, make: () => Promise<RenderedAtlasPage>) =>
-          dossierCache ? cache.get(key, make) : make();
+          dossierCache && !(traditions && pageRoute.kind==="finding") ? cache.get(
+            traditions ? key+"#traditions="+traditionCatalogKey(traditionContext?.catalog) : key,make) : make();
         if (participation !== undefined) {
           const { session, clear: stale } = await currentSession(request, participation, now, "read-as-signed-out");
           const query = queryOf(request);
@@ -2009,25 +2496,28 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               ...(before === undefined ? {} : { before }),
             }) : pageRoute.kind === "report" ? await reportPage(source, pageRoute.publicId, session, done)
               : await render(pageRoute, source, await readerFor(participation, pathname, session, done));
-            write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, stale);
+            writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" }, stale);
             return true;
           }
           const page = await cachedPage(cacheKey, () => render(pageRoute, source, signedOutReader(pathname)));
-          write(response, page.status, HTML, page.html, { vary: "Cookie" }, stale);
+          writeRenderedPage(response, page, { vary: "Cookie" }, stale);
           return true;
         }
         const page = await cachedPage(cacheKey, () => render(pageRoute, source));
-        write(response, page.status, HTML, page.html);
+        writeRenderedPage(response, page);
       } catch {
         if (!response.headersSent) unavailable();
       }
       return true;
+      } finally { releaseRequest?.(); releaseAuthentication?.(); admittedSessions.delete(request); }
     },
   };
   return Object.freeze({
+    learningControlsConfigured: handler.learningControlsConfigured,
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
-      atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
+      atlasReaderLayout.run(options.readerPages === true, () =>
+        atlasResearchRequests.run(researchRequests, () => traditions ? atlasTraditionsContext.run({},handler.dispatch,request,response,dispatchOptions) : handler.dispatch(request,response,dispatchOptions))),
   });
 }
 
@@ -2040,7 +2530,8 @@ export interface AtlasPagesSharedParts {
   flushResearchRecordFailures?: (accountKey: string) => Promise<void>;
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
-      "fullCallLogPreference" | "setKeepFullCallLog">>;
+      "fullCallLogPreference" | "setKeepFullCallLog" | "readAnswerPreferences" | "saveAnswerPreferences" |
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy" | "conversationLearningPreference" | "setConversationLearning" | "privacyChoiceRevision">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
@@ -2128,6 +2619,25 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),
         },
       }),
+      // switch: research-privacy
+      ...(env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" || research.storedResearchPrivacy === undefined || research.setResearchPrivacy === undefined || research.privacyChoiceRevision === undefined ? {} : {
+        privacyChoiceRevision: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.privacyChoiceRevision!(key) : Promise.resolve(undefined),
+        researchPrivacy: {
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.storedResearchPrivacy!(key) : Promise.resolve(undefined),
+          write: (key: string, level, expected, revision) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.setResearchPrivacy!(key, level, expected, revision) : Promise.resolve(false),
+        },
+      }),
+      // switch: conversation-learning, research-privacy
+      ...(env.ASKRIGOR_CONVERSATION_LEARNING !== "dev" || env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" ||
+          research.conversationLearningPreference === undefined || research.setConversationLearning === undefined || research.privacyChoiceRevision === undefined ? {} : {
+        conversationLearning: {
+          available: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)),
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.conversationLearningPreference!(key) : Promise.resolve(undefined),
+          write: (key: string, enabled: boolean, expected?: boolean, revision?: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.setConversationLearning!(key, enabled, expected, revision) : Promise.resolve(false),
+        },
+      }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {
         fullCallLog: {
           read: (accountKey: string) => fullCallLogPreference({
@@ -2136,6 +2646,15 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           write: research.setKeepFullCallLog.bind(research),
         },
       }),
+      ...(research.readAnswerPreferences && research.saveAnswerPreferences && research.clearAnswerPreferences && research.setCheckBackMinutesByKey ? {
+        preferences: {service: {
+          readAnswerPreferences:research.readAnswerPreferences.bind(research),
+          saveAnswerPreferences:research.saveAnswerPreferences.bind(research),
+          clearAnswerPreferences:research.clearAnswerPreferences.bind(research),
+          setCheckBackMinutesByKey:research.setCheckBackMinutesByKey.bind(research),
+          activeAccountByKey:research.activeAccountByKey.bind(research),
+        }, enabled:(accountKey:string)=>accountPreferencesEnabled(accountKey,env)},
+      } : {}),
       features: {
         research,
         server: atlasServerFeaturesFromEnv(env),
@@ -2214,9 +2733,18 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const personClaims: { store?: AtlasPersonClaimStore } | undefined = personSince === undefined || source === undefined
     ? undefined : started.store === undefined ? {} : { store: started.store };
   const participation = atlasParticipationFromEnv(env, shared);
+  // Keep the erasure path even with the listing switched off. Migration 0088 and grants precede this runtime.
+  const requests = atlasResearchRequestDoorFromEnv(env);
+  const requestModeration = requests ? atlasResearchRequestModerationFromEnv(env) : undefined;
   return createAtlasPagesHandler({
     enabled: true,
+    readerPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
+    traditions: env.ASKRIGOR_ATLAS_TRADITIONS === "enabled",
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
+    ...(requests ? { requestStore: requests.store } : {}),
+    ...(requestModeration ? { requestModeration } : {}),
+    requestsPlugin: requests?.enabled === true || requests?.readOnly === true,
+    requestsReadOnly: requests?.readOnly === true,
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret: proxySecretFrom(env),
     source,

@@ -1,4 +1,4 @@
-import { continuationMarker, storedResearchArguments, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { continuationMarker, storedResearchArguments, storedResearchResult, FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
 export const YOUTUBE_RECORD_RESULT_LINE = "What YouTube returned for this step is not kept.";
 
@@ -16,10 +16,16 @@ export interface ReadableResearchStep extends ResearchRecordStep {
 
 /** Keep the reason machine-readable in the download even when the displayed wording changes. */
 export function readableResearchStep(step: ReadableResearchStep): ReadableResearchStep {
-  if (!isYoutubeResearchTool(step.tool)) return step;
+  const cut = step.cut && typeof step.result === "string" && step.result.endsWith(FULL_CALL_LOG_TRUNCATED) && !safeOrdinaryFullCallFragment(step.tool, step.result)
+    ? readYoutubeFullCallPayload(step.tool, step.result) : undefined;
+  if (!isYoutubeResearchTool(step.tool)) {
+    const args = storedResearchArguments(step.tool, cut ? cut.arguments : step.arguments);
+    const result = storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : step.result, undefined, undefined, cut ? cut.arguments : step.arguments);
+    return args === step.arguments && result === step.result ? step : { ...step, arguments: args, result };
+  }
   // Older rows and verified downloads may still carry the original tool response.
   const errorCode = omittedYoutubeResult(step.result, step.errorCode).error_code;
-  const args = storedResearchArguments(step.tool, step.arguments);
+  const args = storedResearchArguments(step.tool, cut ? cut.arguments : step.arguments);
   if (step.resultOmitted === "youtube" && step.result === YOUTUBE_RECORD_RESULT_LINE &&
       args === step.arguments && step.errorCode === errorCode) return step;
   const { errorCode: _previous, ...fields } = step;

@@ -335,7 +335,7 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
         text: bytes.subarray(estimand[0]!.byte_start, estimand[0]!.byte_end_exclusive).toString("utf8") });
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      // Read the live legacy core group explicitly.
       const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "universal", section: replay } });
       expect(response.isError).not.toBe(true);

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -27,7 +28,7 @@ import {
   commentCursor,
   createAtlasPagesHandler,
 } from "../apps/research-mcp/src/atlas/pages-http.js";
-import { addressLimitKey, createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
+import { addressLimitKey, createTokenBucketLimiter, resolveClientIp } from "../apps/research-mcp/src/rate-limit.js";
 import {
   SUBJECT,
   closeAtlasServers,
@@ -186,6 +187,38 @@ describe("the reader's address behind the apex proxy (review issue 2, follow-up 
       { headers: { host: unsetHost, [ATLAS_CLIENT_IP_HEADER]: address, [ATLAS_PROXY_SECRET_HEADER]: SECRET } })).status;
     expect(await unsetPage("203.0.113.21")).toBe(200);
     expect(await unsetPage("203.0.113.22")).toBe(429);
+  });
+
+  it.each(["askrigor.com", "askrigor.com:443"])("counts the proxy's address, not either caller-written header (%s)", async (host) => {
+    const caddy = await readFile(new URL("../ops/public-site/Caddyfile.site", import.meta.url), "utf8");
+    const proxy = caddy.match(/^\t\treverse_proxy \{\$ASKRIGOR_ATLAS_UPSTREAM\} \{\n([\s\S]*?)^\t\t\}$/mu)?.[1];
+    expect(proxy).toBeDefined();
+    // Model only the actual block's remote_host overwrites, then pass the resulting headers to the real resolver and
+    // Atlas address selection. A missing or wrong secret at the application must not make the fallback caller-chosen.
+    const overwrites = [...proxy!.matchAll(/^\s*header_up ([\w-]+) \{remote_host\}\s*$/gmu)]
+      .map((match) => match[1]!.toLowerCase());
+    const counted = (peer: string, claimed: string, secret?: string) => {
+      const headers: Record<string, string> = {
+        host, "cf-connecting-ip": claimed, [ATLAS_CLIENT_IP_HEADER]: claimed,
+        ...(secret === undefined ? {} : { [ATLAS_PROXY_SECRET_HEADER]: secret }),
+      };
+      for (const name of overwrites) headers[name] = peer;
+      const request = { headers, socket: { remoteAddress: "192.0.2.44" } };
+      return addressLimitKey(atlasReaderAddress(request as never, "askrigor.com",
+        resolveClientIp(request, "cf-connecting-ip"), SECRET));
+    };
+    for (const secret of [SECRET, undefined, "x".repeat(43)]) {
+      const limiter = onePage();
+      const first = counted("203.0.113.1", "203.0.113.2", secret);
+      const changedClaim = counted("203.0.113.1", "198.51.100.8", secret);
+      const second = counted("203.0.113.2", "203.0.113.1", secret);
+      expect(first).toBe("203.0.113.1");
+      expect(changedClaim).toBe(first);
+      expect(second).toBe("203.0.113.2");
+      expect(limiter.consume(first)).toBe(true);
+      expect(limiter.consume(changedClaim)).toBe(false);
+      expect(limiter.consume(second)).toBe(true);
+    }
   });
 
   it("keys a report from a reader who is not signed in by the forwarded address", async () => {

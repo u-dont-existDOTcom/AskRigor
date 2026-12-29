@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a, option c (24 November 2026): "Fetching HRP gives a signed slip, and the final check adds a note when
 // none is shown. It never blocks, so the six checks that can stop an answer stay six." The registration that hands HRP's
 // core over signs it into the plain answer's receipt; load_protocol gives a receipt of its own for it; and the final check,
@@ -58,7 +59,7 @@ const input = (receipts: string[], overrides: Partial<FinalizeResearchInput> = {
     not_relevant_reason: "Synthetic fixture isolates HRP's core.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates HRP's core." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,
@@ -242,7 +243,7 @@ const registered = (result: Result) => result.structuredContent as unknown as Re
 const tasks = [{ task: "Read the rinse trial in full", kind: "full_text", could_change: "conclusion", sources: 1 },
   { task: "Search trials of the rinse", kind: "study_search", could_change: "conclusion", sources: 2 }];
 const planner = (lane: string, before?: () => Promise<unknown>): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => {
+  lane: async () => undefined, plan: async () => {
     await before?.();
     return { planning: { status: "planned", plan: researchPlanOf({ about: "A rinse made from walnut leaves.", steering_choice: "none",
       lane, tasks: lane === "light" ? tasks.slice(0, 1) : lane === "aside" ? [] : tasks, person_said_go_on: true }, 1, "sk-none", true)! },
@@ -318,14 +319,14 @@ describe("load_protocol's receipt for HRP's core", () => {
     const after = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: { researchTarget: TARGET,
       text: CLAIMS[0], claims: CLAIMS }, later_inputs: { hrpCoreHeld: hrpCoreDigest(core) } });
     expect(texts(after)).toContain(hrpCoreElsewhere("already_held", false, true));
-    expect(result.structuredContent).toEqual(plainResult.structuredContent);
+    expect(withoutGuidanceField(result.structuredContent!)).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // The exact bytes are the last text, as before, and everything else is as it was.
     expect(texts(result).at(-1)).toBe(core.text);
     expect(texts(result).filter((text) => !text.startsWith("research_receipt: "))).toEqual(texts(plainResult));
     const chatGpt = await call("load_protocol", { protocol: "hrp", section: "core" }, "auth0|person", true);
     expect(texts(chatGpt)).toHaveLength(2);
     expect(slipIn(chatGpt)).toBeDefined();
-    expect(chatGpt.structuredContent).toEqual(plainResult.structuredContent);
+    expect(chatGpt.structuredContent).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // A combined request signs the core's digest only on a page that contains the entire core.
     const section = `${core.furtherSections[0]}, core`;
     const { page_count: pages, scope_sha256 } = (await call("load_protocol", { protocol: "hrp", section }))

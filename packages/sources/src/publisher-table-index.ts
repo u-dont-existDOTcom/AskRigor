@@ -198,7 +198,8 @@ export function jatsArticleTree(xml: string, work: TableWork): MarkupElement {
   work.step(Math.ceil(xml.length / 32));
   const parsed: unknown = orderedParser.parse(xml);
   const root = convertChildren(Array.isArray(parsed) ? parsed : [], convertOrdered, work);
-  const article = root.find(work.visit((node): node is MarkupElement => isElement(node) && node.name === "article"));
+  const wrapper = root.find(work.visit((node): node is MarkupElement => isElement(node) && node.name === "pmc-articleset"));
+  const article = (wrapper?.children ?? root).find(work.visit((node): node is MarkupElement => isElement(node) && node.name === "article"));
   if (article === undefined) throw new Error("JATS article root was missing");
   return article;
 }

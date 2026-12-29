@@ -6,6 +6,7 @@ import type {
   ATLAS_SOURCE_PROVIDERS,
   AtlasSource,
   AtlasSourceIdentifier,
+  CheckedAtlasRecordCitation,
 } from "@askrigor/evidence-repository";
 import {
   checkRetractionStatus,
@@ -157,6 +158,8 @@ export interface AtlasSourceChecks {
   status: "passed" | "needs_confirmation" | "refused" | "try_again_later";
   /** One check per source given, in the order given. */
   sources: AtlasSourceCheck[];
+  /** Passage evidence for structured record citations, already checked when the card was saved. */
+  recordCitations?: readonly CheckedAtlasRecordCitation[];
 }
 
 export interface AtlasSourceCheckOptions {
@@ -165,6 +168,7 @@ export interface AtlasSourceCheckOptions {
   now?: () => Date;
   /** The reuse between inspect and accept; the process's own by default. */
   cache?: AtlasSourceCheckCache;
+  recordCitations?: readonly CheckedAtlasRecordCitation[];
 }
 
 /** How long a complete check is reused: from an inspect to the accept that follows it. */
@@ -248,7 +252,8 @@ export async function checkAtlasSources(
     }
     return { source, kind: identifier.kind, identifier: identifier.id, ...structuredClone(await outcome) };
   });
-  return { status: overallStatus(checks), sources: checks };
+  return { status: overallStatus(checks), sources: checks,
+    ...(options.recordCitations === undefined ? {} : { recordCitations: options.recordCitations }) };
 }
 
 /** Sources' titles and years from their public records, by the source as a card gives it. */

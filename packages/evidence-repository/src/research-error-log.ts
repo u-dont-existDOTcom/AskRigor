@@ -7,7 +7,7 @@ export const RESEARCH_ERROR_LOG_KINDS = [
   "validation_error", "auth_refused", "internal_error",
 ] as const;
 export const RESEARCH_ERROR_LOG_SOURCES = [
-  "pubmed", "europe_pmc", "openalex", "clinicaltrials_gov", "crossref", "retraction_watch",
+  "pubmed", "europe_pmc", "ncbi_pmc", "openalex", "clinicaltrials_gov", "crossref", "retraction_watch",
   "unpaywall", "infoaccess", "publisher", "youtube", "gemini", "reddit", "atlas", "server",
 ] as const;
 

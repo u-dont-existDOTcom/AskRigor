@@ -138,7 +138,7 @@ const request = (card: unknown, overrides: Partial<FinalizeResearchInput> = {}):
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: "Isolates the findings card's exact checks with synthetic receipts and text.",
   treatment_choice: "not_compared",
-  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated" }],
+  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated", funding: "no_stake_found" as const }],
   answer_draft: `${TREMOR_SENTENCE} ${NAUSEA_SENTENCE} ${ABSENT_SENTENCE}\n\n[Study](https://doi.org/${DOI})`,
   absence_claims: [{ quote: ABSENT_SENTENCE, state: "support_not_located" }], scale_results: [],
   binary_results: [TREMOR_RESULT, NAUSEA_RESULT], user_observations: [], proposed_tests: [], safety_claims: [],
@@ -367,6 +367,20 @@ describe("a search that found nothing (owner decision 3b's bounded absence)", ()
       [receipt({ n: 12, ret: 0, pa: "1" })], [receipt({ src: "europepmc" })],
       [receipt({ q: discoveryQueryDigest(["another query"]) })], [receipt({ dr: "2020-01-01/2021-01-01" })]]) {
       expect(run(receipts).findings_card?.status).toBe("rejected");
+    }
+    // A positive count or returned record from any page of the same search defeats a zero,
+    // independent of receipt order. An unrelated search or an unfinished empty attempt does not.
+    for (const conflict of [receipt({ n: 4, ret: 4 }), receipt({ n: 4, ret: 0, pa: "1" }),
+      receipt({ n: 0, ret: 1 }), receipt({ ids: "12345678", ret: 0, n: 0 })]) {
+      for (const receipts of [[receipt({}), conflict], [conflict, receipt({})]]) {
+        expect(run(receipts).findings_card?.status).toBe("rejected");
+        const withStudy = check(CARD, { receipts: [audit, ...receipts] });
+        expect(signedClaim(withStudy, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
+      }
+    }
+    for (const other of [receipt({ x: "0" }), receipt({ n: 2, ret: 2, q: discoveryQueryDigest(["other"]) }),
+      receipt({ n: 2, ret: 2, dr: "2020-01-01/2021-01-01" }), receipt({ n: 2, ret: 2, src: "europepmc" })]) {
+      expect(run([other, receipt({})]).findings_card?.status).toBe("checked");
     }
     const badDirection = laterFindingsCardSchema.parse({ ...searchOnly, findings: [{ ...searchOnly.findings[0]!,
       direction: "no_effect" }] });

@@ -1,5 +1,8 @@
+import { atlasChanges } from "../atlas/change-signal.js";
 import {
   PostgresAtlasModerationStore,
+  PostgresAtlasTraditionStore,
+  PostgresAtlasClassificationStore,
   PostgresAtlasPlacementStore,
   PostgresAtlasReportReviewStore,
   PostgresAtlasGlanceStore,
@@ -17,10 +20,13 @@ import {
   announcingPlacementStore,
   announcingReportReviewStore,
   announcingGlanceStore,
+  announcingClaimSourceStore,
   announcingPublicationStore,
   announcingReviewStore,
   announcingDossierReview,
 } from "../atlas/change-signal.js";
+import { configuredAtlasLookupSource } from "../atlas/lookup-tool.js";
+import { loadAtlasFinding } from "../atlas/page-data.js";
 import { AtlasCardPublisher } from "../atlas/publication.js";
 import {
   askrigorBuildCommitFromEnv,
@@ -31,6 +37,7 @@ import {
   livingEvidenceReuseConfigFromEnv,
   ncbiConfigFromEnv,
   dossierPagesEnabledFromEnv,
+  atlasReaderPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   SERVICE_VERSION,
 } from "../config.js";
@@ -127,6 +134,15 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
     // Decision 171, section 4B: an ordinary free contributor's card is published at save; a developer's card waits for
     // the actual supervisor decision path, and the owner's Atlas actions remain open to moderate published findings.
     const publications = createAtlasPublicationStoreFromEnv();
+    // A missing or malformed optional sidecar configuration cannot close the existing findings library.
+    const classifications = (() => {
+      try {
+        const review = researchContributionReviewConfigFromEnv();
+        return review === undefined ? undefined : new PostgresAtlasClassificationStore({
+          connectionString: review.connectionString, schema: review.schema, ssl: review.ssl,
+        });
+      } catch { return undefined; }
+    })();
     const tokenProvider = new GitHubInstallationTokenProvider({
       appId,
       installationId,
@@ -159,6 +175,9 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
       // Owner answer 173: the findings a saved card leaves out are held for the owner's review, through the
       // research-access role.
       held: heldYouTubeFindingsStoresFromEnv().access,
+      ...(classifications === undefined ? {} : { classifications: { save: async (entry) => {
+        await classifications.save(entry); atlasChanges.announce();
+      } } }),
     });
   } catch {
     throw new Error(CONFIGURATION_ERROR);
@@ -202,6 +221,10 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
     const { appId, installationId, privateKeyBase64 } = githubAppCredentialsFromEnv();
     const repository = findingsRepositoryFromEnv(env);
     const now = () => new Date();
+    const claimSourcePages = configuredAtlasLookupSource(env);
+    const personStore = new PostgresAtlasPersonClaimStore({
+      connectionString: review.connectionString, schema:review.schema, ssl:review.ssl as never,
+    });
     // Every decision, intent and publication write the owner's actions make drops the Atlas pages' cache in this
     // process (decision 171, section 4C).
     return new AtlasReview({
@@ -222,6 +245,10 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
         schema: review.schema,
         ssl: review.ssl,
       })),
+      atlasReaderPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
+      ...(claimSourcePages === undefined ? {} : { traditions: { source:claimSourcePages,
+        store:new PostgresAtlasTraditionStore({connectionString:review.connectionString,schema:review.schema,ssl:review.ssl}) } }),
+      classifications: new PostgresAtlasClassificationStore({ connectionString: review.connectionString, schema: review.schema, ssl: review.ssl }),
       // Owner answer 229a: where items sit under Health, through the same role's two placement functions.
       placements: announcingPlacementStore(new PostgresAtlasPlacementStore({
         connectionString: review.connectionString,
@@ -242,11 +269,9 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
       })),
       // Atlas Release B (Fable's recheck): the owner's notices on claims about named people, listed and acknowledged
       // under his login, through the same role's notice functions.
-      personNotices: new PostgresAtlasPersonClaimStore({
-        connectionString: review.connectionString,
-        schema: review.schema,
-        ssl: review.ssl as never,
-      }),
+      personNotices: personStore,
+      ...(claimSourcePages === undefined ? {} : { claimSources: { store:announcingClaimSourceStore(personStore),
+        load:(publicationNumber:string)=>loadAtlasFinding(claimSourcePages,publicationNumber,{inspectClaimSources:true}) } }),
       reader: new PostgresAtlasReader({
         connectionString: reader.connectionString,
         schema: reader.schema,

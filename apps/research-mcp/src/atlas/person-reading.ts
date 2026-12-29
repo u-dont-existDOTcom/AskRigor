@@ -15,6 +15,7 @@
  * - A refusal is logged with its category, never the text: the owner asked to hear of every guardrail block (19 Nov).
  */
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -25,16 +26,20 @@ import {
   type AtlasPersonNotice,
   type AtlasPersonReading,
   type AtlasPersonSentenceReading,
+  type AtlasPersonTagReading,
 } from "@askrigor/evidence-repository";
 
-import { researchContributionReviewConfigFromEnv } from "../config.js";
+import { atlasReaderPagesEnabledFromEnv, researchContributionReviewConfigFromEnv } from "../config.js";
 import { keyFromSecretFile, type MeaningJudgeClient } from "../meaning-judge.js";
+import { tagsOf, type TopicTag } from "./classification.js";
 import { atlasChanges, type AtlasChangeSignal } from "./change-signal.js";
 import { allShown, glanceSubjectOf, loadAtlasFinding, type ShownFinding } from "./page-data.js";
 import {
   PERSON_MAX_SENTENCES,
   PERSON_READING_OUTPUT_SCHEMA,
   PERSON_READING_RUBRIC,
+  PERSON_TAG_RUBRIC,
+  PERSON_TAG_READING_OUTPUT_SCHEMA,
   parsePersonReply,
   personBundleOf,
   personDigestOf,
@@ -54,6 +59,7 @@ export interface PersonReadingUsage { input: number; output: number; cacheWrite:
 /** One call: what it found, or why not; what it cost and took. Never the reply's text. */
 export interface PersonReadingCall {
   sentences: AtlasPersonSentenceReading[] | null;
+  tagReading?: AtlasPersonTagReading | null;
   failure: PersonReaderFailure | null;
   refusalCategory: string | null;
   costUsd: number;
@@ -145,7 +151,8 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
     effort,
     reserveUsd(bundle) {
       // An upper bound: no token is shorter than a byte, all of it written to the cache, plus every output token.
-      const input = Buffer.byteLength(PERSON_READING_RUBRIC, "utf8") + Buffer.byteLength(JSON.stringify(bundle), "utf8");
+      const input = Buffer.byteLength(PERSON_READING_RUBRIC, "utf8") + Buffer.byteLength(JSON.stringify(bundle), "utf8") +
+        (bundle.topic_tags === undefined ? 0 : Buffer.byteLength(PERSON_TAG_RUBRIC, "utf8"));
       return (input * prices.cacheWrite + personMaxTokens(bundle) * prices.output) / 1e6;
     },
     async read(finding, bundle) {
@@ -170,9 +177,11 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
           // Thinking is always on for this model; effort is its only control.
           output_config: {
             effort: effort as "low" | "medium" | "high",
-            format: { type: "json_schema", schema: PERSON_READING_OUTPUT_SCHEMA as unknown as Record<string, unknown> },
+            format: { type: "json_schema", schema: (bundle.topic_tags === undefined ? PERSON_READING_OUTPUT_SCHEMA
+              : PERSON_TAG_READING_OUTPUT_SCHEMA) as unknown as Record<string, unknown> },
           },
-          system: [{ type: "text", text: PERSON_READING_RUBRIC, cache_control: { type: "ephemeral" } }],
+          system: [{ type: "text", text: PERSON_READING_RUBRIC, cache_control: { type: "ephemeral" } },
+            ...(bundle.topic_tags === undefined ? [] : [{ type: "text" as const, text: PERSON_TAG_RUBRIC }])],
           messages: [{ role: "user", content: JSON.stringify(bundle) }],
         }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
         const count = (value: number | null | undefined) =>
@@ -196,7 +205,7 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
         try { reply = JSON.parse(text); } catch { return failed("unparsable", usage, stopReason); }
         const parsed = parsePersonReply(reply, finding, bundle);
         if (!parsed.ok) return failed(parsed.problem, usage, stopReason);
-        return { sentences: parsed.sentences, failure: null, refusalCategory: null, costUsd: costOf(usage),
+        return { sentences: parsed.sentences, ...(parsed.tagReading === undefined ? {} : { tagReading: parsed.tagReading }), failure: null, refusalCategory: null, costUsd: costOf(usage),
           milliseconds: now() - started, usage, stopReason };
       } catch {
         return failed(controller.signal.aborted ? "timeout" : "error");
@@ -228,6 +237,7 @@ export interface PersonReadingWorkerOptions {
   store: AtlasPersonClaimStore;
   reader: PersonReader;
   capUsd: number;
+  readerPages?: boolean;
   /** When the mark was switched on: the first day after it has the backfill's cap. */
   since?: string;
   signal?: AtlasChangeSignal;
@@ -285,6 +295,19 @@ export class AtlasPersonReadingWorker {
       const hints = new Map((await this.options.store.takeHints("publication", 5, now.toISOString()))
         .map(({ publicationNumber, sentenceKey, disputeNumber }) => [publicationNumber, { sentenceKey, disputeNumber }]));
       const { candidates, parkedHints } = await this.candidates(hints, now);
+      // A failed optional tag query must not abort the body-reading snapshot.
+      const tagInputs = new Map<string, TopicTag[]>();
+      if (this.options.readerPages && candidates.length) {
+        try {
+          const rows = await this.options.source.read(async reads => await reads.listTopicTagInputs?.() ?? []);
+          for (const row of rows) {
+            if (row.correctedAt != null) continue;
+            const problems: string[] = [];
+            const tags = tagsOf(row.topicTags, problems);
+            if (tags?.length && problems.length === 0) tagInputs.set(row.itemNumber, tags);
+          }
+        } catch { this.log("tag_inputs_unavailable"); }
+      }
       // A report on a parked finding runs no call (Codex's second review of B): it stays in the main session's queue, and
       // the owner heard of the parking.
       for (const dispute of parkedHints) await this.options.store.ackHint(dispute, now.toISOString());
@@ -306,10 +329,23 @@ export class AtlasPersonReadingWorker {
         }
         // The taken-off sentences its names or its context make relevant (Codex's second review of B), by number.
         const removed = candidate.relevant.length === 0 ? [] : await this.options.store.removedTexts(candidate.relevant);
-        const bundle = personBundleOf(finding, removed, candidate.hintKey);
-        const reserved = this.options.reader.reserveUsd(bundle);
-        const allowed = await this.options.store.reserveSpend({ day, amountUsd: reserved, capUsd,
+        const firstAttempt = candidate.reading?.attemptDigest !== digest || candidate.reading.attempts === 0;
+        const declaredTags = tagInputs.get(finding.publicationNumber);
+        const priorTags = candidate.reading?.digest === digest ? candidate.reading.tagReading : undefined;
+        // A report may revisit sentences, not a finished verdict for the same list at this digest.
+        // A cleared list stays authoritative even when the AI declares a different nonempty list.
+        const sendTags = firstAttempt && priorTags?.label !== "none" &&
+          !isDeepStrictEqual(priorTags?.tags, declaredTags) ? declaredTags : undefined;
+        let bundle = personBundleOf(finding, removed, candidate.hintKey, sendTags);
+        let reserved = this.options.reader.reserveUsd(bundle);
+        let allowed = await this.options.store.reserveSpend({ day, amountUsd: reserved, capUsd,
           hint: candidate.hintKey !== null, hintCap: ATLAS_PERSON_HINTS_PER_DAY });
+        if (!allowed && bundle.topic_tags !== undefined) {
+          bundle = personBundleOf(finding, removed, candidate.hintKey);
+          reserved = this.options.reader.reserveUsd(bundle);
+          allowed = await this.options.store.reserveSpend({ day, amountUsd: reserved, capUsd,
+            hint: candidate.hintKey !== null, hintCap: ATLAS_PERSON_HINTS_PER_DAY });
+        }
         if (!allowed) {
           report.atCap = true;
           if (this.capLoggedOn !== day) {
@@ -322,7 +358,8 @@ export class AtlasPersonReadingWorker {
         // The one claim on this digest across processes (Codex's second review of B): refused while another process's
         // call runs, once parked, or once read; its attempt counts before the call, so a crash mid-call uses one.
         const claim = await this.options.store.claimReading({ publicationNumber: finding.publicationNumber, digest,
-          again: candidate.hintKey !== null, at, limit: PERSON_READING_ATTEMPTS, leaseSeconds: PERSON_READING_LEASE_SECONDS });
+          again: candidate.hintKey !== null, at, limit: PERSON_READING_ATTEMPTS, leaseSeconds: PERSON_READING_LEASE_SECONDS,
+          ...(bundle.topic_tags === undefined ? {} : { combined: true }) });
         if (!claim.claimed) {
           await this.options.store.settleSpend({ day, reservedUsd: reserved, spentUsd: 0 });
           continue;
@@ -334,7 +371,9 @@ export class AtlasPersonReadingWorker {
         report.costUsd += charged;
         if (call.sentences !== null) {
           await this.options.store.saveReading({ publicationNumber: finding.publicationNumber, digest,
-            sentences: call.sentences, model: this.options.reader.model, at: this.now().toISOString() });
+            sentences: call.sentences, model: this.options.reader.model, at: this.now().toISOString(),
+            tagReading: bundle.topic_tags !== undefined && call.tagReading != null
+              ? { tags: bundle.topic_tags, label: call.tagReading.label } : null });
           report.read.push(finding.publicationNumber);
           if (candidate.hintDispute !== null) await this.options.store.ackHint(candidate.hintDispute, this.now().toISOString());
           (this.options.signal ?? atlasChanges).announce();
@@ -419,7 +458,8 @@ export async function reconcileAtlasPersonRemovals(store: AtlasPersonClaimStore,
   let requeued = 0;
   for (const removal of await store.listUncheckedRemovals(100)) {
     const model = await loadAtlasFinding(source, removal.publicationNumber);
-    const unchanged = removal.judgedDigest !== null && model?.finding.personClaims?.contentDigest === removal.judgedDigest;
+    const unchanged = removal.judgedDigest !== null && (removal.judgedDigest === removal.sentenceKey ||
+      model?.finding.personClaims?.contentDigest === removal.judgedDigest);
     await store.decide({ publicationNumber: removal.publicationNumber, sentenceKey: removal.sentenceKey,
       action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
       disputeNumber: removal.disputeNumber, resolution: unchanged ? "checked again: unchanged"
@@ -526,6 +566,7 @@ export function startAtlasPersonClaimsFromEnv(env: NodeJS.ProcessEnv, source: At
   if (reader === undefined) return { store, stop: stopReconciler };
   const since = personMarkSinceFromEnv(env, () => undefined);
   const worker = new AtlasPersonReadingWorker({ source, store, reader, capUsd: personReadingCapFromEnv(env),
+    readerPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
     ...(since === undefined ? {} : { since }) });
   const stopWorker = worker.start();
   return { store, stop: () => { stopReconciler(); stopWorker(); } };

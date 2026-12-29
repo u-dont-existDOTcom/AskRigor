@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, join, resolve } from "node:path";
-import { createInterface } from "node:readline";
+import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -18,11 +18,13 @@ import {
   type PrivateIndex,
   type PrivateMap,
 } from "./lib/private-map-leaks.mts";
+import { readYearLines, yearLineKey } from "./lib/private-map-year-lines.mts";
 
 // Refuses a push that would publish numbers or IDs from the owner's private comment maps. The maps stay on the
 // owner's laptop (a private page), so on CI or another machine the check says it was skipped and passes.
 //   pre-push <remote name> <remote URL>   what git's pre-push hook passes; reads the refs from standard input
 //   range <git log revisions...>          scans any commits, for example `range origin/main..HEAD` or `range main`
+//   year-lines <git log revisions...>     same scan, plus path/digest of reviewable refused lines; never writes
 // The hook is .githooks/pre-push; it stays off until the owner runs `git config core.hooksPath .githooks`.
 
 export const MAPS_VARIABLE = "ASKRIGOR_PRIVATE_COMMENT_MAPS";
@@ -37,6 +39,7 @@ export interface CheckIo {
   home: string;
   readStdin: () => Promise<string>;
   stderr: (text: string) => void;
+  stdout?: (text: string) => void;
 }
 
 export function defaultMapsDirectory(home: string = homedir()): string {
@@ -121,7 +124,22 @@ export async function* gitLogLines(revisions: string[], cwd: string): AsyncGener
     child.on("error", fail);
     child.on("close", done);
   });
-  for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) yield line;
+  // readline would silently strip CR from a source CRLF line. Split only the diff's LF,
+  // preserving every other byte represented in UTF-8; invalid UTF-8 is never approvable.
+  const decoder = new StringDecoder("utf8");
+  let tail = "";
+  for await (const chunk of child.stdout) {
+    const data = tail + decoder.write(chunk as Buffer);
+    let start = 0;
+    let end: number;
+    while ((end = data.indexOf("\n", start)) !== -1) {
+      yield data.slice(start, end);
+      start = end + 1;
+    }
+    tail = data.slice(start);
+  }
+  tail += decoder.end();
+  if (tail !== "") yield tail;
   const status = await finished;
   if (status !== 0) throw new Error(`git log exited with ${status}: ${stderr.trim()}`);
 }
@@ -150,9 +168,10 @@ function loadMaps(files: string[]): { maps: PrivateMap[]; empty: string[] } {
 
 export async function runPrivateMapCheck(argv: string[], io: CheckIo): Promise<number> {
   const [mode, ...rest] = argv;
-  const badRange = mode === "range" && (rest.length === 0 || rest.some((arg) => arg.startsWith("-") && !REVISION_OPTION.test(arg)));
-  if ((mode !== "pre-push" && mode !== "range") || badRange) {
-    io.stderr("Usage: check-private-map-leaks.mts pre-push <remote name> <remote URL> | range <revisions, --not, --all, --branches, --tags, --remotes>\n");
+  const rangeMode = mode === "range" || mode === "year-lines";
+  const badRange = rangeMode && (rest.length === 0 || rest.some((arg) => arg.startsWith("-") && !REVISION_OPTION.test(arg)));
+  if ((mode !== "pre-push" && !rangeMode) || badRange) {
+    io.stderr("Usage: check-private-map-leaks.mts pre-push <remote name> <remote URL> | range or year-lines <revisions, --not, --all, --branches, --tags, --remotes>\n");
     return 2;
   }
 
@@ -178,6 +197,8 @@ export async function runPrivateMapCheck(argv: string[], io: CheckIo): Promise<n
       return 1;
     }
     index = buildIndex(maps);
+    const yearLines = readYearLines(files);
+    if (yearLines.invalid) io.stderr("Private-map check: unreadable or invalid year-line list; no approvals used.\n");
 
     let revisions = rest;
     let trees = (commit: string) => [`${commit}^`];
@@ -191,12 +212,22 @@ export async function runPrivateMapCheck(argv: string[], io: CheckIo): Promise<n
       io.stderr("Private-map check: nothing is being pushed.\n");
       return 0;
     }
-    const { findings, commits } = await scanDiff(
+    const { findings, commits, yearLinesPassed, yearLineCandidates } = await scanDiff(
       gitLogLines(revisions, io.cwd),
       index,
-      DEFAULT_SCAN_OPTIONS,
+      { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: yearLines.approved, collectYearLines: mode === "year-lines" },
       publicIdChecker(io.cwd, trees),
     );
+    io.stderr(`Private-map check: ${yearLinesPassed} listed year-line occurrence(s) excepted from the total rule.\n`);
+    if (mode === "year-lines") {
+      const seen = new Set<string>();
+      for (const candidate of yearLineCandidates) {
+        const key = yearLineKey(candidate.path, candidate.sha256);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        (io.stdout ?? io.stderr)(JSON.stringify(candidate) + "\n");
+      }
+    }
     if (findings.length === 0) {
       io.stderr(`Private-map check: ${commits} commit(s) against ${maps.length} map(s) from ${files.length} file(s); nothing to refuse.\n`);
       return 0;
@@ -236,5 +267,6 @@ if (
     home: homedir(),
     readStdin: readProcessStdin,
     stderr: (text) => void process.stderr.write(text),
+    stdout: (text) => void process.stdout.write(text),
   });
 }

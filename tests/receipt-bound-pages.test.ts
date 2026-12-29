@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 import { okEnvelope } from "@askrigor/contracts";
 import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
@@ -110,10 +111,44 @@ describe("receipt-bound pages through the MCP endpoint", () => {
     const output = await call("resolve_doi", { doi_or_citation: DOI.toUpperCase() });
     const verified = receipt(output);
     expect(verified.kind).toBe("doi_resolution");
-    expect(verified.claims).toEqual({ doi: DOI, url: LANDING_URL, t: expect.any(String) });
+    expect(verified.claims).toEqual({ doi: DOI, url: LANDING_URL, af: "Fixtureauthor", am: "0", ay: "2026", t: expect.any(String) });
     expect(output.data?.candidates).toEqual([{
       doi: DOI, title: work.title[0], first_author: "Fixtureauthor", year: "2026", landing_url: LANDING_URL
     }]);
+  });
+
+  it.each([
+    [[{ family: "王" }, { family: "Vale" }], { af: "王", am: "1", ay: "2026" }],
+    [[{ name: "Synthetic Consortium" }], { ag: "1", am: "0", ay: "2026" }],
+    [[{ given: "OnlyGiven" }, { family: "Later" }], { ay: "2026" }],
+    [undefined, { ay: "2026" }],
+    [[{ family: "X".repeat(3000) }], { ay: "2026" }]
+  ] as const)("signs only structural Crossref byline fields (%j)", async (author, byline) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      status: "ok", "message-type": "work", message: { ...work, author, resource: { primary: { URL: LANDING_URL } } }
+    }))));
+    const output = await call("resolve_doi", { doi_or_citation: DOI });
+    expect(receipt(output).claims).toEqual({ doi: DOI, url: LANDING_URL, ...byline, t: expect.any(String) });
+    expect(output.data?.candidates[0]).not.toHaveProperty("byline");
+  });
+
+  it.each([
+    ["<Author><LastName>de la Cruz</LastName><ForeName>A</ForeName></Author><Author><CollectiveName>Other Group</CollectiveName></Author>", { af: "de la Cruz", am: "1", ay: "2025" }],
+    ["<Author><LastName>王</LastName></Author>", { af: "王", am: "0", ay: "2025" }],
+    ["<Author><CollectiveName>Synthetic Group</CollectiveName></Author><Author><LastName>Later</LastName></Author>", { ag: "1", am: "1", ay: "2025" }],
+    ["<Author><ForeName>OnlyGiven</ForeName></Author><Author><LastName>Later</LastName></Author>", { ay: "2025" }],
+    ["", { ay: "2025" }],
+    ["<Author><LastName>" + "X".repeat(3000) + "</LastName></Author>", { ay: "2025" }]
+  ] as const)("signs only the first PubMed author as recorded", async (authors, byline) => {
+    vi.stubEnv("NCBI_TOOL", "synthetic-tests");
+    vi.stubEnv("NCBI_EMAIL", "maintainer@example.test");
+    const xml = (await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8"))
+      .replace(/<AuthorList[^>]*>[\s\S]*?<\/AuthorList>/u, `<AuthorList CompleteYN="Y">${authors}</AuthorList>`);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(xml, { status: 200 })));
+    const output = await call("fetch_pubmed_record", { pmid: "40123456" });
+    expect(receipt(output).claims).toEqual({ pmid: "40123456", doi: "10.1234/recorded.example", abs: "1",
+      ...byline, t: expect.any(String) });
+    expect(output.data).not.toHaveProperty("byline");
   });
 
   it("returns no receipt when the DOI has no registered page", async () => {

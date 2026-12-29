@@ -14,13 +14,15 @@ import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGro
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
   "../apps/research-mcp/src/research-record-note.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { CASE_REVIEW_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { researchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import { reconstructResearchStep, renderResearchRecordStep } from
   "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { issueRegistryPaperReceipt, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 
 const accountKey = "a".repeat(64);
 const secondAccount = "b".repeat(64);
@@ -38,7 +40,57 @@ const registration = (question: string) => ({ ...base, tool: "manage_research_ac
   result: { structuredContent: { ok: true, research_receipt: receipt("plain_answer", question) } } });
 
 describe("durable research record capture", () => {
-  it("keeps every result field and scrubs credentials and the raw conversation hint from all columns", async () => {
+  it("excludes every tool requiring review sign-in on every route, even failed and disconnected", async () => {
+    // Derive the required list from the advertised security schemes, not from the recording code's list.
+    const tools = RESEARCH_OPERATIONS.filter(op => ((op.mcpConfig as { _meta?: { securitySchemes?: {scopes?: string[]}[] } })
+      ._meta?.securitySchemes ?? []).some(scheme => scheme.scopes?.includes(CASE_REVIEW_SCOPE))).map(op => op.name);
+    expect(tools).toContain("review_research_contribution");
+    expect(tools).toContain("review_evidence_gap_submissions");
+    const preference = vi.fn(async () => { throw new Error("Preference unavailable"); });
+    const append = vi.fn();
+    const noteFailure = vi.fn();
+    const record = new ResearchRecordCapture({ preference, append, noteFailure });
+    const args = { action: "unknown-private-action", gap_slug: "invented-private-gap", later_inputs: { research_note: "invented-private-note" } };
+    const result = { content: [{type:"text",text:"invented-private-error"}], structuredContent: {secret:"invented-private-result"} };
+    for (const tool of tools) {
+      expect(JSON.parse(fullCallLogPayload(args, result, [], { tool }))).toEqual({arguments:{},result:null});
+      for (const route of ["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"]) {
+        for (const outcome of ["answered", "refused", "failed"]) {
+          const call = {...base, tool, route, outcome, arguments:args, result };
+          for (const replyState of [undefined, "disconnected", "completed_after_disconnect"] as const) {
+            expect(await record.finished(call, {}, [], { callId: "71a85853-8fed-4882-97d2-94502a2a43cf", replyState })).toBeUndefined();
+          }
+        }
+      }
+    }
+    expect(JSON.parse(fullCallLogPayload({action:"list_comments"}, result, [], { tool: "review_evidence_gap_submissions" })))
+      .toEqual({arguments:{},result:null});
+    expect(preference).not.toHaveBeenCalled();
+    expect(append).not.toHaveBeenCalled();
+    expect(noteFailure).not.toHaveBeenCalled();
+  });
+
+  it("keeps a public registry cue and signed token under the same account-controlled recording rules", async () => {
+    const token = issueRegistryPaperReceipt("pubmed_record", { pmid: "12349999" },
+      { family: "Vale", more: true, year: "2024" }, { secret: signing, now: () => new Date(receivedAt) });
+    const cue = { source: "12349999", name: "Synthetic paper", family: "Vale", more_authors: true, year: "2024" };
+    const call = { ...base, tool: "finalize_research", arguments: { receipts: [token] },
+      result: { content: [], structuredContent: { reading_summary: { bylines: [cue] } } } };
+    const entries: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({
+      preference: async (key) => key === accountKey,
+      append: async (row) => { entries.push(row); return true; }, noteFailure: vi.fn()
+    }, { env: environment });
+    await record.finished(call, {}, []);
+    await record.finished({ ...call, accountKey: secondAccount }, {}, []);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ accountKey, arguments: { receipts: [token] },
+      result: { structuredContent: { reading_summary: { bylines: [cue] } } } });
+    expect(JSON.parse(fullCallLogPayload(call.arguments, call.result, [], { tool: call.tool })))
+      .toMatchObject({ arguments: { receipts: [token] }, result: { structuredContent: { reading_summary: { bylines: [cue] } } } });
+  });
+
+  it("keeps ordinary result fields, protects the plain-answer receipt and scrubs credentials and the raw conversation hint from all columns", async () => {
     const entries: ResearchRecordEntry[] = [];
     const store = { preference: async () => true, append: async (row: ResearchRecordEntry) => { entries.push(row); return true; },
       noteFailure: vi.fn() };
@@ -60,9 +112,14 @@ describe("durable research record capture", () => {
     const row = entries[0]!;
     for (const privateValue of [subject, clientId, bearer, hint]) expect(JSON.stringify(row)).not.toContain(privateValue);
     expect(row.grouping?.question).toBe(Array(4).fill("[auth omitted]").join(" "));
+    // This fixture gives capture no storage fingerprint key. The signed registration
+    // remains usable for live grouping, but neither stored representation keeps it.
+    const protectedContent = { ...structuredContent, research_receipt: { omitted: "youtube_input",
+      kind: "youtube_receipt", reason: "fingerprint_key_unavailable" },
+      research_record_guidance: notice, research_record_id: researchId };
     expect(row.result).toMatchObject({ _meta: { "[auth omitted]": "[auth omitted]" }, extension: { value: "[auth omitted]" },
-      structuredContent: { text: large, research_record_guidance: notice, research_record_id: researchId }, content: [
-        { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice, research_record_id: researchId }) }] });
+      structuredContent: protectedContent, content: [{ text: notice }, { text: JSON.stringify(protectedContent) }] });
+    expect(JSON.stringify(row)).not.toContain(call.result.structuredContent.research_receipt);
   });
 
   it("saves scrubbed notes immediately on disconnect and supplies the actual later result under the same call ID", async () => {

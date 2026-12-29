@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { loadProtocol, loadProtocolSectionSnapshot, protocolSections } from "../packages/protocol/src/index.js";
+import { undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 import { OPTIONS_FROM_LIVING_TRADITIONS_CASE_IDS, undoOptionsFromLivingTraditions }
   from "./helpers/undo-options-from-living-traditions.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
@@ -63,8 +64,9 @@ ${RULE}
     const summary = sections.find(({ name }) => name === "TreatmentLandscapeAndVideoSelectionGate")!.summary;
     expect(summary).toHaveLength(240);
     expect(summary.startsWith(LANDSCAPE_PURPOSE)).toBe(true);
-    const previous = protocolSections("hrp", undoOptionsFromLivingTraditions(text));
-    const core = sections.filter(({ core }) => core);
+    const historical = undoFundingRule471(text);
+    const previous = protocolSections("hrp", undoOptionsFromLivingTraditions(historical));
+    const core = protocolSections("hrp", historical).filter(({ core }) => core);
     expect(core.reduce((sum, section) => sum + section.bytes, 0)).toBe(39_983);
     expect(core.map(({ name, bytes, sha256 }) => ({ name, bytes, sha256 })))
       .toEqual(previous.filter(({ core }) => core).map(({ name, bytes, sha256 }) => ({ name, bytes, sha256 })));

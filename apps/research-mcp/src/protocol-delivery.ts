@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
 
-// The historical publication groups in the protocol package remain useful to
-// audit earlier releases. Only this projection decides which bytes the client
-// receives before it chooses modules. An HRP run starts with its own routing
-// rules. Universal keeps precedence and the boundary around untrusted input.
+// Section "core" serves the live core groups in the protocol package unless
+// ASKRIGOR_RELEVANT_INSTRUCTIONS holds for the account. Only in that case does
+// this projection select the initial bytes before the client chooses modules:
+// HRP starts with its routing rules; Universal keeps precedence and the
+// boundary around untrusted input.
 const INITIAL: Record<ProtocolName, readonly string[]> = {
   universal: ["priority", "untrusted_content"],
   hrp: ["NotFlatMerge"],

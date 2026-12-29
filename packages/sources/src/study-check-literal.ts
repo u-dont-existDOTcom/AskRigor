@@ -42,13 +42,18 @@ function ambiguousRight(suffix: string, role: Role): boolean {
  * excludes any percent sign. This checks adjacent syntax only. The reviewer
  * supplies the unit and the link between observations.
  */
-export function studyLiteral(
+export type StudyLiteralResult =
+  | { value: string }
+  | { detail: "literal_not_at_position" | "unsupported_numeric_form" | "ambiguous_numeric_form" | "ambiguous_numeric_neighbour" | "unconfirmed_sentence_stop" };
+
+export function verifyStudyLiteral(
   text: string,
   start: number,
   printed: string,
   role: Role,
-  decimalPointVerified = false
-): string | undefined {
+  decimalPointVerified = false,
+  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean; decimalCommaVerified?: boolean; sentenceStopVerified?: "before" | "after" } = {}
+): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
     start < 0 ||
@@ -56,23 +61,62 @@ export function studyLiteral(
     printed.length > 32 ||
     !text.startsWith(printed, start)
   )
-    return undefined;
+    return { detail: "literal_not_at_position" };
   // Some signed intervals use an en dash. The same glyph between values
   // is a range separator and must fail the boundary checks.
-  const normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
+  let normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
+  // A comma before exactly three digits can name a decimal or a group of thousands.
+  // Space-grouped prose can also be separate numbers. Never resolve either ambiguity by guessing.
+  if (/^[+-]?[1-9]\d{0,2},\d{3}$/u.test(normalized) ||
+      /^[+-]?\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+$/u.test(normalized))
+    return { detail: "ambiguous_numeric_form" };
+  if (/^[+-]?(?:0|[1-9]\d*),\d+$/u.test(normalized) && role !== "count" && role !== "fraction") {
+    if (!pairedBoundary.decimalCommaVerified) return { detail: "ambiguous_numeric_form" };
+    normalized = normalized.replace(",", ".");
+  }
   const grammar = role === "count" ? integer : role === "fraction" ? fraction : decimal;
-  if (!grammar.test(normalized)) return undefined;
-  // A single separator before a three-digit group can also mark thousands.
-  if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return undefined;
+  if (!grammar.test(normalized)) return { detail: "unsupported_numeric_form" };
+  // Preserve main's explicit confirmation for a decimal point, not for a three-digit comma.
+  if (!printed.includes(",") && !decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized))
+    return { detail: "ambiguous_numeric_form" };
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
+  const prefix = text.slice(0, start);
+  const suffix = text.slice(start + printed.length);
+  // A dot and space between two counts can be a sentence stop or a
+  // split decimal. The shape alone cannot establish meaning. The reader
+  // must confirm which adjacent stop is real; still refuse a possible
+  // broken three-digit group and any partial decimal.
+  const sentenceAfter = role === "count" ? /^\.\s+(\p{Nd}+)(?=\s+\p{L})/u.exec(suffix) : null;
+  const sentenceBefore = role === "count" && /^\s+\p{L}/u.test(suffix) ? /(\p{Nd}+)\.\s+$/u.exec(prefix) : null;
+  const countBreak = (first: string, second: string) =>
+    !(withAsciiDigits(first).length <= 3 && withAsciiDigits(second).length === 3);
+  if ((sentenceAfter !== null && pairedBoundary.sentenceStopVerified !== "after") ||
+      (sentenceBefore !== null && pairedBoundary.sentenceStopVerified !== "before"))
+    return { detail: "unconfirmed_sentence_stop" };
+  const afterStop = sentenceAfter !== null && countBreak(normalized, sentenceAfter[1]);
+  const beforeStop = sentenceBefore !== null && countBreak(sentenceBefore[1], normalized);
+  // Mean ± spread is a complete printed form only for a selected mean, not
+  // for the difference, a count or a lone numeric fragment. Check the spread's outer boundary too.
+  const spread = pairedBoundary.meanSpread ? /^\s*±\s*((?:\p{Nd}+(?:[.,]\p{Nd}+)?|\.\p{Nd}+))/u.exec(suffix) : null;
+  const completeSpread = spread !== null &&
+    "value" in verifyStudyLiteral(suffix, spread[0].length - spread[1].length, spread[1], "number",
+      decimalPointVerified, { left: true, decimalCommaVerified: pairedBoundary.decimalCommaVerified });
   if (
-    ambiguousLeft(punctuation(text.slice(0, start))) ||
-    ambiguousRight(punctuation(text.slice(start + printed.length)), role)
+    (!pairedBoundary.left && !beforeStop && ambiguousLeft(punctuation(prefix))) ||
+    (!pairedBoundary.right && !afterStop && !completeSpread && ambiguousRight(punctuation(suffix), role))
   ) {
-    return undefined;
+    return { detail: "ambiguous_numeric_neighbour" };
   }
   const result = normalized.replace(/^([+-]?)\./u, (_, sign: string) => sign + "0.");
-  return result.length <= 32 ? result : undefined;
+  return result.length <= 32 ? { value: result } : { detail: "unsupported_numeric_form" };
+}
+
+/** Keep the value-only helper for callers that do not need a refusal reason. */
+export function studyLiteral(
+  text: string, start: number, printed: string, role: Role, decimalPointVerified = false
+): string | undefined {
+  const result = verifyStudyLiteral(text, start, printed, role, decimalPointVerified);
+  return "value" in result ? result.value : undefined;
 }

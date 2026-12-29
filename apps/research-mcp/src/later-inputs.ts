@@ -1,3 +1,9 @@
+import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
+import { traditionItemSchema } from "@askrigor/evidence-repository";
+import { traditionEditSchema } from "./atlas/traditions-review.js";
+import { splitAtlasClassificationCall } from "./atlas/classification.js";
+import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
+import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
@@ -14,6 +20,7 @@ import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
 import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
+import { FINDINGS_RECEIPT_RECOVERY } from "./findings/connector-tool.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
@@ -24,19 +31,25 @@ import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
+import { laterKeySourcesSchema } from "./key-source.js";
+import { fundingRecommendationsSchema } from "./study-funding.js";
 import { studyMapSchema } from "./study-map.js";
+import { RESEARCH_COVERAGE_RESULT_GUIDE, researchCoverageSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE, evidenceMatchSchema } from "./claim-evidence-match.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
 import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
 import { placementsInputSchema } from "./atlas/placement-review.js";
 import { reportVerdictSchema } from "./atlas/report-review.js";
 import { atlasReportShareSchema, reportNumberSchema } from "./atlas/report-door.js";
 import { glanceRowIdSchema, glanceRowInputSchema } from "./atlas/glance-review.js";
+import { claimSourceInputSchema, CLAIM_SOURCE_GUIDANCE } from "./atlas/claim-source-review.js";
 import { personNoticeNumberSchema } from "./atlas/person-notice-review.js";
 import { challengeMarkInputShape } from "./atlas/challenge-review.js";
 import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
+import { documentaryEvidenceSchema } from "./documentary-evidence.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
@@ -142,6 +155,56 @@ export const balanceSchema = z.discriminatedUnion("applies", [
 ]);
 export type Balance = z.output<typeof balanceSchema>;
 
+// One form description for registration and for both missing and malformed trial declarations.
+export const BALANCE_FORM = "later_inputs.balance: {applies:false, reason: one line (1–200 characters)} or "
+  + "{applies:true, outcomes:[{outcome: one line (1–120 characters), kind: wanted|unwanted, state: found|none_found|not_searched}] (1–20), "
+  + "sources:[{id: a key_sources id (1–300 characters), side: benefit|harm|both}] (0–60), "
+  + "nonaction: searched|not_searched|not_applicable, same_group: given|not_available|not_applicable}. Use only the listed fields.";
+
+const BALANCE_FORM_NOTES = [
+  "Declare " + BALANCE_FORM,
+  "Example only (replace the placeholders and choices with your actual research; a placeholder source is not counted): " + JSON.stringify({
+    applies: true,
+    outcomes: [{ outcome: "<replace with actual outcome>", kind: "unwanted", state: "not_searched" }],
+    sources: [{ id: "<replace with actual key_sources id>", side: "harm" }],
+    nonaction: "not_searched", same_group: "not_available",
+  }),
+];
+
+const BALANCE_ALLOWED: Readonly<Record<string, string>> = {
+  "": "an object with only the listed fields for its applies value",
+  applies: "boolean true or false (not a string)",
+  reason: "one line of 1–200 characters",
+  outcomes: "an array of 1–20 outcome objects",
+  "outcomes.*": "an object with only outcome, kind and state",
+  "outcomes.*.outcome": "one line of 1–120 characters",
+  "outcomes.*.kind": "wanted or unwanted",
+  "outcomes.*.state": "found, none_found or not_searched",
+  sources: "an array of 0–60 source objects",
+  "sources.*": "an object with only id and side",
+  "sources.*.id": "a key_sources id, one line of 1–300 characters",
+  "sources.*.side": "benefit, harm or both",
+  nonaction: "searched, not_searched or not_applicable",
+  same_group: "given, not_available or not_applicable",
+};
+
+// Only schema paths and fixed descriptions: neither supplied values nor unknown keys are echoed.
+export function balanceFormNotes(issues: readonly { path: readonly PropertyKey[] }[] = []): string[] {
+  const paths = new Map<string, string>();
+  for (const { path } of issues) {
+    const shape = path.map((part) => typeof part === "number" ? "*" : String(part)).join(".");
+    const known = Object.hasOwn(BALANCE_ALLOWED, shape);
+    const suffix = known ? path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("") : "";
+    paths.set(suffix, known ? BALANCE_ALLOWED[shape]! : BALANCE_ALLOWED[""]!);
+  }
+  const maxPaths = 5;
+  return [
+    ...Array.from(paths).slice(0, maxPaths).map(([suffix, allowed]) => `Check later_inputs.balance${suffix}: expected ${allowed}.`),
+    ...(paths.size > maxPaths ? [`${paths.size - maxPaths} more invalid paths; correct them using the form below.`] : []),
+    ...BALANCE_FORM_NOTES,
+  ];
+}
+
 export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: unknown } {
   const record = (item: unknown): item is Record<string, unknown> =>
     item !== null && typeof item === "object" && !Array.isArray(item);
@@ -152,12 +215,24 @@ export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: u
   return { ordinary: { ...ordinary, later_inputs }, declaration };
 }
 
+// The returned cursor and the next-call input must accept the same exact marker representation.
+export const proposalPageCursorSchema = z.object({
+  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  mode: z.enum(["inspect", "decision"]),
+  check: z.string().regex(/^[a-f0-9]{8}$/u),
+}).strict();
+
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },
   finalize_research: {
+    // Advisory declaration: even malformed values must not affect input validity or finalization.
+    effect_review: z.unknown().optional().describe("Optional caller-declared effect magnitude review, as described in HRP loading guidance."),
     balance: balanceSchema.optional(),
+    key_sources: laterKeySourcesSchema,
+    funding_recommendations: fundingRecommendationsSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
     material_identity: materialIdentitySchema.optional().describe(
@@ -174,7 +249,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
-      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the five source, reading, number, harm-screen and retraction checks block."),
+      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the seven final checks can block."),
     open_leads: openLeadsSchema.optional()
       .describe("Optional planning for a later pass: studies or communities not yet reached, with what each could change."),
     another_pass_estimate: researchPlanSchema.shape.another_pass_estimate
@@ -246,12 +321,26 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "what the searches covered " +
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
+    research_coverage: researchCoverageSchema.optional().describe(RESEARCH_COVERAGE_RESULT_GUIDE),
+    review_reading_targets: z.array(z.object({
+      community: z.string().trim().min(1).max(120),
+      product: z.string().trim().min(1).max(200),
+      target: z.number().int().min(1),
+      shortfall: z.string().trim().min(1).max(400).optional(),
+    }).strict()).max(12).optional()
+      .describe("When rare experiences matter, give a written-review reading target for each relevant site and exact " +
+        "product, and the reason for any shortfall. AskRigor compares it with the count you declared in review_corpora."),
     // AskRigor#431: a video fact-check accounts for every claim extract_youtube_video_claims listed (notes only).
     claim_coverage: claimCoverageSchema.optional()
       .describe("For each claim extract_youtube_video_claims listed (its id, such as dQw4w9WgXcQ#3): assessed, " +
         "limited (with reason, a few words), unresolved, or not_addressed. AskRigor checks the ids against this " +
         "call's extraction receipts; a claim with no status or not_addressed is a note, and the answer then calls " +
         "itself partial."),
+    documentary_evidence: documentaryEvidenceSchema.optional().describe(
+      "For any affirmative financial relationship claim, declare the source's kind, scope, link and exact words; " +
+      "copy the visible answer quote and its relationship word or phrase, then declare the kind and scope that " +
+      "word asserts (not a relationship the answer denies). AskRigor checks these declarations and visible wording " +
+      "exactly, not the meaning or authenticity of the source. Notes only."),
     // The free Claude test of 5 Nov 2026: a test run's cards are never saved. It can only turn saving off.
     findings_save: findingsSaveMarkerSchema
       .describe("off: save no findings card from this call, whatever the account's setting, as a test run does. It " +
@@ -363,6 +452,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional(),
+    source_first_id: z.string().trim().min(1).max(300).optional().describe("Exact identifier of the supplied source, as in key_sources."),
+    source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional(),
     ownerDossier: z.object({
       number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
       version: z.number().int().positive().max(2147483647),
@@ -401,6 +493,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With register_plain_answer, when inspect asks for it: the person's own words about this question, " +
         "word for word and in order: their question, and after it any answer they gave to a question of yours " +
         "about it; as one text, or as a list with one message each."),
+    answerPreferences: answerPreferencesPatchSchema.optional(),
+    preferencesConfirmation: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     researchSteering: researchSteeringInputSchema.optional()
       .describe("With set_research_steering, when the person asks: style, checkBackMinutes and adjustmentDetail, any " +
         "of them."),
@@ -437,6 +531,14 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    traditionPreview:traditionItemSchema.optional().describe("list_traditions: exact current public P-number to inspect."),
+    traditionEdit:traditionEditSchema.optional().describe("label_traditions: revision, exact binding and one reviewed label set and/or comparison list."),
+    tagCorrection: z.object({item:z.string().trim().toUpperCase().regex(/^[PF]-[1-9][0-9]{3,}$/u),
+      topic_tags:z.unknown()}).strict().optional()
+      .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
+    classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
+      .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
+    reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
@@ -449,7 +551,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "clear_challenge: P numbers, up to 100."),
     // Owner answer 229a: where items sit under Health.
     placements: placementsInputSchema.optional()
-      .describe("With place_items: [{item, subcategory}], 1 to 200 entries; subcategory a key list_unplaced lists, or null."),
+      .describe("With place_items: [{item, subcategory, also_in?}], 1 to 200 entries. Use a home key or null, and up to two extra keys from list_unplaced."),
     // Owner answer 229a: people's reports.
     reportState: z.enum(["received", "published", "held", "refused"]).optional()
       .describe("With list_reports: the state to list; received (the check's queue) by default."),
@@ -506,6 +608,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "with quick_answer_verdict, when the quick-answer test does. With publish_cards, which needs it too: owner, " +
         "AskRigor's owner, the only one who publishes cards."),
     // Atlas Release B (Fable's recheck): the owner's notice to acknowledge.
+    claimSource: claimSourceInputSchema.optional().describe("record_claim_source: P-number, exact sentence and 1–4 sources " +
+      "with fixed name, HTTPS link, place, confirming words and exact part; remove_claim_source: P-number and sentenceKey. " +
+      CLAIM_SOURCE_GUIDANCE + " list_claim_sources: omit claimSource for short rows; give publicationNumber for private detail, or copy the returned claimSourcePage.nextCall."),
     personNotice: personNoticeNumberSchema.optional()
       .describe("With ack_person_notice, which needs it: the notice's number, as list_person_notices gives it."),
   },
@@ -558,10 +663,17 @@ export const FINDINGS_LEDGER_LATER_INPUTS = Object.freeze({
       "withdrawn) count only when the next draft no longer gives the check that finding."),
 } satisfies z.ZodRawShape);
 
-/** finalize_research's later inputs for a call, with the findings ledger's only while the ledger is active for it. */
-export function finalizeResearchLaterShape(findingsLedger: boolean): z.ZodRawShape {
-  return findingsLedger ? { ...laterInputShape("finalize_research"), ...FINDINGS_LEDGER_LATER_INPUTS }
-    : laterInputShape("finalize_research");
+export const EVIDENCE_MATCH_LATER_INPUTS = Object.freeze({
+  evidence_match: evidenceMatchSchema.optional().describe(EVIDENCE_MATCH_GUIDE),
+} satisfies z.ZodRawShape);
+
+/** finalize_research's later inputs for a call, including the inputs of features active for it. */
+export function finalizeResearchLaterShape(findingsLedger: boolean, evidenceMatch = false): z.ZodRawShape {
+  return {
+    ...laterInputShape("finalize_research"),
+    ...(findingsLedger ? FINDINGS_LEDGER_LATER_INPUTS : {}),
+    ...(evidenceMatch ? EVIDENCE_MATCH_LATER_INPUTS : {}),
+  };
 }
 
 interface RuntimeInputOptions {
@@ -780,7 +892,9 @@ export function withLaterInputs(
     publishedInputSchema: publication,
     runtimeSchema,
     execute: async (supplied, extra) => {
-      const raw = withoutResearchRecordInputs(supplied);
+      const ordinary = withoutResearchRecordInputs(supplied);
+      const classification = tool === "save_research_findings" ? splitAtlasClassificationCall(ordinary) : undefined;
+      const raw = classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
@@ -789,8 +903,13 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
+        for (const field of ["keepFailedSearches", ...(Object.hasOwn(laterShape,"learn_from_conversation") ? ["learn_from_conversation"] : []), "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
+      }
+      if (tool === "review_research_contribution") {
+        for (const field of ["traditionPreview", "traditionEdit"]) {
+          if (Object.hasOwn(raw, field)) return inputError([field + ": give this input only in later_inputs."]);
         }
       }
       // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
@@ -832,10 +951,26 @@ export function withLaterInputs(
         { reportInput: true });
       if (!parsed.success) {
         const issues = parsed.error.issues;
+        if (tool === "save_research_findings" &&
+            issues.some(({ path }) => path.length === 1 && path[0] === "finalization_receipt")) {
+          // A receipt is signed. Never suggest lengthening or shortening it. Keep the original error envelope
+          // for text-only clients and a valid refusal for clients enforcing the published save result schema.
+          const consentMissing = issues.some(({ path }) => path[0] === "user_consent");
+          const remaining = issues.filter(({ path }) => path[0] !== "finalization_receipt" && path[0] !== "user_consent");
+          const recovery = "finalization_receipt: a signed receipt is required. " + (consentMissing
+            ? "user_consent: do not attempt a save without permission for this card." : FINDINGS_RECEIPT_RECOVERY);
+          return {
+            ...inputError([
+              recovery,
+              ...issueProblems(remaining, [], additions, true),
+            ]),
+            structuredContent: { status: "card_not_checked", retryable: false, reason_code: "invalid_request", recovery_guidance: recovery },
+          };
+        }
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(parsed.data, extra);
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
     },
   };
 }

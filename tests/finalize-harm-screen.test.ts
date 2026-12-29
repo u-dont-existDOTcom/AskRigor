@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { withoutLaterInputs } from "./helpers/tool-schema.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -63,7 +64,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates the harm screen.",
   intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the harm screen." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_question: false,
   safety_claims: [{
@@ -106,7 +107,7 @@ const CONDITIONAL = "An option that depends on something a clinician should conf
 const SAFETY_QUESTION_MISSING = "safety_question is missing: with answer_draft, say whether the question is about " +
   "safety: true when the user asks whether something is safe, how risky it is or what harm it can do, or the answer " +
   "compares options' safety; false otherwise.";
-const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered.";
+const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again.";
 const NOT_CHECKED = "A serious harm this answer did not check: anaphylaxis.";
 const NOT_CHECKED_LIMIT = "A serious harm, anaphylaxis, was not checked: say so in the answer, as the caveat does.";
 // The free Claude test of 5 Nov 2026: what the searches left uncovered includes journals outside PubMed and Europe PMC.
@@ -183,7 +184,7 @@ describe("finalize_research harm_screen: when it is required (owner answer 128b)
       status: "ready",
       notes: [
         "safety_question is missing: with answer_draft, say whether the question is about safety: true when the user asks whether something is safe, how risky it is or what harm it can do, or the answer compares options' safety; false otherwise.",
-        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
       ],
       next_steps: []
     });
@@ -607,11 +608,11 @@ describe("finalize_research harm_screen is request-local (privacy data map)", ()
     for (const declared of ["allergic", "anaphylaxis", "somatropin", "rechallenge", QUERY]) {
       expect(JSON.stringify(receipt.claims)).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {})).not.toContain(declared);
-      expect(result.carry_forward ?? "").not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried)).not.toContain(declared);
     }
     // Outside the caller's checked answer, only a harm not checked comes back, in its caveat and limit for this
     // call. The query and declarations still stay out of the receipt and carried state.
-    const output = JSON.stringify({ ...result, checked_answer: undefined, caveats: [], limits: [] });
+    const output = JSON.stringify(decodedFinalization({ ...result, checked_answer: undefined, caveats: [], limits: [] }, SECRET));
     for (const declared of ["allergic", "anaphylaxis", "rechallenge", "somatropin"]) expect(output).not.toContain(declared);
     expect(result.limits).toContain(harmNotCheckedCaveat("stroke after rechallenge"));
   });

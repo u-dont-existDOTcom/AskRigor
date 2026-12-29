@@ -7,7 +7,7 @@ import {
   communitySkipCaveat, finalizeResearch, finalizeResearchOutputSchema, parseFinalizeResearchInput, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
 import { lookUpQuotes, quoteCache, type SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -100,7 +100,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the study map." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     key_sources: [["Trial A", A], ["Trial B", B], ["Trial C", C]].map(([marker, { doi }]) =>
-      ({ id: doi as string, status: "validated", read_depth: "full_text_audited", answer_marker: marker as string })),
+      ({ id: doi as string, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: marker as string })),
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: draft(),
@@ -189,9 +189,9 @@ describe("the study map's shape", () => {
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true });
     expect(again.notes).toEqual(expect.arrayContaining([
       "The passage given in study_map.links[1] isn't in the text of either study AskRigor looked in. Copy each whole and " +
-        "exactly, with no ellipsis, in the paper's language, or take it out of the map, with no further check in this turn.",
+        "exactly, with no ellipsis, in the paper's language, or take it out of the map, for a later answer, with no further check in this turn.",
       "The passage given in study_map.claims[1].passages[1] (from A, in the full text) isn't in the text AskRigor looked " +
-        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, with no " +
+        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, for a later answer, with no " +
         "further check in this turn.",
       "study_map.claims[1] counts 3 independent groups of people, but the map links B to C (study_map.links[1], " +
         "same_cohort), so AskRigor counts 2: count them once, or, if they are different people, give each its own " +
@@ -206,14 +206,13 @@ describe("the study map's shape", () => {
       "study_map.links[0]: dropped as a whole, since its required kind could not be used: send it again with that field " +
         "usable, or leave it out.",
       "The passage given in study_map.links[1] isn't in the text of either study AskRigor looked in. Copy each whole and " +
-        "exactly, with no ellipsis, in the paper's language, or take it out of the map, and check the answer again.",
+        "exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer.",
       "study_map.claims[0]: dropped as a whole, since its required studies and groups could not be used: send it again " +
         "with those fields usable, or leave it out.",
       "study_map.claims[1].passages[0]: dropped as a whole, since its required passage could not be used: send it again " +
         "with that field usable, or leave it out.",
       "The passage given in study_map.claims[1].passages[1] (from A, in the full text) isn't in the text AskRigor looked " +
-        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, and check " +
-        "the answer again.",
+        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer.",
       `study_map.claims[1] counts 3 independent groups of people, but the map links B to C (study_map.links[1], ` +
         `same_cohort), so AskRigor counts 2: ${TAIL}`,
     ]));
@@ -526,7 +525,7 @@ describe("passages looked up in their own study's text", () => {
     const { result, notes } = await check(fixture({ study_map: map }));
     expect(notes).toEqual(["The passages given in study_map.claims[0].passages[0] (from A, in the full text) and " +
       "study_map.claims[0].passages[1] (from B, in the full text) aren't in the text AskRigor looked in. Copy each whole " +
-      "and exactly, with no ellipsis, in the paper's language, or take it out of the map, and check the answer again."]);
+      "and exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer."]);
     expect(result.study_map?.claims[0]?.passages.map(({ outcome }) => outcome)).toEqual(["not_found", "not_found", "found"]);
   });
 
@@ -680,7 +679,7 @@ describe("registry numbers", () => {
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const map: StudyMap = { ...THREE, studies: [TRIAL_A, TRIAL_B, { ...TRIAL_C, registry: ["ISRCTN00000001"] }] };
     const { result, notes } = await check(fixture({ study_map: map, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] }),
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] }),
     texts({ abstract }));
     expect(abstract).toHaveBeenCalledWith(C.pmid);
     expect(notes).toEqual([]);
@@ -777,7 +776,7 @@ describe("one deadline, and what was read in time kept", () => {
   it("leaves a study whose abstract doesn't come in time unchecked, with one note, and keeps the rest", async () => {
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const input = fixture({ study_map: THREE, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] });
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] });
     const { result, notes } = await check(input, texts({ abstract: () => new Promise(() => undefined) }), 50);
     expect(notes).toEqual(["study_map: AskRigor couldn't read the abstract of study C in time, so what the map gives " +
       "from it wasn't looked up."]);
@@ -793,7 +792,7 @@ describe("one deadline, and what was read in time kept", () => {
     const lines = new Promise<void>((resolve) => { finish = resolve; });
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const asked = studyMapRequestsOf(finalizeResearch(fixture({ study_map: THREE, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] }), OPTIONS))!;
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] }), OPTIONS))!;
     const pending = lookUpStudyMap(asked.map, asked.requests, texts({ abstract }), { cache, after: lines });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(abstract).not.toHaveBeenCalled();
@@ -933,7 +932,7 @@ describe("the finalize_research tool", () => {
     const fullText: SourceLineTexts["fullText"] = (handle) => DOCUMENTS[handle];
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const input = { ...fixture({ receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }],
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }],
       answer_draft: draft(`"${C_RESULT}" "${A2_RESULT}"`) }),
     later_inputs: { study_map: THREE, source_lines: [{ source: C.doi, claim: "Brisk walking helped older adults.",
       sentence: C_RESULT, conclusion: A2_RESULT, against: "Nothing against it was found." }] } };
@@ -948,11 +947,26 @@ describe("the finalize_research tool", () => {
   it("gives what a fetched record registered beside its published data (fetch_clinical_trial)", async () => {
     const [studyBody, versionBody] = await Promise.all(["study-NCT01234567.json", "version.json"].map((name) =>
       readFile(new URL(`fixtures/clinical-trials/${name}`, import.meta.url), "utf8")));
+    const completed = JSON.parse(studyBody);
+    completed.protocolSection.statusModule.overallStatus = "COMPLETED";
+    completed.hasResults = true;
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) =>
-      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody : studyBody, { status: 200 })));
-    const { result, body } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
+      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody :
+        JSON.stringify(completed), { status: 200 })));
+    const { result, body, text } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
     expect(result.isError).not.toBe(true);
     expect(body.data).not.toHaveProperty("registration");
+    expect(text).toContain("part of the trial record read, not its posted results, not audited");
+    expect(body.data).toHaveProperty("has_results", true);
+    expect(body.data).toHaveProperty("status", "COMPLETED");
+    expect(body.data).not.toHaveProperty("results");
+    expect(body.data).not.toHaveProperty("description");
+    expect(body.data).not.toHaveProperty("eligibility");
+    expect(verifyResearchReceipt(String(body.research_receipt), { secret: SECRET })).toMatchObject({
+      ok: true, kind: "clinical_trial_record", claims: { nct: "NCT01234567" } });
+    const failure = await call("fetch_clinical_trial", { nct_id: "NCT01234568" });
+    expect(failure.result.isError).toBe(true);
+    expect(failure.body).not.toHaveProperty("research_receipt");
     expect(body.registration).toMatchObject({ first_submitted: "2024-12-02",
       primary_outcomes: [{ measure: "Change in the example score", time_frame: "12 weeks" }],
       sites: { count: 2, countries: ["Exampleland", "Sampleland"] } });

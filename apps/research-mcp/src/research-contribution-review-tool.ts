@@ -1,3 +1,7 @@
+import { guidancePart } from "./tool-result.js";
+import { atlasTraditionsSchema } from "./atlas/traditions-review.js";
+import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   RELATED_PROPOSAL_KEY_KINDS,
@@ -35,15 +39,18 @@ import { atlasKeptSchema } from "./atlas/kept-review.js";
 import { ATLAS_CHALLENGE_MARK_INPUTS, atlasChallengesSchema } from "./atlas/challenge-review.js";
 import { atlasDossiersSchema } from "./atlas/dossier-review.js";
 import { atlasPersonNoticesSchema } from "./atlas/person-notice-review.js";
+import { claimSourceHistorySchema, claimSourceRowsSchema, claimSourcePageSchema, claimSourcePageCursorSchema,
+  type ClaimSourceInput } from "./atlas/claim-source-review.js";
 import { atlasPlacementsSchema } from "./atlas/placement-review.js";
 import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
 import { atlasPublicationsSchema, topicPrivacyPreviewSchema } from "./atlas/publication-review.js";
 import type { AtlasNewsReviewStore } from "@askrigor/evidence-repository";
-import type { AtlasNewsMode } from "./config.js";
+import { MCP_RESULT_MAX_BYTES, type AtlasNewsMode } from "./config.js";
+import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
-import { laterInputShape } from "./later-inputs.js";
+import { laterInputShape, proposalPageCursorSchema } from "./later-inputs.js";
 import { CASE_REVIEW_SCOPE } from "./oauth-resource-server.js";
 import { ownerReviewGates } from "./oauth-resource-server.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -79,6 +86,12 @@ export const researchContributionReviewInputSchema = z.object({
       "unpublish one."),
   ...atlasReviewInputShape,
 }).strict().superRefine((value, context) => {
+  const hasClaimSource = (value as {claimSource?:unknown}).claimSource !== undefined;
+  if ((["record_claim_source","remove_claim_source"].includes(value.action) && !hasClaimSource) ||
+      (hasClaimSource && !["record_claim_source","remove_claim_source","list_claim_sources"].includes(value.action))) {
+    context.addIssue({code:"custom",message:`${value.action}: claimSource is required for record_claim_source or remove_claim_source, optional for list_claim_sources`});
+  }
+
   if ((value as { integrityReviews?: unknown }).integrityReviews !== undefined &&
       !["accept_finding", "edit_finding"].includes(value.action)) {
     context.addIssue({ code: "custom", path: ["integrityReviews"], message: `${value.action} does not take integrityReviews` });
@@ -129,6 +142,11 @@ export const researchContributionReviewInputSchema = z.object({
     context.addIssue({ code: "custom", path: ["topicPrivacyReview"],
       message: "topicPrivacyReview goes only with a move_publication request that sets a topic" });
   }
+  const tradition = value as {traditionEdit?:unknown;traditionPreview?:unknown};
+  if ((value.action === "label_traditions") !== (tradition.traditionEdit !== undefined) ||
+      (tradition.traditionPreview !== undefined && value.action !== "list_traditions")) {
+    context.addIssue({code:"custom",message:"traditionEdit goes only with label_traditions; traditionPreview only with list_traditions."});
+  }
   if (isAtlasReviewAction(value.action)) {
     // Owner answers 229a and 231a: later_inputs.items goes only with keep_for_research and show_on_pages, and, since
     // the owner's 6 Nov request, with mark_challenge and clear_challenge.
@@ -151,6 +169,12 @@ export const researchContributionReviewInputSchema = z.object({
       value.action !== "publish_cards") {
       context.addIssue({ code: "custom", message: `${value.action} does not take shown_by` });
     }
+    if ((value as {classificationSince?:unknown}).classificationSince !== undefined && value.action !== "list_unplaced") {
+      context.addIssue({code:"custom", message:"classificationSince goes only with list_unplaced"});
+    }
+    const tagCorrection = (value as {tagCorrection?:unknown}).tagCorrection;
+    if ((value.action === "correct_tags") !== (tagCorrection !== undefined))
+      context.addIssue({code:"custom",message:"tagCorrection is required only with correct_tags"});
     // Owner answer 229a: later_inputs.placements goes with place_items, and place_items needs it.
     const placements = (value as { placements?: unknown }).placements;
     if ((value.action === "place_items") !== (placements !== undefined)) {
@@ -354,12 +378,47 @@ const sharedAnswerSummarySchema = z.object({
 }).strict();
 
 /** The review tool's results as the server checks them: the published fields and the shared answers' (200a). */
+type ProposalPageCursor = z.infer<typeof proposalPageCursorSchema>;
+
 export const researchContributionReviewRuntimeOutputSchema = researchContributionReviewOutputSchema.safeExtend({
+  // An oversized exact proposal view is returned as UTF-8 JSON fragments, never as a truncated proposal object.
+  // Runtime-only, using the existing later_inputs envelope and status action; no catalog refresh.
+  proposalPage: z.object({
+    proposalId: z.string().uuid(),
+    payloadSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    byteStart: z.number().int().nonnegative(),
+    byteEndExclusive: z.number().int().positive(),
+    totalBytes: z.number().int().positive(),
+    json: z.string().min(1),
+    guidance: z.string(),
+    next: proposalPageCursorSchema.optional(),
+    nextCall: z.object({
+      action: z.literal("status"), proposalId: z.string().uuid(),
+      later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
+    }).strict().optional(),
+  }).strict().optional(),
+  // The same exact JSON fragment pager for unusually large owner-only finding inspections.
+  inspectionPage: z.object({
+    viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    byteStart: z.number().int().nonnegative(),
+    byteEndExclusive: z.number().int().positive(),
+    totalBytes: z.number().int().positive(),
+    json: z.string().min(1),
+    guidance: z.string(),
+    next: proposalPageCursorSchema.optional(),
+    nextCall: z.object({
+      action: z.literal("inspect_finding"), card: atlasReviewInputShape.card,
+      finding: atlasReviewInputShape.finding, lead: atlasReviewInputShape.lead, atlasNumber: atlasReviewInputShape.atlasNumber,
+      later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
+    }).strict().optional(),
+  }).strict().optional(),
   atlas: atlasStatusSchema.optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).
   placements: atlasPlacementsSchema.optional(),
+  traditions: atlasTraditionsSchema.optional(),
   // Owner answer 229a: list_reports, check_report and decide_report, runtime-only (owner answer 189a).
   reports: atlasReportsSchema.optional(),
   // The owner, 3 Nov: a problem's rows at a glance, runtime-only.
@@ -372,6 +431,9 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
   dossiers: atlasDossiersSchema.optional(),
   // Atlas Release B: list_person_notices and ack_person_notice, runtime-only.
   personNotices: atlasPersonNoticesSchema.optional(),
+  claimSources: claimSourceRowsSchema.optional(),
+  claimSourceDetails: claimSourceHistorySchema.optional(),
+  claimSourcePage: claimSourcePageSchema.optional(),
   topicPrivacyPreview: topicPrivacyPreviewSchema.optional(),
   sharedAnswers: z.object({
     kept: z.array(sharedAnswerSummarySchema).optional(),
@@ -431,6 +493,15 @@ export function createResearchContributionReviewHandler(
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
     const reviewerRole = authorizeOwnerReview(extra, options, parsed);
     if (typeof reviewerRole !== "string") return reviewerRole;
+    if (parsed.reviewPage !== undefined && parsed.action !== "status" &&
+      !(parsed.action === "inspect_finding" && parsed.reviewPage.mode === "inspect")) {
+      return reviewError("invalid_request", "Use later_inputs.reviewPage only with the returned status or inspect_finding nextCall. " +
+        "No review decision was recorded.");
+    }
+    if (parsed.reviewPage !== undefined && parsed.reviewPage.check !== pageMarkerCheck(parsed.reviewPage)) {
+      return reviewError("invalid_request", "The review page marker check does not match. " +
+        "Copy the exact nextCall from the previous result, or restart the same inspection without the marker.");
+    }
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -473,18 +544,27 @@ export function createResearchContributionReviewHandler(
       const dossierConflictReader = parsed.action === "show_dossier" || parsed.action === "accept_dossier" ||
         parsed.action === "show_dossier_naming_living_person" || parsed.action === "read_dossier_privacy"
         ? options.atlas.dossierConflictReader?.() : undefined;
-      return atlasToolResult(await options.atlas.review.run(
+      const atlasResult = atlasToolResult(await options.atlas.review.run(
         { ...parsed, action: parsed.action, reviewerRole,
           ...(!DELEGATED_FINDINGS_REVIEW_ACTIONS.has(parsed.action) && typeof reviewer === "string" ? { reviewer } : {}),
           ...(dossierPrivacyReader === undefined ? {} : { dossierPrivacyReader }),
           ...(dossierConflictReader === undefined ? {} : { dossierConflictReader }) } as AtlasReviewRequest,
         options.atlas.providers(),
       ));
+      if (parsed.action === "inspect_finding" && atlasResult.structuredContent?.ok === true) {
+        const selector = { ...(parsed.card === undefined ? {} : {card:parsed.card}),
+          ...(parsed.finding === undefined ? {} : {finding:parsed.finding}),
+          ...(parsed.lead === undefined ? {} : {lead:parsed.lead}),
+          ...(parsed.atlasNumber === undefined ? {} : {atlasNumber:parsed.atlasNumber}) };
+        return pageOwnerAtlasInspection(atlasResult, isChatGptCall(extra), selector, parsed.reviewPage);
+      }
+      return parsed.action === "list_claim_sources" && atlasResult.structuredContent?.ok === true
+        ? pageOwnerClaimSources(atlasResult, isChatGptCall(extra), parsed.claimSource) : atlasResult;
     }
     if (options.service === undefined) {
       return reviewError(
         "review_service_unavailable",
-        "The research contribution review service is not configured.",
+        "The research contribution review service is not configured. Field: none. This call recorded nothing; do not retry until the service is available.",
       );
     }
     try {
@@ -495,7 +575,11 @@ export function createResearchContributionReviewHandler(
             decision: parsed.action === "accept" ? "ACCEPT" : "REJECT",
             reason: parsed.reason!,
           })
-        : await options.service.inspect(parsed.proposalId, { canonical: options.canonical });
+        : await options.service.inspect(parsed.proposalId, {
+            // A decision response has the store's view, not the later canonical preflight. Continue read-only,
+            // reproducing that view if it is still current; never repeat the decision to get a later page.
+            canonical: parsed.reviewPage?.mode === "decision" ? undefined : options.canonical,
+          });
       if (proposal === null) {
         if (parsed.action === "status") {
           return reviewError(
@@ -526,17 +610,17 @@ export function createResearchContributionReviewHandler(
           : outcome === "accepted_promotion_failed"
             ? `The accepted proposal's promotion failed: the canonical writer refused it with ${proposal.promotion!.failureCode}, ` +
               "a conflict with what the append-only canonical store already holds, so nothing from it was written and " +
-              "it no longer holds back later accepted proposals. Filing the research again needs a corrected proposal."
+              "it no longer holds back later accepted proposals. " + guidancePart("Filing the research again needs a corrected proposal.")
             : outcome === "rejected"
               ? "The proposal was rejected and no promotion intent exists."
               : outcome === "withdrawn"
                 ? "The contributor withdrew this proposal before review."
                 : "Loaded the proposal for owner review; it remains non-authoritative and pending.";
-      return successfulResult(`${text}${reviewAidText(proposal)}`, { outcome, proposal });
+      const result = successfulResult(`${text}${reviewAidText(proposal)}`, { outcome, proposal });
+      return pageOwnerReviewProposal(result, isChatGptCall(extra),
+        parsed.reviewPage?.mode ?? (parsed.action === "accept" || parsed.action === "reject" ? "decision" : "inspect"),
+        parsed.reviewPage);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return reviewError("invalid_request", "The owner-review request is invalid.");
-      }
       if (error instanceof ResearchContributionReviewError) {
         const code = {
           PROPOSAL_NOT_FOUND: "proposal_not_found",
@@ -548,7 +632,9 @@ export function createResearchContributionReviewHandler(
       }
       return reviewError(
         "review_service_unavailable",
-        "The research contribution review operation failed closed.",
+        parsed.action === "accept" || parsed.action === "reject"
+          ? "The review operation failed; field: none. It is unknown whether the decision was recorded. Call review_research_contribution with action status and the same proposalId before any repeat."
+          : "The review read failed; field: none. Call review_research_contribution again with the same read-only inspect or status request when the service is available.",
       );
     }
   };
@@ -572,7 +658,7 @@ function sharedAnswerReview(
   if (action === "list_shared_answers") {
     const kept = vault.list();
     return result(kept.length === 0 ? "No shared answers are kept." : `${kept.length} shared answer(s) kept, newest ` +
-      "first, without their text; read_shared_answer shows one: " + kept.map((item) =>
+      "first, without their text; " + guidancePart("read_shared_answer shows one: ", "Use read_shared_answer to show one of the answers in `sharedAnswers.kept`.") + kept.map((item) =>
         `${item.id} (shared ${item.sharedAt}, expires ${item.expiresAt}${item.build === undefined ? "" : `, build ` +
           item.build.slice(0, 12)}; ${item.characters.question} + ${item.characters.answer} characters` +
           `${item.characters.improve > 0 ? ", with what to improve" : ""})`).join("; "), { kept });
@@ -583,8 +669,8 @@ function sharedAnswerReview(
   }
   const answer = vault.read(id!);
   if (answer === undefined) return result("No shared answer with that ID is kept.", {});
-  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. It is ` +
-    "participant-given and unverified, for regression cases and fixes only; never publish it.\n\nQuestion:\n" +
+  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. ` +
+    guidancePart("It is participant-given and unverified, for regression cases and fixes only; never publish it.") + "\n\nQuestion:\n" +
     `${answer.question}\n\nAnswer:\n${answer.answer}` +
     (answer.improve === undefined ? "" : `\n\nWhat to improve:\n${answer.improve}`), { answer });
 }
@@ -664,7 +750,8 @@ function authorizeOwnerReview(
       "The connected account is not an allowed AskRigor owner reviewer. " +
       (gates.hasScope ? "" : "It also lacks the cases:review permission. ") +
       "Reconnecting this same account will not repair its reviewer identity. Do not retry authorization; " +
-      "the maintainer must verify the exact owner login and its review configuration.");
+      "the maintainer must verify the exact owner login and its review configuration. Field: none. " +
+      "For ordinary research use search_research_frontiers for public lookup; free contributors save through finalize_research, and paid private accounts through save_research_findings after consent, not owner review.");
   }
   if (!gates.hasScope) {
     return reviewError("insufficient_scope",
@@ -687,6 +774,207 @@ function successfulResult(
       canonicalEvidenceChangedByThisCall: false,
     }),
   };
+}
+
+/**
+ * Keep ordinary results as they were when they fit the actual client. Otherwise page the exact normalized proposal
+ * JSON (all fields, including payload, related, preflight and promotion). Bound the client-visible view: ChatGPT takes both original parts, other clients take the text copy or data.
+ * Reserve 1 KiB for outer transport/wrapper metadata; the full non-ChatGPT wire reply fits the 150 KB app limit.
+ * A cursor binds the view hash and UTF-8 offset, not an array index or a mutable cache. Every status call reauthorizes
+ * the owner and rereads the proposal. If the view changed, the old pages cannot be mixed with the new view.
+ */
+const OWNER_REVIEW_PAGE_BUDGET = MCP_RESULT_MAX_BYTES - 1_024;
+
+function ownerReviewResultFits(result: CallToolResult, chatGpt: boolean): boolean {
+  // Bound inline structured/text views and the actual shaped wire result just as proposal review does.
+  if (clientResultBytes(result) > OWNER_REVIEW_PAGE_BUDGET) return false;
+  const shaped = resultForClient("review_research_contribution", result, chatGpt);
+  return Buffer.byteLength(JSON.stringify(shaped), "utf8") <=
+    (chatGpt ? OWNER_REVIEW_PAGE_BUDGET : 150_000);
+}
+
+/** A bounded byte slice of exact JSON, ending at a Unicode scalar boundary. Shared by both review pagers. */
+function fitReviewJsonFragment(json: Buffer, start: number, make: (end: number) => CallToolResult,
+  chatGpt: boolean): CallToolResult {
+  let lo = start + 1;
+  let hi = Math.min(json.length, start + OWNER_REVIEW_PAGE_BUDGET);
+  let best: CallToolResult | undefined;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    let end = mid;
+    while (end > start && continuationByte(json,end)) end--;
+    if (end === start) { lo = mid + 1; continue; }
+    const candidate = make(end);
+    if (ownerReviewResultFits(candidate,chatGpt)) { best = candidate; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  if (best === undefined) throw new Error("OWNER_REVIEW_PAGE_ENVELOPE_TOO_LARGE");
+  return best;
+}
+
+function continuationByte(json: Buffer, offset: number): boolean {
+  return offset < json.length && (json[offset]! & 0xc0) === 0x80;
+}
+
+type ClaimSourcePageCursor = z.infer<typeof claimSourcePageCursorSchema>;
+
+function claimSourceMarkerCheck(marker: Omit<ClaimSourcePageCursor,"check">): string {
+  return crc32(Buffer.from(JSON.stringify([marker.mode,marker.viewSha256,marker.offset]),"utf8"))
+    .toString(16).padStart(8,"0");
+}
+
+/**
+ * Short rows must stay whole, so owners can withdraw a record without reconstructing a JSON fragment.
+ * Private detail is scoped to one P-number; reuse proposal-style exact JSON fragments if its full view is too large.
+ * The cursor binds the selected mode, P-number and view, not just an offset into changing history.
+ */
+function pageOwnerClaimSources(full: CallToolResult, chatGpt: boolean, input?: ClaimSourceInput): CallToolResult {
+  const fields = full.structuredContent!;
+  const publicationNumber = input?.publicationNumber;
+  const mode = publicationNumber === undefined ? "rows" : "details";
+  const rows = mode === "rows" ? claimSourceRowsSchema.parse(fields.claimSources)
+    : claimSourceHistorySchema.parse(fields.claimSourceDetails);
+  const cursor = input?.page;
+  const json = Buffer.from(JSON.stringify(rows),"utf8");
+  const viewSha256 = createHash("sha256").update(JSON.stringify([mode,publicationNumber ?? null])).update(json).digest("hex");
+  const start = cursor?.offset ?? 0;
+  const total = rows.length;
+  const totalUnits = mode === "rows" ? total : json.length;
+  if (cursor !== undefined) {
+    if (cursor.mode !== mode || cursor.check !== claimSourceMarkerCheck(cursor)) {
+      return reviewError("invalid_request","Invalid claim source page marker. Copy claimSourcePage.nextCall exactly, or restart the list.");
+    }
+    if (cursor.viewSha256 !== viewSha256) {
+      return reviewError("payload_mismatch","The claim source list changed since the previous page. Discard previous pages and restart without the page marker.");
+    }
+    if (start >= totalUnits || (mode === "details" && continuationByte(json,start))) {
+      return reviewError("invalid_request","Invalid claim source page offset. Copy claimSourcePage.nextCall exactly, or restart the list.");
+    }
+  }
+  const make = (endExclusive:number, fragment=false):CallToolResult => {
+    const marker = {mode,viewSha256,offset:endExclusive} as const;
+    const next = endExclusive < totalUnits ? {...marker,check:claimSourceMarkerCheck(marker)} : undefined;
+    const nextCall = next === undefined ? undefined : {action:"list_claim_sources",later_inputs:{claimSource:{
+      ...(publicationNumber===undefined?{}:{publicationNumber}),page:next,
+    }}};
+    const guidance = (mode === "rows"
+      ? "Short rows have no private detail. For details call list_claim_sources with later_inputs.claimSource.publicationNumber. To withdraw a record with no end date, use its P-number and sentenceKey. Ended rows are history. Keep pages with the same viewSha256, with each start equal to the preceding endExclusive."
+      : fragment ? "Collect claimSourcePage.json unchanged, starting at byte 0. Each start must equal the preceding endExclusive and the final endExclusive must equal totalUnits. Parse the joined JSON; do not combine different viewSha256 values."
+      : "Private details for the requested P-number.") +
+      (next === undefined ? " This is the last page." : " Call review_research_contribution with claimSourcePage.nextCall exactly as given.");
+    const page = {mode,...(publicationNumber===undefined?{}:{publicationNumber}),total,viewSha256,start,endExclusive,totalUnits,guidance,
+      ...(fragment?{json:json.subarray(start,endExclusive).toString("utf8")}:{}),
+      ...(next===undefined?{}:{next,nextCall})};
+    const summary = full.content[0]?.type === "text" ? full.content[0].text : "";
+    return {content:[{type:"text",text:`${summary} ${guidance}`}],
+      structuredContent:researchContributionReviewRuntimeOutputSchema.parse({ok:true,canonicalEvidenceChangedByThisCall:false,
+        ...(mode==="rows"?{claimSources:rows.slice(start,endExclusive)}:fragment?{}:{claimSourceDetails:rows}),
+        claimSourcePage:page})};
+  };
+  if(mode==="rows") {
+    // Bounded complete rows, with a smaller page if serialized size demands it.
+    let end=Math.min(total,start+25);
+    do {
+      const result=make(end);
+      if(ownerReviewResultFits(result,chatGpt))return result;
+    }while(--end>start);
+    throw new Error("OWNER_REVIEW_CLAIM_SOURCE_ROW_TOO_LARGE");
+  }
+  if(cursor===undefined) {
+    const result=make(totalUnits);
+    if(ownerReviewResultFits(result,chatGpt))return result;
+  }
+  return fitReviewJsonFragment(json,start,end=>make(end,true),chatGpt);
+}
+
+// CRC32 detects a mistyped marker, not a password or authorization token. The owner gate and
+// full SHA-256 view identity still apply.
+function pageMarkerCheck(marker: Omit<ProposalPageCursor, "check">): string {
+  return crc32(Buffer.from(JSON.stringify([marker.viewSha256, marker.byteStart, marker.mode]), "utf8"))
+    .toString(16).padStart(8, "0");
+}
+
+/**
+ * The unpaged owner inspection can exceed the client limit with maximum-length topic tags. Keep small inspections
+ * unchanged. If necessary, collect the exact original result as JSON; each call reauthorizes and rereads the view.
+ */
+function pageOwnerAtlasInspection(full: CallToolResult, chatGpt: boolean,
+  selector: Pick<AtlasReviewRequest,"card"|"finding"|"lead"|"atlasNumber">, cursor?: ProposalPageCursor): CallToolResult {
+  if (cursor === undefined && ownerReviewResultFits(full,chatGpt)) return full;
+  const fields = full.structuredContent!;
+  const json = Buffer.from(JSON.stringify({ selector, result: full }), "utf8");
+  const viewSha256 = createHash("sha256").update(json).digest("hex");
+  const start = cursor?.byteStart ?? 0;
+  if (cursor !== undefined && cursor.viewSha256 !== viewSha256) {
+    return reviewError("payload_mismatch", "The finding inspection changed since the previous page. Discard its fragments " +
+      "and restart the same inspection without reviewPage. No review decision was recorded.");
+  }
+  if (start >= json.length || continuationByte(json,start)) {
+    return reviewError("invalid_request", "The finding inspection offset is invalid. Copy inspectionPage.nextCall unchanged, " +
+      "or restart without reviewPage.");
+  }
+  return fitReviewJsonFragment(json,start,(end):CallToolResult=>{
+    const marker = {viewSha256,byteStart:end,mode:"inspect" as const};
+    const next = end < json.length ? {...marker,check:pageMarkerCheck(marker)} : undefined;
+    const nextCall = next === undefined ? undefined : {action:"inspect_finding" as const,...selector,later_inputs:{reviewPage:next}};
+    const guidance = "Collect inspectionPage.json unchanged, starting at byte 0. Each byteStart must equal the preceding " +
+      "byteEndExclusive, the final byteEndExclusive must equal totalBytes, and all viewSha256 values must match. " +
+      "Parse the joined JSON for the exact original result. If the view changes, discard the fragments and restart. " +
+      (next === undefined ? "This is the final fragment. " : "Call review_research_contribution with inspectionPage.nextCall exactly as given. ") +
+      "Do not decide until all fragments have been read.";
+    const page = {viewSha256,byteStart:start,byteEndExclusive:end,totalBytes:json.length,
+      json:json.subarray(start,end).toString("utf8"),guidance,...(next===undefined?{}:{next,nextCall})};
+    return {content:[{type:"text",text:"The finding inspection is paged, not truncated. "+guidance}],
+      structuredContent:researchContributionReviewRuntimeOutputSchema.parse({ok:true,outcome:fields.outcome,
+        canonicalEvidenceChangedByThisCall:false,inspectionPage:page})};
+  },chatGpt);
+}
+
+function pageOwnerReviewProposal(
+  full: CallToolResult, chatGpt: boolean, mode: ProposalPageCursor["mode"], cursor?: ProposalPageCursor,
+): CallToolResult {
+  if (cursor === undefined && ownerReviewResultFits(full,chatGpt)) return full;
+
+  const fields = full.structuredContent!;
+  const proposal = proposalSchema.parse(fields.proposal);
+  const json = Buffer.from(JSON.stringify(proposal), "utf8");
+  const viewSha256 = createHash("sha256").update(json).digest("hex");
+  const byteStart = cursor?.byteStart ?? 0;
+  // The caller already has the proposal ID and must pass it to status. A changed view (including related or
+  // promotion state) needs a fresh inspection rather than a page that would silently splice incompatible bytes.
+  if (cursor !== undefined && cursor.viewSha256 !== viewSha256) {
+    return reviewError("payload_mismatch", "The proposal review view changed since the previous page. " +
+      "Discard its fragments and call status with this proposalId without later_inputs.reviewPage to start again. " +
+      "This status call recorded no decision.");
+  }
+  if (byteStart >= json.length || continuationByte(json,byteStart)) {
+    return reviewError("invalid_request", "The proposal review page offset is invalid. Copy proposalPage.next unchanged, " +
+      "or call status without it to start again.");
+  }
+  const make = (byteEndExclusive: number): CallToolResult => {
+    const marker = { viewSha256, byteStart: byteEndExclusive, mode };
+    const next = byteEndExclusive < json.length ? { ...marker, check: pageMarkerCheck(marker) } : undefined;
+    const nextCall = next === undefined ? undefined : { action: "status" as const, proposalId: proposal.proposalId,
+      later_inputs: { reviewPage: next } };
+    const guidance = "Collect proposalPage.json unchanged, with the same viewSha256. First byteStart must be 0; " +
+      "each next byteStart must equal the previous byteEndExclusive, and the last byteEndExclusive must equal totalBytes. " +
+      "If any number or viewSha256 disagrees, discard fragments and call status with this proposalId and no reviewPage. " +
+      (nextCall === undefined ? "This is the final fragment. " :
+        "Call review_research_contribution with proposalPage.nextCall exactly as given. ") +
+      (mode === "decision" ? "The decision has already been recorded; do not repeat it."
+        : "Do not decide until all fragments have been read.");
+    const page = { proposalId: proposal.proposalId, payloadSha256: proposal.payloadSha256, viewSha256,
+      byteStart, byteEndExclusive, totalBytes: json.length, json: json.subarray(byteStart, byteEndExclusive).toString("utf8"),
+      guidance, ...(next === undefined ? {} : { next, nextCall }) };
+    const summary = full.content[0]?.type === "text" ? full.content[0].text : "";
+    return {
+      content: [{ type: "text", text: summary + " This proposal is paged, not truncated. " + guidance }],
+      structuredContent: researchContributionReviewRuntimeOutputSchema.parse({
+        ok: fields.ok, outcome: fields.outcome, canonicalEvidenceChangedByThisCall: false, proposalPage: page,
+      }),
+    };
+  };
+  return fitReviewJsonFragment(json,byteStart,make,chatGpt);
 }
 
 function oauthError(
@@ -742,11 +1030,14 @@ function atlasToolResult(result: AtlasReviewResult): CallToolResult {
     ...(result.participation === undefined ? {} : { participation: result.participation }),
     ...(result.kept === undefined ? {} : { kept: result.kept }),
     ...(result.placements === undefined ? {} : { placements: result.placements }),
+    ...(result.traditions === undefined ? {} : { traditions: result.traditions }),
     ...(result.reports === undefined ? {} : { reports: result.reports }),
     ...(result.glance === undefined ? {} : { glance: result.glance }),
     ...(result.challenges === undefined ? {} : { challenges: result.challenges }),
     ...(result.dossiers === undefined ? {} : { dossiers: result.dossiers }),
     ...(result.personNotices === undefined ? {} : { personNotices: result.personNotices }),
+    ...(result.claimSources === undefined ? {} : { claimSources: result.claimSources }),
+    ...(result.claimSourceDetails === undefined ? {} : { claimSourceDetails: result.claimSourceDetails }),
     canonicalEvidenceChangedByThisCall: false,
     ...(result.error === undefined ? {} : { error: result.error }),
   });

@@ -19,7 +19,7 @@ import {
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
-  comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOptions
+  comparisonClosingGuidanceOf, comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchRuntimeInputSchema, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import type { SourceLineDocument, SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -177,8 +177,8 @@ describe("owner answer 416a, change 1: what was read counts, and the note says h
     expect(notes(result)).toContain("plain_answer_comparison[0] and plain_answer_comparison[1] rest on a study read " +
       "here but give no source_sentence, so the note says the AI says this research found them. To show what the " +
       "paper says, give each the study's own sentence the point rests on as source_sentence, copied whole and exactly " +
-      "in the paper's language, in the whole comparison sent in later_inputs.plain_answer_comparison, and check the " +
-      "answer again.");
+      "in the paper's language, in the whole comparison sent in later_inputs.plain_answer_comparison. " +
+      "That is for a later answer.");
   });
 });
 
@@ -280,13 +280,16 @@ describe("owner answer 416a, change 2: the note shows the sentence found, or say
     expect(notes(result)).toContain("plain_answer_comparison[0].source_sentence isn't in the text AskRigor holds for " +
       `"Audited trial" (${AUDITED}), so the note says the AI says this research confirmed that. Copy the paper's own ` +
       "sentence the point rests on, whole and exactly, in the paper's language, with no ellipsis, or leave " +
-      "source_sentence out, and check the answer again.");
+      "source_sentence out. That is for a later answer.");
   });
 
   it("says the AI says it of a sentence found only in a copy the AI supplied, and shows it as that copy's", async () => {
     const supplied = { [HANDLE_AUDITED]: { kind: "search_copy" as const, blocks: [{ text: AUDITED_SENTENCE }] } };
     const { result } = await lookedUp(comparisonCall(["audited"],
       [point("confirmed", QUOTES.slower, [AUDITED], AUDITED_SENTENCE), NOT_CHECKED]), texts(supplied));
+    expect(comparisonClosingGuidanceOf(result)).toBe("Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+      "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+      "No new check is needed.");
     expect(result.plain_answer_note).toBe(`${LEAD} The AI says this research confirmed that, from a full-text audit of ` +
       `1 study: “${QUOTES.slower}” In the copy of the study that the AI supplied, AskRigor found: “${AUDITED_SENTENCE}”` +
       `${UNCHECKED} ${SHOWN_SENTENCES_SAY}`);
@@ -421,7 +424,7 @@ describe("owner answer 416a through the connector: manage_research_access and fi
       handlers.get("manage_research_access")!(manageResearchAccessInputSchema.parse(input), extra(subject));
     // The published finalize_research input, later_inputs included, as a strict client checks it.
     const finalize = (input: Record<string, unknown>, subject: string) => handlers.get("finalize_research")!(
-      finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input),
+      finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input),
       extra(subject));
     return { manage, finalize, fullText, abstract };
   }
@@ -459,9 +462,13 @@ describe("owner answer 416a through the connector: manage_research_access and fi
     const result = await finalize(call([receipt, ...research()]), "auth0|dev");
     expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
       plain_answer: { status: "registered", claims: 2 }, plain_answer_note: NOTE });
-    expect(text(result)).toContain("comparing the answer with the plain answer registered before research, its " +
-      "quotations exactly as they are and its other words in the answer's language when the answer is not in English: " +
-      NOTE);
+    const direction = "Before the check line, say in one or two short, plain sentences in the answer's language " +
+      "what this research changed compared with the registered quick answer. Use only these points of `plain_answer_note`, " +
+      "in its order: corrected 1. Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. This needs no new final check.";
+    expect(text(result)).toContain(`\n${direction}\n${NOTE}`);
+    expect(result.structuredContent?.ai_guidance).toContain(direction);
     expect(fullText).toHaveBeenCalledWith(HANDLE_FULL);
     expect(abstract).toHaveBeenCalledWith(ABSTRACT_PMID);
   });

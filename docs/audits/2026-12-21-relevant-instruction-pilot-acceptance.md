@@ -25,6 +25,8 @@ the normal operating procedure. Fresh research runs should be started after
 switch changes. Canonical manifests and tool catalog identities do not
 change with the switch; the different delivered core has its own scope digest.
 
+**23 Dec 2026 update (owner answer 552a):** the trial is off in production since 04:44 UTC (`ASKRIGOR_RELEVANT_INSTRUCTIONS` unset, same build `cd1f6f5e8`); development accounts receive the full legacy start, and the trial returns only by a new owner decision.
+
 ## Observed local native-interface acceptance
 
 A real loopback HTTP server, the SDK's StreamableHTTPClientTransport, and

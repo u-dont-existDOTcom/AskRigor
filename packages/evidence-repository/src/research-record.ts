@@ -1,4 +1,7 @@
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment } from "./research-full-call-log.js";
+import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
+import { wholeProtectedKind } from "./research-storage-whole-value.js";
 import type { Pool } from "pg";
 
 export interface ResearchRecordGrouping {
@@ -15,10 +18,24 @@ export interface ResearchRecordGrouping {
   findingsSaved?: boolean;
 }
 
+/** A group title is an authored question, but cannot be a whole protected receipt.
+ * Older SQL titles were cut to 160 characters; recover a receipt only when the
+ * original question in this same step proves that exact prefix, never by guessing. */
+export function storedResearchQuestion(question: string, fingerprint?: ResearchInputFingerprint, rawArguments?: unknown): string {
+  const args = rawArguments && typeof rawArguments === "object" && !Array.isArray(rawArguments)
+    ? rawArguments as Record<string, unknown> : {};
+  const plain = args.plainAnswer && typeof args.plainAnswer === "object" ? args.plainAnswer as Record<string, unknown> : {};
+  const original = [args.research_target, plain.researchTarget].find(value => typeof value === "string" &&
+    value.slice(0, 160) === question && wholeProtectedKind(value, true) === "receipt");
+  const receipt = wholeProtectedKind(question, true) === "receipt" ? question : typeof original === "string" ? original : undefined;
+  return receipt === undefined ? question : fingerprint ? fingerprint("youtube_receipt", receipt) : "[YouTube receipt omitted]";
+}
+
 /** Only the display title goes through jsonb. The complete payload keeps its escaped JSON. */
-export function storedResearchRecordGrouping(grouping: ResearchRecordGrouping = {}): ResearchRecordGrouping {
+export function storedResearchRecordGrouping(grouping: ResearchRecordGrouping = {}, fingerprint?: ResearchInputFingerprint,
+  rawArguments?: unknown): ResearchRecordGrouping {
   if (grouping.question === undefined) return grouping;
-  const question = grouping.question.slice(0, 320).toWellFormed().replaceAll("\u0000", "\uFFFD");
+  const question = storedResearchQuestion(grouping.question, fingerprint, rawArguments).slice(0, 320).toWellFormed().replaceAll("\u0000", "\uFFFD");
   return { ...grouping, question };
 }
 
@@ -101,7 +118,7 @@ const SAVE_RETRY_DELAYS_MS = [40, 80, 160] as const;
 
 export class PostgresResearchRecordStore implements ResearchRecordStore {
   constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence",
-    private readonly reads: Pick<Pool, "query"> = pool) {
+    private readonly reads: Pick<Pool, "query"> = pool, private readonly storageFingerprintSecret?: Uint8Array) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
   }
 
@@ -121,9 +138,10 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
     const deadline = performance.now() + SAVE_RETRY_WINDOW_MS;
     const sql = "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved";
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.accountKey);
     const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
-      entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments) ?? null),
-      JSON.stringify(storedResearchResult(entry.tool, entry.result) ?? null), storedResearchRecordGrouping(entry.grouping)];
+      entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments, undefined, fingerprint) ?? null),
+      JSON.stringify(storedResearchResult(entry.tool, entry.result, undefined, fingerprint, entry.arguments) ?? null), storedResearchRecordGrouping(entry.grouping, fingerprint, entry.arguments)];
     for (let attempt = 0; ; attempt++) {
       try {
         const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);
@@ -148,7 +166,10 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   async list(accountKey: string): Promise<ResearchRecordList> {
     const { rows } = await this.reads.query<{ record: ResearchRecordList }>(
       "SELECT " + this.schema + ".list_research_record($1) AS record", [accountKey]);
-    return rows[0]!.record;
+    const record = rows[0]!.record;
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, accountKey);
+    return { ...record, groups: record.groups.map(group => group.question === null ? group :
+      { ...group, question: storedResearchQuestion(group.question, fingerprint) }) };
   }
 
   async steps(accountKey: string, groupId: string, page: ResearchRecordPage = {}): Promise<ResearchRecordStep[]> {
@@ -183,11 +204,17 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
       this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
         page.limit ?? null, page.offset ?? 0, ids ?? null]);
-    return rows.map(({ arguments_text, result_text, disconnected, ...step }) => ({
-      ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
-      arguments: storedResearchArguments(step.tool, JSON.parse(arguments_text)),
-      result: storedResearchResult(step.tool, JSON.parse(result_text)),
-    }));
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, accountKey);
+    return rows.map(({ arguments_text, result_text, disconnected, ...step }) => {
+      const result = JSON.parse(result_text);
+      const cut = step.cut && typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED) && !safeOrdinaryFullCallFragment(step.tool, result)
+        ? readYoutubeFullCallPayload(step.tool, result, fingerprint) : undefined;
+      return {
+        ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
+        arguments: storedResearchArguments(step.tool, cut ? cut.arguments : JSON.parse(arguments_text), undefined, fingerprint),
+        result: storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : result, undefined, fingerprint, cut ? cut.arguments : JSON.parse(arguments_text)),
+      };
+    });
   }
 
   async deleteConfirmed(accountKey: string, groupId: string, expectedGroups: { id: string; stepCount: number }[]): Promise<boolean> {

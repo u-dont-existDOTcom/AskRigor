@@ -53,7 +53,7 @@ function fixture(sentence: string | undefined = WARNING, overrides: Partial<Fina
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the findings ledger." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" + (sentence === undefined ? "" : `${sentence}\n\n`) +
@@ -351,7 +351,7 @@ describe("the final check with the ledger on", () => {
   });
 
   it("lists the stops of a check that has not passed as stops", () => {
-    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated",
+    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated", funding: "lesser_tie" as const,
       read_depth: "full_text_audited", answer_marker: "[Texte lu]" }] });
     const result = finalizeResearch(input, options(WARNING));
     expect(result.status).toBe("not_ready");
@@ -594,8 +594,8 @@ describe("the re-review of 17 Nov 2026", () => {
       issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
       issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
     key_sources: [
-      { id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-      { id: "10.1000/other", status: "validated", read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+      { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+      { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
       Partial<FinalizeResearchInput>;
     const first = finalizeResearch(fixture(quoted, { ...twoSources,
       source_lines: [sourceLine("10.1000/depth"), sourceLine("10.1000/other")] } as Partial<FinalizeResearchInput>),
@@ -748,8 +748,8 @@ describe("the third review of 17 Nov 2026", () => {
     issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
     issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
   key_sources: [
-    { id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-    { id: "10.1000/other", status: "validated", read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+    { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+    { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
     Partial<FinalizeResearchInput>;
   const quoted = `[Autre] [Autre étude](https://doi.org/10.1000/other). "${SENTENCE}" "${OTHER}" "${CONCLUSION}"`;
   const linked = "[Autre] [Autre étude](https://doi.org/10.1000/other).";
@@ -1094,12 +1094,12 @@ describe("the panel", () => {
 });
 
 describe("what can stop an answer, said up front", () => {
-  it("names only the six whole-answer stops that exist today, each in its scope", () => {
+  it("names only the seven whole-answer stops that exist today, each in its scope", () => {
     expect(WHAT_STOPS.map(({ rule: name }) => name)).toEqual([...FINAL_CHECK_BLOCKING_RULES]);
-    expect(WHAT_STOPS_TEXT).toContain("six checks stop the whole answer");
+    expect(WHAT_STOPS_TEXT).toContain("seven checks stop the whole answer");
     for (const { scope } of WHAT_STOPS) expect(WHAT_STOPS_TEXT).toContain(scope);
     expect(WHAT_STOPS_TEXT).toContain("Nothing else stops it");
-    // Claim holds wait for the owner's answer on how they fit with the six stops.
+    // Claim holds wait for the owner's answer on how they fit with the whole-answer stops.
     expect(WHAT_STOPS_TEXT).not.toMatch(/\bhold/u);
     expect(whatStops()).toEqual({ text: WHAT_STOPS_TEXT, stops: WHAT_STOPS.map((stop) => ({ ...stop })) });
     expect(WHAT_STOPS_TEXT.length).toBeLessThan(1_600);
@@ -1268,7 +1268,7 @@ describe("before switching on (Fable's check of 17 Nov 2026)", () => {
       not_run: ["the meaning judge"] } }).textContent).not.toContain("did not run");
   });
 
-  it("3: says up front exactly what stops an answer: a call it can't check, and the six checks as the code applies them", () => {
+  it("3: says up front exactly what stops an answer: a call it can't check, and the seven checks as the code applies them", () => {
     const scope = (name: string) => WHAT_STOPS.find(({ rule: stop }) => stop === name)!.scope;
     // A call without a usable draft is not checked, and its answer is not ready.
     const blank = finalizeResearch({ ...fixture(), answer_draft: "   " }, options(WARNING));

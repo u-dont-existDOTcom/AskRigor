@@ -9,13 +9,13 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch, finalizeResearchInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch, finalizeResearchRuntimeInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
-import { forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
+import { forumPageDigest, forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "community-report-identity-test-secret-0123456789";
@@ -53,7 +53,7 @@ function base(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     commercial_review_applicability: { status: "not_applicable", reason: "Synthetic comparisons do not concern a commercial product." },
     intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study intervention." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "partial_text", answer_marker: "Study" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }],
     principal_communities: searches.map(({ community: name, platform }) => ({ name, platform })),
     community_searches: searches, absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
     mechanism_claims: [], recommendations: [],
@@ -230,6 +230,32 @@ describe("comparisons with declared doses", () => {
 });
 
 describe("communities named by the user and the visible check line", () => {
+  // Pins existing behavior that predates this change.
+  it("keeps two general forums from standing in for a declared principal specialist forum", () => {
+    const specialist = { name: "経路研究会", platform: "forum" as const };
+    const address = "https://specialist.example/";
+    const input = base();
+    input.principal_communities!.unshift(specialist);
+    const searchNote = `Search ${specialist.name}, the community listed first, with your web search and record it in ` +
+      "community_searches, or the access boundary that stops you.";
+    const omitted = checked(input);
+    expect(advisoryNotes(omitted)).toContain(searchNote);
+    expect(omitted.next_steps).toEqual([]);
+
+    input.community_searches!.push({ community: specialist.name, platform: specialist.platform,
+      queries: ["投与 経験"], threads_read: [], url: address, access_boundary: "blocked" });
+    const withStopAt = (site: string) => checked({ ...input, receipts: [...input.receipts,
+      sign("forum_page_unread", { u: forumThreadDigest(site), sd: forumSiteDigest(site)!, s: "blocked" })] });
+    const blockedLimit = `A community that blocked access: ${specialist.name}. Reports there are not included.`;
+    const wrongSite = withStopAt("https://unrelated.example/");
+    expect(wrongSite.limits).toContain(`A community not read here: ${specialist.name}. Reports there are not included.`);
+    expect(wrongSite.limits).not.toContain(blockedLimit);
+
+    const rightSite = withStopAt(address);
+    expect(rightSite.limits).toContain(blockedLimit);
+    expect(advisoryNotes(rightSite)).not.toContain(searchNote);
+  });
+
   it("requires each named forum once even when the dominant and independent communities were searched", () => {
     const input = base();
     input.principal_communities!.push({ name: "Named Forum", platform: "forum", named_by_user: true },
@@ -275,9 +301,9 @@ describe("communities named by the user and the visible check line", () => {
       ...plain.community_searches!.map(({ threads_read }) => read(threads_read[0]!.url))] });
     const result = checked(readHere);
     expect(result.status, advisoryNotes(result).join("\n")).toBe("ready_with_limits");
-    expect(result.limits).toContain("Some pages of a community I read could not be retrieved: Mineral Forum. Reports on " +
+    expect(result.limits).toContain("Some pages of a community were not read here: Mineral Forum. Reports on " +
       "those pages are not included.");
-    expect(result.limits).toContain("Some pages of a community I read blocked access: Longevity Forum. Reports on those " +
+    expect(result.limits).toContain("Some pages of a community were not read here: Longevity Forum. Reports on those " +
       "pages are not included.");
     expect(result.limits.join(" ")).not.toContain("Reports there are not included");
     // A thread declared read without the reader's receipt no longer stands for the reader's attempt (the review of #421):
@@ -295,8 +321,8 @@ describe("communities named by the user and the visible check line", () => {
     backed.receipts = [...backed.receipts, stopped("https://forum0.example/other", "unavailable"),
       stopped("https://forum1.example/other", "robots_disallowed")];
     const stands = checked(backed);
-    expect(stands.limits).toContain("A community whose pages could not be retrieved: Mineral Forum. Reports there are not included.");
-    expect(stands.limits).toContain("A community that blocked access: Longevity Forum. Reports there are not included.");
+    expect(stands.limits).toContain("Some pages of a community I read could not be retrieved: Mineral Forum. Reports on those pages are not included.");
+    expect(stands.limits).toContain("Some pages of a community I read blocked access: Longevity Forum. Reports on those pages are not included.");
   });
   // The owner regressions on #412's build (judged 6 Nov 2026): r324-bacopa-rates' result said a LongeCity thread's
   // reports came from the AI's own web search, which AskRigor could not verify, though the reader read it: the site sent
@@ -388,8 +414,8 @@ describe("communities named by the user and the visible check line", () => {
     expect(unreceipted(ownSearch)).toHaveLength(1);
     withThread.receipts = [...withThread.receipts, refused];
     const backedBlock = checked(withThread);
-    expect(backedBlock.limits).toContain("A community that blocked access: Synthetic Snakebite Support. Reports " +
-      "there are not included.");
+    expect(backedBlock.limits).toContain("Some pages of a community I read blocked access: Synthetic Snakebite Support. Reports " +
+      "on those pages are not included.");
     expect(unreceipted(backedBlock)).toEqual([]);
     // A forum hosted as a subdomain of one service is its own site: another forum there backs nothing.
     const hosted = (forum: string) => sign("forum_page_unread", { u: forumThreadDigest(`https://${forum}.forums.example/t/1`),
@@ -412,6 +438,53 @@ describe("communities named by the user and the visible check line", () => {
       expect(advisoryNotes(checked(input)).join("\n"), boundary).not.toContain("tried its site");
     }
   });
+  it.each([
+    ["forum", "https://reviews.example/a", "共同体"],
+    ["patient_organization", "https://support.example/a", "共同体"],
+    ["review_site", "https://shop.example/a", "共同体"],
+    ["other", "https://other.example/a", "共同体"],
+    ["facebook", "https://facebook.com/groups/synthetic", "共同体"],
+    ["telegram", "https://t.me/synthetic", "共同体"],
+    ["discord", "https://discord.gg/synthetic", "共同体"],
+    ["reddit", "https://www.reddit.com/r/synthetic/", "r/synthetic"],
+  ] as const)("requires a verified fitting stop for each failure on %s", (platform, url, community) => {
+    const cases = [
+      ["blocked", "blocked", "A community that blocked access:"],
+      ["login_required", "login_required", "A community that needs a login to read:"],
+      ["retrieval_failed", "unavailable", "A community whose pages could not be retrieved:"]
+    ] as const;
+    const stop = (state: string, page = url, expired = false) => issueResearchReceipt("forum_page_unread",
+      { u: forumThreadDigest(page), w: forumPageDigest(page), sd: forumSiteDigest(page)!, s: state }, {
+        secret: SECRET, ...(expired ? { now: () => new Date("2000-01-01") } : {})
+      });
+    for (const [access_boundary, state, start] of cases) {
+      const input = (receipts: string[]) => {
+        const current = base();
+        return { ...current, receipts: [...current.receipts, ...receipts], community_searches: [
+          ...current.community_searches!, { community, platform, url, queries: ["検索"], threads_read: [], access_boundary }
+        ] };
+      };
+      const notRead = `A community not read here: ${community}. Reports there are not included.`;
+      const reason = `${start} ${community}. Reports there are not included.`;
+      const valid = stop(state);
+      for (const invalid of [[], [stop(state, "https://unrelated.example/a")], [stop("unsupported")],
+        [stop(state, url, true)], [valid.slice(0, -4) + "xxxx"]]) {
+        const result = checked(input(invalid));
+        expect(result.status).toBe("ready_with_limits");
+        expect(result.next_steps).toEqual([]);
+        expect(result.limits).toContain(notRead);
+        expect(result.limits).not.toContain(reason);
+      }
+      if (["facebook", "telegram", "discord", "reddit"].includes(platform)) {
+        const otherPage = new URL(url);
+        otherPage.pathname = otherPage.pathname.replace("synthetic", "different");
+        expect(checked(input([stop(state, otherPage.href)])).limits).toContain(notRead);
+      }
+      expect(checked(input([valid])).limits).toContain(reason);
+      expect(checked(input([valid])).limits).not.toContain(notRead);
+    }
+  });
+
   // 5 Nov 2026, l34 on #412's build: the declared link was the one asked for, and the reader landed on another. Since
   // #417, a read signs the link it was given (`ur`) only when that is the same thread at the same site, here the site's
   // other host; a redirect to another page or site vouches for nothing but where it landed.
@@ -530,7 +603,7 @@ describe("strict declaration schemas", () => {
   ])("rejects invalid report identity %j", (overrides) => {
     const input = base();
     Object.assign(input.community_searches![0]!, overrides);
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
   });
   // ChatGPT's app shows report_identity only as "unknown", and lesson #30's 2026-10-16 regression sent one object.
   const single = (value: unknown): FinalizeResearchInput => {
@@ -544,13 +617,13 @@ describe("strict declaration schemas", () => {
     return { ...rest, carried: state };
   };
   it("accepts one report identity object and checks it as a list of one", () => {
-    expect(finalizeResearchInputSchema.parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
+    expect(finalizeResearchRuntimeInputSchema().parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
     expect(withoutReceipt(run(shown(single(identity()))))).toEqual(withoutReceipt(run(shown(base()))));
     expect(advisoryNotes(run(shown(single(identity({ reports_read: 3 })))))).toEqual([sumStep]);
   });
   it.each([{ ...identity(), unexpected: true }, identity({ reports_read: -1 }), identity({ exposure: " " })])(
     "rejects an invalid single report identity %j", (value) => {
-      expect(finalizeResearchInputSchema.safeParse(single(value)).success).toBe(false);
+      expect(finalizeResearchRuntimeInputSchema().safeParse(single(value)).success).toBe(false);
     });
   it("accepts one report identity object at the MCP endpoint, whose published schema allows it", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
@@ -581,13 +654,13 @@ describe("strict declaration schemas", () => {
     { ...claim(), arms: [{ ...claim().arms[0], unit: " " }, claim().arms[1]] },
     { ...claim(), arms: [{ ...claim().arms[0], unexpected: true }, claim().arms[1]] }
   ])("rejects invalid comparison %j", (invalid) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
   });
   it("bounds comparison claims at twelve and trims exposure and unit labels", () => {
-    expect(finalizeResearchInputSchema.safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
     const input = base({ comparison_claims: [claim(1, 1, " mg ", "mg")] });
     input.community_searches![0]!.report_identity![0]!.exposure = " form A ";
-    const parsed = finalizeResearchInputSchema.parse(input);
+    const parsed = finalizeResearchRuntimeInputSchema().parse(input);
     expect(parsed.community_searches![0]!.report_identity![0]!.exposure).toBe("form A");
     expect(parsed.comparison_claims![0]!.arms[0]!.unit).toBe("mg");
   });

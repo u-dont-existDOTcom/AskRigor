@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import * as parse5 from "parse5";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -36,6 +37,25 @@ describe("the paper's table work allowance", () => {
     expect(() => htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters + 1), new TableWork())).toThrow("html_size");
     expect(parse).toHaveBeenCalledTimes(1);
   });
+
+  it("parses unpaired low surrogates in publisher text and attributes within a bounded time", () => {
+    // The tokenizer and the tree parser both receive the page. A child timeout also bounds a synchronous parser hang.
+    const script = String.raw`
+      import assert from "node:assert/strict";
+      import { htmlDocumentTree } from "./packages/sources/src/publisher-table-index.ts";
+      import { TableWork } from "./packages/sources/src/publisher-table-work.ts";
+      const low = "\uDC00\uDC00";
+      const tree = htmlDocumentTree('<html><body><p data-note="before' + low + 'after">before' + low +
+        'after</p></body></html>', new TableWork());
+      const paragraph = tree.children.find(node => node.name === "html").children
+        .find(node => node.name === "body").children.find(node => node.name === "p");
+      assert.equal(paragraph.attributes["data-note"], "before" + low + "after");
+      assert.equal(paragraph.children.join(""), "before" + low + "after");
+      console.log("parsed");
+    `;
+    expect(execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script],
+      { encoding: "utf8", timeout: 30_000 }).trim()).toBe("parsed");
+  }, 40_000);
 
   it("returns the paper incomplete if HTML is too deeply nested for the table parser", async () => {
     const nested = "<section>".repeat(129) + "Appendix" + "</section>".repeat(129);

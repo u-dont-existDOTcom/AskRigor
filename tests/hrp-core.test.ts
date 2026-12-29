@@ -1,7 +1,9 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a (24 November 2026): registering the plain answer hands over HRP's core, the bytes load_protocol serves
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
 // and answer; the protocol text is the repository's own.
 import { createHash } from "node:crypto";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -39,7 +41,7 @@ import { currentHrpCore, registerTools, type RegisterToolsOptions } from "../app
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, manageResearchAccessOutputSchema,
   type ResearchContributorToolOptions } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
-import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { goOnMark, menuDigest, type ResearchMenuInput } from "../apps/research-mcp/src/research-steering.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
@@ -78,7 +80,7 @@ const extraOf = (subject: string, chatGpt: boolean) => ({ authInfo: { token: "t"
 
 /** A planner whose reply is the one given, over a plan of one task that a light lane may have. */
 const planner = (reply: Record<string, unknown>, followUp = false): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
+  lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
     about: "A rinse made from walnut leaves.", steering_choice: "none", tasks: [{ task: "Find trials of the rinse",
       kind: "full_text", could_change: "conclusion", sources: 1 }], ...reply }, 1, "sk-none", followUp)! }, cached: false, costUsd: 0,
   milliseconds: 1 }) });
@@ -143,6 +145,28 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(core.furtherSections).toEqual(index.index.filter(({ core: isCore, runtime }) => runtime && !isCore).map(({ name }) => name));
     expect(core.furtherSections.length).toBeGreaterThan(10);
     for (const section of index.index.filter(({ runtime }) => !runtime)) expect(core.furtherSections).not.toContain(section.name);
+  });
+
+  it("carries the exact approved 471 sentence in a single 40,000-byte page", async () => {
+    const { call } = await server("off", { relevantInstructions: false });
+    const core = (await currentHrpCore())!;
+    const result = await call("load_protocol", { protocol: "hrp", section: "core" });
+    expect(result.structuredContent).toMatchObject({ complete: true, page_count: 1, text: core.text });
+    const previous = "A result only its maker's studies show is not independently confirmed: say so beside it and weigh it less.";
+    const approved = "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. " +
+      "A fair test against its backers counts more than a neutral one.";
+    expect(core.text.split("\n").filter((line) => line.includes(approved))).toEqual([approved]);
+    expect(core.text).not.toContain(previous);
+    expect(core.text).toContain("Say who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake).");
+    expect(Buffer.byteLength(core.text)).toBe(39_134);
+  });
+
+  // The review of draft #631 (8 December 2026): the always-loaded sections carry no indentation, because their bytes
+  // count against the page (docs/design-decisions.md). A formatter must not restore it.
+  it("keeps every line of the always-loaded sections free of leading whitespace", async () => {
+    const core = (await currentHrpCore())!;
+    expect(core.text.split("\n").filter((line) => /^\s/u.test(line) && line.trim() !== "")).toEqual([]);
+    expect(core.text.split("\n").filter((line) => line !== "" && line.trim() === "")).toEqual([]);
   });
 
   it("keeps reader, health and statistical rules out of startup and selects them independently", async () => {
@@ -270,7 +294,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
 
 describe("the registration that hands it over (owner answer 412a)", () => {
   it("keeps the trial rule intact beside the real core in both client formats, and only on development accounts", async () => {
-    const instruction = "With finalize_research, declare later_inputs.balance.";
+    const instruction = "With finalize_research, declare later_inputs.balance";
     const researchPlanner = planner({ lane: "research" });
     const plan = vi.spyOn(researchPlanner, "plan");
     const { register } = await server("on", { researchPlanner });
@@ -282,7 +306,11 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       expect(JSON.stringify(await register({ chatGpt }))).not.toContain(instruction);
       const result = await register(dev);
       expect(plan.mock.lastCall?.[0].sameDepth).toBe(true);
-      const message = texts(result).find((line) => line.endsWith(instruction))!;
+      const message = texts(result).find((line) => line.includes(instruction))!;
+      for (const field of ["reason:", "outcome:", "kind: wanted|unwanted", "state: found|none_found|not_searched",
+        "sources:", "side: benefit|harm|both", "nonaction: searched|not_searched|not_applicable",
+        "same_group: given|not_available|not_applicable"]) expect.soft(message).toContain(field);
+      expect(message).not.toContain("Example only");
       expect(sha256(message.split("\n\n")[0]!)).toEqual("0a22a70cd2523d699eb7c05596c4ad87434d778d412899c03474364bdf43fb20");
       expect(data(result).next_step).toContain(message);
       expect(data(result).hrp_core_status).toBe("here");
@@ -367,7 +395,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     expect(blocks.at(-1)).toBe(core.text);
     expect(sha256(blocks.at(-1)!)).toBe(core.sha256);
     const { text: _text, ...fields } = data(result).hrp_core!;
-    expect(JSON.parse(blocks.at(-2)!)).toEqual({ ...result.structuredContent, hrp_core: fields });
+    expect(JSON.parse(blocks.at(-2)!)).toEqual({ ...withoutGuidanceField(result.structuredContent!), hrp_core: fields });
     expect(blocks.filter((text) => text === hrpCoreText(core, false))).toHaveLength(1);
     expect(hrpCoreText(core, false)).toContain("hrp_core.text in its structured content, and the last text block of this result");
     expect(data(result).hrp_core!.text).toBe(core.text);
@@ -496,8 +524,15 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
       const most = await at(fits);
       expect([data(most).hrp_core_status, data(most).hrp_core?.text, shown(most)]).toEqual(["here", CORE.text, 1]);
       expect(sizeOf(most, chatGpt)).toBeLessThanOrEqual(limit);
+      const coverage = "coverage {kind: historical_route or regional_product";
+      expect(JSON.stringify(await at(60))).toContain(coverage);
+      expect(JSON.stringify(most)).not.toContain(coverage);
+      expect(most.structuredContent!.askrigor_holds).toEqual(
+        (await (await handler({ askrigorHolds: { atlas: async () => findings(1, fits) },
+          hrpCoreFor: () => false }))(chatGpt)).structuredContent!.askrigor_holds);
+
       // A receipt's own length may differ by a character or two from one call to the next.
-      expect(limit - sizeOf(most, chatGpt)).toBeLessThan(8);
+      expect(limit - sizeOf(chatGpt ? most : resultForClient("manage_research_access", most, false) as Result, chatGpt)).toBeLessThan(8);
       const next = await at(over);
       expect([data(next).hrp_core_status, data(next).hrp_core, shown(next)]).toEqual(["load_it", undefined, 1]);
     }
@@ -542,7 +577,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
       "Which leaves do you have: fresh, dried or an extract?", lane: "research", person_said_go_on: false, tasks: Array.from({ length: 5 },
       (_, index) => ({ task: `${index + 1}: find whether any placebo trial tested the rinse on adults who sweat, and read what it measured and for how long`,
         kind: "study_search", could_change: "conclusion", sources: 2, claims: index === 0 ? [1] : [] })), left_out: [] };
-    const made: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+    const made: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
       plan: async (source) => ({ planning: { status: "planned", plan: researchPlanOf(reply, 1, "sk-none", false, true, source.claims)! },
         cached: false, costUsd: 0, milliseconds: 1 }) };
     for (const researchPlanner of [undefined, made]) {
@@ -654,10 +689,81 @@ describe("the core with plan_research, when the registration has no room for it"
       vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
       const off = await planned(later, chatGpt);
       const { hrp_core: _core, hrp_core_status: _status, research_receipt: _slip, ...rest } = planData(result);
-      expect({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) })
-        .toEqual(planData(off));
+      expect(withoutGuidanceField({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) }))
+        .toEqual(withoutGuidanceField(planData(off) as unknown as Record<string, unknown>));
       expect(texts(off)[0]).toBe(texts(result)[0]);
     }
+  });
+
+  it.each([
+    { relevantInstructions: true, chatGpt: true }, { relevantInstructions: true, chatGpt: false },
+    { relevantInstructions: false, chatGpt: true }, { relevantInstructions: false, chatGpt: false },
+  ])("keeps the exact core ahead of placing at real client limits (%j)", async ({ relevantInstructions, chatGpt }) => {
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "disabled");
+    const core = (await currentHrpCore(relevantInstructions))!;
+    // Sign the registration's core=plan state as a fixture. The existing registration tests exercise its issuance.
+    // Neither this registration state nor the menu uses an artificially narrowed client window.
+    const baseline = await plannedBy("on", { lane: "research" }, { relevantInstructions });
+    const receipt = issueResearchReceipt("plain_answer", {
+      acct: plainAnswerAccountBinding(SECRET, baseline.access.accountKeyForSubject("auth0|dev")),
+      target: researchTargetDigest(LONG.researchTarget), core: "plan", t: relevantInstructions ? (chatGpt ? 1 : 2) : (chatGpt ? 3 : 4),
+    }, { secret: SECRET });
+    const researchMenu: ResearchMenuInput = { research_target: LONG.researchTarget, plain_answer_receipt: receipt,
+      steering_choice: "none", steering_could_help: false,
+      tasks: [{ task: "Find trials of the rinse", kind: "full_text", could_change: "conclusion", sources: 1 }] };
+    const later = { researchMenu };
+    const without = await baseline.planned(later, chatGpt);
+    expect(without.isError).not.toBe(true);
+    expect(planData(without).hrp_core_status).toBe("here");
+    expect(planData(without).hrp_core).toEqual(hrpCoreStructured(core));
+    if (!relevantInstructions && !chatGpt) {
+      const directions = (without.structuredContent?.ai_guidance as string[] ?? []).join(" ");
+      expect(directions).toContain("Write significant only with its sense and number.");
+      expect(directions).toContain("Declare each lead in finalize_research's later_inputs.community_leads.");
+      expect(directions).toContain("check for missing obvious shared causes");
+      expect(sizeOf(without, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+    }
+
+    // Measure a single structured copy beside the real baseline result, including the client's actual text view.
+    const candidate = resultForClient("manage_research_access", {
+      ...without, content: chatGpt ? without.content : without.content.slice(0, -2),
+      structuredContent: { ...without.structuredContent, atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE },
+    }, chatGpt);
+    const whole = (r: Result) => Buffer.byteLength(JSON.stringify({ content: r.content,
+      structuredContent: r.structuredContent }), "utf8");
+    const fits = chatGpt ? whole(candidate) <= HRP_CORE_RESULT_LIMITS.chatGptBytes :
+      sizeOf(candidate, false) <= HRP_CORE_RESULT_LIMITS.structuredCharacters && whole(candidate) <= HRP_CORE_RESULT_LIMITS.wholeBytes;
+    console.info("Atlas places + tags guidance measure", JSON.stringify({ relevantInstructions, chatGpt,
+      coreCharacters: core.text.length, guidanceCharacters: ATLAS_CLASSIFICATION_GUIDANCE.length,
+      baselineStructured: sizeOf(without, false), candidateStructured: sizeOf(candidate, false),
+      baselineBytes: whole(without), candidateBytes: whole(candidate), fits }));
+    // The short relevant-instructions core fits with guidance for both clients; the full one cannot fit beside it
+    // in the 49,000-character structured window. ChatGPT's different limit is measured with its own text view.
+    if (relevantInstructions) expect(fits).toBe(true);
+    if (!relevantInstructions && !chatGpt) expect(fits).toBe(false);
+
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    const { planned } = await plannedBy("on", { lane: "research" }, { relevantInstructions });
+    const result = await planned(later, chatGpt);
+    expect(result.isError).not.toBe(true);
+    expect(planData(result).hrp_core_status).toBe("here");
+    expect(planData(result).hrp_core).toEqual(hrpCoreStructured(core));
+    expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
+      HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
+    if (!chatGpt) expect(whole(result)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
+    expect(texts(result)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(result.structuredContent?.atlas_classification_guidance).toBe(fits ? ATLAS_CLASSIFICATION_GUIDANCE : undefined);
+    expect(planData(result).next_step).toBe(planData(without).next_step);
+    if (!fits) {
+      const other = await planned({ researchMenu: { ...researchMenu, research_target: "A different research target", done: [1] } }, chatGpt);
+      expect(other.structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    }
+    const next = await planned({ researchMenu: { ...researchMenu, done: [1] } }, chatGpt);
+    expect(next.structuredContent?.atlas_classification_guidance).toBe(fits ? undefined : ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(texts(next)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    const after = await planned({ researchMenu: { ...researchMenu, done: [1] } }, chatGpt);
+    expect(after.structuredContent).not.toHaveProperty("atlas_classification_guidance");
   });
 
   it("comes once: not with an answer to the menu, a re-plan or a menu that names an earlier one", async () => {

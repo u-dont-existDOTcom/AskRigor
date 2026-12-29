@@ -14,6 +14,7 @@ export { parseRobotsTxt, robotsTxtAllows, robotsResponseAllows, type RobotsGroup
 export {
   fetchPubmedRecord,
   pubmedAbstractSections,
+  pubmedRegistryByline,
   searchPubmed,
   type PubmedAbstractSection,
   type PubmedConfig,
@@ -31,6 +32,7 @@ export {
 } from "./europe-pmc.js";
 export {
   fetchEuropePmcFullText,
+  fetchNcbiPmcFullText,
   type EuropePmcFullTextArticle
 } from "./europe-pmc-full-text.js";
 export {
@@ -112,6 +114,7 @@ export {
   checkCrossrefPublicationIntegrity,
   checkRetractionStatus,
   resolveDoi,
+  crossrefRegistryByline,
   type CrossrefConfig,
   type CrossrefPublicationIntegrityData,
   type CrossrefCandidate,
@@ -283,6 +286,8 @@ export {
   GEMINI_VIDEO_MODEL,
   GEMINI_VIDEO_MOMENT_SPAN_SECONDS,
   GEMINI_VIDEO_REQUEST_TIMEOUT_MS,
+  VIDEO_RELATIONSHIP_TYPES,
+  VIDEO_RELATIONSHIP_SCOPES,
   advanceGeminiVideoPass,
   buildGeminiVideoRequest,
   deleteGeminiVideoInteraction,
@@ -340,3 +345,5 @@ export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateU
 export * from "./product-identity.js";
 export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
 export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUIDANCE } from "./study-checks.js";
+
+export type { RegistryByline } from "./registry-byline.js";

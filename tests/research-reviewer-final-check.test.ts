@@ -16,7 +16,7 @@ import { createFindingsLedgerMemory, type CheckFindings } from "../apps/research
 import { finalCheckAsked, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
-  FINALIZE_REMINDER, finalizeResearchInputSchema, type FinalizeResearchInput,
+  FINALIZE_REMINDER, finalizeResearchRuntimeInputSchema, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { createResearchPlanner, researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -59,7 +59,7 @@ const request = (overrides: Partial<FinalizeResearchInput> = {}): Record<string,
     not_relevant_reason: "Synthetic fixture isolates the review.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the review." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
     safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,
@@ -102,11 +102,11 @@ function tool(name: "finalize_research" | "manage_research_access", options: Reg
       if (registered === name) handler = execute;
     },
   } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", findingsLibrary: false, ...options });
-  // finalize_research's published input, later_inputs included (owner answer 189a), as a strict client checks it;
+  // finalize_research's runtime input with the later_inputs envelope;
   // manage_research_access's call as the planner's tests send it, its later inputs as they are.
   return async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> => await handler!(
     name === "finalize_research"
-      ? finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input)
+      ? finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input)
       : input, {
       authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } },
@@ -118,7 +118,7 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   ResearchReviewerCall["reviewing"]> = () => ({ status: "reviewed", review: { gaps: GAPS, searches: 2 } })) {
   const seen: Array<{ source: ResearchReviewerSource; accountKey: string }> = [];
   const reviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     review: async (source, accountKey) => {
       seen.push({ source, accountKey });
       return { reviewing: await answer(source), costUsd: 0.07, milliseconds: 15 };
@@ -311,7 +311,7 @@ describe("the registration of a dev account asks for the person's words at the f
     claims: ["Vitamin D supplements prevent colds in most adults."],
   };
   const planner = (): ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
       about: "The question is about vitamin D tablets and colds in adults.", steering_choice: "none",
       tasks: [{ task: "Search the trials of vitamin D against colds", kind: "study_search", could_change: "conclusion" }],
@@ -366,7 +366,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
   /** A planner that answers only the lane, as the test says. */
   const lanePlanner = (lane: (asked: string | undefined, accountKey: string) => Promise<ResearchLane | undefined>):
     ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async () => { throw new Error("never called here"); },
     lane,
   });
@@ -480,18 +480,18 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
       expect(reviews).toHaveLength(0);
       expect(text(added)).not.toContain("AskRigor's own review");
       expect(text(bare)).not.toContain("AskRigor's own review");
-      // Other words for another research target have no plan, so their draft is reviewed: the account's one review of
-      // the day is still there.
+      // Other words for another research target have no plan, so their draft is reviewed.
       const OTHER_TARGET = "Whether vitamin D supplements prevent colds in children";
       const other = await finalize(withAsked(request({ research_target: OTHER_TARGET }),
         "and what about vitamin D in winter?"));
       expect(reviews).toHaveLength(1);
       expect(notesOf(other).at(-1)).toBe("AskRigor's own review of this draft found nothing this person would have to " +
         "ask next.");
-      // And now it is used.
+      // A second distinct question is still reviewed: the retired per-account daily call ceiling is ignored.
       const third = await finalize(withAsked(request({ research_target: OTHER_TARGET }), "and for children?"));
-      expect(notesOf(third).at(-1)).toBe("AskRigor's own review of this draft did not run (this account's reviews for " +
-        "today are used up); the check's result stands.");
+      expect(reviews).toHaveLength(2);
+      expect(notesOf(third).at(-1)).toBe("AskRigor's own review of this draft found nothing this person would have to " +
+        "ask next.");
       // Asking for the lane made no planning call.
       expect(planned).toHaveLength(1);
     });

@@ -95,6 +95,23 @@ describe("a saved draft's sources", () => {
     held: { same_line: true, first_line: true }, held_for_placement: { same_line: true, first_line: true } });
   });
 
+  it("measures bare addresses without trailing sentence marks and separately in text without spaces", () => {
+    for (const text of ["See https://example.org/a. Then (https://example.org/b).",
+      "参见https://example.org/a。另见https://example.org/b。"]) {
+      expect(draftPlacement({ answer_draft: text }).sources.map(({ source }) => source))
+        .toEqual(["https://example.org/a", "https://example.org/b"]);
+    }
+    // In the receipt-free measure, using only the earliest possible end instead of the prior
+    // trimming heuristic would collapse both undeclared links to their common host.
+    expect(draftPlacement({ answer_draft: "参见https://law.example.org/法令/17。另见https://law.example.org/規則/9。" })
+      .sources.map(({ source }) => source)).toEqual(["https://law.example.org/法令/17", "https://law.example.org/規則/9"]);
+    expect(draftPlacement({ answer_draft: "See https://example.org/München." }).sources.map(({ source }) => source))
+      .toEqual(["https://example.org/München"]);
+    const source = "https://zh.example.org/法令";
+    expect(draftPlacement({ answer_draft: "见" + source + "，指出该研究",
+      source_reading: [{ source, quote: "指出该研究" }] }).sources.map(({ source }) => source)).toEqual([source]);
+  });
+
   it("takes a declared quote as the reading's words, and the final check's list of unrecorded sources when given", () => {
     const quote = "nur das Suchergebnis";
     const measured = draftPlacement({

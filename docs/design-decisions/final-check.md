@@ -1,15 +1,30 @@
 ## The final check
 
+<a id="conflicting-source-reading-fields"></a>
+
+**A source reading with disagreeing duplicate field names is set aside, not interpreted as either reading.**\
+The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Awaiting the owner's release review; not deployed. · Recorded: 23 Dec 2026.
+
 <a id="when-checks-do-not-fit"></a>
 
 **When a check, tool instruction or protocol rule assumes something the question and its answer cannot involve, the answer says so in one plain sentence and offers one report, shown first and sent only after the person's yes; a check written for that kind of question, or naming it where it accepts "not applicable", is not wrong.**\
 Why: in a theoretical-physics research the final check's notes asked for health declarations; the AI tried to satisfy them and never said they did not fit, and the fault reached no one until the person noticed (lesson 129). The owner chose "A rule, and a line in the final check's result: when a check or rule seems wrong for the question, the AI says so in the answer, and offers to file a report; it files only if the person says yes." The rule sits in Universal's corrections_and_calibration after the correction-report paragraph, whose form, privacy and yes it reuses, and the final check repeats it in one line in every result except a pass after a pass in the same turn, or a result that sends the AI on to full research first. A check that accepts "not applicable" still counts when it was written for another kind of question; otherwise the original case would have passed silently. Red-teamed by a Claude session and, in three rounds, by Gemini.\
-Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); a seventh blocking check; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+
+<a id="hosted-check-continuity"></a>
+
+**A hosted final check reports continuity separately from the answer checks.**\
+A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
+
+<a id="final-answer-target-alignment"></a>
+
+**The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
+Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
 
 <a id="caller-sense-check"></a>
 
 **The sense check is read by the person's own AI: a fresh reader and a reader at another company read the draft that passed, and AskRigor only checks their readings in code.**\
-Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The six checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
+Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The existing blocking checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
 Not done: a reader on AskRigor's side (a request for one gets a sentence saying the person's own AI must supply the readings); a route for apps that cannot start a subagent. · Decided: 30 Nov 2026 (build); 8 Dec 2026 (no Venice); rebuilt without a server reader 10 Dec 2026. [How it works](../final-check.md#sense-check-read-by-the-persons-own-ai).
 
 <a id="source-reading-at-first-use"></a>
@@ -18,11 +33,23 @@ Not done: a reader on AskRigor's side (a request for one gets a sentence saying 
 Owner answer 519a (12 Dec 2026) approves the six rule passages. State all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Sources named together and read the same way can share one note. For a study, include only a search result and not read for this answer among the possibilities, and say whether its method audit was validated, or that it was not audited. The mark belongs in AskRigor’s guidance and results. The existing read-depth check uses entries, quoted words and receipts. It cannot verify a reading for which it has no record. Under answer 493, each link or ChatGPT marker with no record needs an entry, even a shop link. A named source without a link can pass. A reported examination is distinct from a validated method audit. Answer 515a (12 Dec 2026) approves `markdown-it-footnote` 4.0.0 and `parse5` 8.0.1 for reading links.\
 Not done: 1a (leave sources AskRigor has no record of as they were) and 1b (ask for their readings in a note only); 2a (no rule change, the result texts only) and 2c (2b plus a sentence in HRP's always-loaded core, paid for by cutting other text there); 3a (only what AskRigor's records show in the bracket). Open: the placement hold, whether the check may hold an answer back when the bracket isn't beside the source, decided after the measurement on saved drafts; not built, not even behind a switch. Gemini's final check is unchanged. · Decided: 10 Dec 2026 (owner answer 493).
 
+Follow-up after #726, 18 Dec: keep bare web addresses intact before Markdown
+emphasis, preserve explicit link destinations, distinguish adjacent unspaced
+prose from internationalized addresses without allowing an ASCII prefix to
+stand for a different link, and name a full internationalized address when
+the check asks for its entry. The actual fetched ClinicalTrials.gov registration
+has an NCT-only reading receipt and a record-read bracket, not a paper audit;
+search listings remain search-only. The panel unifies its AI-account notes,
+counts checked Atlas sources and read trial registrations, and uses the
+same reading/audit words as the tool results; a video moment never means
+the whole video. None of these repairs changes the six blocking rules,
+approved protocol text, or published tool list.
+
 <a id="six-blocking-checks"></a>
 
-**Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
+**Only seven checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, a claim-by-claim comparison with the quick answer, and a funding declaration for each key source.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
-Not done: a seventh stopping check, asked for several times (a quote not found, a trial counted twice). · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b).
+Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), not yet released.
 
 <a id="advisory-notes"></a>
 
@@ -71,7 +98,7 @@ only by its own call's declaration; where a key study comes from a biomedical in
 were searched and what each study tested. The harm screen still triggers for safety statements or a safety question;
 the long-term-medicine trigger may be absent when the now-optional recommendations are omitted, but still applies
 to supplied long-term recommendations.\
-Not done: a word list or model call deciding the scope (the AI declares it, in any language); a seventh blocking check;
+Not done: a word list or model call deciding the scope (the AI declares it, in any language); an added blocking check under this decision;
 going by the registration's declaration when the final check has none (research can turn out to touch health); a limit
 in every such answer (the panel shows it instead); any protocol change, which waits for the owner's decisions on the
 core's redesign. · Decided: 9 Dec 2026, under owner answer 482c; built behind `ASKRIGOR_HEALTH_DECLARATION`; released
@@ -88,7 +115,7 @@ Not done: a model check on other people's answers before payments and a privacy 
 
 **When a model's own safety rules limited a research step, the answer says so: which step, who observed it, what was left out in neutral words and whether it was examined, whether another model did it again and recovered it, and what it could change; AskRigor's final check lists each one as a limit saying who reports it, and shows a line above the panel's fold.**\
 Why: the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from considering something at your max intelligence", after his app asked him for the first time to switch models because of a guardrail; on 19 Nov he asked that conflicts of interest and misconduct stay stateable.\
-Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the six stay six); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
+Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the existing blocking checks stay unchanged); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
 
 <a id="account-for-audit-areas"></a>
 
@@ -108,7 +135,7 @@ marked area. Missing entries give notes and consume no round. Built in draft W49
 
 **Show how many key sources were read in full on benefits and on harms.**
 
-Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing six checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
+Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing blocking checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
 
 The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
 
@@ -127,3 +154,15 @@ the gate’s normalized visible text and link-target views, dropping matched ret
 carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
 to the account and research target; older fingerprint formats do not carry over. A masked prefix index and full-window rolling-hash pair filter candidate windows in bounded scans; only a matching full keyed quote digest establishes a match. A paraphrase or an omission can need review. A complete matching retraction removes the mark; a statement only partly taken back may still be listed without a matching quote, so the note asks the AI to check for that as well. An older receipt or a state at its size limit may have no fingerprints.
 No additional server storage, check round or reason to hold an answer. Off by default.
+
+## Bare address boundaries and recorded trial readings (18 Dec 2026, #728 review)
+
+When text follows a bare address with no space, AskRigor does not guess where the address ends.
+It accepts an exactly declared address and otherwise asks for angle brackets.
+Markdown's paired emphasis markers remain syntax; literal path characters stay intact. Round 3 restores main's Markdown escape and entity decoding in those addresses, using the parser's own rules for escaped characters.
+The coordinator's 18 Dec round-2 decision retains main's end-of-address behaviour; the proposed new rule and separate
+delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not credit
+for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate
+official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
+not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
+tool-list change; the existing owner-approved reading rules are unchanged.

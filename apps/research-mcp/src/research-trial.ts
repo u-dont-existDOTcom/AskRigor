@@ -33,7 +33,7 @@ export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): bo
 
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -46,13 +46,14 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
   sameDepth: "the comparison of reading depth for benefits and harms",
   geminiFinalCheck: "Gemini's final check",
+  evidenceMatch: "the claim-level review of how the evidence fits",
   tableFacts: "checking printed percentages and calculating figures from AI-selected table cells",
   healthDeclaration: "the health-and-safety declaration with the planner's opening for any field",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, ResearchSwitchMode> & {
   sameDepth?: ResearchSwitchMode;
-  ownAiPlanner?: "off" | "trial";
+  ownAiPlanner?: "off" | "trial" | "dev";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -74,6 +75,7 @@ export const researchTrialInputSchema = z.object({
   // Owner answer 482c: optional, so a window set without it still opens; left out, it is off.
   healthDeclaration: z.boolean().optional(),
   ownAiPlanner: z.boolean().optional(),
+  evidenceMatch: z.boolean().default(false),
   // W48: optional, so a window set as before it still opens; left out, the table facts are off in the window.
   tableFacts: z.boolean().optional(),
   // Owner answer 497b (10 Dec 2026; plan-additions.ts): the own-AI arm with the paid planner's additions, the trial's third
@@ -161,9 +163,15 @@ const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
   modes.ownAiPlanner === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
+/**
+ * Who plans for a dev account (W13; ASKRIGOR_OWN_AI_PLANNER, config.ts): in mode trial, the account's own window picks
+ * one of the comparison's two arms, own_ai or paid, and with no window neither applies; in mode dev, the account's own
+ * AI always plans, and no window changes that; in mode off, neither applies.
+ */
 export function ownAiPlannerTrial(
   modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined,
 ): "paid" | "own_ai" | undefined {
+  if (modes.ownAiPlanner === "dev") return "own_ai";
   if (modes.ownAiPlanner !== "trial" || window === undefined) return undefined;
   return window.ownAiPlanner === true ? "own_ai" : "paid";
 }
@@ -173,16 +181,18 @@ export function ownAiPlannerTrial(
  * only where the own-AI arm does and the account's own window also sets ownAiPlanAdditions; off by default.
  */
 export function ownAiPlanAdditionsTrial(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): boolean {
-  return ownAiPlannerTrial(modes, window) === "own_ai" && window?.ownAiPlanAdditions === true;
+  // A window can outlive a mode change. Its paid additions never carry into dev.
+  return modes.ownAiPlanner === "trial" && window?.ownAiPlanner === true && window.ownAiPlanAdditions === true;
 }
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
   const shown = SWITCH_NAMES.filter((name) => name === "sameDepth" ? (modes.sameDepth ?? "off") !== "off"
     : (name !== "geminiFinalCheck" || modes[name] === "trial") &&
+      (name !== "evidenceMatch" || (modes[name] ?? "off") !== "off") &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
     const on = switchHolds(modes[name] ?? "off", true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -196,6 +206,8 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
       descriptions.push("AskRigor's planner adding to your own AI's plan is " +
         (ownAiPlanAdditionsTrial(modes, window) ? "on" : "off"));
     }
+  } else if (modes.ownAiPlanner === "dev") {
+    descriptions.push("planning by your own AI is on, by this server's own setting (dev), which a window does not change");
   }
   return descriptions.join("; ");
 }
@@ -213,8 +225,8 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
-  const { sameDepth, geminiFinalCheck, tableFacts, ...switches } =
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+  const { sameDepth, geminiFinalCheck, evidenceMatch, tableFacts, ...switches } =
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
     eachSwitch((name) => switchHolds(modes[name] ?? "off", true, window?.[name] === true));
   return {
     ...switches,
@@ -222,7 +234,9 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
     ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
     // W48: the table facts are named only where the server has them in trial or dev.
     ...((modes.tableFacts ?? "off") !== "off" ? { tableFacts } : {}),
-    ...(modes.ownAiPlanner === "trial" ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
+    ...(modes.ownAiPlanner === "trial" || modes.ownAiPlanner === "dev"
+      ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
+    ...((modes.evidenceMatch ?? "off") !== "off" ? { evidenceMatch } : {}),
     ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
       ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),

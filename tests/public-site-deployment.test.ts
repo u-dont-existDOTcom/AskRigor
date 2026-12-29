@@ -64,6 +64,10 @@ describe("public-site deployment packet", () => {
     expect(caddy).toContain("/compare/index.html");
     expect(caddy).toContain("/compare/free-chatgpt/index.html");
     expect(caddy).toContain("/how-to-research/index.html");
+    expect(caddy).toContain("handle /test-it-yourself/ {\n\t\trewrite * /test-it-yourself/index.html\n\t\tfile_server");
+    expect(caddy).toContain("redir /test-it-yourself /test-it-yourself/ permanent");
+    expect(installer).toContain("site/test-it-yourself/index.html");
+    expect(installer).toContain("https://askrigor.com/test-it-yourself/");
     expect(caddy).toContain("handle /how-well-it-works {\n\t\trewrite * /how-well-it-works/index.html\n\t\tfile_server");
     expect(caddy).toContain("redir /how-well-it-works/ /how-well-it-works permanent");
     expect(installer).toContain("site/how-well-it-works/index.html");
@@ -119,6 +123,7 @@ describe("public-site deployment packet", () => {
     // the installer checks and puts in; the Host stays askrigor.com, and the reader's address comes from the connection.
     expect(atlas).toContain("reverse_proxy {$ASKRIGOR_ATLAS_UPSTREAM} {");
     expect(atlas).toContain("header_up X-AskRigor-Client-IP {remote_host}");
+    expect(atlas).toContain("header_up CF-Connecting-IP {remote_host}");
     // The shared secret proves the forwarded address came through this block (review 171 follow-up, item 7).
     expect(atlas).toContain("header_up X-AskRigor-Proxy-Secret {$ASKRIGOR_ATLAS_PROXY_SECRET}");
     expect(atlas).not.toMatch(/header_up Host|https:\/\//u);
@@ -191,6 +196,7 @@ describe("public-site deployment packet", () => {
       expect(rendered.stdout + rendered.stderr).not.toContain(secret);
       const output = await readFile(combined, "utf8");
       expect(output).toContain("\t\treverse_proxy research-mcp:3000 {\n\t\t\theader_up X-AskRigor-Client-IP {remote_host}\n" +
+        "\t\t\theader_up CF-Connecting-IP {remote_host}\n" +
         `\t\t\theader_up X-AskRigor-Proxy-Secret ${secret}\n`);
       expect(output).not.toContain("{$ASKRIGOR_");
 

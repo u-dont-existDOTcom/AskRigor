@@ -1,8 +1,10 @@
 import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
-import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
+import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -57,7 +59,7 @@ const {
 } = await import("../apps/research-mcp/src/index.js");
 const { createResearchContributionReviewHandler } = await import("../apps/research-mcp/src/research-contribution-review-tool.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
-const { communitySkipCaveat, finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+const { communitySkipCaveat, finalizeResearchRuntimeInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
 const { withSourceReading } = await import("./helpers/source-reading.js");
 const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
@@ -628,13 +630,23 @@ describe("the server sends a free contributor's validated analyses when the fina
     }
   });
 
-  it.each(["ordinary study", "study map", "review map"] as const)("holds the %s at the method check and files it once at a passing final check", async (scenario) => {
+  it.each(["ordinary study", "study map", "review map", "large no-map review"] as const)("holds the %s at the method check and files it once at a passing final check", async (scenario) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
-    const review = scenario === "review map" ? await reviewIndexAndAudit() : undefined;
+    const largeReview = scenario === "large no-map review";
+    const review = scenario === "review map" || largeReview ? await reviewIndexAndAudit() : undefined;
+    if (largeReview && review) {
+      // A valid no-map review with many program entries, the failure class that motivated paging.
+      const ordinary = review.audit.program_fingerprints[0]!;
+      review.audit.program_fingerprints = Array.from({ length: 8 }, (_, i) => ({
+        ...ordinary, label: "Synthetic program " + i,
+        components: Array.from({ length: 30 }, (_, j) => ("Synthetic component " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+        co_interventions: Array.from({ length: 30 }, (_, j) => ("Synthetic co-intervention " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+      }));
+    }
     const index = review?.index ?? studyIndex("A full text read to the end for this test.");
     const doi = index.source.doi!;
     const tool = review ? "validate_review_method_audit" : "validate_study_method_audit";
-    const map = scenario === "ordinary study" ? undefined : review
+    const map = scenario === "ordinary study" || largeReview ? undefined : review
       ? reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id)
       : analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[0]!.block_id);
     if (map) mapAtByteLimit(map);
@@ -651,7 +663,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       .coverage_receipt.document_handle;
     const submit = (submitted = map) => call(tool, {
       document_handle: handle,
-      ...(review ? { audit: review.audit, later_inputs: { review_decision_map: submitted } }
+      ...(review ? { audit: review.audit, ...(submitted ? { later_inputs: { review_decision_map: submitted } } : {}) }
         : submitted ? { later_inputs: { audit: { ...studyAudit(index), analysis_decision_map: submitted } } }
         : { audit: studyAudit(index) }),
     }, "auth0|free");
@@ -680,8 +692,12 @@ describe("the server sends a free contributor's validated analyses when the fina
       expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("analysis_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("review_decision_map");
-      expect(JSON.stringify(validated.content)).not.toContain("omit99");
-      expect(JSON.stringify(validated.content)).not.toContain("diag29");
+      const signed = verifyResearchReceipt(validated.structuredContent!.research_receipt as string, { secret: SECRET });
+      expect(signed.ok).toBe(true);
+      for (const marker of ["omit 99", "diag 29"]) {
+        expect(JSON.stringify(validated)).not.toContain(marker);
+        expect(JSON.stringify(signed)).not.toContain(marker);
+      }
       expect(Buffer.byteLength(JSON.stringify(validated), "utf8")).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
     expect(store.inserted).toHaveLength(0);
@@ -699,12 +715,14 @@ describe("the server sends a free contributor's validated analyses when the fina
         "answer that cites this study as a key source without saying how it was read.");
       // 11 Nov 2026: the audit's result gives the study map's exact shape before the first final check; the reading
       // tool's does not.
+      expect(named(acquired)).toContain(FUNDING_INPUT_GUIDANCE);
+      expect(named(validated)).toContain(FUNDING_INPUT_GUIDANCE);
       expect(named(validated)).toContain(STUDY_MAP_AT_AUDIT);
       expect(named(acquired)).not.toContain("later_inputs.study_map");
     }
 
     // The checked answer says how its study was read (the owner, 5 Nov 2026), in the shared helper's words.
-    const finalize = (receipts: string[]) => call("finalize_research", withSourceReading(finalizeResearchInputSchema.parse({
+    const finalize = (receipts: string[]) => call("finalize_research", withSourceReading(finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
       receipts,
@@ -716,7 +734,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: doi, status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: doi, status: "validated", funding: "lesser_tie" as const }],
       // With the sentence its no_real_world_outcome declaration requires (owner question 125).
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${doi})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
@@ -750,20 +768,66 @@ describe("the server sends a free contributor's validated analyses when the fina
         sha256: createHash("sha256").update(JSON.stringify(persisted), "utf8").digest("hex"),
       });
 
-      // The owner gets the actual filed proposal, including the unabridged map, through the ordinary owner review.
+    }
+    if (map || largeReview) {
+      // The owner gets the actual filed proposal, including every unabridged field, through ordinary owner review.
       const ownerStore = new InMemoryResearchContributionReviewStore([store.inserted[0]!]);
+      const ownerService = new ResearchContributionReviewService(ownerStore);
       const ownerReview = createResearchContributionReviewHandler({
-        service: new ResearchContributionReviewService(ownerStore), allowedReviewerSubjects: new Set(["auth0|owner"]),
+        service: ownerService, allowedReviewerSubjects: new Set(["auth0|owner"]),
       });
-      const inspected = await ownerReview({ action: "inspect", proposalId: store.inserted[0]!.proposalId }, {
+      const ownerAuth = {
         authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["cases:review"],
           expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|owner" } },
-      });
-      expect(inspected.isError).not.toBe(true);
-      expect(inspected.structuredContent?.proposal).toMatchObject({ payload: store.inserted[0]!.payload });
-      // clientResultBytes measures the result before client shaping, including the JSON copy for text clients once.
-      // Both at-cap fixtures fit the limit; ordinary proposals are unbounded, so this is not a universal guarantee.
-      expect(clientResultBytes(inspected)).toBeLessThan(MCP_RESULT_MAX_BYTES);
+      };
+      const proposalId = store.inserted[0]!.proposalId;
+      let inspected = await ownerReview({ action: "inspect", proposalId }, ownerAuth);
+      if (map) {
+        // #651's actual staged at-cap fixtures must retain each unchanged view, including text.
+        const expected = {
+          content: [{ type: "text" as const, text: "Loaded the proposal for owner review; it remains non-authoritative and pending." }],
+          structuredContent: { ok: true, outcome: "pending_review", proposal: await ownerService.inspect(proposalId),
+            canonicalEvidenceChangedByThisCall: false },
+        };
+        expect(inspected).toEqual(expected);
+        const shaped = resultForClient("review_research_contribution", inspected, false);
+        expect(shaped).toEqual(resultForClient("review_research_contribution", expected, false));
+        const views = clientViewBytes(shaped, "review_research_contribution");
+        expect(views.chatGpt).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+        expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+        expect(await ownerReview({ action: "inspect", proposalId }, { ...ownerAuth, _meta: { "openai/locale": "en" } }))
+          .toEqual(expected);
+      } else {
+        let json = "";
+        let viewSha256: string | undefined;
+        for (let i = 0; i < 32; i++) {
+          expect(inspected.isError).not.toBe(true);
+          const shaped = resultForClient("review_research_contribution", inspected, false);
+          const views = clientViewBytes(shaped, "review_research_contribution");
+          expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+          expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+          expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+          const page = inspected.structuredContent?.proposalPage as { json: string; byteStart: number;
+            totalBytes: number; viewSha256: string; next?: unknown } | undefined;
+          expect(page).toBeDefined(); // The large no-map review genuinely exceeds the per-view limit.
+          expect(page!.byteStart).toBe(Buffer.byteLength(json));
+          if (viewSha256 !== undefined) expect(page!.viewSha256).toBe(viewSha256);
+          viewSha256 = page!.viewSha256;
+          json += page!.json;
+          if (page!.next === undefined) { expect(Buffer.byteLength(json)).toBe(page!.totalBytes); break; }
+          inspected = await ownerReview({ action: "status", proposalId, reviewPage: page!.next }, ownerAuth);
+        }
+        expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(viewSha256);
+        expect(JSON.parse(json)).toMatchObject({ payload: store.inserted[0]!.payload });
+        if (largeReview) {
+          const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
+          const envelope = JSON.parse(payload.analysis.sections[0]!.content);
+          expect(envelope.audit_receipt.program_fingerprints).toEqual(review!.audit.program_fingerprints);
+          expect(envelope.audit_receipt).not.toHaveProperty("review_decision_map");
+        }
+      }
     }
 
     // Sent analyses are no longer held: a second final check files nothing.
@@ -796,7 +860,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const tested = testRun.receipt;
     const own = ownRun.receipt;
     const request = (receipts: string[], marked: boolean) => {
-      const input = withSourceReading(finalizeResearchInputSchema.parse({
+      const input = withSourceReading(finalizeResearchRuntimeInputSchema().parse({
         lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
         full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
         receipts, community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
@@ -804,7 +868,7 @@ describe("the server sends a free contributor's validated analyses when the fina
         not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
         research_target: "How the body clears a drug in adults", research_depth: "deep",
         intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "no_stake_found" as const }],
         answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
           communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
         absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
@@ -848,7 +912,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const testA = await validate("A full text a test run read to the end.", "off");
     const testB = await validate("A second full text the same test run audited and left out of its check.", ["off"]);
     const ownRun = await validate("A full text the owner's own research read to the end.");
-    const request = (receipts: string[]) => withSourceReading(finalizeResearchInputSchema.parse({
+    const request = (receipts: string[]) => withSourceReading(finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
       receipts, community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
@@ -856,7 +920,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
       research_target: "How the body clears a drug in adults", research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "no_stake_found" as const }],
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

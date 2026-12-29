@@ -17,12 +17,17 @@ import {
   personDigestOf,
   personDisputeWanted,
   personSentenceKey,
+  personReadingState,
   personSentencesOf,
+  relevantRemovalNumbers,
 } from "../apps/research-mcp/src/atlas/person-claims.js";
-import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { atlasSearchFold } from "../apps/research-mcp/src/atlas/search.js";
+import { disputableSentences, personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import {
   forumSignal,
+  legacyCodeUnitNameCases,
   personFinding,
   quoteLine,
   researchSource,
@@ -51,6 +56,88 @@ const view = (finding: ShownFinding, reading: AtlasPersonReading | undefined,
     now: NOW });
 
 const zentaro: PersonRule = (text) => text.includes("Zentaro") ? "person|coi|-|-|-|n|n|n|-|Dr Invented Zentaro" : undefined;
+
+// Synthetic text/name pairs exercise both consumers of the folded-name matching rule.
+const shortNameCases = [
+  ...legacyCodeUnitNameCases,
+  { name: "Li", text: "Lithium is a mineral.", match: false },
+  { name: "Li", text: "Li's report is available.", match: true },
+  { name: "Li", text: "Li, the author, wrote a report.", match: true },
+  { name: "Li", text: "Dr. Li wrote a report.", match: true },
+  { name: "Li", text: "The reports of Qali and Veli differ.", match: false },
+  { name: "Qe\u0301z", text: "QÉZ wrote a report.", match: true },
+  { name: "Qe\u0301z", text: "Qezaro wrote a report.", match: false },
+  { name: "朦桔", text: "由朦桔撰写报告。", match: true },
+  { name: "ヌポ", text: "ヌポさんの報告。", match: true },
+  { name: "ぬぽ", text: "ぬぽさんの報告。", match: true },
+  { name: "눌봄", text: "눌봄의 보고서입니다.", match: true },
+  { name: "นูป", text: "รายงานของนูปวันนี้", match: true },
+  { name: "ດູປ", text: "ລາຍງານຂອງດູປມື້ນີ້", match: true },
+  { name: "នូប", text: "របាយការណ៍របស់នូបនេះ", match: true },
+  { name: "နူပ", text: "နူပ၏အစီရင်ခံစာ", match: true },
+  { name: "ནུཔ", text: "ནུཔགྱི་སྙན་ཞུ།", match: true },
+  // Two graphemes in a space-delimited script, despite FOUR UTF-16 code units.
+  { name: "किरा", text: "किरा ने रिपोर्ट लिखी।", match: true },
+  { name: "ઝુ", text: "ઝુએ અહેવાલ લખ્યો.", match: false },
+  { name: "قف", text: "قف كتب التقرير.", match: true },
+  { name: "قف", text: "قفر كتب التقرير.", match: false },
+  { name: "X", text: "Dr. X wrote a report.", match: false },
+  { name: "𠮷", text: "𠮷の報告。", match: false },
+  // Preserve the old long-name substring semantics even without a word boundary.
+  { name: "Zentaro", text: "Zentaroline was reported.", match: true },
+  { name: "Zentaro", text: "Zentara was reported.", match: false },
+];
+
+describe("W68 folded short names", () => {
+  it("keeps two- and three-grapheme names and retains the previous four-unit names", () => {
+    const claim = "Synthetic report.";
+    const finding = personFinding({ claim });
+    const names = "Li;Qe\u0301z;Qéz;朦桔;ヌポ;ぬぽ;눌봄;นูป;किरा;क्षि;𠮷;X;Dr Invented Zentaro";
+    const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + names : undefined);
+    expect(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames).toEqual(
+      ["Li", "Qéz", "朦桔", "ヌポ", "ぬぽ", "눌봄", "นูป", "किरा", "क्षि", "Dr Invented Zentaro"].map(atlasSearchFold));
+  });
+
+  it("W68 review keeps every legacy code-unit name and preserves the 120-code-unit cap", () => {
+    const claim = "Synthetic report.";
+    const finding = personFinding({ claim });
+    for (const { name } of legacyCodeUnitNameCases) {
+      const folded = atlasSearchFold(name);
+      expect(folded.length).toBeGreaterThanOrEqual(4);
+      expect(Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(folded)).length).toBeLessThan(4);
+      const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + name : undefined);
+      expect.soft(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames, name).toEqual([folded]);
+    }
+    const limit = "किरा".repeat(30);
+    const over = limit + "क";
+    expect(atlasSearchFold(limit).length).toBe(120);
+    expect(atlasSearchFold(over).length).toBe(121);
+    const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + over + ";" + limit : undefined);
+    expect(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames).toEqual([atlasSearchFold(limit)]);
+  });
+
+  it("selects a removal by its short name alone (not its topic or sources)", () => {
+    for (const { name, text, match } of shortNameCases) {
+      const finding = personFinding({ claim: text, topic: { key: "unrelated-topic", label: "Unrelated topic" } });
+      const memory = [{ removalNumber: 97, foldedNames: [atlasSearchFold(name)], contextKeys: ["topic:other-topic"] }];
+      const relevant = relevantRemovalNumbers(finding, memory);
+      expect.soft(relevant, JSON.stringify({ name, text })).toEqual(match ? [97] : []);
+      expect.soft(personReadingState(finding, readingFor(finding, () => undefined), relevant),
+        JSON.stringify({ name, text })).toBe(match ? "stale" : "read");
+    }
+  });
+
+  it("holds only matching sentences of an unread old finding, never takes one off from the name alone", () => {
+    for (const { name, text, match } of shortNameCases) {
+      const finding = personFinding({ claim: text, publishedAt: "2026-11-01T09:00:00.000Z" });
+      const shown = view(finding, undefined, { removedNames: [atlasSearchFold(name)] })!;
+      // Existing sentence splitting treats "Dr." as a separate sentence, which must still show.
+      const held = (text.startsWith("Dr. ") ? "Dr. " : "") + "[" + PERSON_WAITING + "]";
+      expect.soft(shown.claim, JSON.stringify({ name, text })).toBe(
+        `[${PERSON_UNREAD_BANNER}] ${match ? held : text}`);
+    }
+  });
+});
 
 describe("the sentences a reading labels, and the digest it is bound to", () => {
   it("numbers every text a route shows, source titles included, each sentence once", () => {
@@ -86,6 +173,41 @@ describe("the sentences a reading labels, and the digest it is bound to", () => 
     expect(personDigestOf({ ...finding, research: [{ ...finding.research[0]!, retraction: "retracted" }] })).not.toBe(digest);
     expect(personDigestOf({ ...finding, research: [researchSource("The Velmor trial", [quoteLine("Funded by Zentara Ltd.")])] }))
       .not.toBe(digest);
+  });
+});
+
+describe("record citations do not bypass the person-claim reading", () => {
+  it("reads all record fields and never treats a textual match as support for a named-person claim", () => {
+    const record = {
+      kind: "official_report" as const, identifier: "Invented report", edition_or_version: "First edition",
+      issuer: "Imaginary registry", locator: "Appendix Cedar", passage: COI, claim: "An invented conflict is claimed.",
+      evidence: { passage: "found" as const, edition_as_stated_on_page: true, locator_matches_section: false,
+        receipt: { receipt_sha256: "a".repeat(64), page_digest: "b".repeat(16), text_digest: "c".repeat(32) } },
+    };
+    const raw = personFinding({ recordCitations: [record] });
+    const sentences = personSentencesOf(raw);
+    expect(personBundleOf(raw, []).sources).toEqual([]);
+    expect(personBundleOf(raw, []).cited).toEqual([]);
+    for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"]) {
+      expect(sentences.some(s => s.paths.includes(`recordCitations.0.${field}`)), field).toBe(true);
+    }
+    expect(personDigestOf(raw)).not.toBe(personDigestOf(personFinding()));
+    expect(personDigestOf({ ...raw, recordCitations: [{ ...record, evidence: { passage: "unread" } }] }))
+      .not.toBe(personDigestOf(raw));
+    const shown = view(raw, readingFor(raw, zentaro))!;
+    expect(shown.recordCitationsMarked).toEqual([0]);
+    expect(shown.recordCitations![0]!.passage).toContain("Unverified claim of a conflict of interest");
+    expect(machineFinding(shown).recordCitations![0]!.passage).not.toContain(COI);
+    expect(raw.recordCitations![0]!.passage).toBe(COI);
+    const rendered = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+    expect(rendered).toContain("The match refers to the original passage.");
+    expect(rendered).not.toContain(`<blockquote>${COI}</blockquote>`);
+    const removed = view(raw, readingFor(raw, zentaro), { removals: [{
+      removalNumber: 1, publicationNumber: raw.publicationNumber, sentenceKey: personSentenceKey(COI),
+      state: "taken_off", foldedNames: ["dr invented zentaro"], changedAt: NOW.toISOString(),
+    }] })!;
+    expect(renderAtlasFinding({ finding: removed, siblings: [], participation: null })).not.toContain(COI);
+    expect(disputableSentences(removed).some(s => s.text === COI)).toBe(false);
   });
 });
 
@@ -319,5 +441,21 @@ describe("disputes (design 4.6; Fable's changes 3 and 7, and its point 2.3)", ()
     // The short record stays after the text goes (Fable 4.7).
     expect((await store.listQueue(50))[0]).toMatchObject({ legal: true, whatIsWrong: null, email: null,
       sentence: "Sentence 27." });
+  });
+});
+
+describe("W57 list verdict is separate from sentence labels", () => {
+  it("binds the verdict to exactly the grouped list and keeps valid sentences when verdict is absent or malformed", () => {
+    const finding=personFinding({claim:Array.from({length:137},(_,i)=>`Invented test claim ${i+1}.`).join(" ")});
+    const tags=Array.from({length:5},(_,i)=>({name:`Fixture tag ${i}`,other_names:Array.from({length:10},(_,j)=>`Alias ${i} ${j}`)}));
+    const bundle=personBundleOf(finding,[],null,tags);
+    expect(bundle.topic_tags).toEqual(tags);
+    expect(bundle.sentences.length).toBeLessThanOrEqual(150);
+    const r=bundle.sentences.map(({n})=>`${n}|none`);
+    expect(parsePersonReply({r,tag_verdict:"person"},finding,bundle)).toMatchObject({ok:true,tagReading:{tags,label:"person"}});
+    for(const tag_verdict of [undefined,"not a label",{}]) {
+      expect(parsePersonReply({r,tag_verdict},finding,bundle)).toMatchObject({ok:true,tagReading:null});
+    }
+    expect(personBundleOf(finding,[])).not.toHaveProperty("topic_tags");
   });
 });

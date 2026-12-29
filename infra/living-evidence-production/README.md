@@ -960,9 +960,16 @@ in this order:
 
 1. Stop and disable `askrigor-research-promotion.timer`.
 2. Run `askrigor-research-promotion.service` once by hand with the phase 3
-   image, and expect `no_pending_promotion` for the Atlas queue. The earlier
-   image cannot parse an intent with the new fields: it leaves it `PENDING`,
-   and every later Atlas intent waits behind it until phase 3 serves again.
+   image, and expect `no_pending_promotion` for the Atlas queue. A current
+   writer that cannot parse an intact intent (its stored hash, kind and number
+   match) leaves it `PENDING` with `intent_payload_not_applied`, and every
+   later Atlas intent waits behind it until a compatible writer serves again.
+   An earlier writer predating the new failure rules may instead stop or
+   refuse it, and ignores the dependency marks added by migration 0086.
+   Close the owner's Atlas actions before draining with the current writer;
+   do not roll back while the queue is nonempty. If an intact item is unfamiliar,
+   use a compatible writer to drain it first. Leave migration 0086 and its
+   marks in place.
 3. Keep the owner's Atlas actions closed while the earlier image serves:
    `ASKRIGOR_ATLAS_REVIEW` is not `enabled` in the `runtime.env` it gets. A
    decision it recorded on a finding accepted with phase 3 would write a
@@ -1317,6 +1324,19 @@ stay (it passes those 404s on with the pages' headers), or reinstall the
 previous public-site packet to drop it. The pages store nothing, so nothing
 else is undone.
 
+The reader layout (the owner's direction 350a of 18 Nov 2026, and his note of
+1 Dec 2026; plan `../../docs/superpowers/plans/2026-12-01-atlas-reader-pages.md`):
+with `ASKRIGOR_ATLAS_READER_PAGES=enabled` in `runtime.env` (off by default),
+findings are listed by the takeaways of their reader texts
+(`apps/research-mcp/src/atlas/reader-texts.ts`, reviewed in Git and shipped with
+the image), a finding's page leads with it at a glance (how much in people out
+of 100, how sure and why, whom it applies to, what was studied, what it shows
+and doesn't, what would change it) and keeps the research record below, and a
+topic's page links the sites that track its research
+(`apps/research-mcp/src/atlas/trackers.ts`). It reads and stores nothing new and
+needs no migration. A finding without a reader text keeps its claim as its
+title. Rollback: remove the line and recreate `research-mcp`.
+
 Decision 171, sections 4D and 4E (design
 `../../docs/superpowers/plans/2026-10-25-171-pages-sign-in-design.md`, sections
 D and E) add votes and comments to the finding pages, for people signed in with
@@ -1408,14 +1428,14 @@ logs `key_file_unreadable`; nothing else changes. The API workspace ID is a
 line of `runtime.env` (`ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`) and is
 recorded nowhere in this repository.
 
-The planning call's counts across a restart: the overlay also gives
+The planning call's shared spend across a restart: the overlay also gives
 `research-mcp` one folder it may write,
 `/opt/askrigor/state/research-planner:/run/askrigor-research-planner`, for the
-file that keeps the day's spend and each account's count of plans
+file that keeps the day's shared spend
 (`ASKRIGOR_RESEARCH_PLANNER_STATE_FILE=/run/askrigor-research-planner/state.json`;
 `../../docs/research-contributor-access.md`, "Across a restart").
-Without it both are numbers in process memory, so every release or restart
-starts them again and the day's cap can be passed on such a day. The release
+Without it the spend is a number in process memory, so every release or restart
+starts it again and the day's cap can be passed on such a day. The release
 that sets it, before the deploy: on the host, as root, create
 `/opt/askrigor/state/research-planner` owned by the service user (UID and GID
 1000), mode `0700`; if a deploy of this overlay came first, Docker has made
@@ -1424,13 +1444,14 @@ add the line above to `runtime.env` and recreate `research-mcp` with both
 Compose files. Install no file: the service writes `state.json` itself, mode
 `0600`, the first time a dev account registers a plain answer, and replaces it
 whole at every change. It is one line of JSON: the UTC day, the day's spend in
-USD and each account's count under the first 16 hex characters of the SHA-256
-of its account key, and no key, question or plan. Check after the first plan
+USD with reservations and, for one release, an empty `account_calls: {}` field
+for compatibility with rollback to the previous strict schema. No per-account
+counters, key, question or plan. Check after the first plan
 that the file is there, owned by UID 1000, mode `0600`, with today's UTC day,
 and that the folder holds nothing else (but the review's `reviewer-state.json`,
 below, once that is on). With the line absent the service
 reads and writes nothing there and counts in memory as before. With a folder
-it cannot write, the call still runs, the counts stay in memory and the log
+it cannot write, the call still runs, the shared spend stays in memory and the log
 says `state_write_failed` once. A file from a later day, or one that is not
 as the service writes it, is not used: the log says `state_file_malformed`,
 the day starts at zero and the next change replaces the file. To start a
@@ -1449,19 +1470,21 @@ workspace `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planning call's;
 optional `ASKRIGOR_RESEARCH_REVIEWER_MODEL` (`claude-opus-5-5`),
 `ASKRIGOR_RESEARCH_REVIEWER_EFFORT` (`medium`),
 `ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD` (3),
-`ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` (10) and
 `ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS` (60, at most 120). Its daily cap
 with the meaning judge's and the planning call's, each while it is on, may not
 pass the owner's USD 7 a day: set the three caps so they fit (for example 1.5,
 1.5 and 4), or the review stays off and logs `daily_caps_exceed_owner_ceiling`.
 The planning call's and the judge's caps keep their own USD 3 a day together.
-Its day's counts go in the planning call's writable folder, in a file of their
-own: `ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE=/run/askrigor-research-planner/reviewer-state.json`,
+Its day's shared spend goes in the planning call's writable folder, in its own file: `ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE=/run/askrigor-research-planner/reviewer-state.json`,
 written by the service, mode `0600`, in the planning call's form, with the
 same checks after the first review and the same rollback. Settings that are
 not valid are logged as a class (`settings_invalid`, `key_file_not_set`,
 `key_file_unreadable`) and leave it off; nothing else changes. Rollback: remove
 `ASKRIGOR_RESEARCH_REVIEWER=on` and recreate `research-mcp`.
+For the release of draft #760, inspect the running container's configuration first;
+if present, remove the retired `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS` and
+`ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` settings only in the separately
+authorized release. No claim is made here about their current production values.
 
 The owner's private page (the owner, 5 November 2026; built, not yet released;
 plan `../../docs/superpowers/plans/2026-11-05-atlas-owner-page.md`):
@@ -1766,7 +1789,8 @@ Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
 root-only, and keep the script's parent directories, both Compose files and their
 referenced configuration, `/opt/askrigor/.env` if present, and the image selector
 writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
-to the exact reviewed image before running either reader. The
+to the exact reviewed image before running either reader. Write one unquoted
+ASKRIGOR_RESEARCH_IMAGE assignment; a final newline is optional. The
 `askrigor-error-log-coordinator` group and reviewed
 `askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
 coordinator account; do not create the group or install the rule for this release.
@@ -1775,7 +1799,9 @@ From a fresh root coordinator session, verify that a date window works and an
 attempted Compose option such as `--entrypoint` is rejected by the fixed reader
 command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
 database network with the root-only password bind. It returns the counts and
-entries in a read-only snapshot that excludes expired rows. Keep that terminal
+entries in a read-only snapshot that excludes expired rows. Sign-in diagnostic
+fields (route and sign_in) require the terminal reader described below; the
+coordinator date-window command does not return those fields. Keep that terminal
 output out of shared logs, reports and backups.
 
 ```sh
@@ -2091,3 +2117,50 @@ sizes or declarations, prepare a new checked revision before publication.
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
 points. Leave saved research intact. Remove a designation if consent ends.
+
+### Atlas placement migration 0052
+
+The existing `atlas_placements` relation remains the source of home placements. `atlas_also_in` holds up to two
+secondary rows per home in slots 1 and 2. `atlas_placements_with_also_in` exposes `item_number`, `category_key`,
+`subcategory_key`, `placed_at` and `also_in`. The default SELECT privileges let `askrigor_reader` read both
+`atlas_also_in` and `atlas_placements_with_also_in`. The review role keeps the two legacy functions and gains
+`set_atlas_placements_with_also_in(jsonb, timestamptz)` and `inspect_atlas_placements_with_also_in()`. The access role
+and PUBLIC receive neither.
+
+After running `migrate`, re-run `/usr/local/bin/provision-research-review-role` before the new image serves.
+`PostgresAtlasPlacementStore` always calls those two new functions. Until the script grants EXECUTE to the review
+role, `place_items` and `list_unplaced` fail with “permission denied”.
+
+Stage B2 can check the new columns and grants with the release kit's migration checks. In the acceptance database,
+the same checks use the actual role provisioning and exercise the old and new functions against the upgraded schema.
+
+An image-only rollback keeps every home and secondary row. The previous image reads the home table and uses the
+old review functions. Its public category tree shows the existing paths it recognizes. Secondary places and homes
+in newly added categories become visible again with the new reader pages. The attachment follows the home row's
+lifetime even during rollback, and the home's new place takes precedence if an old writer moves it to an existing
+secondary place.
+
+### Stored YouTube input fingerprints (W137, draft)
+Deploy the reviewed writer before cleaning any historical rows. Do not run this
+command as a schema migration. With the reviewed image and existing root-only
+environment files, inherit only the existing identity secret into the one-shot
+migrator container (do not pass the value as an argument):
+```sh
+export ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL="$(sed -n 's/^ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=//p' /opt/askrigor/runtime.env)"
+docker compose --project-name askrigor --file /opt/askrigor/compose.yaml \
+  --file /opt/askrigor/compose.living-evidence.yaml run --rm --no-deps \
+  -e ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL --entrypoint node living-evidence-admin \
+  apps/research-mcp/dist/research-input-cleanup-cli.js
+unset ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL
+```
+The command prints counts only. If interrupted, run it again; a second complete
+run must report zero changed steps/logs and zero removed results. Never enable
+a restored account until the same command has successfully cleaned its recovery
+database and current ownership, preferences and erasures have been reconciled.
+The restore script invokes that command with the separate database name. The
+existing daily export rotation is unchanged (14 UTC backup days while daily
+exports succeed; failure can extend that time). Do not delete older archives
+early. Rollback dumps, database WAL/snapshots and already downloaded files are
+not erased by rewriting these rows. Changing the identity secret also changes
+account derivation and new input fingerprints; existing fingerprints cannot be
+re-keyed.

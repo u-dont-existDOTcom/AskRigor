@@ -2,7 +2,8 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Pool } from "pg";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, PROJECTED_FULL_CALL_LOG_TRUNCATED, storedFullCallPayload, safeOrdinaryFullCallFragment, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
+  InMemoryAtlasParticipation, InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
@@ -11,6 +12,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { fullCallLogPayload, fullCallLogPreference } from "../apps/research-mcp/src/research-full-call-log.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import { applyPersonClaims, personDigestOf, personEvidenceKey, personSentenceKey, personSentencesOf } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { personFinding } from "./helpers/atlas-person-fixtures.js";
+import { publications } from "./helpers/atlas-participation-fixture.js";
 import { errorLogReaderWindow, printResearchLogs } from "../scripts/read-research-error-log.mts";
 
 const resource = new URL("https://mcp.synthetic.invalid/mcp");
@@ -20,17 +25,20 @@ const clientId = "synthetic-log-client";
 const servers: Server[] = [];
 afterEach(async () => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
 
 async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore,
-  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void, configureFullLog = record === undefined) {
+  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void, configureFullLog = record === undefined,
+  atlasReview?: AtlasReview) {
   const signing = await generateKeyPair("RS256");
   const other = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
   const signedIn = createJwtOAuthResourceServer({
     resourceUrl: resource, issuerUrl: issuer, allowedClientIds: [clientId], allowedSubjects: [subject],
+    ...(atlasReview ? { reviewerSubjects: [subject] } : {}),
     jwks: async (header, flattened) => {
       if (header.kid === "unreachable") throw new Error("synthetic key-provider outage");
       return jwks(header, flattened);
@@ -59,6 +67,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
       return server;
     } }),
     ...(record ? { researchRecord: record } : {}),
+    ...(atlasReview ? { atlasReview, atlasReviewEnabled: true } : {}),
     ...(configureFullLog ? {
       researchErrorLog: { async record(entry: ResearchErrorLogEntry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
       researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
@@ -67,7 +76,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
   servers.push(http);
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
   const endpoint = "http://127.0.0.1:" + (http.address() as AddressInfo).port + "/mcp";
-  const tokenFor = async (reason?: typeof SIGN_IN_REFUSALS[number] | "insufficient_scope") => {
+  const tokenFor = async (reason?: typeof SIGN_IN_REFUSALS[number] | "insufficient_scope", reviewer = false) => {
     if (reason === "not_a_signed_token") return "synthetic-opaque-access-token";
     const now = Math.floor(Date.now() / 1000);
     const token = new SignJWT({
@@ -75,7 +84,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
       aud: reason === "wrong_audience" ? "https://wrong.synthetic.invalid/mcp" : resource.href,
       sub: reason === "subject_not_allowed" ? "auth0|synthetic-refused-account" : subject,
       client_id: reason === "client_not_allowed" ? "synthetic-wrong-client" : clientId,
-      scope: reason === "insufficient_scope" ? "offline_access" : "research:use offline_access",
+      scope: reason === "insufficient_scope" ? "offline_access" : "research:use offline_access" + (reviewer ? " cases:review" : ""),
       ...(reason === "invalid_claims" ? {} : { exp: reason === "expired" ? now - 135 : now + 300 }),
     }).setProtectedHeader({ alg: "RS256", kid: reason === "unverifiable" ? "unreachable" : "log-fixture" });
     return token.sign(reason === "bad_signature" ? other.privateKey : signing.privateKey);
@@ -97,7 +106,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
 
 function privateRecordFixture(enabled = true) {
   const rows: ResearchRecordEntry[] = [];
-  const preference = vi.fn(async () => enabled);
+  const preference = vi.fn(async (_account: string, _devDefault: boolean) => enabled);
   const append = vi.fn(async (entry: ResearchRecordEntry) => { rows.push(structuredClone(entry)); return true; });
   const noteFailure = vi.fn<ResearchRecordStore["noteFailure"]>(async () => {});
   const store: ResearchRecordStore = {
@@ -109,6 +118,128 @@ function privateRecordFixture(enabled = true) {
   return { store, rows, preference, append, noteFailure };
 }
 
+it("keeps both owner review calls out of research content records, but still records the neighbouring search", async () => {
+  const marker = "invented-private-review";
+  const sentence = marker + "-sentence " + marker + "-part.";
+  const place = marker + "-place";
+  const words = marker + "-words";
+  const part = marker + "-part";
+  const link = "https://example.test/" + marker + "-link";
+  const displayName = marker + "-name";
+  const body = marker + "-comment";
+  const at = "2026-12-25T12:00:00.000Z";
+  const raw = personFinding({ claim: sentence });
+  const finding = applyPersonClaims(raw, { since: "2026-11-19T10:00:00Z", now: new Date(at),
+    removals: [], removedNames: [], inspectClaimSources: true, reading: {
+      publicationNumber: raw.publicationNumber, digest: personDigestOf(raw), readAt: at, model: "synthetic",
+      attemptDigest: null, attempts: 0, parked: false,
+      sentences: personSentencesOf(raw).map(s => ({ key: s.key, evidence: personEvidenceKey(raw),
+        label: s.key === personSentenceKey(sentence) ? "person" : "none", kind: s.key === personSentenceKey(sentence) ? "other" : null,
+        origin: null, backing: null, support: "none", everyClaimSupported: false, favourable: false,
+        privateIndividual: false, repeats: null, foldedNames: s.key === personSentenceKey(sentence) ? [marker + "-folded"] : [] })),
+    } })!;
+  const recordClaimSource = vi.fn(async () => "recorded");
+  const participation = new InMemoryAtlasParticipation(await publications());
+  await participation.postComment("a".repeat(64), "P-1001", body, at, displayName);
+  const review = new AtlasReview({ store: new InMemoryAtlasReviewStore(), reader: new InMemoryAtlasCanonicalStore(),
+    inbox: {} as never, version: "0.1.0", build: "0123abc", protocols: async () => [], now: () => new Date(at),
+    participation, claimSources: { load: async () => ({ finding, siblings: [], participation: null }),
+      store: { recordClaimSource, async removeClaimSource() { return false; }, async listClaimSources() { return []; } } } });
+  const { rows, store, preference, noteFailure } = privateRecordFixture();
+  const { call, tokenFor, fullRows, service, key } = await setup(true, undefined, store, undefined, true, review);
+  await service.setKeepFullCallLog(key, true);
+  const bearer = await tokenFor(undefined, true);
+  const record = await call(bearer, "review_research_contribution", {
+    action: "record_claim_source", later_inputs: { claimSource: { publicationNumber: raw.publicationNumber, sentence,
+      sources: [{ name: "the paper", link, place, words, part }] }, research_note: marker + "-note" },
+  });
+  expect(record).toContain("Source record saved");
+  expect(recordClaimSource).toHaveBeenCalledWith(expect.objectContaining({ details: [{place, words, part}], sources: [{name: "the paper", link}] }));
+  const listed = await call(bearer, "review_research_contribution", { action: "list_comments", later_inputs: { research_note: marker + "-listing-note" } }, undefined, "/mcp/claude");
+  expect(listed).toContain(displayName);
+  expect(listed).toContain(body);
+  // Unknown action, and a refused review sign-in, must not copy the arguments or error reply either.
+  const invalid = await call(bearer, "review_research_contribution", { action: marker + "-unknown" });
+  const refused = await call(await tokenFor(), "review_research_contribution", { action: "list_comments" });
+  expect(refused).toContain("insufficient_scope");
+  const localFetch = globalThis.fetch;
+  vi.stubEnv("NCBI_EMAIL", "synthetic@example.test");
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input.toString());
+    if (url.hostname === "127.0.0.1") return localFetch(input, init);
+    if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.pathname.endsWith("/esearch.fcgi")) return Response.json({
+      esearchresult: {count: "0", retmax: "0", retstart: "0", idlist: []}
+    });
+    throw new Error("Unexpected fixture request");
+  });
+  const search = await call(bearer, "search_pubmed", { query: "invented public search" });
+  expect(search).toContain("invented public search");
+  await vi.waitFor(() => expect(fullRows).toHaveLength(5));
+  expect(rows.map(row => row.tool)).toEqual(["search_pubmed"]);
+  expect(preference).toHaveBeenCalledTimes(1);
+  expect(noteFailure).not.toHaveBeenCalled();
+  expect(rows[0]?.arguments).toMatchObject({ query: "invented public search" });
+  expect(JSON.parse(fullRows.find(row => row.tool === "search_pubmed")!.payload).arguments).toMatchObject({query:"invented public search"});
+  expect(fullRows.filter(row => row.tool === "review_research_contribution").map(row => JSON.parse(row.payload))).toEqual([
+    { arguments: { action: "record_claim_source" }, result: null },
+    { arguments: { action: "list_comments" }, result: null },
+    { arguments: {}, result: null },
+    { arguments: { action: "list_comments" }, result: null },
+  ]);
+  const reviewRows = fullRows.filter(row => row.tool === "review_research_contribution");
+  expect(reviewRows.map(row => row.outcome)).toEqual(["answered", "answered", "refused", "refused"]);
+  expect(reviewRows[3]).toMatchObject({error_code: "insufficient_scope"});
+  for (const row of reviewRows) {
+    expect(Number.isFinite(Date.parse(row.received_at))).toBe(true);
+    expect(row.duration_ms).toBeGreaterThanOrEqual(0);
+  }
+  expect(JSON.stringify([rows, fullRows])).not.toContain(marker);
+  for (const reply of [record, listed, invalid, refused]) expect(reply).not.toContain("research_record_guidance");
+});
+
+it("finds learned menu history in both default-on dev stores after registration and discloses their deletion controls", async () => {
+  vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+  vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-menu-history-signing-secret-for-test");
+  const { rows, store, preference } = privateRecordFixture();
+  preference.mockImplementation(async (_account, devDefault) => devDefault);
+  const { service, key, call, tokenFor, fullRows } = await setup(true, undefined, store, undefined, true);
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+  const token = await tokenFor();
+  const set = (learnMenuChoices: boolean) => call(token, "manage_research_access", {
+    action: "set_research_steering", later_inputs: { researchSteering: { learnMenuChoices } },
+  });
+  const on = await set(true);
+  const reason = "Synthetic preference for blue square diagrams";
+  expect(await service.recordMenuChoice(key, {
+    lane: "research", youDecide: false, reason,
+    tasks: [{ kind: "study_search", could_change: "conclusion", recommended: true, minutes: 4 }],
+  })).toBe(true);
+  const registration = { action: "register_plain_answer", plainAnswer: {
+    researchTarget: "How many sides does a square have?", text: "A square has four sides.",
+    claims: ["A square has four sides."],
+  } };
+  const registered = await call(token, "manage_research_access", registration);
+  expect(registered).toContain(reason);
+  await vi.waitFor(() => {
+    const logged = fullRows.find(row => JSON.parse(row.payload).arguments?.action === "register_plain_answer");
+    const recorded = rows.find(row => (row.arguments as typeof registration)?.action === "register_plain_answer");
+    expect(logged?.payload).toContain(reason);
+    expect(JSON.stringify(recorded?.result)).toContain(reason);
+  });
+  expect(preference).toHaveBeenCalledWith(key, true);
+  expect(await fullCallLogPreference(service, key)).toBe(true);
+  const off = await set(false);
+  expect(await service.menuChoices(key)).toEqual([]);
+  expect(fullRows.some(row => row.payload.includes(reason))).toBe(true);
+  expect(rows.some(row => JSON.stringify(row.result).includes(reason))).toBe(true);
+  const inspected = await call(token);
+  for (const shown of [on, off, inspected]) {
+    expect(shown).toContain("Keep my full call log");
+    expect(shown).toContain("Delete my entire research record");
+  }
+});
+
 it("captures a finished signed-in call when only the private research record is configured", async () => {
   const { rows, store } = privateRecordFixture();
   const { call, tokenFor, key } = await setup(true, undefined, store);
@@ -118,6 +249,63 @@ it("captures a finished signed-in call when only the private research record is 
     accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
     app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
   });
+});
+
+it("keeps rich funding declarations only in the separately enabled private stores", async () => {
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-funding-log-receipt-secret-32-bytes");
+  const record = privateRecordFixture(false);
+  const { call, fullRows, fullWrites, key, service, tokenFor } = await setup(true, undefined, record.store, undefined, true);
+  expect(await fullCallLogPreference(service, key)).toBe(false);
+  const bearer = await tokenFor();
+  const study = "10.1000/synthetic-private-funding";
+  const quote = "A synthetic funder paid for this fictional paper.";
+  const registryCount = { registry: "ctgov", search_query: "synthetic private funder registry query",
+    party: "Synthetic Funding Party", found: 83, with_results: 31, ended_without_results: 11, set_aside: 41 };
+  const keySources = [{ id: study, status: "validated", read_depth: "full_text_audited",
+    funding: "interested_party", funding_quote: quote + " " + subject }];
+  const recommendations = [{ recommendation: "the synthetic option", sources: [study],
+    against_interest: [], independent_search: "none_found", registry_count: registryCount }];
+  const argumentsFor = (target: string) => ({
+    research_target: target, answer_draft: "An invented answer.", receipts: [],
+    community_evidence: "researched", treatment_choice: "not_compared",
+    key_sources: keySources.map(({ funding: _funding, funding_quote: _quote, ...source }) => source),
+    later_inputs: { key_sources: keySources, funding_recommendations: recommendations,
+      ai_readings: "caller", findings_save: "off" },
+  });
+  const recordTargets: string[] = [], logTargets: string[] = [];
+  for (const [recordOn, logOn, target] of [
+    [false, false, "Both private stores off"],
+    [true, false, "Private research record only"],
+    [false, true, "Private diagnostic log only"],
+    [true, true, "Both private stores on"],
+    [false, false, "Explicitly turned both stores off"],
+  ] as const) {
+    record.preference.mockResolvedValue(recordOn);
+    expect(await service.setKeepFullCallLog(key, logOn)).toBe(true);
+    const body = await call(bearer, "finalize_research", argumentsFor(target));
+    expect(body).toContain('"status":"not_ready"');
+    // Require an actual receipt decision about this declared study, not an input-schema refusal.
+    expect(body).toContain("Key source " + study + " has no receipt");
+    if (recordOn) recordTargets.push(target);
+    if (logOn) logTargets.push(target);
+    await vi.waitFor(() => {
+      expect(record.rows.map(row => (row.arguments as ReturnType<typeof argumentsFor>).research_target)).toEqual(recordTargets);
+      expect(fullRows.map(row => JSON.parse(row.payload).arguments.research_target)).toEqual(logTargets);
+    });
+  }
+  expect(record.append).toHaveBeenCalledTimes(2);
+  expect(fullWrites).toHaveBeenCalledTimes(2);
+  for (const { arguments: args, result } of [
+    ...record.rows, ...fullRows.map(row => JSON.parse(row.payload)),
+  ]) {
+    expect(args).toMatchObject({ later_inputs: {
+      key_sources: [{ ...keySources[0], funding_quote: quote + " [auth omitted]" }],
+      funding_recommendations: recommendations,
+    } });
+    expect(result).toMatchObject({ structuredContent: { status: "not_ready" } });
+    for (const secret of [subject, bearer, clientId]) expect(JSON.stringify({ args, result })).not.toContain(secret);
+  }
 });
 
 it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
@@ -165,12 +353,12 @@ it("passes the event UUID to the linked full-log append and preserves the earlie
   const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
   const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
   const entry: ResearchFullCallLogEntry = { account_key: "a".repeat(64), received_at: "2026-12-09T04:00:00Z",
-    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: "{}" };
+    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: '{"arguments":null,"result":null}' };
   const id = "18535281-9ba3-4ced-9df3-b3c41cf86183";
   await store.record({ ...entry, call_id: id }, true);
   await store.record(entry, true);
   const args = [entry.account_key, true, entry.received_at, 4, "/mcp", "chatgpt", "search_pubmed",
-    "answered", null, null, "{}", 2000];
+    "answered", null, null, entry.payload, 2000];
   expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("$12,$13::uuid)"), [...args, id]);
   expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("$11,$12)"), args);
 });
@@ -557,4 +745,29 @@ it("also omits a raw classified reply passed directly to the PostgreSQL full-log
   expect(JSON.stringify(query.mock.calls)).not.toContain("synthetic-iris-private");
   expect(JSON.parse(query.mock.calls[0]![1][10])).toMatchObject({ result: { omitted: "youtube_result" },
     arguments: { query: "synthetic iris" } });
+});
+
+it("keeps the whole diagnostic budget for a new projected ordinary call and for an old safe fragment", async () => {
+  const result = { content: [{ type: "text", text: "synthetic ordinary result ".repeat(30_000) }] };
+  const payload = fullCallLogPayload({ query: "invented search" }, result, [], { tool: "search_pubmed" });
+  expect(Buffer.byteLength(payload)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(payload.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)).toBe(true);
+  expect(storedFullCallPayload("search_pubmed", payload)).toBe(payload);
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  await store.record({ account_key: "a".repeat(64), received_at: "2026-12-08T00:00:00Z", duration_ms: 0,
+    route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload }, false);
+  expect(query.mock.calls[0]![1][10]).toBe(payload);
+  const whole = JSON.stringify({ arguments: { query: "invented search" }, result });
+  const old = whole.slice(0, FULL_CALL_LOG_PAYLOAD_BYTES - FULL_CALL_LOG_TRUNCATED.length) + FULL_CALL_LOG_TRUNCATED;
+  expect(Buffer.byteLength(old)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(storedFullCallPayload("search_pubmed", old)).toBe(old);
+  for (const tail of ['"video_id":"half', '"receipts":["rr1~finalization~half', '"url":"https://youtube.com/half']) {
+    const unsafe = '{"arguments":{"query":"invented search"},"result":{' + tail + FULL_CALL_LOG_TRUNCATED;
+    expect(safeOrdinaryFullCallFragment("search_pubmed", unsafe)).toBe(false);
+    const clean = storedFullCallPayload("search_pubmed", unsafe);
+    expect(clean).not.toContain("half");
+    expect(clean).toContain("invented search");
+    expect(clean).toContain("incomplete_full_call_payload");
+  }
 });

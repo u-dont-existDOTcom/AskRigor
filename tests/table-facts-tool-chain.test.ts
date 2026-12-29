@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 /**
  * W48 point 7, fixture I: table facts through the real tool chain (mocked Europe PMC responses), and point 6's switch.
  * Every article and table is invented.
@@ -167,7 +168,7 @@ describe("fixture I, the real tool chain", () => {
     expect(pages.flatMap(p => p.table_facts?.tables.flatMap(t => t.warnings ?? []) ?? [])).toEqual([]);
     expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true });
     expect(parser).toHaveBeenCalledTimes(1);
-    for (const result of results) expect(jsonCopy(result)).toEqual(result.structuredContent);
+    for (const result of results) expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
   });
 
   it("with the switch off, gives today's bytes and never calls the parser", async () => {
@@ -310,8 +311,8 @@ describe("fixture I, the real tool chain", () => {
     // Each page inside the 34,000-byte budget as the route counts it, with the facts' every byte counted, and the text
     // copy a client without structured content reads the same data.
     on.results.forEach((result, index) => {
-      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
-      expect(jsonCopy(result)).toEqual(result.structuredContent);
+      expect(countedPageBytes(withoutGuidanceField(result.structuredContent!), index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     });
 
   });
@@ -324,8 +325,8 @@ describe("fixture I, the real tool chain", () => {
     serve(long);
     const { results, pages } = await readAll(await connect(DEV), false);
     results.forEach((result, index) => {
-      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
-      expect(jsonCopy(result)).toEqual(result.structuredContent);
+      expect(countedPageBytes(withoutGuidanceField(result.structuredContent!), index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     });
     expect(new Set(pages.flatMap(p => p.table_facts?.tables.map(t => t.table_id) ?? [])).size).toBe(40);
   });
@@ -587,7 +588,7 @@ describe("reviewed numbers on the full-text continuation", () => {
         ]
       }
     });
-    expect(jsonCopy(result)).toEqual(result.structuredContent);
+    expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
     const stale = await call(client, page, [checks[0]], "0".repeat(64));
     expect(stale.structuredContent?.study_checks).toMatchObject({
       results: [{ outcome: "skip", detail: "source_changed" }]
@@ -598,12 +599,53 @@ describe("reviewed numbers on the full-text continuation", () => {
     expect((await call(client, page, [empty])).isError).toBe(true);
   });
 
+  it("names a valid handle acquired before dev and allows ordinary continuation without advancing it", async () => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    serve(jatsArticle({ tables: [], bodyRepeat: 16 }));
+    const client = await connect(DEV);
+    const first = (await client.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } }))
+      .structuredContent as unknown as Page;
+    expect(first.coverage_receipt.exhausted).toBe(false);
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "dev");
+    const refused = await call(client, first, [empty]);
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]).toMatchObject({
+      type: "text", text: expect.stringContaining("This handle was acquired without study checks")
+    });
+    expect(refused.content[0]).toMatchObject({
+      text: expect.stringContaining("without study_checks")
+    });
+    const next = (await client.callTool({ name: "continue_open_full_text",
+      arguments: { document_handle: first.coverage_receipt.document_handle }
+    })).structuredContent as unknown as Page;
+    const count = (p: Page) =>
+      (p.coverage_receipt as { source_segments_retrieved_cumulative?: number }).source_segments_retrieved_cumulative!;
+    expect(count(next)).toBe(count(first) + next.blocks.length);
+    expect(acquire).toHaveBeenCalledTimes(1);
+
+    const missing = await call(client, { ...first, coverage_receipt: {
+      ...first.coverage_receipt, document_handle: "aft1_" + "A".repeat(32)
+    } }, [empty]);
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]).toMatchObject({
+      text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. " +
+        "Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle.",
+    });
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    const disabled = await call(client, first, [empty]);
+    expect(disabled.content[0]).toMatchObject({
+      text: "Study checks are unavailable for this account. Continue reading without study_checks."
+    });
+  });
+
   it("requires a dev acquisition and keeps a premature request from consuming a page", async () => {
     serve(article);
     const other = await readAll(await connect(OTHER));
     expect(JSON.stringify(other.results)).not.toContain("later_inputs.study_checks");
     const dev = await connect(DEV);
-    expect((await call(dev, other.pages.at(-1)!, [empty])).isError).toBe(true);
+    const old = await call(dev, other.pages.at(-1)!, [empty]);
+    expect(old.isError).toBe(true);
+    expect(old.content[0]).toMatchObject({ text: expect.stringContaining("This handle was acquired without study checks") });
     serve(jatsArticle({ tables: [], bodyRepeat: 16 }));
     const first = (await dev.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } }))
       .structuredContent as unknown as Page;

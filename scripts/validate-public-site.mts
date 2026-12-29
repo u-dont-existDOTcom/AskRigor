@@ -18,11 +18,11 @@ const pageRequirements = [
       "does not treat or prescribe",
       "not a substitute for professional advice",
       "provider data may be incomplete, delayed, or unavailable",
-      '<li><a href="/atlas">Atlas</a></li>',
+      '<li><a href="/atlas">Atlas findings</a></li>',
       '<p><a href="/support">Support AskRigor</a></p>',
       // The public user count (user-counts.ts): the research server's image, and its text page in the footer.
-      '<p class="user-count"><img src="/atlas/users.svg" alt="How many people use AskRigor',
-      '<li><a href="/atlas/users">User count</a></li>'
+      '<p class="user-count"><img src="/atlas/users.svg" alt="Research accounts',
+      '<li><a href="/atlas/users">Research accounts</a></li>'
     ]
   },
   {
@@ -91,11 +91,18 @@ const pageRequirements = [
     fragments: [
       // Claude's connector signs in through its own route; ChatGPT's is /mcp (the review of 12 Nov 2026).
       "paste this address: <code>https://mcp.askrigor.com/mcp/claude</code>",
-      "use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>",
+      "paste <code>https://mcp.askrigor.com/mcp</code>",
+      '<a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>',
+      "<b>Add custom MCP server</b>",
+      "<b>I understand and want to continue</b>",
+      '<h3 id="chatgpt-risk">',
+      "<b>OAuth</b>",
+      "Start a new chat.",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",
       '<a href="/sign-in-help">If Gemini shows a sign-in error</a>',
       "Add custom connector",
-      "coming to ChatGPT's app directory",
+      "We've added AskRigor on free ChatGPT",
+      "The directory listing will make adding it easier.",
       "doesn't diagnose, treat or prescribe"
     ]
   },
@@ -158,6 +165,12 @@ const pageRequirements = [
     title: "How well AskRigor catches errors | AskRigor",
     canonical: "https://askrigor.com/how-well-it-works",
     fragments: ["<h1>How well AskRigor catches errors</h1>", "<h2>What this means for you</h2>"]
+  },
+  {
+    path: "test-it-yourself/index.html",
+    title: "Testing a remedy on yourself: a fair test | AskRigor",
+    canonical: "https://askrigor.com/test-it-yourself/",
+    fragments: ['<h1>Testing a remedy on yourself: a fair test</h1>', 'id="self-test-safety"', 'id="self-test-steps"', 'id="note-21"']
   },
   {
     // The cautions the owner approved for the "How to research" page (owner answer 365 1a, Inbox 19 Nov 2026): the
@@ -225,6 +238,7 @@ const commonFragments = [
   'class="brand-mark" src="/assets/askrigor-mark.svg"',
   'aria-label="Primary navigation"',
   // The menu item for the benefit comparisons (the owner, 5 Nov 2026).
+  '<li><a href="/atlas">Atlas findings</a></li>',
   '<li><a href="/compare">Compare</a></li>',
   '<li><a href="/add">Add AskRigor</a></li>',
   '<li><a href="/roadmap">Roadmap</a></li>',

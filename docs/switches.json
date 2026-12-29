@@ -13,18 +13,114 @@
   },
   "switches": [
     {
+      "id": "conversation-learning",
+      "setting": "ASKRIGOR_CONVERSATION_LEARNING",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or closed-list rule details.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/server.ts#learningAvailable",
+        "apps/research-mcp/src/register-tools.ts#registerTools",
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
+      "id": "research-privacy",
+      "setting": "ASKRIGOR_RESEARCH_PRIVACY",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A development account can choose a privacy level, choose whether optional learning may store closed-list rule details and preview its own checked saved passages.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
+      "id": "account-preferences",
+      "setting": "ASKRIGOR_ACCOUNT_PREFERENCES",
+      "modes": ["dev"],
+      "who": "dev",
+      "gates": "Shows the signed-in account's presentation editor and sends effective nondefault preferences at the normal opening result to development accounts. Clearing saved choices remains possible while off.",
+      "owner_answer": "Owner answer 474 and W109 plan approval, 26 December 2026 (docs/design-decisions/site.md#account-preferences)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until the owner authorizes a development-account trial; judge the four versions of the ten saved questions before any wider rollout.",
+      "next_step_due": null,
+      "note": "Built for a site-first trial, off by default; no change to the research checks or tool list.",
+      "code": ["apps/research-mcp/src/account-preferences.ts#accountPreferencesEnabled"]
+    },
+    {
+      "id": "tool-reference-catalog",
+      "setting": "ASKRIGOR_TOOL_REFERENCE_CATALOG",
+      "modes": [
+        "account"
+      ],
+      "who": "dev",
+      "gates": "Selects the descriptive candidate list only for one verified development account whose full derived key exactly matches the separate configured key; the current list is unchanged for all other requests.",
+      "owner_answer": "W116, 26 Dec 2026: compare the new and current tool lists, one account only; no release.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Owner's later decision: configure the one exact development account, refresh only that app and compare saved runs; unset the switch to restore its old list.",
+      "next_step_due": null,
+      "note": "Default off. The account selector is request-local, never accepted from a caller field. Candidate list metadata only, no tool execution or access-policy change.",
+      "code": [
+        "apps/research-mcp/src/server.ts#ASKRIGOR_TOOL_REFERENCE_CATALOG",
+        "apps/research-mcp/src/server.ts#referenceCatalogForRequest",
+        "apps/research-mcp/src/tool-reference-catalog.ts#candidateReferenceCatalog"
+      ]
+    },
+    {
+      "id": "account-request-limits",
+      "setting": null,
+      "modes": null,
+      "who": "dev",
+      "gates": "The existing development-account list selects the higher request ceiling without a database lookup; all other verified accounts receive their server-determined free or active paid-private ceiling.",
+      "owner_answer": "Owner answer 586 1c 2a, 26 Dec 2026 at 08:22 UTC, replacing 579b (docs/design-decisions/releases.md#request-limits-by-account-kind).",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": "Review and rehearse the accepted account limits before the authorized release.",
+      "next_step_due": "2026-12-27",
+      "note": "Draft only, intentionally different account ceilings, not a trial or a new setting. The existing development list is unchanged.",
+      "code": [
+        "apps/research-mcp/src/server.ts#accountKinds",
+        "apps/research-mcp/src/config.ts#MCP_REQUEST_LIMITS",
+        "apps/research-mcp/src/account-request-limit.ts#createAccountKindCache",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#freeAccountGuidance"
+      ]
+    },
+    {
       "id": "relevant-instructions",
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],
       "who": "dev",
-      "gates": "Only verified development accounts receive task-specific rule selection and a narrow core, with canonical rule bytes and the existing final checks.",
-      "owner_answer": "Owner approved a staged rollout on 21 Dec 2026; no general release of experimental practical guidance.",
-      "since": null,
-      "finished": "untested",
+      "gates": "While its trial runs, AskRigor sends dev accounts fewer rules at the start and lets the AI ask for the rest.",
+      "owner_answer": "Owner approved a staged rollout on 21 Dec 2026; no general release of experimental practical guidance. Owner answer 552a, 23 Dec 2026: stop the trial; it returns only by a new owner decision.",
+      "since": "docs/audits/2026-12-21-relevant-instructions-production-release.md#deployed-settings",
+      "finished": "no",
       "paid": "no",
-      "next_step": "Run the paired native-client acceptance and then assess the pilot before considering wider adoption.",
+      "next_step": "Keep the trial off. Agree the fixed always-arriving instruction set and compare real questions against the legacy start before any new owner decision to return the trial. Before the trial returns, update inspect to explain select instead of directing the AI only to index and core, and stop counting a trailing comma in Gemini's sections as an unknown rule.",
       "next_step_due": null,
-      "note": "Unset or any value other than dev preserves legacy protocol delivery. This is not the lean connector switch, an Atlas access change, or the practical wording experiment.",
+      "note": "Off in production since 23 Dec 2026, 04:44 UTC (owner answer 552a): ASKRIGOR_RELEVANT_INSTRUCTIONS unset, same deployed build cd1f6f5e8, so development accounts receive the full legacy start. Unset or any value other than dev preserves legacy protocol delivery. This is not the lean connector switch, an Atlas access change, or the practical wording experiment.",
       "code": [
         "apps/research-mcp/src/server.ts#ASKRIGOR_RELEVANT_INSTRUCTIONS",
         "apps/research-mcp/src/server.ts#leanAccount",
@@ -61,7 +157,7 @@
       "owner_answer": "Owner answer 298b, 13 Nov 2026 (docs/design-decisions/research.md#research-planner)",
       "since": "docs/audits/2026-11-13-research-planner-production-release.md#planner-settings",
       "finished": "yes",
-      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); at most USD 1.5 a day and 20 plans a day per account (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
+      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); the shared USD budget remains (the recorded release setting was USD 1.5 a day; current settings are not asserted here). The previous daily cap of 20 plans per account is retired (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
       "next_step": "The owner's question whether it goes to every account, which needs a spend ceiling and the notice to say the question goes to Anthropic (docs/design-decisions/research.md#research-planner).",
       "next_step_due": "awaiting owner date",
       "code": [
@@ -136,6 +232,37 @@
         "apps/research-mcp/src/register-tools.ts#findingsLedger",
         "apps/research-mcp/src/research-contributor-access-tool.ts#findingsLedger",
         "apps/research-mcp/src/register-tools.ts#findingsLedgerFor"
+      ]
+    },
+    {
+      "id": "evidence-match",
+      "setting": "ASKRIGOR_EVIDENCE_MATCH",
+      "modes": [
+        "off",
+        "trial",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "The caller’s AI reviews how each claim fits the evidence and the final check gives advisory notes on the declared passages and source identifiers.",
+      "owner_answer": "Owner answer 449, 1 Dec 2026 (docs/design-decisions/research.md#written-review-counts)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Test the claim-level review on a development account.",
+      "next_step_due": null,
+      "note": "Off by default. The on setting is treated as off.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_EVIDENCE_MATCH",
+        "apps/research-mcp/src/register-tools.ts#evidenceMatch",
+        "apps/research-mcp/src/register-tools.ts#devResearcher",
+        "apps/research-mcp/src/register-tools.ts#researchSwitchModes",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#evidenceMatch",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-finalization-gate.ts#evidenceMatch",
+        "apps/research-mcp/src/claim-evidence-match.ts#evidenceMatchNotes"
       ]
     },
     {
@@ -270,7 +397,7 @@
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions/research.md#deliver-hrp-core).",
+      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions/research.md#deliver-hrp-core). Before switching on, make the final check say that the core rules changed since an older-version receipt, rather than saying there is no receipt.",
       "next_step_due": null,
       "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch).",
       "code": [
@@ -409,19 +536,21 @@
       "setting": "ASKRIGOR_OWN_AI_PLANNER",
       "modes": [
         "off",
-        "trial"
+        "trial",
+        "dev"
       ],
       "who": "dev",
-      "gates": "Inside a dev account's own test window, the person's AI can submit the research plan itself instead of AskRigor's paid planning call, for a comparison.",
-      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial)",
-      "since": null,
+      "gates": "In trial, a development account can compare plans in a timed window. In dev, its own AI plans without a server first look and performs the three AI readings outside Gemini. Off (also unset, misspelt or unknown values) preserves the configured paid planner, judge, reviewer and second reader for development accounts where enabled; it is not a zero-spend fallback.",
+      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial). Owner answer 583, 2a, 26 Dec 2026: on for the owner's accounts right after the release of 27 Dec.",
+      "since": "docs/audits/2026-12-27-owner-answer-589a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no: that arm makes no paid planning call (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "next_step": "The comparison, on the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial).",
       "next_step_due": null,
-      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off).",
+      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off); dev since 27 Dec 2026, 01:21 UTC.",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_OWN_AI_PLANNER",
+        "apps/research-mcp/src/atlas/account-features.ts#callerOwnedAi",
         "apps/research-mcp/src/register-tools.ts#ownAiPlannerFor",
         "apps/research-mcp/src/research-contributor-access-tool.ts#trialArm",
         "apps/research-mcp/src/research-contributor-access-tool.ts#ownAi",
@@ -468,6 +597,30 @@
         "apps/research-mcp/src/config.ts#ASKRIGOR_PLAIN_GUIDANCE",
         "apps/research-mcp/src/config.ts#plainGuidanceHolds",
         "apps/research-mcp/src/register-tools.ts#plainGuidanceForCall"
+      ]
+    },
+    {
+      "id": "apify-source-fit-shadow",
+      "setting": "ASKRIGOR_APIFY_SOURCE_FIT_SHADOW",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only the authenticated connector owner on the development-account list receives the runtime-only decision advisory on /mcp/claude after a completed passing finalize_research result (no pending work, declared short lookup, or known light/aside lane). An unknown or undeclared lane does not exclude it. This applies to every client on that route meeting the account gate, not Actions; never in the plan; no fetch, disclosure or spend.",
+      "owner_answer": "Chat “Apify Research Rule,” 18 Dec 2026 02:46:32 UTC: owner “yes” to the immediately preceding owner-only shadow build proposal, not activation (docs/design-decisions/research.md#apify-source-fit-shadow).",
+      "since": null,
+      "finished": "untested",
+      "paid": "No server model or scraping call; the person's AI evaluates the hypothetical recommendation.",
+      "next_step": "Review offline tests and the held-out shadow evaluation before any separately approved activation.",
+      "next_step_due": null,
+      "note": "Off by default; exact owner subject also required. No public mode or production setting change.",
+      "code": [
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#apifySourceFitEnabledFor",
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withApifySourceFitShadow",
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withoutOversizeApifySourceFitShadow",
+        "apps/research-mcp/src/register-tools.ts#apify-source-fit-shadow",
+        "apps/research-mcp/src/register-tools.ts#withoutOversizeApifySourceFitShadow"
       ]
     },
     {
@@ -835,6 +988,45 @@
       ]
     },
     {
+      "id": "atlas-reader-pages",
+      "setting": "ASKRIGOR_ATLAS_READER_PAGES",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Use the reviewed reader layout only when explicitly enabled; otherwise keep the existing Atlas pages.",
+      "owner_answer": "Owner answers 340c, 350a and 451c (docs/design-decisions/atlas.md#atlas-reader-pages)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Complete the draft gates and obtain the owner's separate release decision.",
+      "next_step_due": null,
+      "note": "Off by default; not released or enabled.",
+      "code": [
+        "apps/research-mcp/src/config.ts#atlasReaderPagesEnabledFromEnv",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_READER_PAGES"
+      ]
+    },
+    {
+      "id": "atlas-traditions",
+      "setting": "ASKRIGOR_ATLAS_TRADITIONS",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Both Traditions and reader pages enabled; at least three distinct eligible public reader findings per section. Reviewer-only labels do not publish findings.",
+      "owner_answer": "Owner answers 403 (1b, 2a), 406 and 407b (docs/design-decisions/atlas.md#atlas-traditions)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Obtain the owner's separate release decision after first findings are reviewed, bound and labelled.",
+      "next_step_due": null,
+      "note": "Off by default; no production labels or settings changed.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_TRADITIONS"
+      ]
+    },
+    {
       "id": "atlas-participation",
       "setting": "ASKRIGOR_ATLAS_PARTICIPATION",
       "modes": [
@@ -871,6 +1063,21 @@
       "code": [
         "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_RESEARCH_REQUESTS"
       ]
+    },
+    {
+      "id": "atlas-research-requests-plugin",
+      "setting": "ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN",
+      "modes": ["enabled", "read-only"],
+      "who": "everyone_by_setting",
+      "gates": "Checked AI proposals and anonymous Atlas discussion; read-only allows removal and withdrawal, no new contributions. Off retains the existing page and account erasure.",
+      "owner_answer": "Owner answer 465 part 1a (3 Dec 2026); W114 (26 Dec 2026), disabled by default (docs/design-decisions/requests.md#checked-request-directory-w114).",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": null,
+      "next_step_due": null,
+      "note": "Before enabling: migrate 0088, provision exact access and review grants, publish approved privacy text, and confirm operator reading is available. No provider calls for request review.",
+      "code": ["apps/research-mcp/src/atlas/research-request-door.ts#ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN"]
     },
     {
       "id": "atlas-show-saved-findings",
@@ -983,13 +1190,13 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Owner mode exposes pages and the explicit action for a designated reviewer’s own version. Enabled mode requires a covering contributor notice.",
-      "owner_answer": null,
-      "since": null,
+      "owner_answer": "Owner answers 561a, 566a and 568 1a, 23 and 24 Dec 2026: owner mode, with one designated account",
+      "since": "docs/audits/2026-12-24-owner-answers-561a-563a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no",
-      "next_step": "Enable owner mode in the next regular release. General publication needs a covering notice.",
+      "next_step": "Publish one real dossier of the owner after a yes to that exact version. General publication needs a covering notice.",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts#publicDossiersEnabledFromEnv).",
+      "note": "Owner mode since 24 Dec 2026. Records from 21 Nov to then read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts#publicDossiersEnabledFromEnv).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_PUBLIC_DOSSIERS",
         "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_PUBLIC_DOSSIERS",
@@ -1003,13 +1210,13 @@
       "modes": ["on"],
       "who": "dev",
       "gates": "A development account may pair its reader for private dossiers. Waiting copies expire after seven days. Switching off erases waiting copies without buying a reading.",
-      "owner_answer": null,
-      "since": null,
+      "owner_answer": "Owner answers 565b and 568 1a 2a, 24 Dec 2026",
+      "since": "docs/audits/2026-12-24-owner-answers-561a-563a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "No AskRigor API use for a paired account’s dossier readings. The reader’s plan may charge for extra usage.",
-      "next_step": "Review the trial and the owner-only publication checks before any activation.",
+      "next_step": "Pair the owner's laptop, save one real dossier and read it there.",
       "next_step_due": "awaiting owner date",
-      "note": "Off by default. Enrollment survives a switch-off so paid readings cannot resume silently.",
+      "note": "On since 24 Dec 2026, for development accounts. Enrollment survives a switch-off so paid readings cannot resume silently.",
       "code": [
         "apps/research-mcp/src/findings/dossier.ts#ASKRIGOR_OWN_DOSSIER_READER",
         "apps/research-mcp/src/server.ts#readerRequest"
@@ -1112,26 +1319,6 @@
       "code": [
         "apps/research-mcp/src/findings-ledger.ts#ASKRIGOR_FINDINGS_LEDGER_ACCOUNTS",
         "apps/research-mcp/src/register-tools.ts#findingsLedgerAccountsFromEnv"
-      ]
-    },
-    {
-      "id": "keep-failed-searches-default",
-      "setting": "ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-      "modes": [
-        "enabled"
-      ],
-      "who": "everyone_by_setting",
-      "gates": "Every account outside the dev accounts starts with Keep my failed searches on; a saved preference still comes first.",
-      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions/error-log.md#failed-search-opt-in)",
-      "since": null,
-      "finished": "yes",
-      "paid": "no",
-      "next_step": null,
-      "next_step_due": null,
-      "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#error-log).",
-      "code": [
-        "apps/research-mcp/src/config.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-        "apps/research-mcp/src/failed-search-preference.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT"
       ]
     },
     {
@@ -1415,6 +1602,13 @@
     }
   ],
   "configuration": [
+    {
+      "setting": "ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY",
+      "what": "Exact full 64-hex derived development account key for the one-account candidate reference catalog; unset, partial, list or invalid values select no account.",
+      "code": [
+        "apps/research-mcp/src/server.ts#referenceCatalogForRequest"
+      ]
+    },
     {
       "setting": "ASKRIGOR_ACTIONS_API_KEY",
       "what": "key of the Action routes",
@@ -1964,13 +2158,6 @@
       ]
     },
     {
-      "setting": "ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS",
-      "what": "cap: the planner's plans a day per account",
-      "code": [
-        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS"
-      ]
-    },
-    {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD",
       "what": "cap of the planner",
       "code": [
@@ -2019,13 +2206,6 @@
       "code": [
         "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID",
         "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID"
-      ]
-    },
-    {
-      "setting": "ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS",
-      "what": "cap: the review's calls a day per account",
-      "code": [
-        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS"
       ]
     },
     {

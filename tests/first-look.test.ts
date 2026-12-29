@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 457 (2 December 2026, options 1a 2a 3a 4b): the first look's trial, behind ASKRIGOR_FIRST_LOOK, for dev
 // accounts only. AskRigor's own planning call may put a question in lane first_look and draft its danger signs and
 // questions. The registration then hands over a first look in a result of its own. Owner answer 466a (3 Dec 2026)
@@ -35,6 +36,7 @@ import {
 import { FULL_RESEARCH_PENDING_REQUEST } from "../apps/research-mcp/src/full-research.js";
 import { FULL_PROTOCOL_INSPECT } from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { OWN_AI_REGISTER, OWN_AI_REGISTER_DEV } from "../apps/research-mcp/src/own-ai-planner.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { manageResearchAccessRuntimeOutputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import * as researchReceipts from "../apps/research-mcp/src/research-receipts.js";
@@ -57,6 +59,7 @@ import {
   type ResearchPlannerCall,
   type ResearchPlannerSource,
 } from "../apps/research-mcp/src/research-planner.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
 
 afterEach(() => {
@@ -391,7 +394,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
  */
 function own(result: Result, chatGpt = false): Result["content"] {
   if (chatGpt) return result.content;
-  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)) });
   return result.content.slice(0, -1);
 }
 const ownWords = (result: Result, chatGpt = false): string =>
@@ -407,7 +410,7 @@ const readBytes = (result: Result, chatGpt = false): number => chatGpt
 /** A planner that answers from memory, recording what it was asked. */
 function memoryPlanner(planning: () => ResearchPlannerCall["planning"], paused = false) {
   const sources: ResearchPlannerSource[] = [];
-  const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+  const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
     ...(paused ? { pausedUntil: () => Date.now() + 60_000 } : {}),
     plan: async (source) => {
       sources.push(source);
@@ -493,6 +496,43 @@ function withoutReceipts(result: Result): unknown {
   return JSON.parse(JSON.stringify(result).replace(/rr1~[A-Za-z0-9_~.=%+,!*'()-]+/gu, "<receipt>"));
 }
 
+// The fix round of draft #650, point 3b: the first look does not end silently. With ASKRIGOR_OWN_AI_PLANNER off, or
+// trial with no window or the paid arm, AskRigor's own planning call makes the first look as before; with dev, a dev
+// account's own AI plans, so there is no first look: the result is the planning request for the account's own AI. No
+// test seam: the switch is read as the server reads it.
+describe("the first look under ASKRIGOR_OWN_AI_PLANNER (draft #650, point 3b)", () => {
+  it("gives the planned first look with the switch off or trial, and the caller's planning request with dev", async () => {
+    for (const [mode, window, firstLook] of [[undefined, undefined, true], ["off", undefined, true],
+      ["trial", undefined, true], ["trial", false, true], ["trial", true, false], ["dev", undefined, false]] as const) {
+      const label = `${String(mode)} ${String(window)}`;
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+      const memory = memoryPlanner(() => firstLookPlan());
+      const { call } = await tool("enabled", memory.planner, { researchTrialWindows: createResearchTrialWindows() });
+      if (window !== undefined) {
+        const opened = await call({ action: "set_research_trial", later_inputs: { researchTrial: {
+          claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30, ownAiPlanner: window } } });
+        expect(opened.isError, label).not.toBe(true);
+      }
+      const result = await call(register);
+      expect(result.isError, words(result)).not.toBe(true);
+      const content = result.structuredContent as Record<string, unknown>;
+      if (firstLook) {
+        expect(memory.sources.map((source) => source.firstLook === true), label).toEqual([true]);
+        expect(content.research_plan, label).toMatchObject({ source: "askrigor_planning_call", lane: "first_look" });
+        expect(content.next_step, label).toBe(TEXT_B_NEXT_STEP);
+        expect(content, label).not.toHaveProperty("own_ai_planner");
+      } else {
+        expect(memory.sources, label).toEqual([]);
+        expect(content, label).not.toHaveProperty("research_plan");
+        expect(content, label).toMatchObject({ planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
+          own_ai_planner: expect.any(Object) });
+        expect(words(result), label).not.toContain(FIRST_LOOK_LINE);
+        expect(String(content.next_step), label).toContain(mode === "dev" ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER);
+      }
+    }
+  });
+});
+
 describe("register_plain_answer in lane first_look (text B)", () => {
   it("hands over the first look and nothing of the research", async () => {
     const { call } = await tool("enabled", memoryPlanner(() => firstLookPlan()).planner);
@@ -527,13 +567,15 @@ describe("register_plain_answer in lane first_look (text B)", () => {
       expect(expected).toContain("don't call plan_research or finalize_research");
       expect(expected).not.toContain(FINALIZE_REMINDER);
       expect(expected).not.toContain(URGENT_FIRST);
-      expect(Object.keys(content).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      expect(Object.keys(withoutGuidanceField(content)).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      if (chatGpt) expect(content.ai_guidance).toBeUndefined();
+      else expect(content.ai_guidance).toEqual(expect.arrayContaining([expect.stringContaining("research_plan.questions")]));
       expect(content.next_step).toBe(TEXT_B_NEXT_STEP);
       expect(FIRST_LOOK_NEXT_STEP).toBe(TEXT_B_NEXT_STEP);
       expect(content.research_plan).toEqual({ source: "askrigor_planning_call", about: FIRST_LOOK_REPLY.about,
         lane: "first_look", urgent_now: false, danger_signs: DRAFT.danger_signs, questions: DRAFT.questions,
         sources: [SEARCHED_PAGE], searches: 1 });
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(content).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(content)).success).toBe(true);
     }
   });
 
@@ -628,7 +670,9 @@ describe("register_plain_answer when the planning call was not used (owner answe
     expect(words(on).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);
   });
 
-  const reasons = ["error", "timeout", "refusal", "unreadable", "account_limit", "daily_budget"] as const;
+  // The per-account call ceiling is retired (draft #650), so its reason, account_limit, is gone; the shared day's budget
+  // is the one limit left, and it is a case here as before.
+  const reasons = ["error", "timeout", "refusal", "unreadable", "daily_budget"] as const;
   const cases: Array<[string, () => ResearchPlanner | undefined, typeof reasons[number]?]> = [
     ["not configured", () => undefined],
     ["off", () => ({
@@ -659,7 +703,7 @@ describe("register_plain_answer when the planning call was not used (owner answe
           expect(result.structuredContent?.research_plan_not_used).toBe(reason);
           expect(result.structuredContent).not.toHaveProperty("research_plan");
           expect(words(result)).toContain(FINALIZE_REMINDER);
-          expect(manageResearchAccessRuntimeOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+          expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(result.structuredContent!)).success).toBe(true);
           expect(readBytes(result, chatGpt)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
           replies.push(JSON.stringify(result));
         }
@@ -690,7 +734,7 @@ describe("inspect (text D)", () => {
       const dev = await on.call({ action: "inspect" }, "auth0|dev", chatGpt);
       expect(words(dev).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
       expect(String(dev.structuredContent?.next_step).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(dev.structuredContent).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(dev.structuredContent!)).success).toBe(true);
       // Another account, and the switch off: as before.
       const person = await on.call({ action: "inspect" }, "auth0|person", chatGpt);
       expect(words(person)).not.toContain(FIRST_LOOK_INSPECT);

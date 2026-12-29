@@ -30,8 +30,25 @@ content under 46,000 bytes. A higher Claude Code limit would need `_meta["anthro
 list, which is frozen. `apps/research-mcp/src/result-size-limits.ts` holds it ready for `read_forum_thread` (250,000 characters, from its measured bound), behind `ASKRIGOR_DECLARE_RESULT_SIZES=enabled`, off until a release the owner approves changes the list (`docs/tool-list-changes-waiting.md`). Not checked: whether OpenAI's Responses API, which may send the same `openai-mcp/` User-Agent and
 so get the text alone, shows its model the structured content too.
 
-Guidance written only in a result's text, such as the reminders after a receipt, still reaches only apps that read the
-text.
+Claude Code 2.1.358 was tested on 26 December 2026: its model received only the structured half, whereas an earlier
+Claude harness received only text. The claude.ai chat's choice has not been established. The final result packer
+therefore preserves the text and the canonical structured fields, and, for non-ChatGPT MCP clients, places explicitly
+declared server-authored directions missing from those fields in a runtime-only `ai_guidance` array. Its existing
+JSON mirror does not repeat that array; canonical protocol bytes still come last, unchanged. Apart from the approved
+preferences opening sentence, ChatGPT's result stays as before. Saved preferences and the size-limit fallback are directions too. The array is for delivery, not a signed
+claim or a second stored copy in the research record or full call log.
+
+The W140 inventory checks actual successful tool text on all four catalogs, a fixture research sequence,
+a blocked check, a menu that asks first and a first look. Any line not represented in a structured value or declared
+as guidance must be listed by its words with a reason; a forgotten direction fails by its words, not a file hash.
+Source/provider content, user quotations, status/count summaries and signed record fields are not independently
+declared as guidance. A delivered direction names its existing result field when the text introduces that value,
+or includes the value when it stands only in the text. Original text and canonical fields are not rewritten. Deliberate exceptions to exact textual parity are location-specific directions
+(`PROTOCOL_PAGE_IN_TEXT`, `PROTOCOL_PAGE_IN_STRUCTURED_CONTENT`, and the HRP core's text-versus-structured locator)
+and renderings that already have a separate structured form (menu, correction examples, receipt and source fields).
+SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. Error results
+never carry the delivery array: the coordinator verified that Claude Code 2.1.358 gives the model the text half of
+errors, including the existing JSON mirror when present. The test fixtures and the frozen lists are not a fresh test of any consumer application's model behavior.
 
 ## Auth0 (owner, once)
 

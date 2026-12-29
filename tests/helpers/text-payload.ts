@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
-import { PROTOCOL_PAGE_IN_TEXT, resultForClient } from "../../apps/research-mcp/src/tool-result.js";
+import { PROTOCOL_PAGE_IN_TEXT, resultForClient, withoutGuidanceField } from "../../apps/research-mcp/src/tool-result.js";
 
 type ReceivedResult = { content?: unknown; structuredContent?: unknown };
 type Block = CallToolResult["content"][number];
@@ -15,8 +15,8 @@ type Block = CallToolResult["content"][number];
  */
 export function builtContent(result: ReceivedResult, tool?: string): Block[] {
   const content = result.content as Block[];
-  const structured = result.structuredContent as Record<string, unknown> | undefined;
-  if (structured === undefined) return content;
+  const structured = result.structuredContent === undefined ? undefined : withoutGuidanceField(result.structuredContent as Record<string, unknown>);
+  if (structured === undefined || !Object.keys(structured).length) return content;
   if (tool === "load_protocol" && structured.ok === true && typeof structured.text === "string") {
     const { text, ...fields } = structured;
     expect(content.slice(-2)).toEqual([
@@ -59,7 +59,7 @@ export function clientViewBytes(result: ReceivedResult & { isError?: boolean }, 
   { chatGpt: number; textOnly: number; structured: number; whole: number } {
   const chatGpt = resultForClient(tool ?? "", {
     content: builtContent(result, tool),
-    ...(result.structuredContent === undefined ? {} : { structuredContent: result.structuredContent as Record<string, unknown> }),
+    ...(result.structuredContent === undefined ? {} : { structuredContent: withoutGuidanceField(result.structuredContent as Record<string, unknown>) }),
     ...(result.isError === undefined ? {} : { isError: result.isError }),
   }, true);
   return {

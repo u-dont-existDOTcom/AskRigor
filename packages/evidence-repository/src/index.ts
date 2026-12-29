@@ -14,6 +14,8 @@ export {
   type ResearchFrontierContribution,
   type TopicLinkContribution,
 } from "./contracts.js";
+
+export * from "./atlas-record-citations.js";
 export { deterministicUuid, sha256, stableJson } from "./hash.js";
 export {
   RESEARCH_CALL_RECORD_RETENTION_DAYS,
@@ -206,6 +208,7 @@ export {
   ADJUSTMENT_DETAILS,
   CHECK_BACK_MINUTES,
   DEFAULT_RESEARCH_STEERING,
+  RESEARCH_PRIVACY_LEVELS,
   RESEARCH_STYLES,
   researchSteeringOf,
   researchSteeringSchema,
@@ -218,6 +221,7 @@ export {
   type ResearchMenuChoiceTask,
   type AdjustmentDetail,
   type ResearchSteering,
+  type ResearchPrivacy,
   type ResearchStyle,
   type ActiveResearchAccount,
   type NoticeAcceptedBy,
@@ -335,6 +339,7 @@ export {
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
   hasAtlasSearchOnlyBasis,
+  atlasRevisionConflict,
   hasStoredAtlasSearchScope,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
@@ -362,6 +367,7 @@ export {
   atlasEraseIntentSchema,
   atlasFindingIntentSchema,
   atlasLabelOf,
+  hasAtlasBasis,
   atlasLinkIntentSchema,
   atlasMadeWithSchema,
   atlasNumberEntrySchema,
@@ -521,6 +527,7 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasFundingFlagSchema,
   atlasPublicationTopicSchema,
   atlasTopicReviewSha256,
   atlasPublishedNumberSchema,
@@ -744,10 +751,20 @@ export {
 } from "./terms-page-answers.js";
 export * from "./atlas-person-claims.js";
 
+export * from "./account-preferences.js";
 export * from "./research-error-log.js";
+export * from "./follow-up-signals.js";
 
 export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
   type ResearchLogRoute } from "./research-error-log.js";
 export * from "./research-full-call-log.js";
 export * from "./research-stored-result.js";
+export * from "./research-source-identifier.js";
+export * from "./research-input-fingerprint.js";
 export * from "./research-record.js";
+
+export * from "./atlas-research-requests.js";
+export * from "./atlas-classifications.js";
+
+export * from "./research-input-cleanup.js";
+export * from "./atlas-traditions.js";

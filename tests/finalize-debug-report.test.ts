@@ -70,6 +70,15 @@ describe("the final check's private debug report", () => {
     for (const token of ["pooled_rate", "partition_rate", "repeated_fraction", "rounding_boundary"]) {
       expect(allowed(token), token).toBe(false);
     }
+    // A personal presentation edit is not a final-check code or a reason to retain more caller words.
+    for (const token of ["automatic","bullets","concise","detailed","paragraphs","plain",
+      "prepare_answer_preferences","confirm_answer_preferences"]) expect(allowed(token),token).toBe(false);
+    // HTTP account kinds are not final-check diagnostic codes.
+    expect(allowed("free")).toBe(false);
+    expect(allowed("paid")).toBe(false);
+    for (const token of ["correct_source_reading", "recover_harm_search_receipt", "keep_verified_and_add_new_matching"]) {
+      expect(allowed(token), token).toBe(false);
+    }
     expect(allowed("youtube_video_audit_identifier_membership_boundary")).toBe(true);
     for (const code of ["continue_research", "ledger_consistent_for_synthesis", "ATLAS_LINK_CYCLE"]) {
       expect(allowed(code), code).toBe(true);
@@ -96,7 +105,7 @@ describe("the final check's private debug report", () => {
   });
 
   it("records a no-DOI source's acquisition boundary and masks the source identifier", () => {
-    const result = stopped(base({ key_sources: [{ id: "PMC5640576", status: "lead_only", read_depth: "partial_text", answer_marker: "Source" }],
+    const result = stopped(base({ key_sources: [{ id: "PMC5640576", status: "lead_only", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Source" }],
       full_text_search: { status: "not_needed", reason: "Synthetic source fixture." },
       lab_preparation: { status: "not_applicable", reason: "Synthetic source fixture." },
       intervention_identity: { status: "not_applicable", reason: "Synthetic source fixture." },

@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 // Owner answer 195: these checks advise the model; only the five named integrity checks block.
 import type { Server } from "node:http";
@@ -15,7 +16,7 @@ import {
   OPTION_CLASS_STATES,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   optionClassCaveat,
   type FinalizeResearchInput,
@@ -69,7 +70,7 @@ const packageFor = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeRes
   not_relevant_reason: "Synthetic fixture isolates the option classes.",
   lab_preparation: notApplicable, intervention_identity: notApplicable,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the option classes." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_claims: [], safety_question: false,
   option_classes: [supplements], answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`,
@@ -86,7 +87,7 @@ const unsigned = (index: number, optionClass: string) => `option_classes[${index
 const leftOut = (caveat: string) => "The answer leaves out this caveat; include each as its own sentence, as written " +
   "(a link's text may change), or, in an answer not in English, in the answer's language with the same links, given " +
   `in caveat_renderings: "${caveat}"`;
-const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered.";
+const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again.";
 const FIRST_PASS: Partial<FinalizeResearchInput> = {
   research_depth: "first_pass", another_pass_estimate: "about 20 minutes and 10 literature searches",
   open_leads: [
@@ -165,7 +166,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
         next_step_kinds: [],
         notes: [
           "option_classes is missing: the answer compares treatment options, so option_classes lists each materially plausible class of treatment and whether it was searched by name: researched, with the exact search_query of a literature search passed here and the answer's sentence on what it found as answer_quote; not_researched; or inaccessible, when its research was out of reach (at least one entry).",
-          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
         ],
         status: "ready"
       });
@@ -426,11 +427,11 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     for (const declared of ["supplements", "botanicals", "inositol", "stimulation", QUERY]) {
       expect(JSON.stringify(receipt)).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {})).not.toContain(declared);
-      expect(result.carry_forward ?? "").not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried)).not.toContain(declared);
     }
     // Outside the caller's checked answer, only a class not researched or out of reach comes back, in its caveat
     // and limit for this call. The query and declarations still stay out of the receipt and carried state.
-    const output = JSON.stringify({ ...result, checked_answer: undefined, caveats: [], limits: [] });
+    const output = JSON.stringify(decodedFinalization({ ...result, checked_answer: undefined, caveats: [], limits: [] }, SECRET));
     for (const declared of ["supplements", "inositol", "stimulation"]) expect(output).not.toContain(declared);
   });
 
@@ -439,7 +440,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     { answer_quote: "a".repeat(1_001) }, { extra: "unexpected" }
   ])("notes a malformed entry (%j) and still checks the answer", async (invalid) => {
     const input = withSourceReading({ ...packageFor(), option_classes: [{ ...supplements, ...invalid }] });
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     const result = surface === "gate"
       ? finalizeResearch(input, { secret: SECRET })
       : (await client!.callTool({ name: "finalize_research", arguments: input })).structuredContent as FinalizeResearchOutput;

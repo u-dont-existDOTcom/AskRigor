@@ -67,10 +67,13 @@ function syntheticStep(lane: string, i: number, time: number, accountKey: string
   return { receivedAt, tool, args: argsWithNote, result, data, session, note, query, paper, source };
 }
 
-// Independent of the server's result decorator: every input field, original text and structured block must survive.
+// Independent of the server's result decorator: every ordinary input, original text and structured block must survive;
+// the plain-answer receipt is deliberately omitted in this fixture, which has no fingerprint key.
 type CompletedStep = ReturnType<typeof syntheticStep> & { notice: string; issuedId?: string };
 function expectedResult(before: CompletedStep) {
-  const structuredContent = { ...before.data, research_record_guidance: before.notice,
+  const storedData = before.tool === "manage_research_access" ? { ...before.data,
+    research_receipt: { omitted: "youtube_input", kind: "youtube_receipt", reason: "fingerprint_key_unavailable" } } : before.data;
+  const structuredContent = { ...storedData, research_record_guidance: before.notice,
     ...(before.issuedId ? { research_record_id: before.issuedId } : {}) };
   return { content: [before.result.content[0], { type: "text", text: before.notice },
     { type: "text", text: JSON.stringify(structuredContent) }], structuredContent };

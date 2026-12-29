@@ -176,6 +176,11 @@ it("delegates only the weekly report and validated date windows to the coordinat
       "--interactive=false", "-T", "research-error-log-maintainer", from, to,
     ]);
 
+    // A reviewed image selector may end at EOF rather than a newline.
+    writeFileSync(selector, `ASKRIGOR_RESEARCH_IMAGE=${image}`, { mode: 0o600 });
+    const withoutNewline = run(from, to);
+    expect([withoutNewline.status, withoutNewline.stderr, withoutNewline.stdout]).toEqual([0, "", diagnostic.stdout]);
+
     for (const [start, end] of [
       ["2000-02-29T23:59:59.999Z", "2000-03-01T00:00:00Z"],
       ["2024-02-29T08:09:00Z", "2024-02-29T08:09:00.001Z"],
@@ -323,6 +328,8 @@ it("renders only the maintainer grants and passes the new password separately to
       `GRANT CONNECT ON DATABASE ${database} TO ${maintainer};`,
       "GRANT USAGE ON SCHEMA living_evidence TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_signals TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_rule_details TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_full_call_log TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.resolve_research_record_account(text) TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_error_log_reader;",

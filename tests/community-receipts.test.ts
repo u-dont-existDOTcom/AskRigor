@@ -42,7 +42,7 @@ const input = (searches: Entry[], receipts: string[] = []) => ({
   community_evidence: "not_relevant", not_relevant_basis: "emergency_before_triage", not_relevant_reason: REASON,
   commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE, lab_preparation: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   community_searches: searches,
@@ -160,6 +160,23 @@ describe("a community declared searched or read needs this call's receipt for it
     for (const one of quiet) expect(receiptNotes(check([one])), String(one.community)).toEqual([]);
   });
 
+  it.each([undefined, "not_checked", "no_stake_found", "paper_doesnt_say", "lesser_tie"])(
+    "exempts a verified forum thread from study funding declarations (%s)", funding => {
+      const words = "part of the text read";
+      const result = finalizeResearch({ ...input([], [read(THREAD)]),
+        key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", funding,
+          read_depth: "partial_text", answer_marker: "Thread" }],
+        answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (${words}) describes the tea.`,
+        later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
+          { source: THREAD, reading: "partial_text", quote: words }], funding_recommendations: [{
+          recommendation: "community observations", sources: [THREAD], independent_search: "not_searched" }] }
+      }, { secret: SECRET });
+      expect(result.next_steps).toEqual([]);
+      expect(result.status).toBe("ready");
+      expect(result.limits.join(" ")).not.toMatch(/Who paid|who paid|No study cited|No count of trials run by interested parties|The count of trials run by/u);
+      expect(result.study_funding_count).toBeUndefined();
+    });
+
   // The third check of 5 Nov 2026: a thread key source with no read_depth took any reading, an audit among them. A
   // thread's read receipt is its verified reading: read to its end, the plain full reading; part-way, part of it; and
   // never a method audit or an abstract.
@@ -167,7 +184,7 @@ describe("a community declared searched or read needs this call's receipt for it
     const words = { full_text_read: "full text read", partial_text: "part of the text read", full_text_audited: AUDITED };
     const thread = (reading: keyof typeof words, receipts: string | string[], depth?: string) => assertNextStepsContract(finalizeResearch({
       ...input([], typeof receipts === "string" ? [receipts] : receipts),
-      key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", answer_marker: "Thread",
+      key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", funding: "lesser_tie", answer_marker: "Thread",
         ...(depth === undefined ? {} : { read_depth: depth }) }],
       answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (${words[reading]}) describes the tea.`,
       later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
@@ -176,14 +193,14 @@ describe("a community declared searched or read needs this call's receipt for it
     const toEnd = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "1" });
     const partWay = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "0" });
     const step = (given: string, verified: string, label: string) => `source_reading gives ${THREAD} the reading ` +
-      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read" : "part of the text read"}), ` +
+      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read, not audited" : "part of the text read, not audited"}), ` +
       `more than this call's receipts show: this check verifies ${verified} (${label}). Remove the source_reading entry ` +
       `claiming ${given} for ${THREAD}, or change its reading to ${verified}, with the answer's words saying so, in its ` +
       "language, copied into its quote.";
     // An audit claimed of a thread, read_depth left out: it claims more than the thread's read, under read_depth.
     const audited = thread("full_text_audited", toEnd);
     expect(audited.status).toBe("not_ready");
-    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read")]);
+    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read, not audited")]);
     // Read to its end, it is fully read, and shown.
     const plain = thread("full_text_read", toEnd);
     expect(plain.next_steps).toEqual([]);
@@ -191,11 +208,11 @@ describe("a community declared searched or read needs this call's receipt for it
       shown: true });
     // A receipt from before the reader said counts as part-way, the under-claim (the fourth check of 5 Nov 2026).
     expect(thread("full_text_read", read(THREAD)).next_steps)
-      .toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+      .toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", read(THREAD)).next_steps).toEqual([]);
     expect(thread("full_text_read", toEnd, "full_text_read").next_steps).toEqual([]);
     // Read part-way, it is part read: a full reading claims more, and read_depth full_text_read is refused.
-    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", partWay).next_steps).toEqual([]);
     const redditPart = (claims: Record<string, string>) =>
       sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 4, v: "reddit", ...claims });
@@ -207,7 +224,7 @@ describe("a community declared searched or read needs this call's receipt for it
     // A last page establishes an endpoint, but cannot vouch for preceding pages supplied to this check.
     for (const incomplete of [[last], [start, last], [middle, last]]) {
       expect(thread("full_text_read", incomplete).next_steps).toEqual([
-        step("full_text_read", "partial_text", "part of the text read")
+        step("full_text_read", "partial_text", "part of the text read, not audited")
       ]);
       expect(thread("partial_text", incomplete).next_steps).toEqual([]);
     }
@@ -229,7 +246,7 @@ describe("a community declared searched or read needs this call's receipt for it
   it("reads a forum thread in full only from one page with nothing before or after it", () => {
     const cite = (id: string, receipts: string[], depth = "full_text_read") =>
       assertNextStepsContract(finalizeResearch({ ...input([], receipts),
-        key_sources: [...input([]).key_sources, { id, status: "lead_only", read_depth: depth, answer_marker: "Thread" }],
+        key_sources: [...input([]).key_sources, { id, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Thread" }],
         answer_draft: `${input([]).answer_draft}\n\n[Thread](${id}) (${depth === "full_text_read" ? "full text read"
           : "part of the text read"}) describes the tea.`,
         later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
@@ -268,7 +285,7 @@ describe("a community declared searched or read needs this call's receipt for it
     const redirected = sign("forum_thread_read", { u: forumThreadDigest(landed), ur: forumThreadDigest(asked),
       w: forumPageDigest(landed), pv: "0", pa: "0", n: 1_500, v: "page", e: "1" });
     const cite = (receipts: string[]) => assertNextStepsContract(finalizeResearch({ ...input([], receipts),
-      key_sources: [...input([]).key_sources, { id: asked, status: "lead_only", read_depth: "full_text_read",
+      key_sources: [...input([]).key_sources, { id: asked, status: "lead_only", funding: "no_stake_found" as const, read_depth: "full_text_read",
         answer_marker: "Thread" }],
       answer_draft: `${input([]).answer_draft}\n\n[Thread](${asked}) (full text read) describes the tea.`,
       later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
@@ -292,7 +309,7 @@ describe("a community declared searched or read needs this call's receipt for it
   it("still holds a thread given as a key source to its read receipt, under the sources check", () => {
     const result = check([]);
     const asSource = assertNextStepsContract(finalizeResearch({ ...input([]), key_sources: [
-      ...input([]).key_sources, { id: THREAD, status: "lead_only", read_depth: "partial_text", answer_marker: "Thread" }],
+      ...input([]).key_sources, { id: THREAD, status: "lead_only", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Thread" }],
       answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (part of the text read) describes the tea.`,
       later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
         { source: THREAD, reading: "partial_text", quote: "part of the text read" }] }

@@ -31,9 +31,9 @@ npx tsx scripts/askrigor-strict.mts --continue "Your follow-up"
 | `--state-dir DIR` | Use a different directory; default `~/.askrigor-strict`. |
 | `--help` | Print usage without running Codex. |
 
-`--continue` resumes the last saved thread in the chosen state directory. Without
-it, the runner starts a new thread. A stored carry-forward token is included in
-either case. Use separate state directories for separate conversation histories.
+`--continue` resumes the last saved thread in the chosen state directory and
+passes that thread's stored carry-forward token. A new thread starts with no
+token. Use separate state directories to retain multiple conversation histories.
 Exit status is 0 for a checked or model-declared non-research answer, 1 for an
 unchecked answer or runtime failure, and 2 for invalid arguments.
 
@@ -75,7 +75,7 @@ language or length heuristic to decide what research means.
 
 Otherwise, the latest finalizer must return `ready` or `ready_with_limits`. Failed
 calls and `not_ready` checks send the model back to complete the returned next
-steps. For a usable call, only the [five integrity checks](final-check.md) can
+steps. For a usable call, only the [six integrity checks](final-check.md) can
 return `not_ready`. Other diagnostics are notes and do not consume finalizer
 rounds. Limits stay in the result for the AI to include in its own words; a
 missing or reworded limit is not a step, and the panel displays every limit
@@ -84,11 +84,25 @@ line-ending normalization to `\n`, trailing whitespace removal on each line, and
 trimming the whole text. No words, internal spacing, punctuation, case or Unicode
 characters are otherwise normalized. After the draft, the message may give only the
 closing lines that call gave for the answer's end, which it writes after reading the
-draft: its plain-answer note and saved line when it gives them, then its check line.
+draft: the old full plain-answer note if the server still asks for it, its saved line,
+its check line and its share offer when it gives them.
 Each must stand on a line of its own, exactly as the check wrote it, in that order.
+The runner asks the AI to put its one- or two-sentence quick-answer comparison
+in the last paragraph of the draft before the first final check, headed
+`Quick-answer comparison:`. When the server asks for the short comparison,
+its full note is not a permitted extra closing line. The comparison is already
+covered by the exact-draft gate. If the check asks for a short comparison but
+that last paragraph is missing or empty, the runner reports the absence in
+one line below its footer, without using a fix round. This is a local presence
+check, not a judgment that the comparison is right. A receipt without recognizable
+short-ending guidance retains the older exact-note behavior.
 A closing line reworded or translated into the answer's language is not compared by
-meaning: the runner sends the AI back for the lines as written. A stored
-`carried_state` must be supplied unchanged to the passing call.
+meaning: the runner sends the AI back for the lines as written. A retry must pass the expected `carried_state` for this thread. While
+research is pending, a retry in this turn can use the expected state or the
+provisional token returned by a matching call. An unfinished check can supply
+the next retry token. Only a matching, completed passing check can replace
+the saved state. If a retry omits or changes the expected state, keep the last
+verified state.
 
 Readiness, draft and carried-state fixes share the `--rounds` budget. The single
 research-classification question is separate. A passing receipt can cover a
@@ -139,8 +153,9 @@ performed.
 
 The runner's state and optional logs stay on the laptop. Its state directory and
 `work` directory have mode 0700; runner-created files have mode 0600.
-`state.json` holds only `thread_id`, the latest supplied `carry_forward` token
-from a passing finalizer, and `updated_at`. Tokens are opaque continuation state.
+`state.json` holds only `thread_id`, the latest `carry_forward` token from a
+passing check with matching state, and `updated_at`. Tokens are opaque
+continuation state.
 It stores no question, answer or tool result in that file. Without `--keep-log`,
 the runner does not save events. With it, `events-<random-id>.jsonl` contains raw
 events, potentially including questions, drafts and private tool results. Keep

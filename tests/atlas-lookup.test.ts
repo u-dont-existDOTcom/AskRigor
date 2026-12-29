@@ -1,5 +1,6 @@
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type AtlasPageSource, type AtlasPageFinding, type ResearchErrorLogSource } from "@askrigor/evidence-repository";
 import { ATLAS_LOOKUP_MAX_BYTES, atlasLookupInputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -11,6 +12,7 @@ import { RESEARCH_OPERATIONS, registerTools } from "../apps/research-mcp/src/reg
 import { observeSearchAttempts } from "../apps/research-mcp/src/research-error-log-attempts.js";
 import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { publications } from "./helpers/atlas-participation-fixture.js";
+import { withClearedTags } from "./helpers/atlas-person-fixtures.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The owner, 5 Nov 2026: an answer says beside each key study it cites how it was read, its words copied in
@@ -57,6 +59,17 @@ describe("Atlas lookup through the existing public search tool", () => {
     } });
     expect(verifyResearchReceipt(output.research_receipt!.replace("zentarine", "changed"), receipt).ok).toBe(false);
     expect(verifyResearchReceipt(output.research_receipt!, { ...receipt, now: () => new Date("2026-11-06T12:00:00Z") }).ok).toBe(false);
+  });
+  it("uses the same visible aliases as the pages, with a reason only while reader pages are on", async () => {
+    const fixture = await withClearedTags(new InMemoryAtlasPageSource({publications:await publications(),
+      topicTags:()=>[{itemNumber:"P-1001",topicTags:[{name:"Diarrea",other_names:["Diarrhée","Диарея"]}]}]}));
+    const off = await lookupAtlas({query:"диарея"},{source:fixture,reader,now});
+    expect(off.findings).toEqual([]);
+    const on = await lookupAtlas({query:"ДИАРЕЯ"},{source:fixture,reader,now,readerPages:true});
+    expect(on.findings).toEqual([expect.objectContaining({publication_number:"P-1001",also_called:["Диарея"]})]);
+    const operation=RESEARCH_OPERATIONS.find(op=>op.name==="search_research_frontiers")!;
+    expect(JSON.stringify(z.toJSONSchema(operation.outputSchema,{target:"draft-7"}))).not.toContain("also_called");
+    expect(JSON.stringify(z.toJSONSchema(operation.runtimeOutputSchema,{target:"draft-7"}))).toContain("also_called");
   });
   it("supports exact topic keys, empty matches, parts of words and one-character searches", async () => {
     expect((await lookup({ query: undefined, topic_key: "velmor-syndrome" })).findings).toHaveLength(3);
@@ -321,7 +334,7 @@ describe("passing final check carries Atlas reuse into the saved-card receipt", 
       intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient intervention." },
       lab_preparation: { status: "not_applicable", reason: "No lab result is interpreted or test planned." },
       full_text_search: { status: "not_needed", reason: "The fixture isolates the Atlas reuse contract." },
-      key_sources: [{ id: "10.1002/art.41142", status: "validated", read_depth: "full_text_audited", answer_marker: "2020 review" }],
+      key_sources: [{ id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "2020 review" }],
       atlas_reuse: declarations, findings_card: CARD, answer_draft: `${CARD.findings[0]!.answer_quote}\n\n${quote}`,
     } as FinalizeResearchInput;
     const first = finalizeResearch(input, { ...receipt, findings: "save" });
@@ -331,7 +344,7 @@ describe("passing final check carries Atlas reuse into the saved-card receipt", 
     expect(verified(passed.finalization_receipt!).claims.atlas).toEqual(["P-1001:narrows"]);
     const hash = atlasSourceDigest({ scheme: "doi", value: "10.1002/art.41142" });
     const fromAtlas = { ...input, receipts: [sign([`P-1001|F-1001|c|${hash}`])], atlas_reuse: [declarations[0]!],
-      key_sources: [{ ...input.key_sources[0]!, read_depth: "atlas_checked" as const }],
+      key_sources: [{ ...input.key_sources[0]!, read_depth: "atlas_checked" as const, funding: "lesser_tie" }],
       findings_card: { ...CARD, findings: [{ ...CARD.findings[0]!, tags: [] }] },
     } as FinalizeResearchInput;
     const atlasFirst = finalizeResearch(fromAtlas, { ...receipt, findings: "save" });

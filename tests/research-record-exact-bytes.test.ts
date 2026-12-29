@@ -9,7 +9,7 @@ import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-err
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { researchRecordMessage } from "../apps/research-mcp/src/research-record-note.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { PROTOCOL_PAGE_IN_TEXT, resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { PROTOCOL_PAGE_IN_TEXT, resultForClient, withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 
 // Review of #654 at 55ad8dec, point 1: a page's or HRP core's exact bytes stay the last text block when the research
 // record adds its notice, as the result's own text says; the JSON copy before them is refreshed.
@@ -33,7 +33,7 @@ function expectBytesLast(result: Record<string, unknown>, bytes: string, notice:
   const texts = textOf(result);
   const structured = result.structuredContent as Record<string, unknown>;
   expect(texts.at(-1)).toBe(bytes);
-  expect(texts.at(-2)).toBe(copyOf(structured));
+  expect(texts.at(-2)).toBe(copyOf(withoutGuidanceField(structured)));
   expect(texts.at(-3)).toBe(notice);
   expect(texts.filter((text) => text === notice)).toHaveLength(1);
   expect(structured.research_record_guidance).toBe(notice);
@@ -134,6 +134,7 @@ describe("through ResearchErrorLogTransport with the record on", () => {
       transport.onmessage?.({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "load_protocol", arguments: args } });
       await vi.waitFor(() => expect(sent).toHaveBeenCalledOnce());
       expect(rows).toHaveLength(1);
+      expect((rows[0]!.result as Record<string, unknown>).structuredContent).not.toHaveProperty("ai_guidance");
       expect(rows[0]).toMatchObject({ app: "gemini", tool: "load_protocol", outcome: "answered", arguments: args });
       const reply = (sent.mock.calls[0]![0] as { result: Record<string, unknown> }).result;
       const notice = "This step was kept in your research record without an AI note, which this tool does not yet request.";

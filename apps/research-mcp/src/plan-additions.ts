@@ -33,7 +33,7 @@ import { COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, type PlanTask } from "./res
  *
  * Off by default: only a dev account's own test window can choose it, together with the own-AI arm, while the server's
  * own-AI trial switch is in mode trial (research-trial.ts). Each request is one of the paid planner's calls, under its
- * key, model, effort, day's cap and calls per account (research-planner.ts, addToPlan), and is made only for a plan in
+ * key, model, effort and shared daily budget (research-planner.ts, addToPlan). It runs only for a plan in
  * lane research that fits the research menu: adding tasks to a light look-up would change its lane, which is the AI's,
  * and a plan sent back for repair is not yet accepted.
  */
@@ -142,7 +142,7 @@ export interface PlanAddition {
 }
 
 /** Why no addition was made: the paid planner's own reasons, and lane light, for which none is asked. */
-export const PLAN_ADDITIONS_SKIP_REASONS = ["off", "light", "daily_budget", "account_limit", "timeout", "error",
+export const PLAN_ADDITIONS_SKIP_REASONS = ["off", "light", "daily_budget", "timeout", "error",
   "refusal", "unreadable", "response_size"] as const;
 export type PlanAdditionsSkipReason = (typeof PLAN_ADDITIONS_SKIP_REASONS)[number];
 

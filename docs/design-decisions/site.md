@@ -24,10 +24,14 @@ Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
 Why: free ChatGPT can't add an app by its address while Claude's free plan can add one custom connector, and one piece of research makes dozens of tool calls.\
 Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 
+*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong. AskRigor has been added in a free account by address via Plugins → Add → Add custom MCP server (the owner corrected the button's name the same day; the form's labels and its risk warning were then read in ChatGPT itself). The page explains that warning, as the owner asked: what it means, what AskRigor receives, and what stays a risk. OpenAI's help page describes the setup for Business and Enterprise/Edu; this free-account observation is not a promise for all accounts. The directory listing will make adding it easier, not unlock free access. The Claude and “Always allow” decisions stand.
+
 <a id="gemini-connection-guide"></a>
 
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
+
+*Addition, 26 Dec 2026 (port of #629):* The Add page and Gemini's sign-in explain that its tool set is smaller than ChatGPT's or Claude's, so research may be less thorough. This is supported by the current catalog and frozen tool lists. The sign-in guidance precedes, and does not change, the shared free-use notice. Historical limits and comparative search performance are not asserted without current evidence.
 
 <a id="chatgpt-guide-permissions"></a>
 
@@ -64,3 +68,14 @@ Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
 **Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
 Why: not recorded.\
 Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).
+
+<a id="account-preferences"></a>
+
+**Account preferences (owner answer 474 and W109, 26 December 2026).** One site editor first, common chat edits later. Plain words or more explanation; concise/standard/detailed; automatic/paragraphs/bullets; eight fixed subjects with five ordered example terms each, none ticked initially. Send both known and unknown examples, and let the AI judge other terms by their difficulty; a term the decision hangs on still gets a few words unless ticked. No dated expiry, no grade. Nothing saved or all defaults is exactly the existing result. The existing check-back number is its own form. No setting changes research obligations, checks, material limits, harms, money or safety. Leave folded notes and the quick-answer switch unchanged. Off until the owner enables `ASKRIGOR_ACCOUNT_PREFERENCES=dev`; trial only. A saved choice may be cleared even when inactive or off. No new published tool fields.
+
+
+<a id="testing-a-remedy-on-yourself"></a>
+
+**Testing a remedy on yourself** · 26 December 2026 (585a)
+
+The approved guide is a static page at `/test-it-yourself/`: the exact approved text, source notes and example table, each citation linked to its note and back. Home's trust section, How to research and Support's sharing section link to it as “Testing a remedy on yourself”. A short first-look answer links to the top only when the answer meets the guide's exclusions and fit criteria. The page is English; the answer line is in the reader's language. The approved words are fixture-tested, and hosted phone and wide captures check layout. No release is authorized by this source decision.

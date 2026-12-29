@@ -121,7 +121,7 @@
         "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
         "maximumModelApiSpendUsdPerMonth": 93,
         "spendBeyondCreditsPermitted": false,
-        "note": "The planning call runs beneath the hard cap of USD 3 a day that owner answer 221 set for the meaning judge: the two features' daily caps together never exceed it (USD 93 over 31 days), inside the monthly credits OWNER_ANSWER_221 names. Each account also gets a set number of calls a day."
+        "note": "The planning call runs beneath the hard cap of USD 3 a day that owner answer 221 set for the meaning judge: the two features' daily caps together never exceed it (USD 93 over 31 days), inside the monthly credits OWNER_ANSWER_221 names. Each account also gets a set number of calls a day. Dated note (2026-12-23, draft #760): the per-account cap is retired for the current owner development accounts; the shared USD cap is unchanged. Decide the per-account limit again before extending the paid call to other accounts."
       },
       "question": "298. Let AskRigor make the research plan itself, with its own AI call? Right after the AI's quick answer, AskRigor runs that call itself and hands back the plan: the question to ask you, or none, and the tasks with their times. What it costs: my estimate is 2 to 8 cents per question, from your Claude API credit, under the USD 3 a day cap you set for the meaning judge. This would send the question and the AI's quick answer to Anthropic, and search words drawn from them to its web search. On your account only: nobody else's AskRigor changes. a: build it for your account and try it for a week beside today's way. b: a, and meanwhile take back the part of this morning's change that made the PITCH look-up ask you a question.",
       "ownerWords": [
@@ -146,7 +146,7 @@
         "basis": "OWNER_DAILY_CEILING_OF_USD_7_FOR_ALL_CLAUDE_API_FEATURES",
         "maximumModelApiSpendUsdPerMonth": 217,
         "spendBeyondCreditsPermitted": false,
-        "note": "The meaning judge's, the planning call's and the review's daily caps together never exceed USD 7 a day (USD 217 over 31 days), inside the monthly credits OWNER_ANSWER_221 names; the judge's and the planning call's stay within their own USD 3 a day together (OWNER_ANSWER_221, OWNER_ANSWER_298B). Each account also gets a set number of reviews a day."
+        "note": "The meaning judge's, the planning call's and the review's daily caps together never exceed USD 7 a day (USD 217 over 31 days), inside the monthly credits OWNER_ANSWER_221 names; the judge's and the planning call's stay within their own USD 3 a day together (OWNER_ANSWER_221, OWNER_ANSWER_298B). Each account also gets a set number of reviews a day. Dated note (2026-12-23, draft #760): the per-account cap is retired for the current owner development accounts; the shared USD cap is unchanged. Decide the per-account limit again before extending the paid review to other accounts."
       },
       "question": "301. Let AskRigor review each answer before you see it, with its own AI call? a: build it for your account in the week's trial, as advice only, and raise the daily ceiling from USD 3 to 7.",
       "ownerWords": [
@@ -171,7 +171,7 @@
         "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
         "maximumModelApiSpendUsdPerMonth": 93,
         "spendBeyondCreditsPermitted": false,
-        "note": "No cap is raised. The addition call is counted against the research planner's own daily cap and its calls per account (OWNER_ANSWER_298B), so the planner's plans and its additions together stay beneath the cap that decision names. The question put the whole comparison's extra cost at about USD 0.60 to 1.35."
+        "note": "No cap is raised. The addition call is counted against the research planner's own daily cap and its calls per account (OWNER_ANSWER_298B), so the planner's plans and its additions together stay beneath the cap that decision names. The question put the whole comparison's extra cost at about USD 0.60 to 1.35. Dated note (2026-12-23, draft #760): the per-account counter is retired; the additions still count toward the same shared USD budget, and are allowed only in the authorized trial arm."
       },
       "question": "497. Your AI plans first, then AskRigor's paid planner improves it: add that to the comparison? It also spends more of your Claude credit, which is yours to say yes to. In your AI's way, after your AI's plan is registered, AskRigor sends that plan with the same planning rules to the paid planner and asks only for what is missing or wrong. The additions are kept apart from your AI's plan, so it is clear what came from where. The cost per question should be like a plan's (4 to 9 cents in past runs), but that is not yet measured for this use. b: A full third way now: your AI plans, the paid planner adds to it, and the research runs on the improved plan, graded blind with the other two. Costs: 15 more research chats (45 in all); about USD 0.60 to 1.35 more of your Claude credit; the small build first; the whole run waits for it.",
       "ownerWords": [

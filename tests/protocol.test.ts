@@ -36,18 +36,18 @@ describe("canonical protocol loader", () => {
       protocol: "hrp" as const,
       expected: {
         name: "HRP",
-        version: "20.6.57",
-        revisionDate: "2026-12-17",
-        sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
+        version: "20.6.63",
+        revisionDate: "2026-12-26",
+        sha256: "7911f51329993b8a76ed4779688933bd37bfd32f79009f67b76a2833641afc21"
       }
     },
     {
       protocol: "universal" as const,
       expected: {
         name: "AskRigor.com universal saved instructions",
-        version: "20.5.50",
-        revisionDate: "2026-12-17",
-        sha256: "c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5"
+        version: "20.5.51",
+        revisionDate: "2026-12-20",
+        sha256: "2ef40776d291c51599e8301ad94a0256aa6a96661db15e6105278d6227a14dd0"
       }
     }
   ])("pins the released $protocol manifest to the canonical bytes", async ({ protocol, expected }) => {

@@ -1,5 +1,21 @@
 # Reciprocal research access and contribution proposals
 
+> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default for unset, misspelt or unknown values, leaves the sections below as they are: it uses the paid
+> path for development accounts wherever the paid planner, meaning judge, reviewer or second reader is on. It does
+> not guarantee zero spend. `trial` lets a
+> development account's own test window choose who plans: its own AI or AskRigor's paid planning call, the two arms of
+> the owner's blind comparison (owner answer 494a, 10 December 2026). `dev` has every development account's own AI make
+> its plan and its final check's three AI readings (except on the Gemini route), with no paid model API call and no
+> fallback to one; it ends the first look on development accounts. In ChatGPT or Claude with the plugin, the server
+> cannot reach a command-line AI on the owner's laptop. There, "caller-owned readings" means the AI that wrote the
+> draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer
+> accounts. In every mode, AskRigor's planning call and review of a draft keep no per-account daily call limit; their
+> shared daily USD caps stay.
+>
+> Gemini's compact catalog omits plain-answer registration in both catalog versions; a direct legacy attempt is
+> refused without a receipt or planning request. The published read-only check, when enabled, does not run the
+> full finalizer's three AI readings. A hidden legacy full-check call retains the configured server readings.
+
 Status: implementation contract for the 2026-09-01 vertical slice
 
 ## Product rule
@@ -360,7 +376,7 @@ was released on 12 November:
   checks only that it was declared: whether the person answered is the model's knowledge, in any language, and no
   word of the person's is sent. On a dev account, a short menu that names no question is still handed back for it
   (owner answer 296b, next), whether or not it carries an allocation that is not used.
-  On a dev account, a short menu names the question the model would ask the person, or none (owner answer 296b, 13
+  Before W75, on a dev account, a short menu named the question the model would ask the person, or none (owner answer 296b, 13
   November 2026). From 12 November (owner answer 294c, #440), a dev account's menu whose ask rested only on
   `steering_could_help` left out planned nothing until the model gave it, true or false. Round 4 of the owner's
   ChatGPT runs on that build (13 November, 00:03 to 00:39 UTC): the control, one figure from one named trial, got
@@ -376,7 +392,7 @@ was released on 12 November:
   `steeringChoiceLeftOut`) plans nothing until it carries one. A menu that gives the yes or no alone, true or false,
   or neither, is refused as `invalid_request`, with valid structured content and `corrected_later_inputs` built from
   the call's own, `"steering_choice": "<the one question you would ask this person, or none>"` marking its place
-  before the tasks. The text and the error's message give the test (`STEERING_CHOICE`): try to name the question
+  before the tasks. The text and the error's message gave the earlier test (`STEERING_CHOICE`): try to name the question
   first; if one can be named, AskRigor asks the person first; none only when no such question can be named because
   the question itself fixes exactly what to look up, as with one result of one named study; and that every task on
   the menu is needed to answer is not by itself a reason for none, since the person may mean a different reading or
@@ -384,6 +400,7 @@ was released on 12 November:
   back unchanged is handed back again and not planned. Guided and autonomous research, the person's declared
   allocation, a changed menu and a re-plan need no `steering_choice`, as they need no judgment; since owner answer 399b
   a balanced first menu past 10 minutes does, since its length no longer asks on its own.
+  Since 28 Dec 2026 (#830), the menu asks for a fact only the person can give that a decision needs (unless the safe answer is the same), or meaning that remains unresolved after searching without a clearly likeliest reading or a common answer; a missing decisive judgment returns to the AI. See W75 in the decision record.
   When the menu asks and a question was named, whatever the reason for the ask, the result carries it as
   `researchMenu.steering_choice`; the reply the text hands over puts it to the person, in their language, in place
   of the general sentence on what their choices could change; `next_step` says to put it to them, right after "Ask
@@ -397,7 +414,7 @@ was released on 12 November:
   `steering_choice` was given and whether it is exactly the word none, in any letter case and without the spaces
   around it: none is a value of the field, not a judgment, and every other text is a named question, in any
   language, so what is unclear asks. It is a text the model writes, read in memory only; the person's reply to it is
-  never sent. An account that is not a dev account and gives no `steering_choice` is planned as before.
+  never sent. Before W75, an account that was not a dev account and gave no `steering_choice` was planned under the earlier rule.
   Since 13 November 2026 one kind of value is handed back, on every account: one that is neither the word none nor
   a sentence, when the menu's decision rests on it. In the check of the control on build `4fbd6c6b` the model wrote
   `"none_needed"`, AskRigor read it as a named question, and the look-up got the menu in place of its answer. The
@@ -748,7 +765,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   read across all its doses or groups. Bug report #445 (13 November 2026): a first answer on a solvent's harm to
   children led with a cell study and a mouse study, and the trials and case series in people came only after the
   person challenged it.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the result is the one every account gets, and the AI screens and plans as before, with one sentence
   after the first text and `research_plan_not_used` naming why. At a day's limit the sentence asks the AI to tell
   the person so in one line, and `next_step` carries it too. A planner that throws, rejects or never settles is a
@@ -758,20 +775,20 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   with no answer from the API, keeps what was held; one the API answered with an error status costs nothing. So
   the cap is passed only by a call that costs more than USD 0.12 (the dearest measured: USD 0.094), and its reply
   is limited to 8,000 output tokens. A refusal's category, as the API names it, is logged as a class.
-- **Across a restart.** The day's spend and each account's count were numbers in process memory only, so a release
-  or restart started both again and the cap could be passed on such a day. With
+- **Across a restart.** The day's spend was in process memory only, so a release
+  or restart started it again and the cap could be passed on such a day. With
   `ASKRIGOR_RESEARCH_PLANNER_STATE_FILE` naming a file, the planner reads it once after the server starts and
   replaces it whole after every change. It holds the UTC day, the day's spend in USD with what is held for running
-  calls, and each account's count under the first 16 hex characters of the SHA-256 of its account key: never the
-  key itself, a question or a plan. A call that was running when the server stopped keeps the USD 0.12 held for
-  it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
+  calls, and an empty `account_calls: {}` compatibility field for one release so the previous strict schema can
+  read shared spend after rollback. No per-account counts, key, question or plan are stored. A call that was running
+  when the server stopped keeps the USD 0.12 held for it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
   writes it, starts the day at zero; for one from a later day or of another form the log says
-  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the counts go on in memory,
+  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the shared spend continues in memory,
   so it never fails a registration. Without the setting nothing is read or written.
 - **Settings.** Off unless `ASKRIGOR_RESEARCH_PLANNER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE` names (a read-only mounted secret), `ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`
   for an organization-scoped key, and optional `_MODEL` (`claude-opus-5-5` by default), `_EFFORT` (`low`, `medium`
-  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (45 by default, at most 120) and `_STATE_FILE` (none by default). Its daily cap and the
   meaning judge's together may not pass the owner's USD 3 a day, or it stays off. A request the model's safety
   classifiers decline is answered by Anthropic's default fallback model in the same call
@@ -801,7 +818,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   unless the AI passes the person's words. Starting a pause forgets what the hour kept of the account's plans and
   lanes, and registrations are numbered in the order they begin, so no research registered during or after the pause
   takes a plan made before it, even a final check waiting on a plan still being made; research registered before it
-  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing and counts nothing toward the account's calls for the day.
+  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing.
   Learn mode's setting can still be changed. Set again while it runs, a pause keeps its start and ends at most two
   hours after it. `inspect` says nothing of a pause: every AI calls it before research, so a "without" chat told of a
   test would be a third condition (Fable's recheck, 21 Nov). The pause's own result gives its end
@@ -1128,19 +1145,19 @@ status, next steps, receipts and findings card are the same with it as without i
   change the conclusion, and whether that work is starting now or waits for the person's go-ahead.
 - **Not for a light look-up** (owner answer 302). When the planning call's plan for the same account's same words,
   held for the hour in process memory, put the question in the light lane, the final check makes no review call and
-  adds no note, and none of the account's reviews for the day is used. The final check is asked for the person's
+  adds no note, and spends none of the shared review budget. The final check is asked for the person's
   words with their later messages added, so the words may no longer be the plan's: the lane of the last plan made
   within the hour for the account's same research target then decides, compared as the final check compares a
   research target (case and spacing ignored). With other words and another research target there is no such plan,
   and the draft is reviewed as before. A light plan's registration does not ask for the person's words at the final
   check, since no review will read them. A light menu whose task the person gave no time is not a light look-up: it
   gets what any menu with nothing to do gets.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the check stands as it is, with a note that the review did not run and why in plain words.
 - **The cap and settings.** Off unless `ASKRIGOR_RESEARCH_REVIEWER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE` names, or `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`'s when that is not set;
   `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planner's; and optional `_MODEL` (`claude-opus-5-5` by default),
-  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (60 by default, at most 120) and `_STATE_FILE` (none by default; the same form as the planner's,
   in its own file). Settings that are not valid are logged as a class and leave it off. Its daily cap with the
   meaning judge's and the planner's, each while it is on, may not pass the owner's USD 7 a day for all three, or it
@@ -1817,3 +1834,15 @@ The scheduler release evidence is in
 `audits/2026-09-01-promotion-scheduler-production-release.md` and its machine
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
+
+## Learn mode with ASKRIGOR_OWN_AI_PLANNER dev
+
+With `dev`, learn mode stays available to development accounts, off by default. When it is on, the newest 20 menu
+choices and reasons of the account go in the planning request AskRigor gives the account's own AI, as preference
+context. The exact history is bound into the signed registration's digest, so a changed history invalidates a
+registration given before it. Turning learn mode off deletes the learn-mode choices in the research-access store,
+and no history is read or sent while it is off. The full call log and research record, both on by default for
+development accounts, can still contain the history returned in the registration result and the original menu calls.
+To remove their server copies, turn off **Keep my full call log** in the signed-in Atlas account and use
+**Delete my entire research record** (turn recording off to stop new writes). The full log also expires after
+30 days; record deletion does not erase backups, downloads, or copies already sent outside AskRigor. With `off` or `trial`, learn mode is as owner answer 303a describes above.

@@ -636,6 +636,6 @@ describe("erasing wording that could identify a person (decision 7)", () => {
     expect(h.canonical.snapshot().redactions).toEqual([]);
     const listed = await h.call({ action: "list_findings" });
     expect(listed.text).toContain("The Atlas writer refused F-1003's erase with ATLAS_ERASE_NOT_WITHDRAWN: erasing every " +
-      "version's wording needs the finding withdrawn first.");
+      "version's wording needs the finding withdrawn first; this erasure did not remove the wording; ask for the erasure again.");
   });
 });

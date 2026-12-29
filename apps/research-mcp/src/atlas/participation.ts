@@ -329,10 +329,13 @@ export function safeReturnPath(value: unknown): string {
 // Form bodies -----------------------------------------------------------------------------------------------------------
 
 export class AtlasFormError extends Error {
-  constructor(readonly status: 400 | 413 | 415) {
+  constructor(readonly status: 400 | 408 | 413 | 415) {
     super(`ATLAS_FORM_${status}`);
   }
 }
+
+/** An absolute body-read deadline, not an inactivity timer: even a trickling body must finish. */
+export const ATLAS_FORM_TIMEOUT_MS = 10_000;
 
 /** A form post's fields: application/x-www-form-urlencoded, at most ATLAS_FORM_MAX_BYTES. */
 export async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
@@ -340,15 +343,51 @@ export async function readForm(request: IncomingMessage): Promise<URLSearchParam
   if (!/^application\/x-www-form-urlencoded(?:\s*;.*)?$/iu.test(type)) throw new AtlasFormError(415);
   const declared = Number(request.headers["content-length"]);
   if (Number.isFinite(declared) && declared > ATLAS_FORM_MAX_BYTES) throw new AtlasFormError(413);
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const chunk of request) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string);
-    total += bytes.byteLength;
-    if (total > ATLAS_FORM_MAX_BYTES) throw new AtlasFormError(413);
-    chunks.push(bytes);
-  }
-  const text = Buffer.concat(chunks).toString("utf8");
+  const text = await new Promise<string>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timer);
+      request.off("data", onData);
+      request.off("end", onEnd);
+      request.off("error", onError);
+      request.off("aborted", onError);
+      request.off("close", onClose);
+    };
+    const refuse = (status: 400 | 408 | 413) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      // Leave the socket available for the HTTP error response; the caller closes it.
+      // Destroying the async iterator here would destroy the socket before sending 408.
+      request.pause();
+      request.once("error", () => {}); // a subsequent socket abort must not become an unhandled stream error
+      reject(new AtlasFormError(status));
+    };
+    const onData = (chunk: Buffer | string) => {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += bytes.byteLength;
+      if (total > ATLAS_FORM_MAX_BYTES) { refuse(413); return; }
+      chunks.push(bytes);
+    };
+    const onEnd = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(Buffer.concat(chunks).toString("utf8"));
+    };
+    const onError = () => refuse(400);
+    const onClose = () => { if (!request.readableEnded) refuse(400); };
+    const timer = setTimeout(() => refuse(408), ATLAS_FORM_TIMEOUT_MS);
+    request.once("end", onEnd);
+    request.once("error", onError);
+    request.once("aborted", onError);
+    request.once("close", onClose);
+    if (request.readableEnded) onEnd();
+    else if (request.destroyed || request.readableAborted) refuse(400);
+    else request.on("data", onData);
+  });
   if (text.includes("�")) throw new AtlasFormError(400);
   return new URLSearchParams(text);
 }

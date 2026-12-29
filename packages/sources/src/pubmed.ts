@@ -1,3 +1,4 @@
+import type { RegistryByline } from "./registry-byline.js";
 import {
   errorEnvelope,
   okEnvelope,
@@ -60,8 +61,20 @@ const esearchResponseSchema = z.object({
     count: z.string().regex(/^\d+$/),
     retmax: z.string().regex(/^\d+$/),
     retstart: z.string().regex(/^\d+$/),
-    idlist: z.array(z.string().regex(/^[1-9]\d*$/))
-  }).passthrough()
+    idlist: z.array(z.string().regex(/^[1-9]\d*$/)),
+    // NLM's ESearch DTD defines optional lists of strings for FieldNotFound,
+    // PhraseNotFound and QuotedPhraseNotFound (ErrorList and WarningList).
+    // https://www.ncbi.nlm.nih.gov/ieb/ToolBox/CPP_DOC/doxyhtml/group__dataspec__esearch.html
+    errorlist: z.object({
+      fieldsnotfound: z.array(z.string()).optional(),
+      phrasesnotfound: z.array(z.string()).optional()
+    }).passthrough().optional(),
+    warninglist: z.object({
+      quotedphrasesnotfound: z.array(z.string()).optional()
+    }).passthrough().optional(),
+    ERROR: z.string().optional()
+  }).passthrough(),
+  ERROR: z.string().optional()
 }).passthrough();
 // A search page reads only a record's title, journal and publication date from
 // its summary; every other field the summary carries passes through unread.
@@ -124,6 +137,9 @@ const ABSTRACT_SECTIONS = new WeakMap<PubmedRecord, readonly PubmedAbstractSecti
 /** The sections of a record's abstract as PubMed gave them, for a record this module read. */
 export const pubmedAbstractSections = (record: PubmedRecord): readonly PubmedAbstractSection[] | undefined =>
   ABSTRACT_SECTIONS.get(record);
+
+const BYLINES = new WeakMap<PubmedRecord, RegistryByline>();
+export const pubmedRegistryByline = (record: PubmedRecord): RegistryByline | undefined => BYLINES.get(record);
 
 export interface PubmedRecord {
   pmid?: string;
@@ -217,7 +233,19 @@ export const searchPubmed = async (
 
     const data = await withSummaries(result.idlist, parsedConfig);
     const nextOffset = retstart + data.length;
-    const exhausted = nextOffset >= retrievableCount;
+    const pageEnded = nextOffset >= retrievableCount;
+    const errors = [parsedResponse.data.ERROR, result.ERROR].filter((message): message is string =>
+      message !== undefined && message.trim() !== "");
+    const missingFields = result.errorlist?.fieldsnotfound ?? [];
+    const queryFailed = errors.length > 0 || missingFields.length > 0;
+    const queryLimitations = [
+      ...errors.map((message) => `PubMed ERROR: ${message}`),
+      ...missingFields.map((field) => `PubMed did not recognize the search field: ${field}`),
+      ...(result.errorlist?.phrasesnotfound ?? []).map((phrase) => `PubMed did not find the phrase: ${phrase}`),
+      ...(result.warninglist?.quotedphrasesnotfound ?? []).map((phrase) => `PubMed did not find the quoted phrase: ${phrase}`)
+    ];
+    // The receipt uses exhausted to prove a zero; a failed query cannot provide that proof.
+    const exhausted = pageEnded && !queryFailed;
     const exceedsBoundary = totalCount > PUBMED_ESEARCH_LIMIT;
     // A PMID the summary did not title stays opaque, so the gap is reported.
     const untitled = data.some(({ title }) => title === undefined);
@@ -226,15 +254,16 @@ export const searchPubmed = async (
       provider: "pubmed",
       recordType: "pubmed_search_result",
       query: queryEnvelope,
-      accessStatus: exceedsBoundary ? "partial" : "complete",
+      accessStatus: exceedsBoundary || queryFailed ? "partial" : "complete",
       limitations: [
+        ...queryLimitations,
         ...(exceedsBoundary ? [ESEARCH_LIMITATION] : []),
         ...(untitled ? [ESUMMARY_LIMITATION] : [])
       ],
       rawMetadata: { total_count: totalCount },
       pagination: {
         ...pagination,
-        ...(!exhausted ? { next_cursor: encodeCursor({ retstart: nextOffset }) } : {}),
+        ...(!pageEnded ? { next_cursor: encodeCursor({ retstart: nextOffset }) } : {}),
         exhausted
       },
       data
@@ -598,7 +627,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid(articleIdsAt(pubmedData));
   const dates = parseArticleDates(citation, articleData, pubmedData);
 
-  return withAbstractSections(recordFromFields({
+  return withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -608,7 +637,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections);
+  }), sections), elementAt(articleData, "AuthorList"), dates);
 };
 
 const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
@@ -635,7 +664,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid([...articleIdsAt(document), ...articleIdsAt(pubmedData)]);
   const dates = parseBookDates(document, book, pubmedData);
 
-  return withAbstractSections(recordFromFields({
+  return withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -644,7 +673,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections);
+  }), sections), elementAt(document, "AuthorList"), dates);
 };
 
 interface RecordFields {
@@ -700,6 +729,30 @@ const withAbstractSections = (record: PubmedRecord, sections: readonly PubmedAbs
   if (sections.length > 0) ABSTRACT_SECTIONS.set(record, sections);
   return record;
 };
+
+function withRegistryByline(record: PubmedRecord, list: XmlElement | undefined, dates: PubmedRecordDate[]): PubmedRecord {
+  const authors = elementsAt(list, "Author");
+  const first = authors[0];
+  const group = textAt(elementAt(first, "CollectiveName")) !== undefined;
+  const family = group ? undefined : textAt(elementAt(first, "LastName"));
+  // An incomplete list of one cannot establish that this is the sole author.
+  const more = authors.length > 1 ? true : list !== undefined && attributeAt(list, "@CompleteYN") === "N" ? undefined : false;
+  // Prefer the journal/book publication date, then an actual electronic/print publication date,
+  // not dates of indexing or revision. Do not choose a year from an ambiguous multi-year date.
+  let year: string | undefined;
+  for (const type of ["publication", "electronic", "epublish", "ppublish"]) {
+    const matching = dates.filter((date) => date.type === type);
+    if (matching.length === 0) continue;
+    const years = matching.map(({ value }) => [...new Set(value.match(/\b\d{4}\b/gu) ?? [])]);
+    const distinct = new Set(years.flat());
+    if (distinct.size === 1 && years.every((values) => values.length === 1)) year = [...distinct][0];
+    break;
+  }
+  BYLINES.set(record, { ...(group ? { group: true as const } : family === undefined ? {} : { family }),
+    ...((family !== undefined || group) && more !== undefined ? { more } : {}),
+    ...(year === undefined ? {} : { year }) });
+  return record;
+}
 
 const parseAuthors = (authorList: XmlElement | undefined): string[] =>
   elementsAt(authorList, "Author").flatMap((author) => {

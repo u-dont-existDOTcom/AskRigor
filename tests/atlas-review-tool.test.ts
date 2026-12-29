@@ -6,10 +6,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The package the tool imports, so the stores' errors are the classes the tool recognizes.
 import {
   ATLAS_ERASED_TEXT,
+  checkedAtlasRecordCitationSchema,
   AtlasFindingPromotionRunner,
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasReviewStore,
+  InMemoryAtlasPublicationStore,
+  InMemoryAtlasPageSource,
+  RESEARCH_USE_NOTICE_VERSION,
   PostgresAtlasReviewStore,
   PostgresAtlasPublicationStore,
   atlasPublishedFindingSchema,
@@ -18,10 +22,19 @@ import {
   prepareAtlasFindingIntent,
   sha256,
   type AtlasResearch,
+  type AtlasClassificationStore,
 } from "@askrigor/evidence-repository";
 
+import type { ForumPage } from "@askrigor/sources";
+import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
+import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
+import { tagsOf } from "../apps/research-mcp/src/atlas/classification.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
-import { findingsCardDigest, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { findingsCardDigest, laterFindingsCardSchema, storedCardWithoutYouTubeFindings, type StoredFindingsCard } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
@@ -133,12 +146,15 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  publications?: PostgresAtlasPublicationStore } = {}) {
+  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
   const tokenProvider = { getToken: async () => "synthetic-findings-token" };
+  const publications = options.readRecordPage === undefined ? undefined : new InMemoryAtlasPublicationStore();
   const library = new FindingsSaveService({
+    ...(publications === undefined ? {} : { publisher: new AtlasCardPublisher({ store: publications, showOnPages: true, now: clock }) }),
+    ...(options.readRecordPage === undefined ? {} : { readRecordPage: options.readRecordPage }),
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
     queue: new GitHubFindingsQueue({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -153,8 +169,10 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     { now: () => clock().toISOString() });
   let sequence = 0;
   const atlas = new AtlasReview({
+    ...(publications === undefined ? {} : { publications }),
     store: review,
     reader: canonical,
+    ...(options.classifications && {classifications:options.classifications,atlasReaderPages:true}),
     ...(options.publications && { publications: options.publications,
       placements: { listPlacements: async () => [], setPlacements: vi.fn() } }),
     inbox: new GitHubFindingsReview({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -181,8 +199,12 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
   return {
     github,
     review,
+    publications,
+    clock,
+    publicationsSettled: () => library.publicationsSettled(),
     canonical,
     later: (minutes: number) => { instant += minutes * 60_000; },
+    async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
       const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
@@ -209,7 +231,11 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
           status: "ready", depth: "standard", target: key.slice(0, 12), findings: findingsCardDigest(parsed), bases, ...(atlas.length === 0 ? {} : { atlas }),
           ...claims,
         }, { secret: SECRET, now: clock }),
-      }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64) });
+      }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64),
+        ...(publications === undefined ? {} : { account: {
+          mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+        } }),
+      });
     },
     async promote() {
       const run = await runner.promoteAccepted();
@@ -219,6 +245,400 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
 }
 
 type Harness = ReturnType<typeof harness>;
+
+const RECORD_PAGE = "https://cedar-registry.example/reading-room";
+const RECORD_PASSAGE = "The western reading room opened on the first Monday of spring.";
+const RECORD_TEXT = ["Cedar Register Archive.", "Second edition.", RECORD_PASSAGE].join("\n");
+const RECORD = {
+  kind: "archival_record", identifier: "Cedar Register Archive", edition_or_version: "Second edition",
+  issuer: "Invented Cedar Archive", locator: "Appendix C, entry Cedar", passage: RECORD_PASSAGE,
+  claim: "The western reading room opened in spring.",
+};
+
+const RECORD_CARD = {
+  ...DOI_CARD,
+  usual_answer: "The opening season is not generally stated.",
+  public_value: {
+    scope: "public",
+    who_else: "Readers looking up the reading room opening",
+    what_it_changes: "Points to a passage recording the opening season.",
+  },
+  topic: { key: "cedar-reading-room", label: "Cedar reading room" },
+};
+
+function recordFixture(changes: { readText?: string; rereadText?: string; wholeCase?: boolean } = {}) {
+  const reader = vi.fn(async (url: string): Promise<ForumPage> => ({
+    url, access_state: "read", page_text: changes.rereadText ?? changes.readText ?? RECORD_TEXT, truncated: false,
+  }));
+  const h = harness({ readRecordPage: reader });
+  const readReceipt = issueResearchReceipt("forum_thread_read", {
+    v: "page", w: forumPageDigest(RECORD_PAGE), wu: exactForumReadUrlDigest(RECORD_PAGE),
+    tx: forumTextDigest(changes.readText ?? RECORD_TEXT),
+  }, { secret: SECRET, now: h.clock });
+  const save = (citation: Record<string, unknown> = {}) => h.save({
+    ...(changes.wholeCase ? RECORD_CARD : DOI_CARD),
+    question: "When did the Cedar reading room open?",
+    findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+      ...(changes.wholeCase ? {
+        applies_to: "The western reading room of the Cedar institution",
+        why_not_usual: "The opening season is stated in this record.",
+        what_would_change_it: "An earlier dated record giving a different opening season.",
+        subject: "Cedar reading room access", subject_type: "practice",
+      } : {}),
+      tags: [], kind: "correction", direction: "descriptive", numbers: [],
+      record_citations: [{ ...RECORD, url: RECORD_PAGE, read_receipt: readReceipt, ...citation }],
+    }],
+  }, ["none"]);
+  const inspect = () => h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+  const accept = (cardSha256: string) => h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256 });
+  return { h, reader, readReceipt, save, inspect, accept };
+}
+
+describe("Atlas record citations through private save, owner review and promotion", () => {
+  it.each([
+    { kind: "official_report", found: true }, { kind: "official_report", found: false },
+    { kind: "book", found: true }, { kind: "book", found: false },
+    { kind: "archival_record", found: true }, { kind: "archival_record", found: false },
+  ])("W97 whole $kind citation, matched=$found", async ({ kind, found }) => {
+    const identifier = kind === "official_report" ? "Cedar reading-room annual report"
+      : kind === "book" ? "Cedar reading-room history" : RECORD.identifier;
+    const readText = [identifier + ".", "Second edition.", found ? RECORD_PASSAGE
+      : "The reading room opens later than the eastern wing."].join("\n");
+    const { h, save, inspect, accept } = recordFixture({ readText, wholeCase: true });
+    await expect(save({ kind, identifier })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: found ? "checked" : "lead" });
+    const label = found ? "This checks whether the passage was present, not whether it supports the claim."
+      : "AskRigor did not find a whole-line or whole-sentence match on the page it read.";
+    expect(preview.text).toContain(label);
+    expect(preview.structured.checks.bases).toEqual([]);
+    expect(preview.structured.card.items[0].bases).toEqual([]);
+    expect(preview.text).toContain(found ? "receipt bases: none; matched record passage)"
+      : "receipt bases: none; no matched record passage)");
+    expect(preview.structured.card.items[0].subject).toBe("Cedar reading room access");
+    console.log("W97_WHOLE_REVIEW " + JSON.stringify({ kind, found, ...preview }));
+    expect(await h.publications!.inspect({})).toEqual([]);
+    await accept(preview.structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const version = h.canonical.snapshot().versions[0]!;
+    expect(version.content.research?.record_citations).toMatchObject([{ kind, evidence: { passage: found ? "found" : "not_found" } }]);
+    const [row] = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const model = row === undefined ? undefined : await loadAtlasFinding(pages, row.publicationNumber);
+    if (!model) {
+      expect(found).toBe(false);
+      console.log("W97_PUBLIC_RECORD " + JSON.stringify({ kind, found, publicPage: false, record: version.content.research?.record_citations }));
+    } else {
+      const html = renderAtlasFinding(model);
+      const section = html.match(/<section aria-labelledby="record-citations">[\s\S]*?<\/section>/u)?.[0];
+      expect(section).toContain(label);
+      expect(section).toContain(RECORD_PASSAGE);
+      expect(section).toContain("Issuer and record identity unverified.");
+      console.log("W97_PUBLIC_RECORD " + JSON.stringify({ kind, found, section }));
+    }
+  });
+
+  it("accepts a record-only finding after matching its passage and preserves the evidence of the read", async () => {
+    const { h, reader, readReceipt, save, inspect, accept } = recordFixture();
+    await expect(save()).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.structured.checks, preview.text).toMatchObject({ sourceStatus: "passed", wouldBecome: "checked" });
+    expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
+    expect(preview.text).toContain("Locator supplied by the researcher. Issuer and record identity unverified.");
+    expect(preview.text).toContain(RECORD.issuer);
+    expect(preview.text).toContain("receipt bases: none; matched record passage");
+    expect(preview.structured.checks.bases).toEqual([]);
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    const [version] = h.canonical.snapshot().versions;
+    expect(version!.content.research?.record_citations).toMatchObject([{ ...RECORD, evidence: {
+      passage: "found", edition_as_stated_on_page: true, receipt: { receipt_sha256: sha256(readReceipt),
+        text_digest: forumTextDigest(RECORD_TEXT), page_digest: forumPageDigest(RECORD_PAGE) },
+    } }]);
+    expect(JSON.stringify(h.canonical.snapshot())).not.toContain(readReceipt);
+    expect(reader).toHaveBeenCalledExactlyOnceWith(RECORD_PAGE);
+  });
+
+  it("accepts and labels the researcher’s edition and issuer when the page cannot verify them", async () => {
+    const { h, save, inspect, accept } = recordFixture({ readText: `Cedar Register Archive.\n${RECORD_PASSAGE}` });
+    await expect(save({ kind: "book" })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version unverified.");
+    expect(preview.text).toContain("Issuer and record identity unverified.");
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations).toMatchObject([
+      { kind: "book", edition_or_version: "Second edition", evidence: { passage: "found", edition_as_stated_on_page: false } },
+    ]);
+  });
+
+  it.each([
+    { name: "missing", readText: "Cedar Register Archive.\nThe reading room opens later than the eastern wing.",
+      label: "AskRigor did not find a whole-line or whole-sentence match on the page it read.", status: "not_found" },
+    { name: "changed", rereadText: RECORD_TEXT.replace("Second edition", "Third edition"),
+      label: "The page changed since AskRigor read it.", status: "page_changed" },
+  ])("labels a $name passage without turning it into verified support", async ({ label, status, ...text }) => {
+    const { h, save, inspect, accept } = recordFixture(text);
+    await expect(save({ kind: "official_report" })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.text).toContain(label);
+    expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: "lead" });
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations).toMatchObject([
+      { evidence: { passage: status } },
+    ]);
+  });
+
+  it("keeps a researcher quotation with an unread label and does not fetch a URL the receipt did not sign", async () => {
+    const { save, inspect, reader } = recordFixture();
+    await expect(save({ url: RECORD_PAGE + "?utm_source=invented" })).resolves.toMatchObject({ status: "saved" });
+    expect((await inspect()).text).toContain("Quoted by the researcher. AskRigor could not read this source.");
+    expect(reader).not.toHaveBeenCalled();
+  });
+
+  it("refuses a stored citation with a video host even when the address is disguised", () => {
+    const record = { ...RECORD, evidence: { passage: "unread" } };
+    expect(checkedAtlasRecordCitationSchema.safeParse(record).success).toBe(true);
+    for (const link of ["https://youtu.be/SampleIdQ42", "https://youtube%2Ecom/watch?v=SampleIdQ42",
+      "https://you\u200btube.com/watch?v=SampleIdQ42", "https://ｙｏｕｔｕｂｅ.com/watch?v=SampleIdQ42"]) {
+      expect(checkedAtlasRecordCitationSchema.safeParse({ ...record, passage: RECORD_PASSAGE + " " + link }).success)
+        .toBe(false);
+    }
+  });
+
+  it("preserves safe record evidence on the retained finding when an older card loses a comment finding", () => {
+    const citation = checkedAtlasRecordCitationSchema.parse({ ...RECORD, evidence: { passage: "unread" } });
+    const card = { ...DOI_CARD, findings: [
+      { ...DOI_CARD.findings[0]!, youtube_videos: 1 },
+      { ...DOI_CARD.findings[0]!, record_citations: [citation] },
+    ] } as StoredFindingsCard;
+    const result = storedCardWithoutYouTubeFindings(card);
+    expect(result.kept).toEqual([1]);
+    expect(result.card.findings[0]!.record_citations).toEqual([citation]);
+    expect(result.card.findings[0]!.record_citations![0]).not.toBe(citation);
+  });
+
+  it("waits for a safe exact excerpt before saving any finding, then accepts the corrected card", async () => {
+    const { h, reader, readReceipt } = recordFixture();
+    const card = (passage: string) => ({
+      ...DOI_CARD,
+      findings: [DOI_CARD.findings[0]!, {
+        ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [], tags: [],
+        kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [{ ...RECORD, passage, url: RECORD_PAGE, read_receipt: readReceipt }],
+      }],
+    });
+    const save = (passage: string) => h.save(card(passage), ["full_text_audit", "none"]);
+    await expect(save(RECORD_PASSAGE + " See https://www.youtube.com/watch?v=SampleIdQ42"))
+      .resolves.toEqual({ status: "privacy_rejected", retryable: false, reason_code: "unsafe_card" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
+    expect(await h.publications!.inspect({})).toEqual([]);
+    await expect(save(RECORD_PASSAGE)).resolves.toMatchObject({ status: "saved" });
+    expect(reader).toHaveBeenCalledExactlyOnceWith(RECORD_PAGE);
+    const saved = h.github.issue(42).body;
+    expect(saved).toContain(DOI_CARD.findings[0]!.claim);
+    expect(saved).toContain(RECORD_PASSAGE);
+    expect(saved).not.toContain("SampleIdQ42");
+  });
+
+  it.each([
+    ["identifier", "https://youtu.be/SampleIdQ42"],
+    ["edition_or_version", "https://www.youtube%2Ecom/watch?v=SampleIdQ42"],
+    ["issuer", "https://www.ｙｏｕｔｕｂｅ.com/watch?v=SampleIdQ42"],
+    ["locator", "[Reader](https://youtu.be/SampleIdQ42)"],
+    ["claim", "See youtu\u200bbe.com for this entry."],
+    ["passage", "See youtube-nocookie.com/embed/SampleIdQ42."],
+  ])("keeps video links out of the record's %s even without a signed read", async (field, value) => {
+    const { h, reader, save } = recordFixture();
+    await expect(save({ [field]: value, url: undefined, read_receipt: undefined }))
+      .resolves.toMatchObject({ status: "privacy_rejected" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
+  });
+
+  it.each(["ISBN 978-0-306-40615-7", "ISBN 0-306-40615-2", "ISBN 0-8044-2957-X"])(
+    "keeps the exact checked book identifier %s through acceptance", async (identifier) => {
+      const { h, save, inspect, accept } = recordFixture();
+      expect((await save({ kind: "book", identifier })).status).toBe("saved");
+      const preview = await inspect();
+      expect(preview.text).toContain(identifier);
+      const accepted = await accept(preview.structured.card.cardSha256);
+      expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations?.[0]?.identifier).toBe(identifier);
+      const rows = await h.publications!.inspect({});
+      const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+      const shown = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+      expect(renderAtlasFinding(shown!)).toContain(`<h3>${identifier}</h3>`);
+    },
+  );
+
+  it("keeps the telephone screen outside the exact book identifier and on invalid check digits", async () => {
+    const { h, reader, save } = recordFixture();
+    for (const change of [
+      { identifier: "ISBN 978-0-306-40615-7" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-8" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-X" },
+      { kind: "book", identifier: "ISBN 0-8044-2958-X" },
+      { kind: "book", identifier: "ISBN 977-0-306-40615-7" },
+      { kind: "book", identifier: "ISBN 0-306-40615-3" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-7 and 555-123-4567" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-7", issuer: "555-123-4567" },
+      { kind: "book", identifier: "ISBN 0-8044-2957-X", issuer: "Cedar Press @cedar_archive" },
+      { issuer: "Cedar Press ５５５-１２３-４５６７" },
+      { locator: "Appendix @cedar_archive" },
+      { passage: "The archive lists ５５５-１２３-４５６７." },
+    ]) expect((await save(change)).status).toBe("privacy_rejected");
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
+  });
+
+  it("refuses a record with contact details before any reread or storage", async () => {
+    const { h, reader, save } = recordFixture();
+    await expect(save({ passage: "Contact the invented archivist at private@example.test to obtain the register." }))
+      .resolves.toMatchObject({ status: "privacy_rejected" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(await h.publications!.inspect({})).toEqual([]);
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+
+  it("counts a repeated passage once on first acceptance and shows its matched receipt", async () => {
+    const { h, readReceipt, inspect, accept } = recordFixture();
+    const result = await h.save({ ...DOI_CARD, question: "When did the Cedar reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+        tags: [], kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [RECORD, { ...RECORD, url: RECORD_PAGE, read_receipt: readReceipt },
+          { ...RECORD, identifier: "Birch Archive" }],
+      }], }, ["none"]);
+    expect(result.status).toBe("saved");
+    const preview = await inspect();
+    expect((await accept(preview.structured.card.cardSha256)).structured.outcome).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const selected = h.canonical.snapshot().versions[0]!.content.research!.record_citations!;
+    expect(selected.map(r => [r.identifier, r.evidence.passage])).toEqual([
+      [RECORD.identifier, "found"], ["Birch Archive", "unread"],
+    ]);
+  });
+
+  it("keeps the matched passage when three later citations are unread", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    expect((await save()).status).toBe("saved");
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    const initial = h.canonical.snapshot().versions[0]!.content.research!.record_citations!;
+    expect(initial.map(r => r.evidence.passage)).toEqual(["found"]);
+    const result = await h.save({ ...DOI_CARD, question: "When did the Cedar reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+        tags: [], kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: ["Birch", "Pine", "Willow"].map(tree =>
+          ({ ...RECORD, identifier: tree + " Archive", passage: "The western reading room opened in spring." })),
+      }], }, ["none"]);
+    expect(result.status).toBe("saved");
+    const recheck = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    expect(recheck.structured.checks, recheck.text).toMatchObject({ wouldBecome: "recheck", recheckOf: "F-1001" });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: recheck.structured.card.cardSha256 });
+    expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const versions = h.canonical.snapshot().versions;
+    expect(versions).toHaveLength(2);
+    expect(versions[0]!.content.research!.record_citations).toEqual(initial);
+    const selected = versions[1]!.content.research!.record_citations!;
+    expect(selected.map(r => r.identifier)).toEqual([RECORD.identifier, "Birch Archive", "Pine Archive"]);
+    expect(selected[0]).toEqual(initial[0]);
+    const rows = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const shown = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+    expect(shown?.finding.status.kind).toBe("checked");
+    expect(shown?.finding.recordCitations?.map(r => r.identifier)).toEqual(selected.map(r => r.identifier));
+  });
+
+  it("lets the reviewer and writer link matched records even without a separate paper", async () => {
+    const { h, readReceipt, save, inspect, accept } = recordFixture();
+    await save();
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    const claim = "The western reading room opened on a Monday in spring.";
+    await h.save({ ...DOI_CARD, question: "Which day did the western reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim, sources: [], tags: [],
+        kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [{ ...RECORD, claim, url: RECORD_PAGE, read_receipt: readReceipt }] }],
+    }, ["none"]);
+    const cardSha256 = await inspected(h, "ARF-0043", 1);
+    const other = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256 });
+    expect(other.structured.outcome, other.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const linked = await h.call({ action: "link_findings", atlasNumber: "F-1002", relation: "narrows", to: "F-1001",
+      rationale: "The second finding adds the weekday of the opening." });
+    expect(linked.structured.outcome, linked.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
+
+  it("waits for owner approval even with automatic showing enabled", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    await expect(save()).resolves.toMatchObject({ status: "saved" });
+    await h.publicationsSettled();
+    const preview = await inspect();
+    expect(preview.text).toContain(RECORD_PASSAGE);
+    expect(await h.publications!.inspect({})).toEqual([]);
+    expect(h.canonical.snapshot().versions).toEqual([]);
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    expect((await loadAtlasFindings(pages)).findings).toEqual([]);
+    await accept(preview.structured.card.cardSha256);
+    expect((await loadAtlasFindings(pages)).findings).toEqual([]);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const rows = await h.publications!.inspect({});
+    expect(rows).toMatchObject([
+      { state: "accepted", published: { record_citations: [{ identifier: RECORD.identifier }] } },
+    ]);
+    const model = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+    expect(model?.finding.status.kind).toBe("checked");
+    const html = renderAtlasFinding(model!);
+    expect(html).toContain(RECORD_PASSAGE);
+    expect(html).toContain("Passage found on the page AskRigor read.");
+    expect(html).toContain("Receipt SHA-256");
+  });
+
+  it("renders all three record evidence states, digest labels and escaped passage text on a public page", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    await save();
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const [row] = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const model = (await loadAtlasFinding(pages, row!.publicationNumber))!;
+    const found = model.finding.recordCitations![0]!;
+    if (found.evidence.passage !== "found") throw new Error("Expected a matched record");
+    const receipt = found.evidence.receipt;
+    // Exercise the renderer's independent escaping seam even for a string that the earlier privacy screen rejects.
+    const html = renderAtlasFinding({ ...model, finding: { ...model.finding, recordCitations: [
+      found,
+      { ...found, identifier: "Missing register", passage: "An invented <script> & quotation.",
+        evidence: { passage: "not_found", receipt } },
+      { ...found, identifier: "Unread register", evidence: { passage: "unread" } },
+    ] } });
+    const readerHtml = renderAtlasFinding({...model, readerLayout:true});
+    expect(readerHtml.match(/<section aria-labelledby="record-citations">/gu)).toHaveLength(1);
+    expect(readerHtml).toContain("Reports, books and archival records");
+    expect(readerHtml).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
+    const section = html.split('<section aria-labelledby="record-citations">')[1]!.split("</section>")[0]!;
+    expect(section).toContain("Reports, books and archival records");
+    expect(section).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
+    expect(section).toContain("AskRigor did not find a whole-line or whole-sentence match on the page it read.");
+    expect(section).toContain("AskRigor could not read this source.");
+    expect(section.match(/Issuer and record identity unverified\./gu)).toHaveLength(3);
+    expect(section.match(/<summary>Read receipt<\/summary>/gu)).toHaveLength(2);
+    for (const digest of [receipt.receipt_sha256, receipt.page_digest, receipt.text_digest]) {
+      expect(section.split(digest)).toHaveLength(3);
+    }
+    expect(section).toContain("An invented &lt;script&gt; &amp; quotation.");
+    expect(section).not.toContain("<script>");
+  });
+});
 
 async function inspected(h: Harness, card: string, finding: number): Promise<string> {
   const reply = await h.call({ action: "inspect_finding", card, finding });
@@ -332,12 +752,22 @@ describe("the findings actions' calls", () => {
     }] }, ["bounded_absence.zero_record_search"]);
     const check = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
     expect(check.structured, check.text).toMatchObject({ checks: { community: "none", wouldBecome: "checked", problems: [] } });
+    expect(check.text).toContain("with 1 search that found nothing");
     const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
       cardSha256: check.structured.card.cardSha256 });
     expect(accepted.structured, accepted.text).toMatchObject({ outcome: "finding_queued", atlas: { entryKind: "finding" } });
+    expect(accepted.text).toContain("with 1 search that found nothing");
     const [intent] = await h.review.inspectIntents(["F-1001"]);
     expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence", "zero_record_search"], searchScope: searches } });
     expect((await h.promote()).result.status).toBe("promoted");
+    const refused = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      kind: "effect", direction: "benefit", correction: false });
+    expect(refused.structured.outcome).toBe("checks_not_passed");
+    expect(refused.text).toContain("withdraw");
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+    const revised = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      subject: "invented model Y", correction: false });
+    expect(revised.text).toContain("with 1 search that found nothing");
   });
 
   it("takes the phone flow's short calls: inspect, then accept with the hash, the card giving the topic, numbers and fields", async () => {
@@ -662,6 +1092,27 @@ describe("the findings actions' calls", () => {
       finding: 1, cardSha256: shown.structured.card.cardSha256, reviewerRole: "primary" }).success).toBe(false);
   });
 
+  it("W74 reports an uncertain Atlas write and inspects the actual decision before any repeat", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(DOI_CARD);
+    const decide = h.review.decide.bind(h.review);
+    const spy = vi.spyOn(h.review, "decide").mockImplementationOnce(async (request) => {
+      await decide(request);
+      throw new Error("synthetic response lost after write");
+    });
+    const result = await h.call({ action: "reject_finding", card: "ARF-0042", finding: 1, reason: "Synthetic rejection." });
+    console.log("W74 Atlas uncertain bytes", Buffer.byteLength(JSON.stringify(result)));
+    expect(result.structured.error.code).toBe("review_service_unavailable");
+    expect(result.text).toContain("unknown whether a change was recorded");
+    expect(result.text).toContain("inspect_finding");
+    expect(result.text).not.toContain("nothing was recorded");
+    const next = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+    expect(next.structured.ok).toBe(true);
+    expect(JSON.stringify(next)).toContain("rejected");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
     const closed = harness({ enabled: false });
     const unconfigured = harness({ configured: false });
@@ -728,7 +1179,7 @@ describe("what binds a decision to the card the owner inspected", () => {
     expect(changed.text).toContain("changed since it was inspected");
     const fresh = await inspected(h, "ARF-0042", 2);
     const lead = await accept({ cardSha256: fresh });
-    expect(lead.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search that found nothing: it has no verified basis\. Filed under Velmor syndrome \(new topic\)\./u);
+    expect(lead.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search: it has no verified basis\. Filed under Velmor syndrome \(new topic\)\./u);
     expect(lead.structured.atlas).toMatchObject({ entryKind: "lead", labelAfter: "lead" });
 
     // A decision is final: rejecting the accepted item, or accepting it with other wording, conflicts.
@@ -884,6 +1335,143 @@ describe("the checks before acceptance", () => {
     expect(edit.structured.error?.code).toBe("decision_conflict");
   });
 
+  const absenceSearches = [
+    { database: "pubmed", query: "invented device OR novel instrument",
+      date_range: { start: "2016-01-01", end: "2026-10-20" } },
+    { database: "europepmc", query: "invented device" },
+  ];
+  const zeroBasis = ["bounded_absence.zero_record_search"];
+  const absenceCard = (searches: object[], sourceFree = false) => ({
+    ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!,
+      claim: "No trial of the invented device was found.", answer_quote: "No trial of the invented device was found.",
+      sources: sourceFree ? [] : DOI_CARD.findings[0]!.sources, numbers: [], tags: ["documented_absence"],
+      kind: "nothing_found", direction: "descriptive", searches }],
+  });
+  async function acceptAbsence(h: Harness, searches: object[] = absenceSearches, bases = zeroBasis, sourceFree = false) {
+    await h.save(absenceCard(searches, sourceFree), bases);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256 });
+    expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  }
+
+  it.each([
+    { name: "query", searches: [{ ...absenceSearches[0]!, query: "another device" }, absenceSearches[1]!], bases: zeroBasis },
+    { name: "database", searches: [{ ...absenceSearches[0]!, database: "ctgov" }, absenceSearches[1]!], bases: zeroBasis },
+    { name: "range", searches: [{ ...absenceSearches[0]!, date_range: { start: "2017-01-01", end: "2026-10-20" } },
+      absenceSearches[1]!], bases: zeroBasis },
+    { name: "missing searches", searches: [], bases: ["bounded_absence"] },
+    { name: "records", searches: absenceSearches, bases: ["bounded_absence"] },
+  ])("holds the same claim when the $name differs in all three review actions; records nothing", async ({ name, searches, bases }) => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h);
+    h.later(1);
+    await h.save(absenceCard(searches), bases);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    for (const result of [listed, inspected, accepted]) {
+      expect(result.text).toContain("held");
+      expect(result.text).toContain("F-1001");
+      expect(result.text).toContain("withdraw");
+      expect(result.text).toContain(name === "records" ? "zero-record" : "searches");
+    }
+    expect(accepted.structured.outcome).toBe("checks_not_passed");
+    expect(await h.review.inspectCards([43])).toEqual([]);
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+    const expected = name === "records" ? "held_zero_proof_missing" : "held_searches_differ";
+    expect(listed.structured.findings.cards[0].items[0]).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(inspected.structured.checks).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(inspected.structured.card.items[0]).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+    expect(accepted.structured.checks).toMatchObject({ wouldBecome: expected, recheckOf: "F-1001" });
+  });
+
+  it("holds a new search when the accepted claim had no searches", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h, [], ["bounded_absence"]);
+    h.later(1);
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const refused = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    const expected = "held because it matches F-1001, but the stored finding names no searches, so this card cannot renew its date. " +
+      "To use this card, withdraw F-1001 and accept this item as its own finding.";
+    for (const result of [listed, inspected, refused]) {
+      expect(result.text).toContain(expected);
+      expect(result.text).not.toContain("To renew the date, run the stored finding's own searches again");
+    }
+    expect(listed.structured.findings.cards[0].items[0]).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
+    expect(inspected.structured.checks).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
+    expect(refused.structured.checks).toMatchObject({ wouldBecome: "held_searches_differ", recheckOf: "F-1001" });
+    expect(await h.review.inspectCards([43])).toEqual([]);
+  });
+
+  it("compares a matching pending item only once the earlier finding is stored", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const firstSha = await inspected(h, "ARF-0042", 1);
+    await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256: firstSha });
+    h.later(1);
+    await h.save(absenceCard([{ ...absenceSearches[0]!, query: "another device" }]), zeroBasis);
+    const nextSha = await inspected(h, "ARF-0043", 1);
+    const result = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha });
+    expect(result.structured.retry).toMatchObject({ reason: "writer_pending" });
+    expect(result.text).toContain("can be compared with it");
+    expect(result.text).not.toContain("is its re-check");
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect((await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha })).text)
+      .toContain("held because it matches F-1001");
+  });
+
+  it.each([true, false])("accepts the same search set after normalisation, and retains or adds the proof (already zero: %s)", async alreadyZero => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h, absenceSearches, alreadyZero ? zeroBasis : ["bounded_absence"], alreadyZero);
+    h.later(1);
+    await h.save(absenceCard([absenceSearches[1]!, { ...absenceSearches[0]!, query: "invented device  or  novel instrument" }, absenceSearches[1]!], alreadyZero), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    expect(listed.text).toContain("a re-check of F-1001");
+    expect(inspected.text).toContain("a re-check of F-1001");
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    expect(accepted.text).toContain("as a re-check of F-1001");
+    const recheck = (await h.review.inspectIntents(["F-1001"])).at(-1)!;
+    expect(recheck.payload).toMatchObject({ kind: "recheck", verifiedBases: ["bounded_absence", "zero_record_search"] });
+    expect(Object.keys(recheck.payload).sort()).toEqual(["schema", "kind", "publicNumber", "cardWordingKey",
+      "verifiedBases", "sources", "researchCheckedOn", "madeWith"].sort());
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions.at(-1)!.content.verifiedBases).toContain("zero_record_search");
+  });
+
+  it("holds an erased search instead of trying to re-run its marker", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptAbsence(h);
+    await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1, subject: "invented device",
+      note: "General subject.", eraseWording: true });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    await h.save(absenceCard(absenceSearches), zeroBasis);
+    const listed = await h.call({ action: "list_findings" });
+    const inspected = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: inspected.structured.card.cardSha256 });
+    for (const reply of [listed, inspected, accepted]) {
+      expect(reply.text).toContain("held");
+      expect(reply.text).toContain("erased");
+      expect(reply.text).toContain("withdraw");
+      expect(reply.text).not.toContain("run the stored finding");
+    }
+    expect(await h.review.inspectCards([43])).toEqual([]);
+  });
+
   it("accepts with the owner's wording before acceptance, and keeps its card wording key", async () => {
     await stubProviders();
     const h = harness();
@@ -971,6 +1559,8 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(inspect.structured.card.items[1]).toMatchObject({ kind: "nothing_found", direction: "descriptive",
       numbers: 0, searches: [{ database: "pubmed", query: "zentarine voice tremor" }] });
     expect(inspect.text).toContain("; searches: pubmed \"zentarine voice tremor\".");
+    expect(inspect.text).toContain("with 1 search;");
+    expect(inspect.text).not.toContain("with 1 search that found nothing");
     const cardSha256 = inspect.structured.card.cardSha256;
     const contradicts = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 2, cardSha256,
       direction: "benefit" });
@@ -979,7 +1569,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
       "that found nothing has direction descriptive. A study that found no difference is of kind effect or harm, with " +
       "direction no_effect.");
     const kept = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 2, cardSha256 });
-    expect(kept.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search that found nothing: /u);
+    expect(kept.text).toMatch(/^Accepted ARF-0042 finding 2 as a lead, F-1001, of kind nothing_found, direction descriptive, about zentarine \(supplement\), with 1 search: /u);
     const [stored] = await h.review.inspectIntents(["F-1001"]);
     expect(stored!.payload).toMatchObject({ content: { kind: "nothing_found", direction: "descriptive",
       searchScope: [{ database: "pubmed", query: "zentarine voice tremor" }] } });
@@ -1187,7 +1777,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(edit.structured.checks.privacy).toEqual([{ field: "wording", reasonCode: "direct_identifier" }]);
   });
 
-  it("corrects a finding's fields after acceptance, all four or none, and keeps its searches only as nothing_found", async () => {
+  it("corrects a finding's fields after acceptance, all four or none, without changing a search into an effect", async () => {
     await stubProviders();
     const h = harness();
     await acceptedLowDose(h);
@@ -1234,7 +1824,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1002" })).structured.atlas)
       .toMatchObject({ version: 2, kind: "harm", direction: "harm" });
 
-    // A search that found nothing keeps its searches through a wording fix, and loses them as another kind.
+    // A search that found nothing keeps its searches through a wording fix and cannot become another kind.
     h.later(1);
     await h.save(VELMOR_CARD, ["full_text_audit", "none"]);
     const velmor = await inspected(h, "ARF-0043", 2);
@@ -1247,15 +1837,32 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
     expect(fix.payload).toMatchObject({ kind: "revise", content: { kind: "nothing_found",
       searchScope: [{ database: "pubmed", query: "zentarine voice tremor" }] } });
     expect((await h.promote()).result.status).toBe("promoted");
-    await h.call({ action: "edit_finding", atlasNumber: "F-1003", version: 2, kind: "effect", direction: "benefit",
+    const effect = await h.call({ action: "edit_finding", atlasNumber: "F-1003", version: 2, kind: "effect", direction: "benefit",
       note: "A trial has since measured the voice tremor." });
-    const effect = (await h.review.inspectIntents(["F-1003"])).at(-1)!;
-    expect(effect.payload).toMatchObject({ kind: "revise", content: { kind: "effect", direction: "benefit" } });
-    expect(effect.payload).not.toHaveProperty("content.searchScope");
+    expect(effect.structured.outcome).toBe("checks_not_passed");
+    expect(effect.text).toContain("withdraw");
+    expect(await h.review.inspectIntents([ "F-1003" ])).toHaveLength(2);
+
   });
 });
 
 describe("changes to an accepted finding", () => {
+  it("does not turn an effect into an absence or remove its last source", async () => {
+    await stubProviders();
+    const h = harness();
+    await acceptedLowDose(h);
+    const result = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      correction: false, kind: "nothing_found", direction: "descriptive", numbers: [] });
+    expect(result.structured.outcome, result.text).toBe("checks_not_passed");
+    expect(result.text).toContain("withdraw");
+    const emptySources = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      correction: false, sources: [], wording: "A claim without its original source.", numbers: [] });
+    expect(emptySources.isError).toBe(true);
+    expect(emptySources.text).toContain("sources");
+    expect(await h.review.inspectIntents(["F-1001"])).toHaveLength(1);
+
+  });
+
   it("corrects a finding by its latest version, waits while a change is queued, and refuses a stale version", async () => {
     await stubProviders();
     const h = harness();
@@ -1425,15 +2032,38 @@ describe("list_findings", () => {
     expect(refused.failed.map(({ failureCode }) => failureCode)).toEqual(["ATLAS_VERSION_STALE"]);
     const listed = await h.call({ action: "list_findings" });
     expect(listed.structured.findings.refused).toEqual([expect.objectContaining({ atlasNumber: "F-1001",
-      kind: "withdraw", failureCode: "ATLAS_VERSION_STALE", explanation: ATLAS_FAILURE_EXPLANATIONS.ATLAS_VERSION_STALE })]);
+      kind: "withdraw", failureCode: "ATLAS_VERSION_STALE", explanation: ATLAS_FAILURE_EXPLANATIONS.ATLAS_VERSION_STALE + "; this withdrawal did not take the finding down; ask for the withdrawal again" })]);
     expect(listed.text.split("\n")[0]).toBe("The Atlas writer refused F-1001's withdraw with ATLAS_VERSION_STALE: the " +
-      "version sent was not the finding's latest; inspect it again and send its latest version.");
+      "version sent was not the finding's latest, or an earlier queued change it depended on failed; inspect the finding again; this withdrawal did not take the finding down; ask for the withdrawal again.");
     const inspect = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
     expect(inspect.text).toContain("Refused by the writer: withdraw (ATLAS_VERSION_STALE:");
     // The owner sends the withdrawal again with the latest version: it is the refused one's retry, and leaves the list.
     const retry = await h.call({ action: "withdraw_finding", atlasNumber: "F-1001", version: 2, note: "Withdrawn." });
     expect(retry.structured.outcome).toBe("finding_queued");
     expect((await h.call({ action: "list_findings" })).structured.findings.refused).toEqual([]);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const repaired = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(repaired.text).not.toContain("Refused by the writer");
+    expect(repaired.structured.atlas.intents).not.toContainEqual(expect.objectContaining({ status: "FAILED" }));
+  });
+
+  it("names an unreadable refused accept on both card inspections", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(DOI_CARD);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] });
+    const [intent] = await h.review.inspectIntents(["F-1001"]);
+    h.review.failIntent(intent!.intentId, "CANONICAL_VALUE_INVALID", "2026-11-04T10:00:00.000Z");
+    const inspectIntents = h.review.inspectIntents.bind(h.review);
+    vi.spyOn(h.review, "inspectIntents").mockImplementation(async (numbers) =>
+      (await inspectIntents(numbers)).map((row) => row.intentId === intent!.intentId ? { ...row, payload: null } : row));
+    for (const focus of [{}, { finding: 1 }]) {
+      const reply = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
+      expect(reply.text).toContain("CANONICAL_VALUE_INVALID");
+      expect(reply.text).toContain("Accept its card item again");
+    }
   });
 
   it("posts a decision GitHub missed on the next inspect", async () => {
@@ -1512,6 +2142,35 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
     }
     expect(await h.review.inspectIntents(null)).toEqual([]);
   });
+  it("binds a re-check integrity assessment to the latest stored wording, not the old card", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    expect((await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true })).structured.outcome)
+      .toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const wording = card.findings[0]!.claim + " This is specific to the invented trial.";
+    const edit = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      wording, note: "Clarify the finding.", confirm: true });
+    expect(edit.structured.outcome, edit.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    await h.save(card, ["bounded_absence"]);
+    const nextSha = await inspected(h, "ARF-0043", 1);
+    const before = await h.review.inspectIntents(null);
+    const request = { action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256: nextSha, confirm: true };
+    const refused = await h.call({ ...request,
+      integrityReviews: [integrityAssessment({ assessed_claim: card.findings[0]!.claim })] });
+    expect(refused.structured.outcome, refused.text).toBe("checks_not_passed");
+    expect(refused.structured.checks.problems).toContainEqual(expect.objectContaining({
+      code: "source_conflict", message: expect.stringContaining("latest wording of F-1001") }));
+    expect(await h.review.inspectIntents(null)).toEqual(before);
+    const correct = await h.call({ ...request, integrityReviews: [integrityAssessment({ assessed_claim: wording })] });
+    expect(correct.structured.outcome, correct.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
   it("accepts an integrity-only revision and erases its claim-bearing review with withdrawn wording", async () => {
     await stubProviders();
     const h = harness();
@@ -1535,4 +2194,92 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
     const intents = await h.review.inspectIntents(["F-1001"]);
     expect(JSON.stringify(intents)).not.toContain('"integrityAssessment"');
   });
+});
+
+
+it("W57 gives the owner the exact held tag list and its verdict during finding inspection",async()=>{
+  await stubProviders();
+  const list=[{name:"Invented withheld name",other_names:["Invented alias"]}];
+  const h=harness({classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
+    inspectTagReadings:async()=>[{findingNumber:1,publicationNumber:"P-1001",declared:list,reading:{tags:list,label:"person"},override:null}]} as AtlasClassificationStore});
+  await h.save(DOI_CARD);
+  const result=await h.call({action:"inspect_finding",card:"ARF-0042",finding:1});
+  expect(result.text).toContain("Invented withheld name");
+  expect(result.text).toContain("Invented alias");
+  expect(result.text).toContain("verdict: person");
+});
+
+it("W113 G: measures the largest valid five-finding tag inspection at the client wire boundary", async () => {
+  await stubProviders();
+  // Valid distinct four-byte Han characters, exercising the code-point limits, not merely ASCII.
+  let cp = 0x20000;
+  const name = (length: number) => String.fromCodePoint(cp++).repeat(length);
+  const list = () => Array.from({ length: 5 }, () => ({ name: name(40),
+    other_names: Array.from({ length: 10 }, () => name(60)) }));
+  const rows = Array.from({ length: 5 }, (_, i) => ({ findingNumber: i + 1, publicationNumber: `P-${990001+i}`,
+    declared: list(), reading: { tags: list(), label: "person" }, override: list() }));
+  for (const row of rows) for (const tags of [row.declared, row.reading.tags, row.override]) {
+    const problems: string[] = [];
+    expect(tagsOf(tags, problems)).toEqual(tags);
+    expect(problems).toEqual([]);
+  }
+  const h = harness({ classifications: { save: async () => {}, effective: async () => [], inspect: async () => [],
+    inspectTagReadings: async () => rows } as AtlasClassificationStore });
+  const card = { ...DOI_CARD, findings: Array.from({ length: 5 }, (_, i) => ({ ...DOI_CARD.findings[0]!,
+    claim: `Invented distinct result ${String.fromCharCode(65+i)} in a synthetic trial.` })) };
+  await h.save(card);
+  const selector = { card: "ARF-0042" };
+  const maxes: Array<{chatGpt:boolean; pages:number; visible:number; wire:number}> = [];
+  for (const chatGpt of [true,false]) {
+    const auth = {...owner(), ...(chatGpt ? {_meta:{"openai/test":true}} : {})};
+    let request: Record<string,unknown> = {action:"inspect_finding",...selector};
+    let start = 0, view = "", pages = 0, visible = 0, wire = 0;
+    const fragments: string[] = [];
+    for (;;) {
+      const raw = await h.callRaw(request,auth);
+      const data = researchContributionReviewRuntimeOutputSchema.parse(raw.structuredContent);
+      expect(data.ok).toBe(true);
+      expect(data.outcome).toBe("finding_inspected");
+      expect(data.canonicalEvidenceChangedByThisCall).toBe(false);
+      const page = data.inspectionPage!;
+      expect(page).toBeDefined();
+      visible = Math.max(visible,clientResultBytes(raw));
+      wire = Math.max(wire,Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution",raw,chatGpt))));
+      expect(visible).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES-1024);
+      expect(wire).toBeLessThanOrEqual(chatGpt ? MCP_RESULT_MAX_BYTES-1024 : 150_000);
+      expect(page.byteStart).toBe(start);
+      if (pages === 0) view=page.viewSha256;
+      expect(page.viewSha256).toBe(view);
+      expect(Buffer.byteLength(page.json)).toBe(page.byteEndExclusive-start);
+      fragments.push(page.json);
+      start=page.byteEndExclusive;
+      pages++;
+      expect(pages).toBeLessThan(30);
+      if (page.nextCall === undefined) {expect(start).toBe(page.totalBytes);break;}
+      const {later_inputs,...ordinary}=page.nextCall;
+      expect(ordinary).toEqual({action:"inspect_finding",...selector});
+      request={...ordinary,...later_inputs};
+      if(pages===1) {
+        const bad=await h.callRaw({...request,reviewPage:{...later_inputs.reviewPage,byteStart:start+1}},auth);
+        expect(bad.isError).toBe(true);
+        const original=rows[0]!.declared[0]!.name;
+        rows[0]!.declared[0]!.name=name(40);
+        try {
+          const stale=await h.callRaw(request,auth);
+          expect(stale.structuredContent?.error).toMatchObject({code:"payload_mismatch"});
+        } finally {rows[0]!.declared[0]!.name=original;}
+      }
+    }
+    const joined=fragments.join("");
+    expect(sha256(joined)).toBe(view);
+    const {selector: selected,result:raw}=JSON.parse(joined);
+    expect(selected).toEqual(selector);
+    expect(raw.structuredContent.outcome).toBe("finding_inspected");
+    expect(raw.structuredContent.card.items.filter((item:{item:string})=>item.item==="finding")).toHaveLength(5);
+    const text=raw.content[0].text;
+    for(const row of rows) for(const tags of [row.declared,row.reading.tags,row.override]) expect(text).toContain(JSON.stringify(tags));
+    expect(clientResultBytes(raw)).toBeGreaterThan(MCP_RESULT_MAX_BYTES);
+    maxes.push({chatGpt,pages,visible,wire});
+  }
+  console.info("W113 G paged largest inspection",JSON.stringify(maxes));
 });

@@ -122,7 +122,7 @@ export async function textCases(m: TextModules): Promise<Record<string, string>>
     "universal.section": { protocol: "universal", section: "priority" },
     "hrp.section": { protocol: "hrp", section: "Architecture" },
     "hrp.full": { protocol: "hrp" },
-    "hrp.full.last": { protocol: "hrp", page: 18 },
+    "hrp.full.last": { protocol: "hrp", page: 19 },
     "universal.full": { protocol: "universal" },
     "hrp.rule": { protocol: "hrp", section: "ParallelEmergencyAndAdjunctQuestions" },
     "hrp.several": { protocol: "hrp", section: "Architecture,ParallelEmergencyAndAdjunctQuestions" },
