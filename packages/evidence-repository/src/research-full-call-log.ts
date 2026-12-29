@@ -176,7 +176,7 @@ export class PostgresResearchFullCallLogStore implements ResearchFullCallLogStor
   async record(entry: ResearchFullCallLogEntry, enabledByDefault: boolean): Promise<boolean> {
     const cap = enabledByDefault ? FULL_CALL_LOG_DEV_DAILY_CALLS : FULL_CALL_LOG_OPT_IN_DAILY_CALLS;
     const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.account_key);
-    // The live caller already projects before any cap. Re-project known share/delete actions
+    // The live caller already projects before any cap. Re-project share/delete attempts
     // on direct new writes too, including a recoverable cut prefix; never alter historical readers.
     let parsed: YoutubeLogFields | undefined;
     if (entry.tool === "manage_research_access") {
@@ -184,7 +184,9 @@ export class PostgresResearchFullCallLogStore implements ResearchFullCallLogStor
       try { parsed = readYoutubeFullCallPayload(entry.tool, entry.payload, fingerprint); } catch { /* ordinary writer below */ }
     }
     const share = parsed === undefined ? undefined :
-      sharedAnswerRecordEvent(entry.tool, parsed.arguments, parsed.result, entry.outcome);
+      sharedAnswerRecordEvent(entry.tool, parsed.arguments, parsed.result, entry.outcome,
+        parsed.cut && entry.payload.startsWith('{"arguments":')
+          ? entry.payload.slice('{"arguments":'.length) : undefined);
     const payload = share === undefined ? storedFullCallPayload(entry.tool, entry.payload, entry.error_code, fingerprint) :
       JSON.stringify(share);
     const values: unknown[] = [entry.account_key, enabledByDefault, entry.received_at, entry.duration_ms, entry.route,

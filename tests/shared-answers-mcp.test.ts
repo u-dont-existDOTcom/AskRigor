@@ -197,15 +197,24 @@ describe("shared questions and answers (owner answer 200a)", () => {
       later_inputs: { shareCode: code } } });
     expect(deleted.structuredContent).toMatchObject({ sharedAnswerDeleted: true });
     expect(readdirSync(directory)).toEqual([]);
-    const isEvent = (args: unknown) => ["share_answer", "delete_shared_answer"].includes((args as { action?: string } | null)?.action ?? "");
+    for (const malformed of [
+      { action: "share", later_inputs: { sharedAnswer: synthetic } },
+      { later_inputs: { shareCode: code } },
+      { action: "inspect", sharedAnswer: synthetic },
+      { action: "inspect", shareCode: code },
+    ]) {
+      const rejected = await client.callTool({ name: "manage_research_access", arguments: malformed }).catch(() => ({ isError: true }));
+      expect(rejected.isError).toBe(true);
+    }
+    const isEvent = (args: unknown) => ["share_answer", "delete_shared_answer", "unrecognized", "inspect"].includes((args as { action?: string } | null)?.action ?? "");
     await vi.waitFor(() => {
       const recordEvents = rows.filter(row => isEvent(row.arguments));
       const fullEvents = fullRows.map(row => ({ ...row, ...JSON.parse(row.payload) })).filter(row => isEvent(row.arguments));
-      expect(recordEvents).toHaveLength(3);
-      expect(fullEvents).toHaveLength(3);
+      expect(recordEvents).toHaveLength(7);
+      expect(fullEvents).toHaveLength(7);
       for (const events of [recordEvents, fullEvents]) {
         expect(events.map(row => row.result)).toEqual([null, { structuredContent: { ok: true, sharedAnswerSaved: true } },
-          { structuredContent: { ok: true, sharedAnswerDeleted: true } }]);
+          { structuredContent: { ok: true, sharedAnswerDeleted: true } }, null, null, null, null]);
         const all = JSON.stringify(events);
         for (const word of ["CanaryQ", "CanaryA", "CanaryI", code]) expect(all).not.toContain(word);
       }

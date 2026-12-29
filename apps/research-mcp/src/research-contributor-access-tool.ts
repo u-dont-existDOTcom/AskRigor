@@ -26,6 +26,8 @@ import {
   CONTRIBUTION_PROBLEM_RULES,
   NOTICE_ACCEPTED_BY,
   RESEARCH_STYLES,
+  RESEARCH_ACCESS_ACTIONS,
+  RESEARCH_REQUEST_ACCESS_ACTIONS,
   RESEARCH_ACCOUNT_REFERENCE_CHARACTERS,
   RESEARCH_MAP_CONSENT,
   RESEARCH_USE_NOTICE,
@@ -233,39 +235,7 @@ const plainAnswerInputSchema = z.object({
 }).strict();
 
 export const manageResearchAccessInputSchema = z.object({
-  action: z.enum([
-    "inspect",
-    "accept_free_contributor",
-    "activate_paid_private",
-    "revoke",
-    "register_plain_answer",
-    "set_plain_answer_note",
-    "set_detailed_lesson_reports",
-    "set_findings_save",
-    // Owner answer 200a: runtime-only actions, named by the final check's share_offer (owner answer 189a).
-    "share_answer",
-    "delete_shared_answer",
-    // Owner answer 229a: a person's report of what worked for them, to the Atlas, and its take-down (runtime only).
-    "share_report",
-    "take_down_report",
-    // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
-    "set_research_steering",
-    "prepare_answer_preferences",
-    "confirm_answer_preferences",
-    "plan_research",
-    "list_calls",
-    // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
-    "owner_pointer",
-    // Owner answer 386b (21 Nov 2026; runtime only): end every Gemini link of this account, from any connected app.
-    "disconnect_gemini",
-    // Owner answer 395b (21 Nov 2026, runtime only): a test round's pause of a dev account's planning call.
-    "pause_research_planner",
-    // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
-    // test window for the research switches.
-    "set_research_trial",
-    "inspect_own_dossier",
-    "publish_own_dossier",
-  ]),
+  action: z.enum(RESEARCH_ACCESS_ACTIONS),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
     .describe("With register_plain_answer: the plain answer and its claims."),
@@ -1501,8 +1471,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     }
     const requests = options.atlasResearchRequests;
     if (requests && (requests.enabled || requests.readOnly)) {
-      const submitting = input.action === "submit_research_request";
-      const withdrawing = input.action === "withdraw_research_request";
+      const submitting = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[0];
+      const withdrawing = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[1];
       if (submitting || withdrawing || input.atlasResearchRequest !== undefined || input.researchRequestNumber !== undefined) {
         const parsed = manageResearchAccessWithRequests.safeParse(input);
         if (!parsed.success || submitting !== (input.atlasResearchRequest !== undefined) ||

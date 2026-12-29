@@ -67,6 +67,37 @@ describe("W374 part 3: only the share/delete event survives in the two optional 
     expect({ input, result }).toEqual(before); // the tool and the user's live reply are unaffected
   });
 
+  it.each([
+    ["wrong action, copy", { action: "share", later_inputs: { sharedAnswer: copy } }, "unrecognized"],
+    ["wrong action, code", { action: extra, later_inputs: { shareCode: code } }, "unrecognized"],
+    ["missing action, copy", { later_inputs: { sharedAnswer: copy } }, "unrecognized"],
+    ["missing action, code", { later_inputs: { shareCode: code } }, "unrecognized"],
+    ["top-level copy", { action: "inspect", sharedAnswer: copy }, "inspect"],
+    ["top-level code", { shareCode: code }, "unrecognized"],
+    ["recognized action, copy in serialized later inputs", { action: "revoke", later_inputs: JSON.stringify({ sharedAnswer: copy }) }, "revoke"],
+    ["invalid field still counts", { action: "inspect", later_inputs: { shareCode: null }, echo: code }, "inspect"],
+  ] as const)("protects an explicitly supplied copy/code even when the call is invalid: %s", async (_label, input, action) => {
+    const event = { arguments: { action }, result: null };
+    const { rows, capture } = recordFixture();
+    await capture.finished({ ...base, outcome: "refused", arguments: input, result: refusal }, {}, [], { callId: id });
+    expect(rows[0]).toMatchObject({ ...event, receivedAt: when, outcome: "refused" });
+    expect(rows[0]!.arguments).toEqual(event.arguments);
+    noPrivate(rows);
+    expect(log(input, refusal)).toEqual(event);
+    const query = vi.fn(async (_sql: string, _values: unknown[]) => ({ rows: [{ saved: true }] }));
+    const record = new PostgresResearchRecordStore({ query } as unknown as Pick<Pool, "query">);
+    const full = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+    await record.append({ ...base, outcome: "refused", arguments: input, result: refusal }, false);
+    await full.record({ account_key: base.accountKey, received_at: when, duration_ms: 1,
+      route: "/mcp", app: "chatgpt", tool, outcome: "refused",
+      payload: JSON.stringify({ arguments: input, result: refusal }) }, false);
+    const stored = query.mock.calls.map(call => call[1]);
+    expect(JSON.parse(String(stored[0]![8]))).toEqual(event.arguments);
+    expect(JSON.parse(String(stored[0]![9]))).toBeNull();
+    expect(JSON.parse(String(stored[1]![10]))).toEqual(event);
+    noPrivate(stored);
+  });
+
   it("keeps neither interrupted inputs nor the eventual code saved with the same event", async () => {
     const { rows, capture } = recordFixture();
     const call = { ...base, arguments: args, result: shareResult };
@@ -100,6 +131,29 @@ describe("W374 part 3: only the share/delete event survives in the two optional 
     const values = query.mock.calls[0]![1];
     expect(JSON.parse(String(values[10]))).toEqual({ arguments: { action: "share_answer" }, result: null });
     noPrivate(values);
+  });
+
+  it("projects a direct cut through a share field before its value or action can be recovered", async () => {
+    const query = vi.fn(async (_sql: string, _values: unknown[]) => ({ rows: [{ saved: true }] }));
+    const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+    const huge = copy.answer.repeat(35_000);
+    for (const input of [
+      { sharedAnswer: { ...copy, answer: huge }, action: "inspect" },
+      { action: "inspect", later_inputs: { shareCode: code + huge } },
+    ]) {
+      const payload = capProjectedFullCallPayload(JSON.stringify({ arguments: input, result: refusal }));
+      await store.record({ account_key: base.accountKey, received_at: when, duration_ms: 1, route: "/mcp",
+        app: "chatgpt", tool, outcome: "refused", payload }, false);
+    }
+    expect(JSON.parse(String(query.mock.calls[0]![1][10]))).toEqual({ arguments: { action: "unrecognized" }, result: null });
+    expect(JSON.parse(String(query.mock.calls[1]![1][10]))).toEqual({ arguments: { action: "inspect" }, result: null });
+    noPrivate(query.mock.calls);
+    // Quoting the field name in ordinary prose, even in a cut, is not sending it.
+    const ordinary = capProjectedFullCallPayload(JSON.stringify({ arguments: { action: "inspect", later_inputs: {
+      research_note: 'Example: "sharedAnswer": ' + huge } }, result: null }));
+    await store.record({ account_key: base.accountKey, received_at: when, duration_ms: 1, route: "/mcp",
+      app: "chatgpt", tool, outcome: "answered", payload: ordinary }, false);
+    expect(query.mock.calls[2]![1][10]).toBe(ordinary);
   });
 
   it("projects direct new SQL writes too, without changing the historical/read projection", async () => {

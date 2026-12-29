@@ -829,7 +829,7 @@ of a question or an answer is kept by default.
   `later_inputs.sharedAnswer`: the AI-written de-identified `question` (with the earlier messages it needs, at most
   4,000 characters), `answer` (at most 30,000), an optional `improve` (what the person wants improved, at most 1,000)
   and `confirmed: true`, the AI's declaration that the person confirmed this exact copy. The server reads the
-  account only to require an active research account and to count shares; it keeps nothing about either.
+  account to require an active research account and to count shares; the vault keeps no account link.
 - **The server's check:** the contact screen's exact patterns (`contactPatternKind`: an e-mail address, a phone
   number, a credential or access token, a street address) over each text. A match refuses the whole copy and names
   the field and the pattern's kind, never the text, and nothing is kept. Whether the copy is de-identified is a
@@ -843,6 +843,13 @@ of a question or an answer is kept by default.
   secret `ASKRIGOR_SHARED_ANSWERS_KEY_BASE64URL` (32 random bytes, in `runtime.env` only, never printed). At most
   5,000 copies are kept; when full, sharing is refused. Not kept: the account key or reference, the OAuth subject,
   any conversation, session or request identity, an IP address, and the deletion code itself.
+- **Optional account records (new steps only):** the research record and full call log keep only the action, time
+  and outcome of share/delete attempts when those records are on and the step is saved. This also covers refused or
+  interrupted `manage_research_access` calls with `sharedAnswer` or `shareCode` at top level or in `later_inputs`,
+  even with a wrong or missing action (unrecognized actions use a fixed marker). Neither record keeps the copy,
+  code, other supplied fields, error text or response echoes from those steps. Projection happens before cutting
+  for length; direct new writes repeat it. Earlier saved steps and other calls, including the draft sent for final
+  checking, are unchanged and may still contain their original content.
 - **The deletion code:** `sa1-` and 16 random bytes in base64url, returned once in the `share_answer` result for the
   AI to give the person. The server cannot recover it.
 - **The daily limit:** 20 shares per account per UTC day, counted in the server's memory by the SHA-256 of the
