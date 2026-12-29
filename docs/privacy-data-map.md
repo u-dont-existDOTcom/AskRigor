@@ -825,14 +825,15 @@ of a question or an answer is kept by default.
   "Would you like to send AskRigor a de-identified copy of this question and answer, to help improve it? You'll see it
   first and can change or cancel it. You can also say what should be improved." Its `on_yes` tells the AI to write a de-identified copy, show it with how it is kept, and send it only
   once the person confirms it.
-- **What is sent, only after the person confirms:** `manage_research_access` with action `share_answer` and
+- **What the AI is instructed to send only after confirmation:** `manage_research_access` with action `share_answer` and
   `later_inputs.sharedAnswer`: the AI-written de-identified `question` (with the earlier messages it needs, at most
   4,000 characters), `answer` (at most 30,000), an optional `improve` (what the person wants improved, at most 1,000)
-  and `confirmed: true`, the AI's declaration that the person confirmed this exact copy. The server reads the
+  and `confirmed: true`, the AI's declaration that the person confirmed this exact copy. The server checks that declaration, not
+  whether the AI asked the person or showed the exact copy. The server reads the
   account to require an active research account and to count shares; the vault keeps no account link.
 - **The server's check:** the contact screen's exact patterns (`contactPatternKind`: an e-mail address, a phone
   number, a credential or access token, a street address) over each text. A match refuses the whole copy and names
-  the field and the pattern's kind, never the text, and nothing is kept. Whether the copy is de-identified is a
+  the field and the pattern's kind, never the text, and no vault copy is kept. Whether the copy is de-identified is a
   judgment of meaning: it stays with the AI and the person who confirms it, and the result says the server did not
   check it.
 - **What is kept:** one AES-256-GCM envelope per copy in `ASKRIGOR_SHARED_ANSWERS_DIRECTORY` (production

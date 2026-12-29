@@ -373,7 +373,8 @@ describe("Your AskRigor features on the account page", () => {
       "together; each reading counts the whole video, and the day starts again at midnight Pacific time. Not used up today." });
     expect(featureOf(body, "owner-library")).toMatchObject({ on: "On", forYou: expect.stringContaining(
       "but only a paper that is public in another way"), whoPays: "No one: AskRigor uses only the library's free PDF route." });
-    expect(featureOf(body, "sharing")).toMatchObject({ on: "On", limit: "20 a day from your account. Each copy is kept " +
+    expect(featureOf(body, "sharing")).toMatchObject({ on: "On",
+      forYou: expect.stringContaining("Your AI is told to wait until you confirm."), limit: "20 a day from your account. Each copy is kept " +
       "apart from your account and never made public, for 90 days; the code you get deletes it sooner." });
     expect(featureOf(body, "meaning-judge")).toEqual({
       on: "Off",

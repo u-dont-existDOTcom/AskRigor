@@ -1719,11 +1719,11 @@
     {
       "id": "42.1.2",
       "old": "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
-      "new": "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
+      "new": "Your AI is told to send nothing until you say yes and then confirm the exact copy it shows you. AskRigor can't see whether it asked you.",
       "section": "shared-answer",
       "paragraph": 1,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 190
     },
     {
