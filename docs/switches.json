@@ -2148,6 +2148,13 @@
       ]
     },
     {
+      "setting": "ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH",
+      "what": "read-only file path for the sanitized OpenAlex provider credit snapshot in the owner monitor",
+      "code": [
+        "apps/research-mcp/src/atlas/credit-monitor.ts#ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH"
+      ]
+    },
+    {
       "setting": "ASKRIGOR_PRIVATE_COMMENT_MAPS_FILE",
       "what": "file path of the owner's private comment maps",
       "code": [

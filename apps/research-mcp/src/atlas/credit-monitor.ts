@@ -1,3 +1,4 @@
+import { readOpenAlexCreditSnapshot } from "./openalex-credit-snapshot.js";
 import { dossierPrivacyReadingFromEnv } from "../config.js";
 import { GEMINI_VIDEO_DAILY_LIMIT_SECONDS } from "../gemini-video-ledger.js";
 import { MONTHLY_AI_BUDGET_NANO_USD } from "../lessons/ai-budget.js";
@@ -84,6 +85,13 @@ export interface CreditMonitorInputs {
 
 /** Owner only, called on demand from the private account page. No network, payments, ledger mutations or new records. */
 export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.ProcessEnv): AtlasFeatureRow[] {
+  const openAlex = readOpenAlexCreditSnapshot(env.ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH);
+  const openAlexWords = openAlex
+    ? usd(nanoUsd(openAlex.daily_remaining_usd)) + " remaining; " +
+      usd(nanoUsd(openAlex.daily_used_usd)) + " used of " + usd(nanoUsd(openAlex.daily_limit_usd)) +
+      " today. Prepaid remaining: " + usd(nanoUsd(openAlex.prepaid_remaining_usd)) +
+      ". Observed " + openAlex.observed_at + "; provider reset " + openAlex.reset_at + "."
+    : "Unknown: no fresh, valid OpenAlex provider snapshot.";
   const planner = input.researchPlanner;
   const reviewer = input.researchReviewer;
   const withAmounts: AtlasFeatureRow[] = [];
@@ -133,8 +141,8 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       "Check Billing and Usage in the Anthropic Console for the workspace that pays these bills. The credit at Anthropic is separate from AskRigor’s daily spending limits."),
     row("youtube", "Quota: YouTube API", input.youtube ? "Remaining YouTube quota unknown; check the YouTube Data API quotas in Google Cloud Console." : "Not set up here.", "Shared free quota.",
       "The YouTube search quota is separate from Gemini video time. It starts over at midnight Pacific time; check the Google Cloud Console quota page."),
-    row("openalex", "Quota: OpenAlex", "Unknown: this page cannot read the OpenAlex credit allowance.", "Shared research access.",
-      "Check usage and credits in the OpenAlex account; a refused request does not necessarily mean all credits are used."),
+    row("openalex", "Quota: OpenAlex", openAlexWords, "Shared provider account; not an individual AskRigor credit balance.",
+      "The provider allowance resets at the displayed UTC time. Linked free non-developer accounts are intended to receive five archive attempts per UTC day; the shared legacy credential cannot identify individual users yet. Developers have no AskRigor archive-attempt cap. Purchased-credit settlement is not active."),
     row("infoaccess", "Quota: InfoAccess library", input.ownerLibrary ? "Unknown: this page cannot read the remaining free PDF allowance." : "Not configured here.",
       "Free PDF access only.", "Check your InfoAccess account or ask InfoAccess support for the remaining free retrieval allowance."),
     row("reddit", "Quota: Reddit reader", input.redditReader ? "Set up with request limits; this page cannot read how many requests are left." : "Not configured here.",
