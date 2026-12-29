@@ -106,12 +106,26 @@ askrigor.com {
 		file_server
 	}
 
-	# The public Atlas pages (decision 171, sections 4C to 4E), rendered by the research server. Their policy lets forms
-	# post to this origin (form-action 'self') where the site's allows none, and still allows no script.
+	# Atlas forms normally post to this origin. Only the final account-link form returns to InfoAccess.
 	@atlas path /atlas /atlas/*
 	handle @atlas {
+		@accountCompletion {
+			method POST
+			header Origin https://askrigor.com
+			expression `{http.request.orig_uri} == "/atlas/account/infoaccess"`
+		}
+		# Keep response handlers in order. The outer one replaces the default only after a successful consent POST.
+		route {
+			header @accountCompletion {
+				match status 200
+				Content-Security-Policy "default-src 'none'; form-action https://mcp.askrigor.com/infoaccess/oauth/link/account-complete; frame-ancestors 'none'; base-uri 'none'"
+			}
+			header {
+				defer
+				Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+			}
+		}
 		header {
-			Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
 			X-Content-Type-Options nosniff
 			?Referrer-Policy strict-origin-when-cross-origin
 			X-Frame-Options DENY

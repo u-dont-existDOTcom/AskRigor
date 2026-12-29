@@ -3,7 +3,7 @@ import { isAbsolute } from "node:path";
 
 export type OpenAlexCreditSnapshot = {
   observed_at: string; reset_at: string; daily_limit_usd: number;
-  daily_used_usd: number; daily_remaining_usd: number; prepaid_remaining_usd: number;
+  daily_used_usd: number; daily_remaining_usd: number; prepaid_remaining_usd: number | null;
 };
 const MAX_AGE = 15 * 60_000;
 const MAX_BYTES = 4096;
@@ -19,7 +19,7 @@ export function parseOpenAlexCreditSnapshot(raw: string, now = Date.now()): Open
     if (!x || x.schema_version !== 1 || x.provider !== "openalex" ||
         !iso(x.observed_at) || !iso(x.reset_at) ||
         !usd(x.daily_limit_usd) || !usd(x.daily_used_usd) ||
-        !usd(x.daily_remaining_usd) || !usd(x.prepaid_remaining_usd)) return null;
+        !usd(x.daily_remaining_usd) || (x.prepaid_remaining_usd !== null && !usd(x.prepaid_remaining_usd))) return null;
     const observed = Date.parse(x.observed_at), reset = Date.parse(x.reset_at);
     if (observed > now || now - observed > MAX_AGE || reset <= now ||
         reset - observed > 25 * 60 * 60_000 ||

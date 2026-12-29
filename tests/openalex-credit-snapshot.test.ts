@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
+import { ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseOpenAlexCreditSnapshot, readOpenAlexCreditSnapshot } from "../apps/research-mcp/src/atlas/openalex-credit-snapshot.js";
@@ -24,6 +25,25 @@ describe("operator OpenAlex credit snapshot", () => {
       { observed_at: "2026-12-28T12:01:00Z" }, { reset_at: "2026-12-28T11:59:59Z" },
     ]) expect(parseOpenAlexCreditSnapshot(JSON.stringify({ ...fixture, ...x }), now)).toBeNull();
     expect(parseOpenAlexCreditSnapshot("{", now)).toBeNull();
+  });
+  it("keeps a valid daily quota visible when the producer reports no prepaid amount", () => {
+    const partial = { ...fixture, prepaid_remaining_usd: null };
+    expect(parseOpenAlexCreditSnapshot(JSON.stringify(partial), now)?.prepaid_remaining_usd).toBeNull();
+    const dir = mkdtempSync(join(tmpdir(), "meter-null-"));
+    try {
+      const path = join(dir, "openalex.json");
+      const time = Date.now();
+      writeFileSync(path, JSON.stringify({ ...partial, observed_at: new Date(time - 1_000).toISOString(),
+        reset_at: new Date(time + 60_000).toISOString() }));
+      const model = { on: false, dailyCapUsd: null, usedUsd: null };
+      const row = ownerCreditRowsFromEnv({
+        gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: model,
+        researchPlanner: model, researchReviewer: model, youtube: false, ownerLibrary: false, redditReader: false,
+      }, { ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH: path }).find(r => r.id === "credit-openalex");
+      expect(row?.forYou).toContain("$0.68 remaining");
+      expect(row?.forYou).toContain("Prepaid remaining: unknown");
+      expect(row?.forYou).not.toContain("never-return-this");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
   it("reads a bounded regular file, declines absent, oversized, relative and symlink inputs", () => {
     const dir = mkdtempSync(join(tmpdir(), "openalex-credit-test-"));

@@ -5,11 +5,12 @@
 - [x] Validate size, schema, reset/observation timestamps, numeric consistency; missing/stale/invalid => unknown.
 - [x] Test parsing and read-only file handling with synthetic amounts. No provider requests or spending from this dashboard.
 - [ ] Full hosted deterministic CI and review before merge.
-- [ ] Configure production read-only directory mount (not a single-file mount, since snapshot writer replaces the file atomically) and ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH, e.g. /run/infoaccess-credits/openalex.json; use existing owner-only route. Check dashboard with sanitized snapshot.
+- [x] Add the read-only directory mount to the production overlay and verify the reader on the host in isolation.
+- [ ] Install the production read-only directory mount (not a single-file mount, since snapshot writer replaces the file atomically) and ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH, e.g. /run/infoaccess-credits/openalex.json; use existing owner-only route. Check dashboard with sanitized snapshot.
 - [ ] Build and verify account linkage and unified-credit settlement; do not activate paid downloads until the prerequisites below.
 
 ## Contract
-JSON version 1: provider "openalex", observed_at/reset_at ISO UTC strings, daily_limit_usd, daily_used_usd, daily_remaining_usd, prepaid_remaining_usd (nonnegative finite numbers). Refresh periodically; reader treats snapshots older than 15 minutes or past provider reset as unknown. No credentials, per-user balances, article identifiers or research content.
+JSON version 1: provider "openalex", observed_at/reset_at ISO UTC strings, daily_limit_usd, daily_used_usd, daily_remaining_usd, prepaid_remaining_usd (nonnegative finite numbers, with null allowed for unknown prepaid only). Refresh periodically; reader treats snapshots older than 15 minutes or past provider reset as unknown. No credentials, per-user balances, article identifiers or research content.
 
 ## Account and settlement bridge (not deployed)
 The existing InfoAccess credential is shared and cannot attest to a distinct person. A stable verified AskRigor account ID must be issued through an expiring single-use server-side OAuth/linking exchange tied to the authenticated AskRigor account and InfoAccess connection; do not trust a caller-supplied ID, arbitrary token label, or rotating connection ID as a person. Existing legacy users receive a visibly shared migration allowance. Linked free non-developer accounts receive five actual archive download attempts per UTC day; developer entitlement is attested separately server-side. Cached or non-OpenAlex PDFs do not consume that allowance. Do not cap all users collectively at five.

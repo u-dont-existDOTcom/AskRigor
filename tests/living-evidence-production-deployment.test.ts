@@ -209,11 +209,14 @@ describe("production living-evidence deployment", () => {
       // The planning call's count of the day's spend and of each account's plans, kept across a restart: the one
       // folder of these the service writes, so it is not read-only.
       "/opt/askrigor/state/research-planner:/run/askrigor-research-planner",
+      "/opt/annas/credit-monitor:/run/infoaccess-credits:ro",
     ]);
     expect(runbook).toContain(`\`${mounts[2]}\``);
     expect(runbook).toContain("`ASKRIGOR_RESEARCH_PLANNER_KEY_FILE=/run/askrigor-claude-api/key`");
     expect(runbook).toContain(`\`${mounts[3]}\``);
     expect(runbook).toContain("`ASKRIGOR_RESEARCH_PLANNER_STATE_FILE=/run/askrigor-research-planner/state.json`");
+    expect(runbook).toContain(mounts[4]!);
+    expect(service).toContain("ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH: /run/infoaccess-credits/openalex.json");
     // The runbook quotes that mount, adds none by hand, and its setting names a file inside it.
     expect(runbook).toContain(`\`${mounts[1]}\``);
     expect(runbook).toContain("Add no mount by hand");

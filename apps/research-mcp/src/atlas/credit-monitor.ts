@@ -89,7 +89,7 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
   const openAlexWords = openAlex
     ? usd(nanoUsd(openAlex.daily_remaining_usd)) + " remaining; " +
       usd(nanoUsd(openAlex.daily_used_usd)) + " used of " + usd(nanoUsd(openAlex.daily_limit_usd)) +
-      " today. Prepaid remaining: " + usd(nanoUsd(openAlex.prepaid_remaining_usd)) +
+      " today. Prepaid remaining: " + (openAlex.prepaid_remaining_usd === null ? "unknown" : usd(nanoUsd(openAlex.prepaid_remaining_usd))) +
       ". Observed " + openAlex.observed_at + "; provider reset " + openAlex.reset_at + "."
     : "Unknown: no fresh, valid OpenAlex provider snapshot.";
   const planner = input.researchPlanner;

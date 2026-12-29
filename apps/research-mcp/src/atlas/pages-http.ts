@@ -2115,7 +2115,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       const session=current.session;
       if(!session){
         if(request.method==="POST"){refuse(403);return;}
-        redirect(response,302,signInHref(runtime.settings,LINK_CONSENT_PATH),current.clear);return;
+        // The challenge arrived through a cross-origin form restricted to /start.
+        // A redirect chain to the identity provider would violate that form's CSP.
+        // An explicit link starts an independent navigation without forwarding the handoff.
+        const login = signInHref(runtime.settings, LINK_CONSENT_PATH);
+        write(response, 200, HTML, document('<p>Sign in to review the connection request.</p><p><a href="' +
+          escapeHtml(login) + '">Sign in with your AskRigor account</a></p>'), headers, current.clear);
+        return;
       }
       if(!session.accountKey){refuse(403);return;}
       const purpose="infoaccess-link:"+accountLinkRequestHash(challenge.requestToken);
