@@ -189,6 +189,10 @@ case $sql in
     if [ -f "$WORK/held-purge.sql" ] && [ "\${FAIL:-}" != held-remains ]; then echo 0
     elif [ "\${ROWS_IN:-}" = living_evidence.held_youtube_findings ]; then echo 1
     else echo "\${EXCLUDED_ROWS:-0}"; fi ;;
+  *"INSERT INTO living_evidence.offsite_recovery_marker"*)
+    printf '%s\\n' "$sql" > "$WORK/recovery-marker.sql"
+    [ "\${FAIL:-}" != marker ] || exit 1
+    ;;
   *"UPDATE living_evidence.dossier_reader_account"*)
     printf '%s\\n' "$sql" > "$WORK/reader-rotation.sql"
     [ "\${FAIL:-}" != reader-rotation ] || exit 1
@@ -2104,6 +2108,69 @@ describe("restoring on a trusted machine", () => {
         "excluded-table-data living_evidence.held_youtube_findings")));
       expect((await restore(args())).stderr).toContain("The manifest does not list living_evidence.gemini_oauth_store");
     });
+
+  it("checks all five running switches and the exact completed copy marker", async () => {
+    const fake = join(work, "check-bin");
+    mkdirSync(fake);
+    writeFileSync(join(fake, "docker"), `#!/bin/sh
+set -eu
+while [ "$1" != exec ]; do shift; done
+shift 2
+service=$1
+shift
+case "$service" in
+  research-mcp) exec "$@" ;;
+  living-evidence-postgres) [ "\${MARKER_FAIL:-}" != yes ] || exit 1; printf '%s\\n' "\${MARKER:-}" ;;
+  *) exit 99 ;;
+esac
+`, { mode: 0o755 });
+    const switches = ["ATLAS_PARTICIPATION", "ATLAS_RESEARCH_REQUESTS", "ATLAS_RESEARCH_REQUESTS_PLUGIN",
+      "PUBLIC_DOSSIERS", "EVIDENCE_GAP_INTAKE_ENABLED"].map(name => "ASKRIGOR_" + name);
+    const date = "2026-12-13T03:10:02Z";
+    const settings = { ...Object.fromEntries(switches.map(name => [name, "off"])),
+      ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
+      ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@living-evidence-postgres:5432/askrigor_living_evidence" };
+    const check = (extra: NodeJS.ProcessEnv = {}) => runScript(path("infra/living-evidence-production/check-offsite-recovery.sh"),
+      [], { ...process.env, PATH: fake + ":" + process.env.PATH, ...settings, ASKRIGOR_RECOVERY_COPY_DATE: date, MARKER: date, ...extra });
+    expect(await check()).toEqual({ status: 0, stdout: "OPEN\n", stderr: "" });
+    for (const name of switches) {
+      for (const value of ["on", "", "false"]) {
+        const result = await check({ [name]: value });
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(name);
+        expect(result.stdout).not.toContain("OPEN");
+      }
+    }
+    for (const extra of [{ MARKER: "" }, { MARKER: "2026-12-12T03:10:02Z" }, { MARKER_FAIL: "yes" },
+      { ASKRIGOR_RECOVERY_COPY_DATE: "" }, { ASKRIGOR_RECOVERY_COPY_DATE: "2026-02-30T03:10:02Z" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@old-db/askrigor_living_evidence" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://invented:not-a-secret@living-evidence-postgres/askrigor_living_evidence?host=old-db" },
+      { ASKRIGOR_RESEARCH_ACCESS_DATABASE_SCHEMA: "other" }]) {
+      const result = await check(extra);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("STAY CLOSED");
+      expect(result.stderr).not.toContain("not-a-secret");
+      expect(result.stdout).not.toContain("OPEN");
+    }
+  });
+
+  it("writes a pending marker only after a verified restore and refuses marker failure", { timeout: 60_000 }, async () => {
+    await made();
+    const marker = join(work, "recovery-marker.sql");
+    const wrong = await restore(args(), { RESTORED_FACTS: FACTS.replace("tables 148", "tables 147") });
+    expect(wrong.status).toBe(1);
+    expect(existsSync(marker)).toBe(false);
+    expect((await restore(args(), { FAIL: "reader-rotation" })).status).toBe(1);
+    expect(existsSync(marker)).toBe(false);
+    const failed = await restore(args(), { FAIL: "marker" });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).not.toContain("Restored copy");
+    expect(failed.stderr).toContain("Could not mark the verified restore");
+    expect((await restore(args())).status).toBe(0);
+    expect(readFileSync(marker, "utf8")).toContain("VALUES (true, '2026-12-13T03:10:02Z', false)");
+    expect(readFileSync(marker, "utf8")).toContain("reset_done=false");
+  });
 
   it("invalidates recovered reader keys before success and refuses a rotation error", { timeout: 60_000 }, async () => {
     await made();

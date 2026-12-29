@@ -197,6 +197,7 @@ const OFFSITE_COPIED = [
   "living_evidence.frontier_trails",
   "living_evidence.future_analysis_items",
   "living_evidence.impact_jobs",
+  "living_evidence.offsite_recovery_marker",
   "living_evidence.protocol_manifests",
   "living_evidence.questions",
   "living_evidence.repository_events",

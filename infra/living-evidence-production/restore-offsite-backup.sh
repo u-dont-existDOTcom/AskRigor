@@ -1018,6 +1018,21 @@ WHERE reader_hash IS NOT NULL;
 READER_KEYS_SQL
     fail "Could not invalidate the recovered private-reader keys. Remove the container (docker rm -f $container) and do not use this copy."
 fi
+# Only the verified, isolated restore receives a pending marker, even when its dump predates the table.
+query "$target" <<MARKER_SQL ||
+BEGIN;
+SET LOCAL client_min_messages=warning;
+CREATE TABLE IF NOT EXISTS living_evidence.offsite_recovery_marker (
+  singleton boolean PRIMARY KEY CHECK (singleton),
+  copy_date text NOT NULL,
+  reset_done boolean NOT NULL
+);
+REVOKE ALL ON living_evidence.offsite_recovery_marker FROM PUBLIC;
+INSERT INTO living_evidence.offsite_recovery_marker VALUES (true, '${created#created }', false)
+ON CONFLICT (singleton) DO UPDATE SET copy_date=EXCLUDED.copy_date, reset_done=false;
+COMMIT;
+MARKER_SQL
+  fail "Could not mark the verified restore. Remove the container (docker rm -f $container) and do not use this copy."
 tables=$fact_tables latest=$fact_migration
 if ((${#absent[@]} == 0)); then
   logs="the ${#present[@]} tables left out of the copy are empty"

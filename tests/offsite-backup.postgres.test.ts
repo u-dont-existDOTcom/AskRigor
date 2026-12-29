@@ -63,7 +63,15 @@ const SECRET_CONTENT: Record<string, string> = {
 const FIXTURE = `
 INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at)
 VALUES (repeat('d',64),'ACTIVE','PAID_PRIVATE',now(),now(),now());
-UPDATE living_evidence.research_use_accounts SET keep_research_record = true WHERE account_key = repeat('d',64);
+UPDATE living_evidence.research_use_accounts SET keep_research_record=true, keep_full_call_log=true, keep_failed_searches=true,
+  learn_menu_choices=true, research_privacy='personalized', detailed_lesson_reports=true, plain_answer_note=false,
+  research_style='autonomous', check_back_minutes=50, adjustment_detail='all' WHERE account_key = repeat('d',64);
+INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at,research_record_dev_account)
+VALUES (repeat('f',64),'ACTIVE','PAID_PRIVATE',now(),now(),now(),true);
+INSERT INTO living_evidence.account_preferences VALUES (repeat('d',64),gen_random_uuid(),
+'{"terms":"more","length":"detailed","layout":"bullets","subjects":{}}');
+INSERT INTO living_evidence.research_menu_choices VALUES (repeat('d',64),now(),'research',false,'[]','invented choice');
+INSERT INTO living_evidence.research_terms_page_answers VALUES (repeat('9',64),'accept',now()+interval '5 minutes');
 SELECT living_evidence.append_research_record(repeat('d',64),false,'offsite-search',clock_timestamp(),
   '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic offsite kept-row sentinel"}',
   '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
@@ -194,6 +202,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(sent.stderr).toBe("");
       expect(sent.status).toBe(0);
       const [locked] = [...s3.objects.entries()].filter(([key]) => key.endsWith(".pgdump.age"));
+      const copyDate = /^created (.+)$/mu.exec(s3.objects.get(locked![0].replace(/[^/]+$/u, "manifest.txt"))!.toString("utf8"))![1];
       expect(locked).toBeDefined();
       expect(locked![1].subarray(0, 21).toString("latin1")).toBe("age-encryption.org/v1");
       for (const sentinel of ["kept-row sentinel", "full-call-log sentinel", "error-log sentinel", "gemini sign-in sentinel"]) {
@@ -241,6 +250,10 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
           if (LEFT_OUT.includes(table)) {
             expect(before.rows, table).toBe("1");
             expect(after.rows, table).toBe("0");
+          } else if (table === "offsite_recovery_marker") {
+            expect(before.rows).toBe("0");
+            expect((await target.query("SELECT copy_date, reset_done FROM living_evidence.offsite_recovery_marker")).rows)
+              .toEqual([{ copy_date: copyDate, reset_done: false }]);
           } else if (table === "dossier_reader_account") {
             const accounts = async (client: pg.Client) => (await client.query(
               "SELECT reader_hash, (to_jsonb(a)-'reader_hash')::text AS other FROM living_evidence.dossier_reader_account a ORDER BY account_key"
@@ -256,6 +269,38 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
           }
         }
         expect((await target.query("SELECT count(*)::int AS n FROM living_evidence.research_record_steps")).rows[0].n).toBe(1);
+        const reset = readFileSync(script("reset-offsite-recovery.sql"), "utf8");
+        const accountsBefore = await digest(target, "research_use_accounts");
+        const stepsBefore = await digest(target, "research_record_steps");
+        const tokensBefore = await digest(target, "research_terms_page_answers");
+        await expect(source.query(reset)).rejects.toThrow("No pending verified restore");
+        await source.query("ROLLBACK");
+        await target.query(` CREATE FUNCTION living_evidence.reject_reset_marker() RETURNS trigger LANGUAGE plpgsql
+          AS 'BEGIN RAISE EXCEPTION ''synthetic reset interruption''; END;' ;
+          CREATE TRIGGER reject_reset_marker BEFORE UPDATE ON living_evidence.offsite_recovery_marker
+          FOR EACH ROW EXECUTE FUNCTION living_evidence.reject_reset_marker();`);
+        await expect(target.query(reset)).rejects.toThrow("synthetic reset interruption");
+        await target.query("ROLLBACK");
+        expect(await digest(target, "research_use_accounts")).toEqual(accountsBefore);
+        expect(await digest(target, "research_terms_page_answers")).toEqual(tokensBefore);
+        expect((await target.query("SELECT reset_done FROM living_evidence.offsite_recovery_marker")).rows)
+          .toEqual([{ reset_done: false }]);
+        await target.query("DROP TRIGGER reject_reset_marker ON living_evidence.offsite_recovery_marker; DROP FUNCTION living_evidence.reject_reset_marker()");
+        await target.query(reset);
+        expect((await target.query(`SELECT count(*)::int AS n FROM living_evidence.research_use_accounts
+          WHERE status='ACTIVE' AND mode='PAID_PRIVATE' AND keep_research_record IS FALSE
+          AND keep_full_call_log IS FALSE AND keep_failed_searches IS FALSE AND learn_menu_choices IS FALSE
+          AND conversation_learning IS FALSE AND findings_save IS FALSE AND detailed_lesson_reports IS FALSE
+          AND plain_answer_note IS TRUE AND research_privacy='minimal' AND research_style='balanced'
+          AND check_back_minutes=10 AND adjustment_detail='flagged'`)).rows).toEqual([{ n: 2 }]);
+        expect(await digest(target, "research_record_steps")).toEqual(stepsBefore);
+        for (const table of ["research_terms_page_answers", "research_menu_choices", "account_preferences"]) {
+          expect((await digest(target, table)).rows).toBe("0");
+        }
+        expect((await target.query("SELECT copy_date, reset_done FROM living_evidence.offsite_recovery_marker")).rows)
+          .toEqual([{ copy_date: copyDate, reset_done: true }]);
+        await expect(target.query(reset)).rejects.toThrow("No pending verified restore");
+        await target.query("ROLLBACK");
       } finally { await target.end(); }
       await source.end();
       expect(readFileSync(join(work, "state", "last-success"), "utf8")).toMatch(/^\d+\n\d{4}-\d{2}-\d{2}T\d{6}Z\n$/u);
@@ -283,14 +328,20 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       const oldScript = join(work, "old-offsite-backup.sh");
       writeFileSync(oldScript, readFileSync(script("offsite-backup.sh"), "utf8")
         .replace("  living_evidence.held_youtube_findings\n", ""));
+      const beforeMarker = new pg.Client({ connectionString: at(SOURCE) });
+      await beforeMarker.connect();
+      try { await beforeMarker.query("DROP TABLE living_evidence.offsite_recovery_marker"); }
+      finally { await beforeMarker.end(); }
       const legacySent = await runScript(oldScript, [], env);
       expect(legacySent.status).toBe(0);
       expect(legacySent.stderr).toBe("");
-      const legacyLocked = [...s3.objects.entries()].find(([key]) => key.endsWith(".pgdump.age"))!;
+      const legacyRun = /Off-server locked copy (\S+)/u.exec(legacySent.stdout)![1];
+      const legacyLocked = s3.objects.get("daily/" + legacyRun + "/askrigor_living_evidence.pgdump.age")!;
       const oldDump = spawnSync(toolPath("age"), ["--decrypt", "--identity", join(work, "cfg", "identity")],
-        { input: legacyLocked[1] });
-      const oldToc = spawnSync(toolPath("pg_restore"), ["--list"], { input: oldDump.stdout, encoding: "utf8" });
-      expect(oldToc.status).toBe(0);
+        { input: legacyLocked, maxBuffer: 32 * 1024 * 1024 });
+      expect(oldDump.status, oldDump.stderr.toString("utf8")).toBe(0);
+      const oldToc = spawnSync(toolPath("pg_restore"), ["--list"], { input: oldDump.stdout, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+      expect(oldToc.status, oldToc.stderr).toBe(0);
       expect(oldToc.stdout).toContain("TABLE DATA living_evidence held_youtube_findings");
       const legacyRestored = await runScript(script("restore-offsite-backup.sh"),
         ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", LEGACY], env);
@@ -301,6 +352,11 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       try {
         expect((await legacy.query("SELECT count(*)::int AS n FROM living_evidence.held_youtube_findings")).rows[0].n).toBe(0);
         expect((await legacy.query("SELECT count(*)::int AS n FROM living_evidence.research_record_steps")).rows[0].n).toBe(1);
+        expect((await legacy.query("SELECT reset_done FROM living_evidence.offsite_recovery_marker")).rows)
+          .toEqual([{ reset_done: false }]);
+        await legacy.query(readFileSync(script("reset-offsite-recovery.sql"), "utf8"));
+        expect((await legacy.query("SELECT reset_done FROM living_evidence.offsite_recovery_marker")).rows)
+          .toEqual([{ reset_done: true }]);
       } finally { await legacy.end(); }
 
       // A source without one of the left-out logs: the copy restores and the summary names the missing log, where a

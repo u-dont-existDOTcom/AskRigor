@@ -188,7 +188,7 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
   const lateIds = [...(live63 ? ["0083_atlas_claim_sources"] : []), "0087_account_preferences",
     "0088_atlas_research_requests", "0063_research_privacy", "0069_conversation_learning",
     "0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
-    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions", "0091_ncbi_pmc_error_source"];
+    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions", "0091_ncbi_pmc_error_source", "0094_offsite_recovery_marker"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
