@@ -582,7 +582,7 @@ const CHANGE_FIELDS = [...EDIT_TEXTS, "sources", "numbers", ...CARD_FIELDS] as c
 export const RATING_ACCEPT_FIRST = "Accept the finding first, then correct its rating with edit_finding and a public note.";
 const RATING_OWNER_REQUIRED = "The owner decides ratings; give ratingDecidedByOwner: true only after the owner chose this exact rating.";
 const RATINGS = { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" } as const;
-const RATING_GUIDANCE = "\nThe owner decides ratings, not the AI. Only the main reviewer login can correct this accepted finding, using edit_finding with its latest version, the owner's public note and later_inputs.rating (high, moderate, low, very_low) and later_inputs.ratingDecidedByOwner: true, only after the owner chose that rating.";
+const RATING_GUIDANCE = "\nThe owner decides ratings, not the AI. Only the main reviewer login can correct this accepted finding's rating, using edit_finding with its latest version, the owner's public note and later_inputs.rating (high, moderate, low, very_low) and later_inputs.ratingDecidedByOwner: true, only after the owner chose that rating.";
 
 function ratingLabelAllowsCorrection(label: AtlasLabel | null | undefined, hasBasis: boolean): boolean {
   // Superseded takes precedence over lead in the label rules; it must not make an unchecked lead eligible.

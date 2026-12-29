@@ -844,14 +844,14 @@ describe("AskRigor public site", () => {
     ]) expect(terms).toContain(fragment);
   });
 
-  // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
-  // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("limits the 60,000-byte promise to the bounded controlled path", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     expect(privacy).toContain("In the bounded controlled research path, responses are limited to 60,000 UTF-8 bytes.");
     expect(privacy).not.toContain("Responses are limited to 60,000 UTF-8 bytes.");
   });
 
+  // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
+  // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("says how a shared question and answer is sent, kept and deleted", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
