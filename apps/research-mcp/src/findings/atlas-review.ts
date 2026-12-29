@@ -1,4 +1,5 @@
 import { officialWarningsEnabledFromEnv } from "../config.js";
+import { guidancePart } from "../tool-result.js";
 import { OFFICIAL_WARNINGS_REVIEW_REFUSAL } from "./official-warnings-switch.js";
 import { officialWarningDisplayFailures } from "../atlas/official-warning-display.js";
 import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
@@ -583,8 +584,14 @@ const RATING_OWNER_REQUIRED = "The owner decides ratings; give ratingDecidedByOw
 const RATINGS = { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" } as const;
 const RATING_GUIDANCE = "\nThe owner decides ratings, not the AI. To correct this accepted finding, use edit_finding with its latest version, the owner's public note and later_inputs.rating (high, moderate, low, very_low) and later_inputs.ratingDecidedByOwner: true, only after the owner chose that rating.";
 
+function ratingLabelAllowsCorrection(label: AtlasLabel | null | undefined, hasBasis: boolean): boolean {
+  // Superseded takes precedence over lead in the label rules; it must not make an unchecked lead eligible.
+  return label === "checked" || label === "contested" || (label === "superseded" && hasBasis);
+}
+
 function ratingGuidance(status: AtlasStatus): string {
-  return status.version !== null && status.entryKind === "finding" && status.label !== "withdrawn" ? RATING_GUIDANCE : "";
+  return status.version !== null && status.currentRating !== undefined && status.ratingCorrectable === true
+    ? guidancePart(RATING_GUIDANCE) : "";
 }
 const CARD_ITEM_DECISION_FIELDS: AtlasFieldName[] = [
   "card", "finding", "lead", "cardSha256", "topicKey", "topicLabel", "numbers", ...CARD_FIELDS, "confirm", "reason",
@@ -1002,7 +1009,8 @@ export const atlasStatusSchema = z.object({
   intent: intentViewSchema.nullable(),
   intents: z.array(intentViewSchema).max(200),
 }).strict();
-export type AtlasStatus = z.infer<typeof atlasStatusSchema>;
+// The stored rating is used by inspection's wording and guidance, not by the published tool schema.
+export type AtlasStatus = z.infer<typeof atlasStatusSchema> & { currentRating?: AtlasCertainty; ratingCorrectable?: boolean };
 
 const sourceCheckViewSchema = z.object({
   source: z.string(),
@@ -1344,7 +1352,10 @@ export class AtlasReview {
         if (request.rating === undefined || !ATLAS_CERTAINTIES.includes(request.rating)) {
           return errorOf("invalid_request", "Give one rating: high, moderate, low or very_low.");
         }
-        if (request.reviewerRole !== "primary" || request.ratingDecidedByOwner !== true) {
+        if (request.reviewerRole !== "primary") {
+          return errorOf("invalid_request", "A rating correction requires the main reviewer login.");
+        }
+        if (request.ratingDecidedByOwner !== true) {
           return errorOf("invalid_request", RATING_OWNER_REQUIRED);
         }
         if (!request.note?.trim()) return errorOf("invalid_request", "A rating correction needs its public note.");
@@ -2100,17 +2111,20 @@ export class AtlasReview {
     }
     const latest = finding.versions.at(-1)!;
     const topic = state.topics.find(({ topicId }) => topicId === finding.topicId);
+    const label = labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null;
     const numberOf = (findingId: string) =>
       state.findings.find((candidate) => candidate.findingId === findingId)?.publicNumber ?? null;
     return {
       atlasNumber: publicNumber,
       entryKind: finding.entryKind,
       ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
-      label: labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null,
+      label,
       labelAfter: null,
       version: latest.versionNumber,
       topic: topic === undefined ? null : { key: topic.canonicalKey, label: topic.label, isNew: false },
       wording: latest.content.wording,
+      ...(latest.content.certainty === null ? {} : { currentRating: latest.content.certainty,
+        ratingCorrectable: ratingLabelAllowsCorrection(label, hasAtlasBasis(latest.content)) }),
       ...(latest.content.research?.official_warnings === undefined ? {} : { officialWarnings: latest.content.research.official_warnings }),
       ...fieldsView(definedFields(latest.content)),
       wordingRemoved: finding.versions.filter(({ erased }) => erased).map(({ versionNumber }) => versionNumber),
@@ -2464,13 +2478,16 @@ export class AtlasReview {
     if (request.version !== latest.versionNumber) return versionStale(resolved, latest.versionNumber);
     let note = request.note ?? null;
     const rating = request.rating;
+    let ratingChange: string | undefined;
     if (rating !== undefined) {
       const before = latest.content.certainty;
-      if (finding.entryKind !== "finding" || before === null) {
+      const label = labelsWith(state, [finding.findingId]).get(finding.findingId);
+      if (before === null || !ratingLabelAllowsCorrection(label, hasAtlasBasis(latest.content))) {
         return errorOf("invalid_request", "Only an accepted finding with a rating can have its rating corrected.");
       }
       if (before === rating) return errorOf("invalid_request", "That is already the finding's rating; nothing was recorded.");
-      note = `Rating: ${RATINGS[before]} to ${RATINGS[rating]}. ${request.note!}`;
+      ratingChange = `Rating: ${RATINGS[before]} to ${RATINGS[rating]}`;
+      note = `${ratingChange}. ${request.note!}`;
       if (note.length > 600) {
         return errorOf("invalid_request", "Shorten the public note so that it and the old and new rating fit in 600 characters.");
       }
@@ -2641,6 +2658,8 @@ export class AtlasReview {
     const kind = rating === undefined && request.correction === false ? "wording fix" : "correction";
     const fieldsChanged = stableJson(fields) !== stableJson(had);
     const queued = `Queued a ${kind} of ${resolved}: version ${latest.versionNumber + 1}` +
+      (ratingChange === undefined ? "" : `, ${guidancePart(ratingChange,
+        ratingChange + ". Inspect the finding once the writer finishes before making another correction.")}`) +
       `${request.note === undefined ? "" : ", with your note, which the Atlas dates"}` +
       `${fieldsChanged && fields.kind !== undefined ? `, ${fieldsWords(fields, content.verifiedBases)}` : ""}`;
     const atlas: AtlasStatus = {
@@ -4374,8 +4393,12 @@ function outcomeOf(status: "PENDING" | "COMPLETED" | "FAILED"): AtlasReviewOutco
 
 function warningDisplayNotice(finding: string, warnings: unknown): string {
   const failures = officialWarningDisplayFailures(warnings);
-  return failures.length === 0 ? "" : "\n" + finding + ": saved official warnings are not displayed; failed " +
-    failures.join(", ") + ". Inspect and correct or remove the declaration before relying on it.";
+  if (failures.length === 0) return "";
+  const advice = officialWarningsEnabledFromEnv()
+    ? "Inspect and correct or remove the declaration before relying on it."
+    : "Official warnings are switched off; the declaration can be corrected or removed only while official warnings are on.";
+  return "\n" + finding + ": saved official warnings are not displayed; failed " +
+    failures.join(", ") + ". " + guidancePart(advice);
 }
 
 function statusSentence(status: AtlasStatus): string {
@@ -4406,7 +4429,9 @@ function statusSentence(status: AtlasStatus): string {
       ? `${link.relation} ${link.other}` : `${link.other} ${link.relation} it`).join(", ")}`}` +
     `${waiting.length === 0 ? "" : `. Waiting for the writer: ${waiting.map(({ kind }) => kind).join(", ")}`}` +
     `${refused.length === 0 ? "" : `. Refused by the writer: ${refused.map((intent) =>
-      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}`;
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}` +
+    (status.currentRating === undefined ? "" : " " + guidancePart(`Current stored rating: ${RATINGS[status.currentRating]}.`,
+      `Current stored rating: ${RATINGS[status.currentRating]}. Use this rating, not the original card's rating.`));
 }
 
 /** Whether an erasure takes the question too, or who else still uses it (decision 7). */
