@@ -71,6 +71,8 @@ describe("bounded text processing", () => {
     expect(extractHtmlText('<h1>A <i>title</i></h1><script>var x = "<foo";</script>' +
       '<p hidden>private</p><p aria-hidden="true">private also</p><p>p &lt; 0.05. 31 m<sup>2</sup>.</p>'))
       .toEqual({ title: "A title", text: "A title\np < 0.05. 31 m²." });
+    expect(extractHtmlText('<div hidden data-example="<b>">hidden text</div><p>Visible.</p>').text).toBe("Visible.");
+    expect(extractHtmlText(`<script>var s = "<foo blah '";</script><p>Visible.</p>`).text).toBe("Visible.");
     withinLimit(() => {
       const unclosed = "<h1>".repeat(SIZE / 5);
       expect(firstElementBody(unclosed, "h1")).toBeUndefined();

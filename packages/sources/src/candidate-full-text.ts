@@ -443,16 +443,29 @@ function stripComments(text: string): string {
 
 type ElementTag = { name: string; text: string; start: number; end: number; closing: boolean };
 function* elementTags(html: string): Generator<ElementTag> {
-  // Like the earlier paired-tag rules, read literal opening and closing
-  // angles. Never scan past another "<": in particular a malformed tag in
-  // script content must not consume the script's closing tag. The boundary
-  // after the name prevents retrying every suffix of a long tag name.
-  const tags = /<(\/?)([a-z][\w:-]*)(?![\w:-])[^<>]*>/giu;
-  for (const tag of html.matchAll(tags)) {
-    const text = tag[0];
-    const closing = tag[1] === "/";
-    if (closing && text.slice(tag[1].length + tag[2]!.length + 1, -1).trim() !== "") continue;
-    yield { name: tag[2]!.toLowerCase(), text, start: tag.index, end: tag.index + text.length, closing };
+  // Use the quote-aware, linear start-tag reader already used for metadata.
+  // Read closers independently: a malformed tag inside script text must
+  // not consume a real script closing tag. Merge the two ordered streams.
+  const closing = html.matchAll(/<\/([a-z][\w:-]*)(?![\w:-])\s*>/giu);
+  let close = closing.next();
+  const closeTag = (match: RegExpMatchArray): ElementTag => ({
+    name: match[1]!.toLowerCase(), text: match[0], start: match.index!, end: match.index! + match[0].length, closing: true
+  });
+  let at = 0;
+  for (const text of startTags(html, "[a-z][\\w:-]*")) {
+    const start = html.indexOf(text, at);
+    const end = start + text.length;
+    at = end;
+    while (!close.done && close.value.index! < start) {
+      yield closeTag(close.value);
+      close = closing.next();
+    }
+    const name = /^<([a-z][\w:-]*)/iu.exec(text)![1]!.toLowerCase();
+    yield { name, text, start, end, closing: false };
+  }
+  while (!close.done) {
+    yield closeTag(close.value);
+    close = closing.next();
   }
 }
 
@@ -460,7 +473,7 @@ export function firstElementBody(html: string, name: string): string | undefined
   let from: number | undefined;
   for (const tag of elementTags(html)) {
     if (tag.name !== name) continue;
-    if (tag.closing && from !== undefined) return html.slice(from, tag.start);
+    if (tag.closing && from !== undefined && tag.start >= from) return html.slice(from, tag.start);
     if (!tag.closing && from === undefined) from = tag.end;
   }
   return undefined;
@@ -481,7 +494,7 @@ function replaceElementBlocks(html: string, select: (name: string, tag: string) 
       if (!opened.has(tag.name) && select(tag.name, tag.text)) opened.set(tag.name, tag);
     } else {
       const open = opened.get(tag.name);
-      if (open !== undefined) {
+      if (open !== undefined && tag.start >= open.end) {
         spans.push({ open, close: tag });
         opened.delete(tag.name);
       }
