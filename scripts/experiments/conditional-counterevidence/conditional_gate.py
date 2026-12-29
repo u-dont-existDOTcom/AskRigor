@@ -47,8 +47,8 @@ def evaluate(ledger):
             raise ValueError("unresearched cannot declare completed observations; use partial")
         if state!="unresearched" and not obs:
             raise ValueError("non-unresearched requires a recorded observation")
-        if state=="examined" and not any(o["depth"] in {"full_text","partial_text","abstract","screened"} for o in obs):
-            raise ValueError("route failures alone cannot establish examination")
+        if state=="examined" and not any(o["depth"] in {"full_text","partial_text","abstract"} for o in obs):
+            raise ValueError("screening or route failures alone cannot establish examination")
         if state=="examined" and action is not None:
             raise ValueError("examined must have no remaining material search action; use partial")
         if impact=="minor":

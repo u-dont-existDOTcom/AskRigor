@@ -52,6 +52,9 @@ class GateTests(unittest.TestCase):
     def test_route_failure_not_examined(self):
         x=base();x["claims"][0]["observations"][0]["depth"]="route_failure"
         with self.assertRaises(ValueError):evaluate(x)
+    def test_screening_not_examined(self):
+        x=base();x["claims"][0]["observations"][0]["depth"]="screened"
+        with self.assertRaises(ValueError):evaluate(x)
     def test_unresearched_with_observation(self):
         x=base();x["claims"][0]["status"]="unresearched"
         with self.assertRaises(ValueError):evaluate(x)

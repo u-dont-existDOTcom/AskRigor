@@ -27,6 +27,13 @@ def verify_menu(frozen, case, packet):
         "went_ahead":actual_selection,
         "next":r.get("next"),
         "menu_digest":r.get("menu_digest"),
+        "steering_could_help":r.get("steering_could_help"),
+        "say_reading_first":r.get("say_reading_first"),
+        "style":r.get("style"),
+        "check_back_minutes":r.get("check_back_minutes"),
+        "adjustment_detail":r.get("adjustment_detail"),
+        "target_matches_plain_answer":r.get("target_matches_plain_answer"),
+        "first_menu":r.get("first_menu"),
     }
     return {"input_exact":not different,"different_input_fields":different,
             "all_selected":actual_selection=="all" and r.get("next")=="go_on",
