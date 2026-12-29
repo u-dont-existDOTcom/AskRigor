@@ -964,9 +964,9 @@ describe("W357: an owner rating correction after acceptance", () => {
     expect(recorded).toContainEqual(expect.objectContaining({ intentId: first.intentId, status: "COMPLETED", payload: first.payload }));
     expect(recorded).toContainEqual(expect.objectContaining({ intentId: second.intentId, status: "FAILED",
       failureCode: "ATLAS_VERSION_STALE", payload: second.payload, payloadSha256: second.payloadSha256 }));
-    const inspected = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
-    expect(inspected.structured.atlas).toMatchObject({ version: 2 });
-    expect(inspected.text).toContain("Refused by the writer: revise (ATLAS_VERSION_STALE:");
+    const afterBoth = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+    expect(afterBoth.structured.atlas).toMatchObject({ version: 2 });
+    expect(afterBoth.text).toContain("Refused by the writer: revise (ATLAS_VERSION_STALE:");
   });
 });
 
