@@ -1,13 +1,12 @@
 import { createHash } from "node:crypto";
 
-import { auditableDocumentIndexSchema, htmlComponentBoundary, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
+import { auditableDocumentIndexSchema, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
 import { manuscriptVersion, articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, upstreamFailureDetails, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf, verifiedPdfParts } from "./unpaywall-full-text.js";
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
-import { htmlComponentGaps } from "./html-component-coverage.js";
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 
 export interface CandidateFullTextRuntime {
@@ -33,7 +32,7 @@ export async function acquireCandidateFullText(
   workingPaper?: SsrnWorkingPaperLookup,
   printLookup?: PrintArticleLookup,
   nberLookup?: NberLookup
-): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup; componentTableLabels?: string[]; failure?: ReturnType<typeof upstreamFailureDetails> }> {
+): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup; failure?: ReturnType<typeof upstreamFailureDetails> }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
     retrieval_provider: "direct", state: "CANDIDATE_FOUND_FETCH_BLOCKED", identity_verification: "not_verified",
@@ -79,22 +78,10 @@ export async function acquireCandidateFullText(
     const isHtml = type !== "text/plain";
     const extracted = isHtml ? extractHtmlText(raw) : { text: raw };
     const inspected = inspectCandidateText(record, identity, extracted, hash, isHtml ? "html_text" : "plain_text", isHtml ? raw : undefined);
-    const componentTableLabels: string[] = [];
-    if (isHtml && inspected.index !== undefined) {
-      const gaps = htmlComponentGaps(raw, inspected.candidate.extraction === "embedded_block",
-        fragment => htmlFragmentIdentifiesArticle(identity, fragment),
-        label => { if (componentTableLabels.length < 300) componentTableLabels.push(label); });
-      if (gaps !== undefined) {
-        inspected.index.html_component_gaps = gaps;
-        const note = htmlComponentBoundary(inspected.index)!;
-        inspected.candidate.limitations = [...inspected.candidate.limitations ?? [], note];
-      }
-    }
     // W48: the same decoded page the index was admitted from, only when asked for and only once it is admitted.
-    const comparison = componentTableLabels.length ? { ...inspected, componentTableLabels } : inspected;
     return isHtml && runtime.keepHtmlMarkup === true && inspected.index !== undefined
-      ? { ...comparison, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }
-      : comparison;
+      ? { ...inspected, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }
+      : inspected;
   } catch (error) {
     const status = error instanceof UpstreamHttpError ? error.status : undefined;
     const state = status === 401 || status === 402 ? "PAYWALL_OR_LOGIN_REQUIRED"

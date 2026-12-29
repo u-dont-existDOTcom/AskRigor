@@ -229,10 +229,9 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified.claims).not.toHaveProperty("pnd");
   });
 
-  it.each([false,true])("leaves a review audit's ordinary receipt as it was and signs web gaps when present (%s)", async gaps => {
+  it("leaves a review audit's receipt as it was", async () => {
     const index = inventedIndex({ pmcid: "PMC7000249", doi: "10.5555/invented.review.2026",
       text: "An invented review read to the end." });
-    if (gaps) index.html_component_gaps = { tables:["t1"], figures:["f2"], more_tables:0, more_figures:0 };
     acquire.mockResolvedValue(acquisition(index));
     const call = tools();
     const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
@@ -254,14 +253,7 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified.kind).toBe("review_audit");
     const guidance = receiptReadingNote(token, SECRET);
     expect(guidance).not.toBe("");
-    if (gaps) {
-      expect(verified.claims).toMatchObject({htab:"1",hfig:"1"});
-      expect(review.structuredContent?.full_text_guidance).toEqual(expect.stringContaining("t1"));
-      expect((review.content as Array<{ text: string }>)[0]!.text).toContain("f2");
-    } else {
-      expect(review).toHaveProperty("structuredContent.full_text_guidance", guidance + " " + STUDY_MAP_AT_AUDIT);
-      expect(verified.claims).not.toHaveProperty("htab");
-    }
+    expect(review).toHaveProperty("structuredContent.full_text_guidance", `${guidance} ${STUDY_MAP_AT_AUDIT}`);
     expect((review.content as Array<{ text: string }>)[0]!.text).toContain(guidance);
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });

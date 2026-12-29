@@ -3,7 +3,7 @@ import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUI
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, seriousCardNotice, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
-import { normalizeDoiIdentifier, htmlComponentBoundary, type AuditableDocumentIndex } from "@askrigor/sources";
+import { normalizeDoiIdentifier } from "@askrigor/sources";
 import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE, TARGETED_LITERAL_LIMITATION, TARGETED_OTHER_WORDS_DIRECTION } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
@@ -6398,22 +6398,8 @@ export async function invokeOpenFullTextMcp(
     ? (bounded ? " If decision-important, try another connected full-text tool, free first, paid only with permission; report any reading there as not audited by AskRigor." : "") + ` ${OTHER_FULL_TEXT_ROUTE}` : "";
   const readingStep = bounded && delivered && output.coverage_receipt?.exhausted === false
     ? " Continue the remaining pages; until exhausted, report partial text read, not audited." : "";
-  // Continuation has no published access_boundary property; project it onto the existing reading-guidance field.
-  const { access_boundary: continuationBoundary, ...continuationBody } = result.body as Record<string, unknown>;
-  let componentNote = operationId === "continue_open_full_text" && typeof continuationBoundary === "string"
-    ? continuationBoundary : "";
-  if (operationId === STUDY_AUDIT_TOOL || operationId === "validate_review_method_audit") {
-    const handle = (result.body as {coverage_receipt?: {document_handle?: string}}).coverage_receipt?.document_handle;
-    if (handle) {
-      try {
-        const index = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
-        if (index) componentNote = htmlComponentBoundary(index) ?? "";
-      } catch { /* An expired handle has no material to report. */ }
-    }
-  }
   const fullTextGuidance = (failedLead ? failureText : "") + completedNote + otherRoute + readingStep +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
-    (componentNote ? " " + componentNote : "") +
     (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
@@ -6426,7 +6412,7 @@ export async function invokeOpenFullTextMcp(
         (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
     }],
     structuredContent: {
-      ...(operationId === "continue_open_full_text" ? continuationBody : result.body as Record<string, unknown>),
+      ...result.body as Record<string, unknown>,
       ...(fullTextGuidance === "" ? {} : { full_text_guidance: fullTextGuidance.trim() }),
       ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance }),
       ...(decisionGuidance === "" ? {} : { decision_map_guidance: decisionGuidance }),
@@ -6559,15 +6545,13 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
       : undefined;
   const handle = output.coverage_receipt?.document_handle;
   if (kind === undefined || handle === undefined) return undefined;
-  let index: AuditableDocumentIndex | undefined;
+  let source: { primary_identifier: string; doi?: string; pmid?: string; pmcid?: string; provider: string; canonical_url: string; content_sha256: string } | undefined;
   try {
-    index = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
+    source = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle).source;
   } catch {
     return undefined;
   }
-  if (index === undefined) return undefined;
-  const source = index.source;
-  const gaps = index.html_component_gaps;
+  if (source === undefined) return undefined;
   if (kind === "full_text_read" && output.coverage_receipt?.source_content_sha256 !== source.content_sha256) return undefined;
   const claims: ResearchReceiptClaims = {
     id: source.primary_identifier,
@@ -6577,13 +6561,6 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
     // The final check looks source lines up in this text while AskRigor still holds it (owner answer 237a).
     handle,
     ...(kind === "full_text_read" ? { content: source.content_sha256.slice(0, 16) } : {}),
-    // Counts, not source text or labels, survive handle expiry and are advisory at final check.
-    ...(gaps === undefined ? {} : {
-      htab: gaps.tables.length + gaps.more_tables || undefined,
-      hfig: gaps.figures.length + gaps.more_figures || undefined,
-      hlim: gaps.inspection_limited ? 1 : undefined,
-      hpdf: gaps.alternate_pdf ? 1 : undefined
-    }),
     // A copy the AI found with its own search, which AskRigor didn't fetch itself: an audit's receipt and, since the
     // review of 5 Nov 2026, a full reading's sign it, so each reads as "from a copy the AI found" (source-reading.ts).
     ...(source.provider === "client_supplied" ? {

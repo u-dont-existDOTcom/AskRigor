@@ -4,7 +4,6 @@ import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js"
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 import { fullTextSignal } from "./full-text-budget.js";
 import { createHash } from "node:crypto";
-import { setImmediate as yieldToTimers } from "node:timers/promises";
 import { pdfResources } from "./pdf-resources.js";
 
 import {
@@ -48,8 +47,6 @@ export interface AcquireUnpaywallFullTextRuntime {
   ) => Promise<FetchedDiscoveredDocument>;
   documentFetchRuntime?: DiscoveredDocumentFetchRuntime;
   extractPdf?: typeof extractAuditablePdf;
-  /** Do not repeat already tried/refused direct candidates when filling a known page component gap. */
-  excludeUrls?: ReadonlySet<string>;
   identity?: FrozenArticleIdentity;
   metadataOnly?: boolean;
 }
@@ -123,7 +120,7 @@ export async function acquireUnpaywallFullText(
   };
   if (runtime.metadataOnly) return unavailable(doi, resolution.access_status, [],
     "Metadata read; PDF retrieval has not started.", "PRIMARY_OA_ROUTES_EXHAUSTED", identity, publicBasis);
-  const locations = pdfCandidates(discovery).filter(location => !runtime.excludeUrls?.has(location.pdf_url ?? location.candidate_full_text_url!));
+  const locations = pdfCandidates(discovery);
   if (locations.length === 0) {
     return unavailable(
       doi,
@@ -228,9 +225,6 @@ export async function acquireUnpaywallFullText(
 
 interface ExtractPdfInput {
   visualEvidence?: boolean;
-  /** Only the optional component look is time-capped more tightly than ordinary retrieval.
-   * The callback checks the monotonic clock, including while timers have not fired. */
-  optionalCheckpoint?: () => boolean;
   doi?: string;
   title?: string;
   version?: string;
@@ -250,7 +244,6 @@ interface ExtractPdfInput {
 export async function extractAuditablePdf(
   input: ExtractPdfInput
 ): Promise<AuditableDocumentIndex | undefined> {
-  input.optionalCheckpoint?.();
   if (!hasPdfMagic(input.bytes)) return undefined;
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
   const signal = fullTextSignal();
@@ -267,14 +260,8 @@ export async function extractAuditablePdf(
     let extractedCharacters = 0;
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
       signal?.throwIfAborted();
-      if (input.optionalCheckpoint?.()) {
-        await yieldToTimers();
-        input.optionalCheckpoint();
-      }
       const page = await document.getPage(pageNumber);
-      input.optionalCheckpoint?.();
       const content = await page.getTextContent({ disableNormalization: false });
-      input.optionalCheckpoint?.();
       // Some accepted manuscripts paint a line number *after* each line of
       // text. In reading order this splits the title and corrupts section
       // headings. Require a descending, consecutive gutter and reverse paint
@@ -314,7 +301,6 @@ export async function extractAuditablePdf(
       }
       pageTexts.push(text);
     }
-    input.optionalCheckpoint?.();
     const frontPages = pageTexts.slice(0, 2).join("\n");
     const conflict = workingPaperConflict(input.doi ?? input.identity?.doi, frontPages, pageTexts.join("\n"));
     if (conflict !== undefined) {
@@ -383,7 +369,6 @@ export async function extractAuditablePdf(
         indexed = indexPdfText(parts);
       }
     }
-    input.optionalCheckpoint?.();
     const index = auditableDocumentIndexSchema.parse({
       source: {
         provider: "unpaywall_open_location",

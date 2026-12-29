@@ -58,11 +58,11 @@ function audited(study: Study): { status: string; marks: AuditLimitMarks } {
  * The study_audit receipt the real route signs for it: its identifiers, status, figures check and order, and with this
  * build the marks (`withBuild: false` signs it as a receipt from before this build, without them).
  */
-function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study_audit" as "study_audit" | "review_audit", htmlGaps = {} as Record<string, number> } = {}) {
+function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study_audit" as "study_audit" | "review_audit" } = {}) {
   const { status, marks } = audited(study);
   return issueResearchReceipt(kind, {
     id: study.pmcid, doi: study.doi, pmcid: study.pmcid, status, fig: "none_reported", t: String(T0 + order),
-    ...(withBuild ? auditLimitClaims(marks) : {}), ...htmlGaps,
+    ...(withBuild ? auditLimitClaims(marks) : {}),
   }, { secret: SECRET });
 }
 
@@ -138,33 +138,6 @@ const GUIDANCE = "Beside the result, explain in your own words the marked areas 
   "answer's language explaining why it does not affect that result.";
 const entryGuidance = (id: string) => ` In later_inputs.audit_limits, use source ${id} and the area name shown above. ` +
   "Give each marked area either a quote copied from answer_draft or your reason.";
-
-it("reports missing web components of an audited key source without a new next step", () => {
-  const study: Study = {doi:"10.5555/invented.components", pmcid:"PMC7000118",marker:"Invented study"};
-  const draft = `The ${link(study)} compares two programs.`;
-  const before = check({receipts:[auditReceipt(study)],keySources:[study],draft});
-  const result = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1,hfig:2,hpdf:1}})],keySources:[study],draft});
-  expect(added(result,before).limits).toHaveLength(1);
-  expect(added(result,before).limits.join(" ")).toContain("did not include the data from one table");
-  expect(added(result,before).limits.join(" ")).not.toMatch(/figures|State which|exhausted text/u);
-  expect(added(result,before).notes.join(" ")).toContain("2 figures were not inspected");
-  expect(added(result,before).notes.join(" ")).toContain("alternate PDF was selected");
-  expect(added(result,before).notes.join(" ")).toContain("State which material results remain unseen");
-  const figuresOnly = check({receipts:[auditReceipt(study,{htmlGaps:{hfig:2,hlim:1}})],keySources:[study],draft});
-  expect(added(figuresOnly,before).limits).toEqual([]);
-  expect(added(figuresOnly,before).notes.join(" ")).toContain("component inventory could not be established");
-  expectSameCheck(figuresOnly,before);
-  expectSameCheck(result,before);
-  const later = check({receipts:[auditReceipt(study,{htmlGaps:{htab:1},order:1}),auditReceipt(study,{order:2})],
-    keySources:[study],draft});
-  expect(added(later,before).limits).toEqual([]);
-  const laterReading = issueResearchReceipt("full_text_read", {
-    id: study.pmcid, doi: study.doi, pmcid: study.pmcid, content:"abcdef0123456789", t:String(T0 + 3), htab:1
-  }, {secret:SECRET});
-  const newer = check({receipts:[auditReceipt(study),laterReading],keySources:[study],draft});
-  expect(added(newer,before).limits.join(" ")).toContain("data from one table");
-
-});
 
 describe("bug report 119, invented: a room scent nobody was asked about, and a comparison group given another drink", () => {
   const SCENT: Study = {

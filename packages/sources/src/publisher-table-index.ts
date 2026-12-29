@@ -119,14 +119,9 @@ function checkHtmlInput(html: string, work: TableWork): void {
   const tokenizer = new Tokenizer({}, {
     onCharacter: consume, onWhitespaceCharacter: consume, onNullCharacter: consume, onDoctype: consume,
     onComment: consume, onEof: consume,
-    onStartTag({ tagName, selfClosing }) {
+    onStartTag({ tagName }) {
       work.step();
       if (htmlVoid.has(tagName)) return;
-      // Foreign self-closing elements really close. HTML non-void self-closing syntax does not.
-      if (selfClosing && (tagName === "svg" || tagName === "math" || open.includes("svg") || open.includes("math"))) return;
-      // These common optional ends are implicit in the HTML tree, not extra nesting.
-      if (open.at(-1) === "p" && /^(?:p|div|section|article|table|figure|h[1-6]|ul|ol|blockquote)$/u.test(tagName)) open.pop();
-      if (open.at(-1) === tagName && /^(?:li|dt|dd|tr|td|th|option)$/u.test(tagName)) open.pop();
       if (open.length >= TABLE_LIMITS.htmlDepth) throw new TableWorkLimit("html_depth");
       open.push(tagName);
       if (tagName === "script") tokenizer.state = TokenizerMode.SCRIPT_DATA;
@@ -136,10 +131,8 @@ function checkHtmlInput(html: string, work: TableWork): void {
     },
     onEndTag({ tagName }) {
       work.step();
-      // End a matching ancestor and its implicit children. The actual parse5 stack
-      // is still independently bounded; this preflight must not count closed SVG/paragraphs.
-      const index = open.lastIndexOf(tagName);
-      if (index >= 0) open.length = index;
+      // Count conservatively when optional end tags are missing or markup is misnested.
+      if (open.at(-1) === tagName) open.pop();
     }
   });
   tokenizer.write(html, true);
