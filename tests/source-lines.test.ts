@@ -89,7 +89,7 @@ describe("looking a source line's quotes up", () => {
   it("sets aside only spacing, case, typography and the marks around a quote", async () => {
     const given = line({
       sentence: `“${SENTENCE.toUpperCase().replace(/ /gu, "\n  ")}”`,
-      conclusion: CONCLUSION.replace("though", "though").replace(/\.$/u, ""),
+      conclusion: CONCLUSION.replace(/\.$/u, ""),
     });
     expect(await lookUp(given)).toMatchObject({ sentence: "found", conclusion: "found" });
   });

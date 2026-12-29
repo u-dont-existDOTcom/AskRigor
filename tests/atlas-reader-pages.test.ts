@@ -1,3 +1,4 @@
+import { replaceAngleMarkup } from "../packages/sources/src/angle-markup.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
@@ -376,7 +377,7 @@ describe("withReaderTexts", () => {
         expect(on.match(note)).toEqual(offNotes);
         expect(offNotes![0]).toContain('href="https://example.test/invented-declaration" rel="nofollow noopener noreferrer">the company&#39;s own page</a>');
         expect(offNotes![0]).toContain('href="https://example.test/invented-paper" rel="nofollow noopener noreferrer">the paper</a>');
-        expect(offNotes![0]!.replace(/<[^>]+>/gu, "")).toBe(
+        expect(replaceAngleMarkup(offNotes![0]!, "", false)).toBe(
           "Checked against the company&#39;s own page and the paper by AskRigor&#39;s reviewers, AI included, on 1 December 2026.");
         for (const page of [off, on]) {
           expect(page).toContain(company);
@@ -833,7 +834,7 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(rendered).not.toContain('href="#change"');
     expect(rendered).toContain('href="#more">More from the studies');
     expect(rendered.split(text.wouldChange)).toHaveLength(2);
-    expect(rendered).not.toMatch(/<script|<details[^>]* open/u);
+    expect(rendered).not.toMatch(/<script|<details[^>]* open/iu);
     expect(atlasPageProblems(rendered)).toEqual([]);
     const oldPage = page(finding({ reader: READER_WITH_STUDIES }));
     expect(oldPage).not.toContain('id="more"');

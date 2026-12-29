@@ -34,7 +34,7 @@ function printHeader(text: string): PrintHeader | undefined {
   const body = lines.findIndex((line) => sectionKind(line) !== undefined || normalizedHeading(line) === "introduction");
   const front = (body < 0 ? lines : lines.slice(0, body)).slice(0, 20);
   const headers = front.flatMap((line, i) => {
-    const match = /^(.+?)\s+\(?(\d{4})\)?,\s*(\d+)(?:\((\d+)\))?,\s*(\d+)\s*[-–—]\s*(\d+)$/u.exec(line);
+    const match = /^(.+?)(?<!\s)\s+\(?(\d{4})\)?,\s*(\d+)(?:\((\d+)\))?,\s*(\d+)\s*[-–—]\s*(\d+)$/u.exec(line);
     return match === null ? [] : [{ journal: match[1]!, year: match[2]!, volume: match[3]!,
       ...(match[4] === undefined ? {} : { issue: match[4] }), first: match[5]!, last: match[6]!, lines: front.slice(i + 1) }];
   });
@@ -59,7 +59,7 @@ export async function matchPrintArticle(
   }
   if (header.issue !== undefined && header.issue !== record.issue) return failure("the printed issue does not match Crossref.");
   const declaredIssns = header.lines.flatMap((line) => {
-    const issn = /^ISSN\s*:?\s*(\d{4}-\d{3}[\dX])$/iu.exec(line);
+    const issn = /^ISSN\s*(?::\s*)?(\d{4}-\d{3}[\dX])$/iu.exec(line);
     return issn === null ? [] : [issn[1]!.toUpperCase()];
   });
   if (declaredIssns.some((issn) => !record.issns?.includes(issn))) return failure("the printed ISSN does not match Crossref.");

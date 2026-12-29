@@ -1,4 +1,4 @@
-import { extractHtmlText, startTags } from "./candidate-full-text.js";
+import { extractHtmlText, firstElementBody, startTags } from "./candidate-full-text.js";
 import { DiscoveredDocumentError, fetchDiscoveredDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { parseRobotsTxt, robotsTxtAllows, type RobotsGroup } from "./robots-txt.js";
 
@@ -139,7 +139,7 @@ export async function readForumPage(value: string, runtime: ForumPageRuntime = {
     }
     const html = new TextDecoder().decode(fetched.bytes);
     const extracted = contentType === "text/plain" ? { text: html.trim() } : extractHtmlText(html);
-    const titleMarkup = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/iu)?.[1];
+    const titleMarkup = firstElementBody(html, "title");
     const title = titleMarkup === undefined ? extracted.title : extractHtmlText(`<h1>${titleMarkup}</h1>`).title;
     // A bot challenge, by its markup only: never by a title's words, which a real thread may have ("Just a moment of
     // dizziness…", the review of #421).
@@ -286,7 +286,7 @@ function relTags(html: string): Array<{ rel: string[]; href: string | undefined 
   const markup = markupWithoutUnreadParts(html);
   return [...startTags(markup, "a|link")].flatMap((tag) => {
     const attributes = new Map<string, string>();
-    for (const match of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gu)) {
+    for (const match of tag.matchAll(/(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gu)) {
       attributes.set(match[1]!.toLowerCase(), match[2] ?? match[3] ?? match[4]!);
     }
     const rel = attributes.get("rel")?.toLowerCase().split(/\s+/u).filter((name) => name !== "") ?? [];

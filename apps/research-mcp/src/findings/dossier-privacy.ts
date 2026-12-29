@@ -75,7 +75,7 @@ const folded = (text: string) => text.replace(INVISIBLE, "").normalize("NFKC").r
 const PHONE = /\+?\d(?:[\s().-]*\d){8,}/u;
 // Links, handles, e-mail, street addresses and postal codes.
 const CONTACT: readonly RegExp[] = [
-  /https?:\/\/|www\.|\b[\w.+-]+@[\w-]+\.\w/iu,
+  /https?:\/\/|www\.|(?<![\w.+-])[.+-]*\w[\w.+-]*@[\w-]+\.\w/iu,
   /(?:^|[\s(])@[\p{L}\p{N}_.]{2,}/u,
   /(?:^|[^\p{L}])u\/[\p{L}\p{N}_-]{3,}/u,
   /\b\d{1,5}[a-z]?,?\s+(?:rue|avenue|av\.?|boulevard|bd|street|st\.?|road|rd\.?|lane|drive|calle|avenida|straße|strasse|rua|via|piazza|allée|chemin|place)\b/iu,
@@ -155,7 +155,7 @@ function wordsOf(text: string): Word[] {
   const words: Word[] = [];
   for (const match of text.matchAll(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*['’]?/gu)) {
     const start = match.index!;
-    const before = text.slice(0, start).replace(/[\s"'“”‘’«»(\[]+$/u, "");
+    const before = text.slice(0, start).replace(/(?<![\s"'“”‘’«»(\[])[\s"'“”‘’«»(\[]+$/u, "");
     words.push({ text: match[0], lower: match[0].toLowerCase(), start, end: start + match[0].length,
       sentenceStart: before === "" || /[.!?:;\n]$/u.test(before) });
   }

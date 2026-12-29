@@ -270,7 +270,7 @@ function splitInlineHeadings(text: string): string {
     while (previous >= 0 && /\s/u.test(text[previous]!)) previous -= 1;
     while (previous >= 0 && /["'”’)]/u.test(text[previous]!)) previous -= 1;
     const afterSentence = previous >= 0 && /\p{STerm}/u.test(text[previous]!);
-    const beforeCapital = /^\s*[:.]?\s*\p{Lu}/u.test(text.slice(offset + heading.length));
+    const beforeCapital = /^\s*(?:[:.]\s*)?\p{Lu}/u.test(text.slice(offset + heading.length));
     return (sentenceCase || titleCase) && afterSentence && beforeCapital ? `\n${heading}\n` : heading;
   });
 }
@@ -300,11 +300,11 @@ function decodeEntities(text: string): string {
 // source's own line breaks stay too. Any other tag reads as a space. This layout serves admission, the paywall labels
 // and the blocks the AI reads; the quote lookup reads its lines run on within a section (source-lines.ts), so a line
 // break here is never a sentence's end.
-const LINE_TAG = /<\/?(?:h[1-6]|p|div|section|article|li|tr|br|title|strong|b)\b[^>]*>/giu;
+const LINE_TAG_OPEN = /<\/?(?:h[1-6]|p|div|section|article|li|tr|br|title|strong|b)\b/giu;
 // What HTML's tokenizer takes out of the text, up to the next ">": a tag ("<" and a letter), an end tag or, after "</"
 // and anything else, a bogus comment ("</ p>", "</ br>"), and a declaration or a processing instruction ("<!", "<?"). A
 // "<" before anything else is text, as a browser shows it, so "(p<0.05)", "a < b" and "(q>0.1)" keep their words.
-const TAG = /<(?:[A-Za-z]|[/!?])[^>]*>/gu;
+const TAG_OPEN = /<(?:[A-Za-z]|[/!?])/gu;
 const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 /** A superscript of digits (a citation, "12,14–16", or a power, "−3") in Unicode's superscripts, as it is printed. */
 function superscript(element: string, inner: string): string {
@@ -320,7 +320,7 @@ export function extractHtmlText(html: string): { text: string; title?: string; d
   const meta = new Map<string, string>();
   for (const tag of startTags(html, "meta")) {
     const attributes = new Map<string, string>();
-    for (const attribute of tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gsu)) {
+    for (const attribute of tag.matchAll(/(?<![\w:-])([\w:-]+)\s*=\s*(["'])(.*?)\2/gsu)) {
       attributes.set(attribute[1]!.toLowerCase(), attribute[3]!);
     }
     const name = attributes.get("name")?.toLowerCase();
@@ -328,14 +328,15 @@ export function extractHtmlText(html: string): { text: string; title?: string; d
     if (name !== undefined && content !== undefined) meta.set(name, content);
   }
   const citationTitle = meta.get("citation_title");
-  const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/iu)?.[1];
+  const h1 = firstElementBody(html, "h1");
   const title = citationTitle ?? (h1 === undefined ? undefined : withoutTags(h1, " "));
   // Removal repeats until nothing changes, so nested or split markup cannot reassemble a comment or script.
-  const laidOut = removeAll(removeAll(html, /<!--[\s\S]*?-->/gu), /<(script|style|template|noscript|nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/giu)
-    .replace(/<([a-z][\w:-]*)\b[^>]*(?:\shidden(?=\s|=|>)|aria-hidden\s*=\s*["']true["']|style\s*=\s*["'][^"']*display\s*:\s*none)[^>]*>[\s\S]*?<\/\1\s*>/giu, "")
-    .replace(/<sup\b[^>]*>([\s\S]*?)<\/sup\s*>/giu, superscript)
-    .replace(LINE_TAG, "\n");
-  return { text: decodeEntities(withoutTags(laidOut, " ")).replace(/[ \t\f\v]+/gu, " ").replace(/\s*\n\s*/gu, "\n").trim(),
+  const visible = repeatUntilStable(repeatUntilStable(html, stripComments),
+    (text) => replaceElementBlocks(text, (name) => UNREAD_ELEMENTS.has(name), () => ""));
+  const unhidden = replaceElementBlocks(visible, (_name, tag) => HIDDEN_ATTRIBUTE.test(tag), () => "");
+  const withSuperscripts = replaceElementBlocks(unhidden, (name) => name === "sup", superscript);
+  const laidOut = replaceMarkupSpans(withSuperscripts, LINE_TAG_OPEN, "\n");
+  return { text: decodeEntities(withoutTags(laidOut, " ")).replace(/[ \t\f\v]+/gu, " ").replace(/(?<!\s)\s*\n\s*/gu, "\n").trim(),
     ...(title === undefined ? {} : { title: decodeEntities(title).replace(/\s+/gu, " ").trim() }),
     ...(meta.get("citation_doi") === undefined ? {} : { doi: decodeEntities(meta.get("citation_doi")!) }) };
 }
@@ -392,20 +393,127 @@ export function* startTags(html: string, names: string): Generator<string> {
  * so the text never holds the start of a tag.
  */
 function withoutTags(html: string, replacement = ""): string {
-  return removeAll(html, TAG, replacement).replace(/<(?=[A-Za-z!/?])/gu, "");
+  return repeatUntilStable(html, (text) => replaceMarkupSpans(text, TAG_OPEN, replacement))
+    .replace(/<(?=[A-Za-z!/?])/gu, "");
 }
-function removeAll(text: string, pattern: RegExp, replacement = ""): string {
+
+function repeatUntilStable(text: string, change: (value: string) => string): string {
   let previous: string;
   let current = text;
   do {
     previous = current;
-    current = current.replace(pattern, replacement);
+    current = change(current);
   } while (current !== previous);
   return current;
 }
+
+// The old expressions consumed up to the first closing angle. Search for
+// that angle once per span; a later opener cannot close when the first
+// one has no closer. Do not trim the source or invent a closing tag.
+function replaceMarkupSpans(text: string, opening: RegExp, replacement: string): string {
+  const kept: string[] = [];
+  let from = 0;
+  opening.lastIndex = 0;
+  for (let match; (match = opening.exec(text)) !== null;) {
+    const close = text.indexOf(">", opening.lastIndex);
+    if (close < 0) break;
+    kept.push(text.slice(from, match.index), replacement);
+    from = close + 1;
+    opening.lastIndex = from;
+  }
+  opening.lastIndex = 0;
+  kept.push(text.slice(from));
+  return kept.join("");
+}
+
+function stripComments(text: string): string {
+  const kept: string[] = [];
+  let from = 0;
+  for (;;) {
+    const open = text.indexOf("<!--", from);
+    if (open < 0) break;
+    const close = text.indexOf("-->", open + 4);
+    if (close < 0) break;
+    kept.push(text.slice(from, open));
+    from = close + 3;
+  }
+  kept.push(text.slice(from));
+  return kept.join("");
+}
+
+type ElementTag = { name: string; text: string; start: number; end: number; closing: boolean };
+function* elementTags(html: string): Generator<ElementTag> {
+  // Use the quote-aware, linear start-tag reader already used for metadata.
+  // Read closers independently: a malformed tag inside script text must
+  // not consume a real script closing tag. Merge the two ordered streams.
+  const closing = html.matchAll(/<\/([a-z][\w:-]*)(?![\w:-])\s*>/giu);
+  let close = closing.next();
+  const closeTag = (match: RegExpMatchArray): ElementTag => ({
+    name: match[1]!.toLowerCase(), text: match[0], start: match.index!, end: match.index! + match[0].length, closing: true
+  });
+  let at = 0;
+  for (const text of startTags(html, "[a-z][\\w:-]*")) {
+    const start = html.indexOf(text, at);
+    const end = start + text.length;
+    at = end;
+    while (!close.done && close.value.index! < start) {
+      yield closeTag(close.value);
+      close = closing.next();
+    }
+    const name = /^<([a-z][\w:-]*)/iu.exec(text)![1]!.toLowerCase();
+    yield { name, text, start, end, closing: false };
+  }
+  while (!close.done) {
+    yield closeTag(close.value);
+    close = closing.next();
+  }
+}
+
+export function firstElementBody(html: string, name: string): string | undefined {
+  let from: number | undefined;
+  for (const tag of elementTags(html)) {
+    if (tag.name !== name) continue;
+    if (tag.closing && from !== undefined && tag.start >= from) return html.slice(from, tag.start);
+    if (!tag.closing && from === undefined) from = tag.end;
+  }
+  return undefined;
+}
+
+const UNREAD_ELEMENTS = new Set(["script", "style", "template", "noscript", "nav", "footer"]);
+const HIDDEN_ATTRIBUTE = /\shidden(?=\s|=|>)|aria-hidden\s*=\s*["']true["']|style\s*=\s*["'][^"']*display\s*:\s*none/iu;
+
+// Pair the earliest qualifying opener of each name with its first closer,
+// as the old non-greedy expressions did. Sort completed spans by opening
+// position and skip overlaps, preserving leftmost replacement order.
+function replaceElementBlocks(html: string, select: (name: string, tag: string) => boolean,
+  replace: (element: string, body: string) => string): string {
+  const opened = new Map<string, ElementTag>();
+  const spans: Array<{ open: ElementTag; close: ElementTag }> = [];
+  for (const tag of elementTags(html)) {
+    if (!tag.closing) {
+      if (!opened.has(tag.name) && select(tag.name, tag.text)) opened.set(tag.name, tag);
+    } else {
+      const open = opened.get(tag.name);
+      if (open !== undefined && tag.start >= open.end) {
+        spans.push({ open, close: tag });
+        opened.delete(tag.name);
+      }
+    }
+  }
+  spans.sort((a, b) => a.open.start - b.open.start);
+  const kept: string[] = [];
+  let at = 0;
+  for (const { open, close } of spans) {
+    if (open.start < at) continue;
+    kept.push(html.slice(at, open.start), replace(html.slice(open.start, close.end), html.slice(open.end, close.start)));
+    at = close.end;
+  }
+  kept.push(html.slice(at));
+  return kept.join("");
+}
 function htmlAccessState(html: string, text: string): "PAYWALL_OR_LOGIN_REQUIRED" | "CANDIDATE_FOUND_FETCH_BLOCKED" | undefined {
   const loginLabels = ["sign in to read", "log in to read", "login required", "subscription required", "purchase access", "subscribe to read", "paywall", "accès réservé aux abonnés", "iniciar sesión para leer", "acesso restrito", "anmeldung erforderlich", "accesso riservato"];
-  if (/<input\b[^>]*type\s*=\s*["']password["']/iu.test(html)) return "PAYWALL_OR_LOGIN_REQUIRED";
+  if (/<input\b[^<>]*type\s*=\s*["']password["']/iu.test(html)) return "PAYWALL_OR_LOGIN_REQUIRED";
   const blockedLabels = ["just a moment...", "just a moment", "verify you are human", "checking your browser", "enable javascript", "please enable javascript", "javascript is required", "access denied", "captcha"];
   let blocked = false;
   for (const line of textLines(text)) {
@@ -414,7 +522,7 @@ function htmlAccessState(html: string, text: string): "PAYWALL_OR_LOGIN_REQUIRED
     if (blockedLabels.includes(label)) blocked = true;
   }
   if (blocked ||
-      /<(?:div|form|iframe)\b[^>]*(?:id|class|src)\s*=\s*["'][^"']*(?:cf-challenge|challenge-form|g-recaptcha|h-captcha|challenges\.cloudflare\.com)[^"']*["']/iu.test(html) ||
+      /<(?:div|form|iframe)\b[^<>]*(?:id|class|src)\s*=\s*["'][^"']*(?:cf-challenge|challenge-form|g-recaptcha|h-captcha|challenges\.cloudflare\.com)[^"']*["']/iu.test(html) ||
       (/<script\b/iu.test(html) && text.length < 100)) return "CANDIDATE_FOUND_FETCH_BLOCKED";
   return undefined;
 }

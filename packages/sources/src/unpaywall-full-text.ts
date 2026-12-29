@@ -518,7 +518,7 @@ function splitText(value: string, maximum: number): string[] {
 }
 
 function normalizeText(value: string): string {
-  return value.replace(/[ \t\f\v]+/gu, " ").replace(/\s*\n\s*/gu, "\n").trim();
+  return value.replace(/[ \t\f\v]+/gu, " ").replace(/(?<!\s)\s*\n\s*/gu, "\n").trim();
 }
 
 function normalizeDoi(value: string): string {

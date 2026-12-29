@@ -6909,7 +6909,7 @@ const MEANING_JUDGE_SKIP_REASONS: Readonly<Record<string, string>> = {
 
 /** The meaning judge's reason, as its note gives it: " (reason)", or nothing when it gave none. */
 function because(why: string): string {
-  const reason = why.replace(/[.\s]+$/u, "");
+  const reason = why.replace(/(?<![.\s])[.\s]+$/u, "");
   return reason === "" ? "" : ` (${reason})`;
 }
 
