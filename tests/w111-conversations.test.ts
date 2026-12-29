@@ -131,9 +131,16 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
   expect(out(r).status).toMatch(/^ready/);
   console.log("W119 ordinary off final wire", JSON.stringify({wire:bytes(r),text:Buffer.byteLength(words(r),"utf8"),structured:bytes(r.structuredContent)}));
   if (PRINT) print("ordinary", "person-answer", input.answer_draft);
-  // The paired #830 result was 12,698 UTF-8 bytes. The joined result must not grow.
+  // The paired #830 result was 12,698 UTF-8 bytes. W382 point 1 explicitly adds one
+  // funding-exception clause to this result. Charge its exact bytes once; all other
+  // wire content must still fit the original ceiling. Do not exempt any other words.
   if (!BASE) {
-    expect(bytes(r)).toBeLessThanOrEqual(12698);
+    const fundingException = " (one added sentence on study funding needs no check)";
+    const wire = JSON.stringify(r);
+    expect(wire.split(fundingException)).toHaveLength(2);
+    expect(words(r)).toContain(fundingException);
+    expect(Buffer.byteLength(wire.replace(fundingException, ""), "utf8")).toBeLessThanOrEqual(12698);
+    expect(bytes(r)).toBeLessThanOrEqual(12698 + Buffer.byteLength(fundingException, "utf8"));
     expect(words(r)).not.toContain("funding_recommendations");
     expect(words(r)).toContain("Only seven checks can return not_ready");
     expect(words(r)).toContain("never from another");
