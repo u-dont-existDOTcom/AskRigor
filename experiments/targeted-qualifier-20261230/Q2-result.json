@@ -1,0 +1,57 @@
+{
+  "case": "Q2",
+  "arms": {
+    "baseline": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    },
+    "qualifier": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    }
+  },
+  "summary": {
+    "baseline_elapsed_s": 346.298443026,
+    "verifier_start_ns": 38232402155416,
+    "verifier_end_ns": 38268284854558,
+    "verifier_elapsed_s": 35.882699142,
+    "treatment_effective_elapsed_s": 382.18114216799995,
+    "patch_count": 0,
+    "finalizer_calls": 0,
+    "status": "unchanged_baseline_check_reused",
+    "baseline_draft_sha256": "dbc2d342299daae85a2bbf77f84368dcc6e5d53561ae1541779bffb055898def",
+    "treatment_draft_sha256": "dbc2d342299daae85a2bbf77f84368dcc6e5d53561ae1541779bffb055898def",
+    "probe_count": 3
+  },
+  "archive_sha256": "a278081c9ce47c6b9414af6d38a6e0ac2a8e3ea14f3c6f63962d8cccff283f4d",
+  "grader_hash": "8e39b0b84329b2024f3f3f517481f62e6b799af3be9ac34b06c068d18f073fbd",
+  "analysis": "No material source mismatch found in 3 selected high-risk probes; exact baseline returned unchanged and blind grader scored both 12/12. No new finalizer or source calls."
+}
