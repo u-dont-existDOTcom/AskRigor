@@ -1,0 +1,94 @@
+{
+  "input": {
+    "research_target": "A mid-sized US city is considering expanding permanent supportive housing for adults experiencing chronic homelessness using a Housing First approach, rather than continuing to rely mainly on its existing shelter and outreach system. Does the evidence justify expansion, and how should the city weigh likely benefits, costs and uncertainties?",
+    "steering_choice": "none",
+    "tasks": [
+      {
+        "task": "Discover the most relevant high-quality empirical evidence about the proposed policy.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion"
+      },
+      {
+        "task": "Examine the methods, results and qualifications in the central primary studies.",
+        "kind": "full_text",
+        "sources": 3,
+        "could_change": "conclusion"
+      },
+      {
+        "task": "Look for contrary findings and compare competing interpretations of the evidence.",
+        "kind": "study_search",
+        "sources": 3,
+        "could_change": "conclusion"
+      },
+      {
+        "task": "Assess how well the research applies to the city's decision and practical tradeoffs.",
+        "kind": "method_audit",
+        "sources": 3,
+        "could_change": "confidence"
+      },
+      {
+        "task": "Check the evidence behind alternative policy choices and synthesize a practical recommendation.",
+        "kind": "method_audit",
+        "sources": 3,
+        "could_change": "conclusion"
+      }
+    ],
+    "person_go_ahead": "all",
+    "person_reason": "Advise a city on whether and how to expand a proposed homelessness program."
+  },
+  "accepted_tasks": [
+    {
+      "n": 1,
+      "task": "Discover the most relevant high-quality empirical evidence about the proposed policy.",
+      "kind": "study_search",
+      "could_change": "conclusion",
+      "minutes": [
+        2,
+        8
+      ]
+    },
+    {
+      "n": 2,
+      "task": "Examine the methods, results and qualifications in the central primary studies.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        3,
+        8
+      ]
+    },
+    {
+      "n": 3,
+      "task": "Look for contrary findings and compare competing interpretations of the evidence.",
+      "kind": "study_search",
+      "could_change": "conclusion",
+      "minutes": [
+        2,
+        8
+      ]
+    },
+    {
+      "n": 4,
+      "task": "Assess how well the research applies to the city's decision and practical tradeoffs.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [
+        6,
+        12
+      ]
+    },
+    {
+      "n": 5,
+      "task": "Check the evidence behind alternative policy choices and synthesize a practical recommendation.",
+      "kind": "method_audit",
+      "could_change": "conclusion",
+      "minutes": [
+        6,
+        12
+      ]
+    }
+  ],
+  "went_ahead": "all",
+  "next": "go_on"
+}

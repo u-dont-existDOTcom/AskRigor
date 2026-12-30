@@ -1,0 +1,39 @@
+{
+  "research_target": "A local authority is considering making public transport free at the point of use. Would this be an effective way to reduce private car use and transport emissions while improving residents' lives? Assess real-world evidence, its relevance to the decision and what the authority should do.",
+  "provisional_answer": "Removing fares might make public transport more attractive and help households with travel costs. Whether the case is strong enough for the authority depends on how people respond and what else the same resources could achieve.",
+  "tasks": [
+    {
+      "task": "Find and compare evaluations of places that have removed public transport fares; establish the scale, coverage and outcomes of those policies.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Examine rigorous empirical evidence on how individual travel choices respond to free fares.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Investigate observed environmental outcomes across different implementations and assess the strength of the evidence.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Investigate effects on residents' welfare, transit operations and public budgets using empirical evaluations.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Audit how far the evidence transfers to a local authority's decision and compare plausible policy options.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [1, 3]
+    }
+  ],
+  "person_reason": "Continue the evidence-to-decision finding experiment.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}

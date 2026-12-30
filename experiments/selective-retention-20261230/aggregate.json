@@ -1,0 +1,397 @@
+{
+  "cases": 3,
+  "max_score": 36,
+  "ordinary_score": 28.0,
+  "retention_score": 32.0,
+  "ordinary_percent": 77.77777777777777,
+  "retention_percent": 88.88888888888889,
+  "delta_points": 4.0,
+  "delta_pp": 11.11111111111111,
+  "wins": 3,
+  "ties": 0,
+  "losses": 0,
+  "ordinary_mean_s": 779.1371831176667,
+  "retention_mean_s": 776.848999817,
+  "mean_delta_s": -2.288183300666674,
+  "mean_delta_percent": -0.2936816969138422,
+  "rows": [
+    {
+      "case": "F1",
+      "ordinary_score": 8.5,
+      "retention_score": 10.0,
+      "max_score": 12,
+      "delta": 1.5,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 793.670795565,
+      "retention_elapsed_s": 750.254295683,
+      "elapsed_delta_s": -43.41649988200004,
+      "ordinary_call_count": {
+        "workflow": 11,
+        "search": 9,
+        "read": 28,
+        "finalizer": 1
+      },
+      "retention_call_count": {
+        "workflow": 8,
+        "search": 12,
+        "read": 23,
+        "finalizer": 2
+      },
+      "ordinary_call_time_s": {
+        "workflow": 22.243461809,
+        "search": 8.500426498,
+        "read": 92.839275184,
+        "finalizer": 3.336938752
+      },
+      "retention_call_time_s": {
+        "workflow": 12.704060617,
+        "search": 9.208126421,
+        "read": 77.597198099,
+        "finalizer": 3.7422117420000003
+      },
+      "ordinary_non_call_time_s": 666.7506933220001,
+      "retention_non_call_time_s": 647.002698804,
+      "retained_findings": 11,
+      "retention_batches": 5,
+      "ordinary_final_status": "ready_with_limits",
+      "retention_final_status": "ready_with_limits",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1016/j.jpubeco.2011.03.003",
+          "depth": "full_text_audited",
+          "route": "AskRigor indexed public copy; exhausted 17 blocks; source-linked audit validated after correction",
+          "limit": "Extracted text/tables, figures not independently viewed; vendor involvement, baseline imbalance, attrition and transport limitations"
+        },
+        {
+          "id": "10.1111/j.1467-9280.2007.01917.x",
+          "depth": "full_text_audited",
+          "route": "AskRigor indexed public copy after external extraction; exhausted 6 blocks; source-linked audit validated",
+          "limit": "Doorhangers and short follow-up, two active arms, no untreated comparator"
+        },
+        {
+          "id": "10.1257/aer.104.10.3003",
+          "depth": "partial_text",
+          "route": "External author-hosted PDF extracted 1529 lines; multiple AskRigor acquisitions failed or classified partial; metadata receipt",
+          "limit": "Read extracted paper to end; figures not independently viewed; not audited"
+        },
+        {
+          "id": "10.1093/qje/qjv015",
+          "depth": "abstract_only",
+          "route": "Publisher abstract; AskRigor DOI metadata",
+          "limit": "Not full text, not audited"
+        },
+        {
+          "id": "10.1016/j.jebo.2021.08.032",
+          "depth": "partial_text",
+          "route": "Publisher abstract, partial introduction, methods/results/funding; DOI metadata",
+          "limit": "Not full text, not audited"
+        },
+        {
+          "id": "10.1016/j.reseneeco.2020.101201",
+          "depth": "partial_text",
+          "route": "Publisher abstract, introduction and data methods; DOI metadata",
+          "limit": "Not full text, not audited"
+        },
+        {
+          "id": "10.1257/app.20170328",
+          "depth": "abstract_only",
+          "route": "Publisher abstract; AskRigor DOI metadata",
+          "limit": "Not full text, not audited"
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "10.1016/j.jpubeco.2011.03.003",
+          "depth": "full_text_audited",
+          "route": "AskRigor owner_library after public candidate",
+          "limit": "Confidential costs, funding unspecified, eligibility and baseline imbalance."
+        },
+        {
+          "id": "10.1111/j.1467-9280.2007.01917.x",
+          "depth": "full_text_audited",
+          "route": "AskRigor verified public PDF",
+          "limit": "No untreated arm, short doorhanger trial; initial audit rejection corrected."
+        },
+        {
+          "id": "10.1257/aer.104.10.3003",
+          "depth": "partial_text",
+          "route": "external J-PAL journal PDF methods/results/cost sections, AskRigor partial extraction",
+          "limit": "Not audited, unseen by AskRigor; one oversized raw save failed and retried smaller."
+        },
+        {
+          "id": "10.1093/qje/qjv015",
+          "depth": "partial_text",
+          "route": "external J-PAL February 2015 manuscript excerpts",
+          "limit": "Unadmitted full text; no connector audit; draft distinguishes manuscript."
+        },
+        {
+          "id": "10.1257/app.20170328",
+          "depth": "partial_text",
+          "route": "external direct NBER 2017 manuscript section excerpt",
+          "limit": "Connector identity mismatch with draft vs 2019 publication; natural gas indirect to electricity; not audited."
+        }
+      ]
+    },
+    {
+      "case": "F2",
+      "ordinary_score": 8.5,
+      "retention_score": 10.5,
+      "max_score": 12,
+      "delta": 2.0,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 796.210679646,
+      "retention_elapsed_s": 558.460207951,
+      "elapsed_delta_s": -237.750471695,
+      "ordinary_call_count": {
+        "workflow": 12,
+        "search": 12,
+        "read": 27,
+        "finalizer": 3
+      },
+      "retention_call_count": {
+        "workflow": 8,
+        "search": 7,
+        "read": 17,
+        "finalizer": 2
+      },
+      "ordinary_call_time_s": {
+        "workflow": 17.719146054,
+        "search": 14.827766455,
+        "read": 65.461943737,
+        "finalizer": 7.2528866
+      },
+      "retention_call_time_s": {
+        "workflow": 12.467621183,
+        "search": 6.05772383,
+        "read": 39.979239039,
+        "finalizer": 4.110994535
+      },
+      "ordinary_non_call_time_s": 690.9489368,
+      "retention_non_call_time_s": 495.844629364,
+      "retained_findings": 12,
+      "retention_batches": 4,
+      "ordinary_final_status": "ready_with_limits",
+      "retention_final_status": "ready_with_limits",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1016/j.jpubeco.2025.105538",
+          "depth": "partial_text",
+          "route": "publisher web opening and DOI metadata; 2024 IDB working paper methods and tables",
+          "limit": "AskRigor full text unavailable; publisher sections and selected working-paper tables only; no validated audit"
+        },
+        {
+          "id": "10.1016/j.labeco.2020.101957",
+          "depth": "partial_text",
+          "route": "publisher excerpts and IFAU 2019 working-paper methods and selected results tables",
+          "limit": "Original journal full text not admitted; version differences; no validated audit"
+        },
+        {
+          "id": "10.1016/j.ijer.2018.09.013",
+          "depth": "partial_text",
+          "route": "external publisher HTML plus repository published PDF extracted text with methods and tables; DOI resolution",
+          "limit": "Extracted full-paper PDF text but server admitted neither direct nor supplied public copy; no validated audit"
+        },
+        {
+          "id": "10.3102/0162373718799969",
+          "depth": "abstract_only",
+          "route": "published abstract and 2017 IZA working-paper methods/results/costs",
+          "limit": "Journal not admitted; older estimates differ from published; no validated audit"
+        },
+        {
+          "id": "10.3102/0034654316628645",
+          "depth": "abstract_only",
+          "route": "publisher abstract and HKU metadata",
+          "limit": "Full text access limited; no figures or review audit validated"
+        },
+        {
+          "id": "OECD-shaping-digital-education-2023",
+          "depth": "partial_text",
+          "route": "external source chapter sections on education funding and costs",
+          "limit": "Selected relevant passages; no method audit"
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "10.1016/j.labeco.2020.101957",
+          "depth": "partial_text",
+          "route": "external working paper, after AskRigor lead",
+          "limit": "2019 working paper not final journal version; methods/results/main tables, not complete supplement; no validated audit"
+        },
+        {
+          "id": "10.1016/j.jpubeco.2025.105538",
+          "depth": "partial_text",
+          "route": "external author manuscript, after AskRigor lead",
+          "limit": "main text and tables; supplements incomplete; no validated audit"
+        },
+        {
+          "id": "10.3102/0162373718799969",
+          "depth": "partial_text",
+          "route": "external 2017 working paper, published abstract, after AskRigor lead",
+          "limit": "published abstract only, separate version working paper; no validated audit"
+        },
+        {
+          "id": "10.1257/app.5.3.211",
+          "depth": "partial_text",
+          "route": "external published PDF, after AskRigor lead",
+          "limit": "main sections and tables, not complete; no validated audit"
+        },
+        {
+          "id": "10.3102/0034654316628645",
+          "depth": "abstract_only",
+          "route": "repository abstract, AskRigor lead",
+          "limit": "full text blocked, no audit"
+        }
+      ]
+    },
+    {
+      "case": "F3",
+      "ordinary_score": 11.0,
+      "retention_score": 11.5,
+      "max_score": 12,
+      "delta": 0.5,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 747.530074142,
+      "retention_elapsed_s": 1021.832495817,
+      "elapsed_delta_s": 274.302421675,
+      "ordinary_call_count": {
+        "workflow": 13,
+        "search": 7,
+        "read": 22,
+        "finalizer": 2
+      },
+      "retention_call_count": {
+        "workflow": 11,
+        "search": 7,
+        "read": 25,
+        "finalizer": 4
+      },
+      "ordinary_call_time_s": {
+        "workflow": 27.953225542,
+        "search": 8.656801287,
+        "read": 67.804626009,
+        "finalizer": 4.898112629
+      },
+      "retention_call_time_s": {
+        "workflow": 24.553467861,
+        "search": 8.054189655,
+        "read": 95.92929749,
+        "finalizer": 9.761296098
+      },
+      "ordinary_non_call_time_s": 638.217308675,
+      "retention_non_call_time_s": 883.534244713,
+      "retained_findings": 14,
+      "retention_batches": 6,
+      "ordinary_final_status": "ready_with_limits",
+      "retention_final_status": "ready_with_limits",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1007/s11116-016-9695-5",
+          "depth": "full_text_audited",
+          "route": "AskRigor owner library, original extracted PDF, exhausted; validated audit",
+          "limit": "One repeated cross-sectional city study, concurrent changes, erratum independently read"
+        },
+        {
+          "id": "10.1007/s11116-017-9785-z",
+          "depth": "partial_text",
+          "route": "external web repository corrected table",
+          "limit": "Extracted correction only"
+        },
+        {
+          "id": "10.1016/j.regsciurbeco.2022.103803",
+          "depth": "partial_text",
+          "route": "AskRigor blocked; public publisher PDF selected sections/table reads",
+          "limit": "No full audit; selected text; source lead receipt"
+        },
+        {
+          "id": "10.1016/j.regsciurbeco.2020.103616",
+          "depth": "partial_text",
+          "route": "AskRigor blocked; published abstract/selected results plus 2019 author working paper selected methods, results, tables",
+          "limit": "Version differences, not audited; lead receipt"
+        },
+        {
+          "id": "10.1016/j.ecotra.2024.100380",
+          "depth": "partial_text",
+          "route": "AskRigor blocked/partial; external repository selected policy, method and results tables, discussion",
+          "limit": "No exhaustive full-text audit, lead receipt"
+        },
+        {
+          "id": "10.1016/j.tranpol.2026.104318",
+          "depth": "partial_text",
+          "route": "AskRigor blocked; publisher preview and abstract",
+          "limit": "No full audit, funding not checked, lead receipt"
+        },
+        {
+          "id": "Hure-Javary-2020-Transports-Urbains-136",
+          "depth": "partial_text",
+          "route": "External journal PDF extracted selected pages, text and figures",
+          "limit": "Before/after users, city partnership, not audited"
+        },
+        {
+          "id": "arXiv:2410.06037",
+          "depth": "partial_text",
+          "route": "External arXiv preprint PDF selected results and appendix tables",
+          "limit": "Not audited, greenhouse gases all sectors, pre-pandemic sensitivity"
+        },
+        {
+          "id": "10.1016/j.jue.2024.103643",
+          "depth": "abstract_only",
+          "route": "External search result abstract + introduction",
+          "limit": "Not audited; corroborating/contrary context only"
+        },
+        {
+          "id": "10.3141/2415-10",
+          "depth": "route_error",
+          "route": "AskRigor attempt; earlier analysis discussed in audited Tallinn study",
+          "limit": "No full source receipt; only secondary use as cited in audited paper"
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "10.1007/s11116-016-9695-5",
+          "depth": "full_text_audited",
+          "route": "AskRigor owner-library PDF",
+          "limit": "Exhausted extracted text; graphics not inspected; study audit validated with unresolved fields"
+        },
+        {
+          "id": "10.1016/j.tranpol.2026.104318",
+          "depth": "full_text_audited",
+          "route": "AskRigor public author manuscript PDF",
+          "limit": "Exhausted extracted text; graphs not inspected; study audit validated with unresolved fields"
+        },
+        {
+          "id": "10.1016/j.regsciurbeco.2022.103803",
+          "depth": "partial_text",
+          "route": "External direct publisher PDF after connector acquisition attempts",
+          "limit": "Methods, results and table; no supplement or AskRigor audit"
+        },
+        {
+          "id": "10.1016/j.tre.2025.104040",
+          "depth": "abstract_only",
+          "route": "External direct publisher page after connector acquisition attempts",
+          "limit": "Full text and funding inaccessible; not audited"
+        },
+        {
+          "id": "10.1016/j.tra.2024.104076",
+          "depth": "partial_text",
+          "route": "External direct publisher page after connector acquisition attempts",
+          "limit": "Abstract, intro and opening methods/results; incomplete estimates and funding; not audited"
+        },
+        {
+          "id": "arXiv:2410.06037",
+          "depth": "partial_text",
+          "route": "External publicly available preprint PDF after connector acquisition attempts",
+          "limit": "Methods/results and appendix table; plots not inspected; not audited"
+        },
+        {
+          "id": "10.1016/j.regsciurbeco.2020.103616",
+          "depth": "lead_only",
+          "route": "AskRigor title/DOI lookup and attempts",
+          "limit": "No admitted full-text access; cited as research limit only"
+        }
+      ]
+    }
+  ]
+}

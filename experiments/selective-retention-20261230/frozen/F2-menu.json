@@ -1,0 +1,39 @@
+{
+  "research_target": "A school district is considering giving every pupil their own laptop to use in school and at home. Would this be a sound investment to improve education, compared with its ordinary arrangements? What should the district conclude from the research and what should it do?",
+  "provisional_answer": "It may be worthwhile, but I would need better evidence about the benefits, downsides and conditions before advising a district to adopt it.",
+  "tasks": [
+    {
+      "task": "Find the strongest directly relevant evaluations and read their results.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Find and examine evidence that challenges the leading interpretation.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Inspect the detailed results for effects overlooked in headline summaries.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Audit the assumptions, reliability and applicability of the main studies.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [1, 3]
+    },
+    {
+      "task": "Check the evidence bearing on the actual investment decision.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [1, 3]
+    }
+  ],
+  "person_reason": "Decide whether the available research supports making this investment.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}

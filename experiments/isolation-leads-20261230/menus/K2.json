@@ -1,0 +1,14 @@
+{
+  "research_target": "A US city is considering setting a local minimum wage higher than the statewide minimum. Is this likely to improve earnings for low-paid workers without substantial employment losses? Assess the strongest evidence, its limitations, and what the city should do.",
+  "provisional_answer": "A higher local wage floor seems like it could help workers who are paid relatively little, but the city should weigh the benefits against possible costs.",
+  "tasks": [
+    {"task": "Discover the most relevant high-quality empirical evidence about the proposed policy.", "kind": "search", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Examine the methods, results and qualifications in the central primary studies.", "kind": "full_text", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Look for contrary findings and compare competing interpretations of the evidence.", "kind": "search", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Assess how well the research applies to the city's decision and practical tradeoffs.", "kind": "method_audit", "could_change": "confidence", "minutes": [1,3]},
+    {"task": "Check the evidence behind alternative policy choices and synthesize a practical recommendation.", "kind": "method_audit", "could_change": "conclusion", "minutes": [1,3]}
+  ],
+  "person_reason": "Advise a city on whether and how to establish a higher local wage floor.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}

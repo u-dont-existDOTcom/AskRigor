@@ -1,0 +1,14 @@
+{
+  "research_target": "A mid-sized US city is considering expanding permanent supportive housing for adults experiencing chronic homelessness using a Housing First approach, rather than continuing to rely mainly on its existing shelter and outreach system. Does the evidence justify expansion, and how should the city weigh likely benefits, costs and uncertainties?",
+  "provisional_answer": "Housing First sounds like a promising way to address homelessness, but the city should be sure the evidence supports the proposed investment.",
+  "tasks": [
+    {"task": "Discover the most relevant high-quality empirical evidence about the proposed policy.", "kind": "search", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Examine the methods, results and qualifications in the central primary studies.", "kind": "full_text", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Look for contrary findings and compare competing interpretations of the evidence.", "kind": "search", "could_change": "conclusion", "minutes": [1,3]},
+    {"task": "Assess how well the research applies to the city's decision and practical tradeoffs.", "kind": "method_audit", "could_change": "confidence", "minutes": [1,3]},
+    {"task": "Check the evidence behind alternative policy choices and synthesize a practical recommendation.", "kind": "method_audit", "could_change": "conclusion", "minutes": [1,3]}
+  ],
+  "person_reason": "Advise a city on whether and how to expand a proposed homelessness program.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}
