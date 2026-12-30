@@ -7,3 +7,13 @@ Recovered original owner-private frozen archive containing both 12-block keys, m
 K1 and K2 ordinary arms launched. K1 accepted its frozen menu; targeted K1 launched with the baseline's exact plan parameters and own receipt. No grade yet.
 
 Next: verify menu equality, finish live passes, save each exact finalizer output and direct read packets privately; build matching replay corpora from baseline read footprints, run independent readers, then blind comparative evaluation and mechanism/latency report.
+
+## Verified recovery stage
+
+Both ordinary live arms passed actual finalization with exact checked bytes: K1 481.055s, 15 receipts, 5 validated audits; K2 415.252s wall (monotonic estimate 415.464s), 4 receipts, 0 validated method audits, public direct excerpts despite admission failures. K2 reported 16 automatically saved analyses in the review inbox; not attributable to this arm, no findings card or dossier requested. K1 lead passed at 482.266s, 10 receipts, 2 audits, two leads/5 focused calls, 4 attempted finalizers (3 retained; logging failure and exact resubmission). Strict plan match both K1 and K2 (K1 explicit 1–3 min each; K2 generated 1–5/2–5/1–5/4–8/4–8). K2 lead active. No completeness scores yet.
+
+Baseline source corpora frozen after checked answer: K1 13 URL units, 160,666 source characters; K2 10 units, 130,778 characters. Deterministic 16,000 chars per source URL cap, eight evenly spaced excerpts for capped sources, exact offsets; both replay readers get identical hash-verified bytes, no new retrieval. Three focused harness tests passed including tamper rejection. Ordinary replays K1 77.340s/K2 62.547s; selective K1 109.883s, 19 notes; K2 active. Sequential case order shared across readers, not randomized. No grading key exposed to readers. K1 pair labels randomly sealed, blind evaluator launched for both K1 comparisons.
+
+Owner-private archive verified: original frozen archive and rerun plans, three snapshots, baseline completion/corpora delta (SHA-256 c072dac8a6c9218d38e276d9ad7908cac37c96be4e277aba6b95fef8eca2d8a0). Reconstruct via extracting snapshots then completion delta in order. Still need private completed lead/replay deltas and evaluation; raw packets not committed publicly.
+
+Next: finish both replays and K2 lead, preserve complete privately, anonymize K2 checked answers and compare both pairs against frozen keys with blind independent evaluator (separate packet-supported subset); verify actual intervention notes/lead provenance, and report completeness, errors, latency, confounds.
