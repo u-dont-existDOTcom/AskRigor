@@ -11,7 +11,15 @@ def menu(root,frozen,c):
  # menu may omit the provisional text only when the exact registered text is
  # independently proven and the returned menu binds to that plain answer.
  assert set(a)-set(ex)<={'plain_answer_receipt'},'unexpected menu input field'
- mismatch=[k for k,v in ex.items() if a.get(k)!=v and not (k=='provisional_answer' and k not in a)];assert not mismatch,('actual input not identical frozen choices',mismatch)
+ def norm_tasks(tasks):
+  out=[]
+  for t in tasks:
+   assert set(t)-{'n','person_asked'}=={'task','kind','could_change','minutes'},'unexpected task detail'
+   assert t.get('person_asked',True) is True,'unexpected person_asked transport flag'
+   out.append({k:t[k] for k in ('task','kind','could_change','minutes')})
+  return out
+ mismatch=[k for k,v in ex.items() if (norm_tasks(a[k])!=norm_tasks(v) if k=='tasks' else a.get(k)!=v and not (k=='provisional_answer' and k not in a))];assert not mismatch,('actual input not identical frozen choices',mismatch)
+ assert norm_tasks(r['tasks'])==norm_tasks(ex['tasks']),'accepted ordered tasks differ from frozen'
  assert r['went_ahead']=='all' and r['next']=='go_on' and r.get('target_matches_plain_answer') is True and [t['n'] for t in r['tasks']]==[1,2,3,4,5]
  ts=[json.loads(l) for l in (root/'trace.jsonl').read_text().splitlines()];mi=next(i for i,t in enumerate(ts) if (root/t['file']).read_bytes()==(root/'menu.json').read_bytes());prior=ts[:mi]
  reg=[read(root/t['file']) for t in prior if t['kind']=='workflow' and (root/t['file']).suffix=='.json']
