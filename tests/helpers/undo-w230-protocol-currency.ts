@@ -1,3 +1,4 @@
+import { undoW408Hrp } from "./undo-w408-guide-link.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -8,6 +9,7 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 
 /** Restore #889's exact bytes so earlier approval tests still check their own version. */
 export function undoW230(text: string, protocol: "hrp" | "universal"): string {
+  if (protocol === "hrp") text = undoW408Hrp(text);
   const delta = record[protocol];
   const name = protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions";
   if (!text.includes(`<Protocol name="${name}" version="${delta.to.version}"`)) return text;

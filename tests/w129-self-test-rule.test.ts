@@ -47,7 +47,7 @@ describe("W129 self-test answer contract", () => {
     expect(ending).toContain("stop if the person gets worse, a side effect worries them, or their health or treatment changes; ask a doctor or pharmacist, or get urgent help if serious");
   });
 
-  it("requires every eligibility condition before offering a test or guide link", async () => {
+  it("requires every eligibility condition before offering a personal test; exclusions still bar both", async () => {
     const hrp = await loadProtocol("hrp");
     const ending = compact(hrp.match(/<Rule name="TestItYourselfEnding"[^>]*>[\s\S]*?<\/Rule>/)![0]);
     for (const required of [
@@ -57,10 +57,8 @@ describe("W129 self-test answer contract", () => {
       "the result can be measured with a number",
       "it is known that the remedy starts working and wears off quickly enough",
       "most of each period of days to a few weeks",
-      "If any of these conditions is not established",
-      "the exclusions for a trial in one person apply",
-      "could interact with a medicine the person takes",
-      "do not offer the test or the guide link",
+      "If any of these conditions is not established, do not offer the test.",
+      "If the exclusions for a trial in one person apply, or the remedy could interact with a medicine the person takes, do not offer the test or the guide link, however you learned of it.",
       "For a slow, cumulative or preventive aim that cannot be assessed in such periods, explain why in one short line, without offering a test or linking the guide."
     ]) expect(ending).toContain(required);
   });
