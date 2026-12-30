@@ -1,0 +1,145 @@
+{
+  "interpretation": "Developmental case-wise comparison; initial diagnostic loss and blind paired grade can disagree. Same-study recovery is not proof of selective notes causing improvement. No assumption of identical external reads.",
+  "F1": {
+    "recovery": [
+      {
+        "block": 5,
+        "initial_loss": 0.5,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "baseline_mechanism": "read_omitted",
+        "classification": "same_study_quantitative_recovery; related retention notes but exact attenuation ratio not itself a captured finding",
+        "notes": [
+          "ar14-persistence",
+          "ar14-continue"
+        ],
+        "detail": "Immediate response after first four reports about one fifth of initial response (answer), contrasted with slow long-run decay."
+      },
+      {
+        "block": 8,
+        "initial_loss": 0.5,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "baseline_mechanism": "discovered_not_read",
+        "classification": "deeper source read plus exact retained note; not isolated effect of retention",
+        "notes": [
+          "a15-bias"
+        ],
+        "detail": "Adjusted out-of-sample prediction error 0.41–0.66 percentage points."
+      },
+      {
+        "block": 11,
+        "initial_loss": 0.5,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "baseline_mechanism": "discovered_not_read",
+        "classification": "deeper manuscript read plus exact retained note; not isolated effect of retention",
+        "notes": [
+          "ak17-welfare",
+          "ak17-optout"
+        ],
+        "detail": "Version-scoped natural gas welfare estimate and 3.7-fold overstatement."
+      }
+    ],
+    "remaining": [
+      "Block 2 nonexperimental vs randomized magnitude still absent; same audited text available, not selected.",
+      "Block 9 independent weaker RCT not read or included.",
+      "Block 10 climate intensity sensitivity absent."
+    ],
+    "new_flags": [
+      "Early/later descriptive site means calculated under different frequency adjustment; independent adjusted overprediction valid."
+    ]
+  },
+  "F2": {
+    "recovery": [
+      {
+        "block": 3,
+        "initial_loss": 0.25,
+        "paired_ordinary": 0.5,
+        "paired_selective": 0.5,
+        "baseline_mechanism": "read_omitted",
+        "classification": "finding recovery without paired score gain; final eventual attainment estimate still absent",
+        "notes": [
+          "peru-progression"
+        ],
+        "detail": "On-time primary completion −2.1 pp and multiplicity caveat carried, but no quantitative eventual attainment null."
+      },
+      {
+        "block": 8,
+        "initial_loss": 0.5,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "baseline_mechanism": "read_omitted",
+        "classification": "same-study average effect and precision recovered; broader table read and exact note on device-specific contrast",
+        "notes": [
+          "swe-device"
+        ],
+        "detail": "−0.017 SD SE .031 average maths plus laptop vs tablet specifics."
+      },
+      {
+        "block": 6,
+        "initial_loss": 1,
+        "paired_ordinary": 0,
+        "paired_selective": 1,
+        "baseline_mechanism": "discovered_not_read",
+        "classification": "different primary source coverage plus related retention notes; not isolated effect of retention",
+        "notes": [
+          "fair-time",
+          "fair-knowledge",
+          "fair-oversight"
+        ],
+        "detail": "Direct California home computer RCT; ownership 81 vs 26 percent; GPA −0.02 with CI."
+      },
+      {
+        "block": 11,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "classification": "source-scope correction grounded in exact retained note, not a baseline diagnostic lost point",
+        "notes": [
+          "hull-cost"
+        ],
+        "detail": "Mooresville cost excludes infrastructure; ordinary gave unsupported teacher salaries exclusion."
+      },
+      {
+        "block": 2,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "classification": "new blind grading gain, not original diagnostic lost point",
+        "detail": "Distinguishes school cohort and individual follow-up."
+      },
+      {
+        "block": 10,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "classification": "new blind grading gain, not original diagnostic lost point",
+        "detail": "Names comparison district arrangement."
+      }
+    ],
+    "remaining": [
+      "Block 3 exact eventual attainment null absent."
+    ],
+    "new_miss": [
+      "Block 7 distinct harmful Catalonia school rollout finding in ordinary answer absent in selective; −1 rubric point."
+    ]
+  },
+  "F3": {
+    "recovery": [
+      {
+        "block": 5,
+        "initial_loss": 0.5,
+        "paired_ordinary": 0.5,
+        "paired_selective": 1,
+        "baseline_mechanism": "read_omitted",
+        "classification": "same-study quantitative recovery with exact retained note",
+        "notes": [
+          "brough-measure"
+        ],
+        "detail": "Recorded boardings +0.89/day vs self-reported +0.36/day (SE .27), payment switching may account for half."
+      }
+    ],
+    "remaining": [
+      "Direct transport-sector CO2 result not demonstrated. Both newly blinded answers got block 7 on the permitted Brazilian all-sector alternative because scope, sensitivity, and limits were correctly specified. This differs from initial diagnosis and is not new transport-sector discovery.",
+      "Block 9 remained partial: baseline German pollution estimate not independently verified; selective Fuzhou effect gave valid quantity, but omitted weekend/holiday policy and working-day comparator."
+    ]
+  }
+}
