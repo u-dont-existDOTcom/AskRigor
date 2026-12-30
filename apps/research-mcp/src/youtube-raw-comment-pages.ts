@@ -8,6 +8,8 @@ import { MCP_RESULT_MAX_BYTES } from "./config.js";
 type Envelope = NumberedYoutubeCommentEnvelope;
 // Soft retrieval target; finish the provider page (including its independent replies) before stopping.
 export const RAW_COMMENT_SNAPSHOT_TARGET = 4 * 1024 * 1024;
+// Owner answer 606a (30 December 2026): Privacy page covers this bounded copy; no renewed acceptance.
+// Third-release acceptance still needs a real app to read a long thread to its end.
 const TTL = 10 * 60_000;
 const MAX_BYTES = 96 * 1024 * 1024;
 const MAX_SNAPSHOT_BYTES = 72 * 1024 * 1024; // source itself has a 64 MiB hard output ceiling
