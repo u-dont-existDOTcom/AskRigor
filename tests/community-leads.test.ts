@@ -6,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
-  COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES, communityLeadsSchema, communityLeadVideo, leadKey, leadPhrase, type CommunityLead
+  COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEADS_FIRST_CHECK_COMPACT, COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES, communityLeadsSchema, communityLeadVideo, leadKey, leadPhrase, type CommunityLead
 } from "../apps/research-mcp/src/community-leads.js";
 import { PUBLIC_RATE_LIMIT } from "../apps/research-mcp/src/config.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
@@ -94,7 +94,7 @@ const missing = (read: string) => `${COMMUNITY_LEADS_MISSING}${read}. In later_i
   "threads read (with read_forum_thread, or declared in community_searches), or video:<id> for the comments read; " +
   "searched gives the exact search_query of the search_pubmed, search_europe_pmc or search_clinical_trials call that " +
   "followed, studies (corroborated, contradicted, outcome_mismatch or support_not_located) and the answer's sentence " +
-  "on what it found as answer_quote; not_searched gives reason. An empty list means the reports raised nothing new.";
+  "on what it found as answer_quote; not_searched gives reason. An empty list means no new leads or meaningful question comparison.";
 const unread = (index: number, places: string, several = false) => `community_leads[${index}].${places} ` +
   `${several ? "are not reads" : "is not a read"} this call shows: give the link of a thread that read_forum_thread ` +
   "read (with its research_receipt in receipts) or that community_searches declares in threads_read, or video:<id> " +
@@ -138,8 +138,9 @@ describe("the leads people's reports raised: shape and caveat", () => {
     expect(communityLeadsSchema.safeParse(malformed).success).toBe(false);
     expect(communityLeadsSchema.safeParse([seaBuckthorn, wedge]).success).toBe(true);
     for (const value of ["later_inputs.community_leads", "lead", "from", "state", "search_query",
-      "studies", "answer_quote", "reason", ...COMMUNITY_LEAD_STATES, ...COMMUNITY_LEAD_STUDIES]) {
-      expect(COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, value).toContain(value);
+      "studies", "answer_quote", "reason", "about:question", "difference_reason", ...COMMUNITY_LEAD_STATES, ...COMMUNITY_LEAD_STUDIES]) {
+      for (const guidance of [COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEADS_FIRST_CHECK_COMPACT])
+        expect(guidance, value).toContain(value);
     }
   });
 
@@ -237,10 +238,88 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
     return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
   };
   // All notes but the fixture's own.
-  const notes = (result: FinalizeResearchOutput) => advisoryNotes(result).filter((note) => !note.startsWith(EMERGENCY));
+  // The legacy cases isolate new-lead notes; W414 cases below inspect the question note directly.
+  const questionNote = "community_leads: no question comparison";
+  const notes = (result: FinalizeResearchOutput) => advisoryNotes(result).filter((note) =>
+    !note.startsWith(EMERGENCY) && !note.startsWith(questionNote));
   const noted = async (leads: Leads, overrides: Record<string, unknown> = {}) => notes(await call(leads, overrides));
   const leadNotes = async (leads: Leads, overrides: Record<string, unknown> = {}) =>
     (await noted(leads, overrides)).filter((note) => note.includes("community_leads"));
+
+  describe("W414: optional comparison of the question itself", () => {
+    const both = "People reported less discomfort; the test measured tear production rather than discomfort.";
+    const question = {
+      about: "question" as const, lead: "omega-3 capsules", from: [THREAD], state: "not_searched" as const,
+      studies: "outcome_mismatch" as const, answer_quote: both, difference_reason: "open",
+      reason: "The result could not be resolved within this pass."
+    };
+    const draft = `${STUDY_LINE}\n\n${SEARCHED}\n\n${both}`;
+    const questionNotes = (result: FinalizeResearchOutput) => advisoryNotes(result).filter(note => note.startsWith(questionNote));
+    it("notes a missing comparison once, even on the legacy empty list, without changing readiness or limits", async () => {
+      for (const leaves of [undefined, [], [seaBuckthorn]] as const) {
+        const result = await call(leaves);
+        expect(questionNotes(result)).toHaveLength(1);
+        expect(result).toMatchObject({ status: "ready", next_steps: [], next_step_kinds: [], limits: [], caveats: [] });
+      }
+    });
+    it("requires receipts with actual reads of both kinds, not findings declared by the caller or searches", async () => {
+      const postOnlyThread = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 0, v: "reddit" });
+      const emptyComments = sign("youtube_comments_read", { video: VIDEO, records: 0 });
+      const metadata = sign("pubmed_record", { pmid: "12345678", abs: "0" });
+      const abstract = sign("pubmed_record", { pmid: "12345678", abs: "1" });
+      for (const receipts of [[threadRead, search()], [audit, search()], [emptyComments, audit],
+        [threadRead, metadata], [sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 37, v: "reddit" },
+          "another-server-secret-0123456789abcdefghijkl"), audit]]) {
+        expect(questionNotes(await call([], { receipts, community_searches: [ownSearch([OTHER_THREAD])] }))).toEqual([]);
+      }
+      const videoAudit = sign("youtube_video_audit", {
+        video: VIDEO, state: "api_visible_complete", lock: "pass", records: 20, shown: 1
+      });
+      const communityAudit = sign("youtube_community_audit", {
+        videos: [VIDEO, OTHER_VIDEO], read: [VIDEO], target: researchTargetDigest(TARGET), access: "complete"
+      });
+      for (const receipts of [[threadRead, abstract], [postOnlyThread, audit], [commentsRead, audit],
+        [videoAudit, audit], [communityAudit, audit], [threadRead, sign("full_text_read", { doi: DOI })]]) {
+        expect(questionNotes(await call([], { receipts }))).toHaveLength(1);
+      }
+    });
+    it("accepts agreement without forcing a reason, extra search or process text", async () => {
+      const agreement = "People reported less discomfort, and the small trial also found less discomfort.";
+      const result = await call([{ ...question, studies: "corroborated", answer_quote: agreement,
+        difference_reason: undefined, reason: undefined }], { answer_draft: `${draft}\n\n${agreement}` });
+      expect(advisoryNotes(result).filter(note => note.includes("community_leads"))).toEqual([]);
+      expect(result).toMatchObject({ status: "ready", next_steps: [], caveats: [], limits: [] });
+    });
+    it("allows an open explanation, or a matching follow-up search returning nothing, without a new lead limit", async () => {
+      for (const entry of [question, { ...question, state: "searched" as const, search_query: QUERY,
+        reason: undefined, difference_reason: "Different outcomes and timing may explain it." }]) {
+        const result = await call([entry], { answer_draft: draft, receipts: [threadRead, audit, search(QUERY, "pubmed", 0)] });
+        expect(advisoryNotes(result).filter(note => note.includes("community_leads"))).toEqual([]);
+        expect(result).toMatchObject({ status: "ready", next_steps: [], caveats: [], limits: [] });
+      }
+    });
+    it("notes only exact missing declarations and mismatched links, queries and quotes", async () => {
+      const result = await call([{ ...question, from: [OTHER_THREAD], state: "searched",
+        search_query: "unmatched query", answer_quote: "Words not in the answer.", difference_reason: undefined }],
+        { answer_draft: draft });
+      const messages = advisoryNotes(result).filter(note => note.includes("community_leads"));
+      expect(messages).toEqual(expect.arrayContaining([expect.stringContaining("from[0]"),
+        expect.stringContaining("search_query"), expect.stringContaining("answer_quote"),
+        expect.stringContaining("difference_reason")]));
+      expect(result).toMatchObject({ status: "ready", next_steps: [], limits: [], caveats: [] });
+      const noQuote = await call([{ ...question, answer_quote: "No such sentence." }], { answer_draft: draft });
+      expect(advisoryNotes(noQuote)).toContain(unshown(0));
+    });
+    it("keeps the new-lead and question names separate; notes only one repeated question even with different label", async () => {
+      const line = "報告では楽になったが、試験では別の結果を測った。";
+      const entry = { ...question, lead: seaBuckthorn.lead, answer_quote: line };
+      const result = await call([seaBuckthorn, entry, { ...entry, lead: "別の名前" }],
+        { answer_draft: `${draft}\n\n${line}` });
+      expect(advisoryNotes(result).filter(note => note.includes("community_leads")))
+        .toEqual([expect.stringContaining("community_leads[2]")]);
+      expect(result).toMatchObject({ status: "ready", next_steps: [], limits: [], caveats: [] });
+    });
+  });
 
   it("passes leads searched in studies, read here and reported in the answer, with no note, caveat or limit", async () => {
     const result = await call([seaBuckthorn]);
@@ -248,7 +327,8 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
       status: "ready", next_steps: [], next_step_kinds: [], notes: [], caveats: [], limits: []
     });
     // The fixture's own note is the only one.
-    expect(advisoryNotes(result)).toEqual([expect.stringMatching(new RegExp(`^${EMERGENCY}`, "u"))]);
+    expect(advisoryNotes(result).filter(note => !note.startsWith(questionNote)))
+      .toEqual([expect.stringMatching(new RegExp(`^${EMERGENCY}`, "u"))]);
   });
 
   it("takes an empty list as the reports raising nothing new", async () => {

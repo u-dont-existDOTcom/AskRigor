@@ -517,3 +517,8 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 <a id="table-cell-references"></a>
 
 **Counting across a long table can silently select a different number.** Each displayed row gives its first cell ID, and each reference gives the number the AI read. A decimal mismatch refuses that figure. If two cells hold the same number, the AI must check the quoted labels and text. · Draft 681 correction, 12 Dec 2026.
+
+
+<a id="compare-reports-and-studies"></a>
+
+**When studies or tests and people's reports differ on the question itself, give both plainly and look for why in both directions.** Weigh each for the claim it supports; reports alone do not give a rate. The read result asks for the comparison and the first menu asks for an optional question entry in the existing community leads list; an exact check gives notes only, not a new blocking check or a new reader limit. An extra search to test a plausible reason is for when it could matter, within the task. There is no required answer section, minimum number of reports, or new tool-list entry. · W414, 30 Dec 2026; not released; the owner sees the words first.

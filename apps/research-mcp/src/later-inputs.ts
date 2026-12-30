@@ -228,8 +228,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("Each option, form, dose, timing, responder group, harm or way it could work that the forum threads " +
         "or YouTube comments read here raised and the question didn't name: searched, with the exact query of the " +
         "study search that followed, what the studies showed and the answer's sentence on it, or not_searched, with " +
-        "why; an empty list when the reports raised nothing new. AskRigor checks the reads, searches and sentences " +
-        "against this call's receipts and answer_draft; what it finds are notes, and leads not searched are a limit."),
+        "why. One entry may also mark about:question to compare the question's own subject: studies, answer_quote " +
+        "and difference_reason if different (or open); state and search_query then concern a search testing why. " +
+        "An empty list means neither new leads nor a meaningful comparison. AskRigor checks the reads, searches and sentences " +
+        "against this call's receipts and answer_draft; what it finds are notes, and new leads not searched are a limit."),
     // 5 Nov 2026 (the owner: "make sure askrigor is enforcing that the AI tells people what it actually read"): for each
     // key source, the answer's words saying how it was read.
     source_reading: sourceReadingInputSchema.optional()
