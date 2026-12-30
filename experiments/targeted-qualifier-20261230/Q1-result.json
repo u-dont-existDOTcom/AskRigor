@@ -1,0 +1,57 @@
+{
+  "case": "Q1",
+  "arms": {
+    "qualifier": {
+      "score": 11.0,
+      "blocks": [
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    },
+    "baseline": {
+      "score": 11.0,
+      "blocks": [
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    }
+  },
+  "summary": {
+    "baseline_elapsed_s": 446.299399636,
+    "verifier_start_ns": 38364320901762,
+    "verifier_end_ns": 38487791083098,
+    "verifier_elapsed_s": 123.470181336,
+    "treatment_effective_elapsed_s": 569.769580972,
+    "patch_count": 2,
+    "finalizer_calls": 1,
+    "status": "rechecked",
+    "baseline_draft_sha256": "68908755691bd8213434d007787a97c4484ba3e1aad3a92728c02358ae73e313",
+    "treatment_draft_sha256": "5239195c9f86c621d9372921d8fe5689f017423524facede06ab04201907a5da",
+    "probe_count": 3
+  },
+  "archive_sha256": "01b782c2bba21bd839561037414cd40263654e605e1c21511fdd619073062974",
+  "grader_hash": "7e148c02858e3c9da8c0a1f02dc22998be4e24abb71f184f7bb635472a9c996c",
+  "analysis": "Two directly source-supported local qualifier repairs passed exact official recheck, but neither affected frozen scores. Both 11/12; 2021 predecessor OR .92 and 22 trials contributing to 2025 deficient subgroup explicitly in jolliffe-1.json, not selected by the three risk probes; no material errors. Incremental wall time includes required continuation-token transport adaptation."
+}

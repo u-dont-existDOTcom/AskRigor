@@ -1,0 +1,33 @@
+{
+  "type": "known-target archived developmental replay, not independent, not live",
+  "cases": [
+    {
+      "case": "M1",
+      "tested_known_omissions": 2,
+      "retrieved_and_locally_repaired": 2,
+      "source_packet_hashes": [
+        "4ac1b32dc006914ac5ad2e34de04266786fc5a81fef2bb3f82e17644e5e17925",
+        "75f645ba3678d819cae7766af7402d7cbd17e1ec3bd68b94213ba96b1cf3e5a0",
+        "c7f226c36ea4a47134f6c9ff0e6f794441b32015d71747416a04bff44b79b96d"
+      ],
+      "baseline_draft_sha256": "a8c298991247780b71b935c4756eb35a9b64835888107b5b5d926ecfe5a8b094",
+      "candidate_sha256": "fa9b75fb23389d2ff00246860d6ee029ca08c4038dd363e6e24f9daf03d11cce",
+      "official_finalizer_called": false
+    },
+    {
+      "case": "M3",
+      "tested_known_omissions": 1,
+      "retrieved_and_locally_repaired": 1,
+      "source_packet_hashes": [
+        "197eb1571679f7a6294c2292ae126876c2f4aeeac42ef7b61b4dd361c54f16cb",
+        "c154aab2ef5d1f3633ae9d6a0cfa022733bf360c2d94260ad15f69f2818fc8ff"
+      ],
+      "baseline_draft_sha256": "a7ca8862be05f7b4695d0df0635df8f4d913bf9546314b0ecb5856d07497ac83",
+      "candidate_sha256": "97422a54564492e1b2d2715b772848ebbc4dbcd9889ee7544884bf60c096dc72",
+      "official_finalizer_called": false
+    }
+  ],
+  "recovered": 3,
+  "tested": 3,
+  "additional_source_calls": 0
+}

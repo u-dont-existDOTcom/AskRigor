@@ -1,0 +1,127 @@
+{
+  "pairs": [
+    {
+      "case": "Q1",
+      "qualifier": {
+        "score": 11.0,
+        "full": 10,
+        "partial": 2,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 569.769580972
+      },
+      "baseline": {
+        "score": 11.0,
+        "full": 10,
+        "partial": 2,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 446.299399636
+      },
+      "probe_count": 3,
+      "patch_count": 2,
+      "status": "rechecked",
+      "verifier_elapsed_s": 123.470181336,
+      "finalizer_calls": 1
+    },
+    {
+      "case": "Q2",
+      "baseline": {
+        "score": 12,
+        "full": 12,
+        "partial": 0,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 346.298443026
+      },
+      "qualifier": {
+        "score": 12,
+        "full": 12,
+        "partial": 0,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 382.18114216799995
+      },
+      "probe_count": 3,
+      "patch_count": 0,
+      "status": "unchanged_baseline_check_reused",
+      "verifier_elapsed_s": 35.882699142,
+      "finalizer_calls": 0
+    },
+    {
+      "case": "Q3",
+      "baseline": {
+        "score": 12,
+        "full": 12,
+        "partial": 0,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 324.790065995
+      },
+      "qualifier": {
+        "score": 12,
+        "full": 12,
+        "partial": 0,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 389.72377719
+      },
+      "probe_count": 3,
+      "patch_count": 1,
+      "status": "rechecked",
+      "verifier_elapsed_s": 64.933711195,
+      "finalizer_calls": 1
+    },
+    {
+      "case": "Q4",
+      "baseline": {
+        "score": 11.5,
+        "full": 11,
+        "partial": 1,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 364.604205506
+      },
+      "qualifier": {
+        "score": 11.5,
+        "full": 11,
+        "partial": 1,
+        "missing": 0,
+        "material_errors": [],
+        "elapsed_s": 398.09493345500005
+      },
+      "probe_count": 3,
+      "patch_count": 0,
+      "status": "unchanged_baseline_check_reused",
+      "verifier_elapsed_s": 33.490727949,
+      "finalizer_calls": 0
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "score": 46.5,
+      "completeness_pct": 96.875,
+      "mean_elapsed_s": 370.49802854075,
+      "total_elapsed_s": 1481.992114163,
+      "material_errors": 0
+    },
+    "qualifier": {
+      "score": 46.5,
+      "completeness_pct": 96.875,
+      "mean_elapsed_s": 434.94235844625,
+      "total_elapsed_s": 1739.769433785,
+      "material_errors": 0
+    }
+  },
+  "delta": {
+    "score": 0.0,
+    "completeness_pp": 0.0,
+    "mean_added_s": 64.44432990550001,
+    "elapsed_pct": 17.393973770743543,
+    "wins": 0,
+    "ties": 4,
+    "losses": 0,
+    "patches_attempted": 3,
+    "mean_verifier_s": 64.4443299055
+  }
+}

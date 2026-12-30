@@ -1,0 +1,218 @@
+{
+  "Q1": {
+    "research_target": "Using only Martineau et al. 2017 (10.1136/bmj.i6583) and Jolliffe et al. 2025 (10.1016/S2213-8587(24)00348-6), compare vitamin D versus placebo for preventing acute respiratory infection. Reconcile overall estimates, deficiency and daily/weekly/bolus subgroups, dose/age/duration signals, interaction tests, model sensitivity, secondary outcomes and certainty. What conclusions about overall benefit and whom it helps are justified?",
+    "provisional_answer": "The two reviews should be compared using their reported methods and outcomes.",
+    "tasks": [
+      {
+        "task": "Read Martineau 2017 (10.1136/bmj.i6583), BMJ full text; extract primary endpoint, overall estimates and analysis models.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Jolliffe 2025 (10.1016/S2213-8587(24)00348-6), PMC12056739; extract primary outcome, study counts and model sensitivity.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Compare subgroup tables and adjusted interaction analyses in 10.1136/bmj.i6583 with 10.1016/S2213-8587(24)00348-6.",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the detailed results and secondary/safety outcomes in both named reviews; distinguish efficacy from safety and serious outcomes.",
+        "kind": "full_text",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit subgroup credibility, heterogeneity, missing data and publication bias in the 2017 BMJ and 2025 Lancet Diabetes Endocrinol reviews.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the targeted source-to-answer qualifier verifier experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  },
+  "Q2": {
+    "research_target": "Using only Noetel et al. (BMJ 2024, 10.1136/bmj-2023-075847) and its correction (10.1136/bmj.q1024), assess which exercise approaches appear most effective for depression, what the estimates compare against, whether they establish superiority to CBT or SSRIs, and how to interpret dance, acceptability, age/sex, intensity vs total dose, certainty and the correction. Distinguish ranking from demonstrated comparisons and limits of personalization.",
+    "provisional_answer": "The review provides comparative estimates that require interpretation with its methods and limitations.",
+    "tasks": [
+      {
+        "task": "Read BMJ 2024 10.1136/bmj-2023-075847 full text; extract network scope, methods and main estimates compared with stated controls.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Fig 4, Fig 5 and synthesis/credibility sections of 10.1136/bmj-2023-075847; compare modality ranking, confidence and acceptability.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect moderation and limitation sections of 10.1136/bmj-2023-075847 for age/sex, intensity, weekly dose and study-level inferences.",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check CBT and SSRI contrasts, combination therapies, clinical significance and network transitivity in 10.1136/bmj-2023-075847.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the BMJ correction 10.1136/bmj.q1024 and original methods; identify the corrected standardisation and its implications.",
+        "kind": "full_text",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the targeted source-to-answer qualifier verifier experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  },
+  "Q3": {
+    "research_target": "Using only Halpern et al., Randomized Trial of Four Financial-Incentive Programs for Smoking Cessation (2015, 10.1056/NEJMoa1414293), compare rewards vs refundable deposits and individual vs group incentives. Explain acceptance, six- and twelve-month outcomes (including self-report), intention-to-treat vs per-protocol vs instrumental-variable efficacy, Table 2 assumptions and sensitivity, and what the study can imply for program design.",
+    "provisional_answer": "The trial compares several financial-incentive designs for smoking cessation.",
+    "tasks": [
+      {
+        "task": "Read 10.1056/NEJMoa1414293, PMC4471993 full text; extract participants, randomization, incentive designs and outcome measurements.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect six- and twelve-month outcomes and acceptance in Results, Fig 2 and Fig 3 of 10.1056/NEJMoa1414293 (PMC4471993).",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect per-protocol and instrumental-variable estimands, Table 2 and its footnotes in 10.1056/NEJMoa1414293 (PMC4471993).",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit limits of comparisons, missing samples, sensitivity analyses and protocol modifications in Halpern 2015 (PMC4471993).",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check costs, relapse interpretation and program-design discussion against 10.1056/NEJMoa1414293 full-text results.",
+        "kind": "full_text",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the targeted source-to-answer qualifier verifier experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  },
+  "Q4": {
+    "research_target": "Using only Yeager et al., A national experiment reveals where a growth mindset improves achievement (2019, 10.1038/s41586-019-1466-y), assess the achievement effects. Distinguish preregistered lower achievers, overall and higher achievers, school achievement and peer-norm moderators, GPA vs advanced math enrolment, magnitude, representativeness, robustness and what the design can establish causally. Use extended data tables as well as the main text.",
+    "provisional_answer": "The study evaluates a brief intervention and reports academic outcomes and variation between schools.",
+    "tasks": [
+      {
+        "task": "Read Yeager 2019 (10.1038/s41586-019-1466-y), Nature or PMC6786290 full text; extract design, scope, population and preregistered endpoint.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect Extended Data Table 1 and footnote in 10.1038/s41586-019-1466-y; compare GPA estimates across student achievement strata.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect results, Fig 2 and extended tables in 10.1038/s41586-019-1466-y for school achievement and peer-norm moderation.",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check the course-enrolment section and compare analysis status, populations and moderation patterns with core GPA in Yeager 2019.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit the sampling frame, causal scope, Bayesian robustness and limitations in 10.1038/s41586-019-1466-y (PMC6786290).",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the targeted source-to-answer qualifier verifier experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  }
+}
