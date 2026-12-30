@@ -36,6 +36,22 @@ def menu(root,frozen,c):
  assert any(z.get('researchTarget')==ex['research_target'] and z.get('text')==ex['provisional_answer'] for z in registrations),'exact plain answer not registered'
  receipt=a.get('plain_answer_receipt');assert isinstance(receipt,str) and receipt and any(receipt in (root/t['file']).read_text() for t in prior if t['kind']=='workflow'),'menu receipt not found in earlier actual workflow packets'
  norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'transport_search_enum_normalized':c=='F1'}
+def missing_trace(root,s,ts):
+ p=root/'trace_missing.json'
+ if not p.exists():return []
+ x=read(p);rows=x if isinstance(x,list) else x.get('missing',x.get('packets',[]))
+ assert isinstance(rows,list) and rows
+ used={t['file'] for t in ts}
+ for t in rows:
+  f=(root/t['file']).resolve()
+  assert root.resolve() in f.parents and f.is_file() and t['file'] not in used
+  used.add(t['file'])
+  assert sha(f.read_bytes())==t['sha256'],'untraced raw packet changed'
+  start=t.get('start_ns')
+  assert start is None or s['start_ns']<=start<=s['end_ns']
+  assert t.get('reason')
+ return rows
+
 def check(root,target):
  p=root/'passing-draft.md';b=p.read_bytes();x=read(root/'finalizer.json');a=x['args'];r=x['result'].get('structuredContent',x['result']);assert a['research_target']==target
  assert a['answer_draft'].encode()==b==r['checked_answer'].encode(),'not exact checked bytes';assert r['answer_checked'] and r['status'] in ('ready','ready_with_limits') and not r['next_steps'],'not passed'
@@ -46,6 +62,9 @@ def check(root,target):
   f=(root/t['file']).resolve();assert root.resolve() in f.parents and sha(f.read_bytes())==t['sha256']
  assert ts[-1]['kind']=='finalizer' and (root/ts[-1]['file']).read_bytes()==(root/'finalizer.json').read_bytes(),'last actual finalizer not exact packet'
  assert len([t for t in ts if t['kind']=='finalizer'])==s['finalizer_calls']
+ missing=missing_trace(root,s,ts)
+ assert all(t.get('kind') != 'finalizer' for t in missing),'untraced finalizer'
+
  return b,ts,s,r
 
 def main():
@@ -57,7 +76,7 @@ def main():
  out={'case':c,'exact_same_menu':True,'menu_sha256':sha(f.read_bytes()),'menu_transport':[m[2] for m in menus],'exact_checked_drafts':True,'retention_verification':s,'arms':{}}
  for arm,root_dir,(b,ts,sumr,final) in zip(arms,rr,data):
   kinds={k:sum((t['end_ns']-t['start_ns'])/1e9 for t in ts if t['kind']==k) for k in ('workflow','search','read','finalizer')}
-  out['arms'][arm]={'draft_sha256':sha(b),'elapsed_s':sumr['elapsed_s'],'trace_packets':len(ts),'call_time_s':kinds,'non_call_time_s':sumr['elapsed_s']-sum(kinds.values()),'call_count':{k:sum(t['kind']==k for t in ts) for k in kinds},'final_status':final['status'],'source_ids':sumr.get('source_ids',[]),'summary_sha256':sha((root_dir/'summary.json').read_bytes())}
+  out['arms'][arm]={'draft_sha256':sha(b),'elapsed_s':sumr['elapsed_s'],'trace_packets':len(ts),'untraced_actual_packets':missing_trace(root_dir,sumr,ts),'call_time_s':kinds,'non_call_time_s':sumr['elapsed_s']-sum(kinds.values()),'call_count':{k:sum(t['kind']==k for t in ts) for k in kinds},'final_status':final['status'],'source_ids':sumr.get('source_ids',[]),'summary_sha256':sha((root_dir/'summary.json').read_bytes())}
  output=root/'sealed'/f'{c}-verification.json';output.write_text(json.dumps(out,indent=2)+'\n');output.chmod(0o600)
  blind=root/'blind'/c;blind.mkdir(mode=0o700,parents=True,exist_ok=False);pairs=list(zip(arms,bs));secrets.SystemRandom().shuffle(pairs);mapping={};h={}
  for label,(arm,b) in zip(('U','V'),pairs):
