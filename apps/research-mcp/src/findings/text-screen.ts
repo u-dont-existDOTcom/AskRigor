@@ -72,14 +72,16 @@ function numericPrefix(text: string, offset: number, allowVersion = false): bool
 }
 
 // In the phone-only view, look-alike hyphens still fold to a hyphen. A range dash may divide
-// two numbers, but not a phone-shaped run or a date-shaped atom (even an invalid calendar date).
+// two numbers, but not a phone-shaped run, a directly labelled contact or a date-shaped atom (even an invalid date).
 // Normalize compatibility forms and digits before looking at the entire run.
 const RANGE_DASH = /[‒–—―−﹘]/u;
 const DATE_SHAPED_RUN = new RegExp(String.raw`(?<!\d)(${DATE_ATOM})(?!\d)`, "u");
 const NUMERIC_RUN = /(?:\+[ (]*|\()?\d[\d .()\-‒–—―−]*\d/gu;
+const CONTACT_LABEL = /(?:^|[^\p{L}\p{N}_])(?:tel(?:ephone)?\.?|phone|contact)\s*[:=]?\s*$/iu;
 function rangeWords(raw: string): string {
-  return withAsciiDigits(raw.normalize("NFKC")).replace(/[‐‑﹣－]/gu, "-").replace(NUMERIC_RUN, run => {
-    if (!RANGE_DASH.test(run) || DATE_SHAPED_RUN.test(run.replace(/[‒–—―−]/gu, "-"))) return run;
+  return withAsciiDigits(raw.normalize("NFKC")).replace(/[‐‑﹣－]/gu, "-").replace(NUMERIC_RUN, (run, offset: number, source: string) => {
+    if (!RANGE_DASH.test(run) || DATE_SHAPED_RUN.test(run.replace(/[‒–—―−]/gu, "-")) ||
+        CONTACT_LABEL.test(source.slice(0, offset))) return run;
     const groups = run.match(/\d+/gu)!;
     const national = groups.length === 4 && groups[0] === "1" ? groups.slice(1) : groups;
     const phone = /^\+|^\(?0\d/u.test(run.trimStart()) ||

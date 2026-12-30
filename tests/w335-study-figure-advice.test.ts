@@ -15,12 +15,12 @@ const passes = [
   "1,234,567", "123,456,789", "1.234.567", "1\u2009234\u2009567", "1'234'567", "123'456'789",
   "123’456’789", "١٢٣٬٤٥٦٬٧٨٩", "123 Millionen 456 Tausend 789", "123 millions 456 mille 789",
   "123 millones 456 mil 789", "1億2345万6789",
-  "2004 bis 2012", "2004 à 2012", "2004 a 2012", "с 2004 по 2012", "2004 から 2012", "من ٢٠٠٤ لـ ٢٠١٢",
+  "2004–2012", "2004 bis 2012", "2004 à 2012", "2004 a 2012", "с 2004 по 2012", "2004 から 2012", "من ٢٠٠٤ لـ ٢٠١٢",
   "Die Nachbeobachtung dauerte von 2004 bis 2012.", "Le suivi a duré de 2004 à 2012.",
   "El seguimiento duró de 2004 a 2012.", "0,515 à 0,814",
   "731 participants, including 418 women.",
 ];
-const phoneHolds = ["123.456.789", "123\u2009456\u2009789", "123\u202f456\u202f789", "2004–2012", "731 (418 women)"];
+const phoneHolds = ["123.456.789", "123\u2009456\u2009789", "123\u202f456\u202f789", "1000-2000 mg", "731 (418 women)"];
 const scriptHolds = [
   "123 миллиона 456 тысяч 789", "١٢٣ مليونًا و٤٥٦ ألفًا و٧٨٩",
   "2004年から2012年", "من ٢٠٠٤ إلى ٢٠١٢",
@@ -49,11 +49,15 @@ describe("W335: wording only, all privacy gates stay in force", () => {
     expect(screenFindingsText(text)).toBeUndefined();
     expect(dossierPrivacyRule(text)).toBe("unscreened_script");
   });
-  it("preserves every W332 contact verdict; literal compliance omits, never reformats, the contact", () => {
+  it("preserves W332 contact verdicts except two explicitly restored W396 ranges; literal compliance omits contacts", () => {
     expect(contacts).toHaveLength(102);
     for (const row of contacts) {
-      expect(screenFindingsText(row.text) ?? null, row.id).toBe(row.f);
-      expect(dossierPrivacyRule(row.text) ?? null, row.id).toBe(row.d);
+      // W396: live passed T02 (bare four-digit pair) and T04 (explicit study range).
+      // The original verdicts remain in the fixture; only these two change. T01 and T03
+      // are explicitly labelled contacts and must still refuse.
+      const restoredRange = row.id === "T02" || row.id === "T04";
+      expect(screenFindingsText(row.text) ?? null, row.id).toBe(restoredRange ? null : row.f);
+      expect(dossierPrivacyRule(row.text) ?? null, row.id).toBe(restoredRange ? null : row.d);
       // Known contact-only field: omit it. Mixed case: retain the independently known figure
       // without the contact. This is a fixture-truth exercise, not a contact/meaning detector.
       if (row.withoutContact !== null) {

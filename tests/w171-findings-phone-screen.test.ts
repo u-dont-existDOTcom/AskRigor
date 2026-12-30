@@ -203,6 +203,8 @@ const phoneShapes = [
   ["number followed by year range", "600 000 042; 2002–2011", "RRR", "RRR"],
   ["phone after range", "2002–2011; 600 000 042", "RRR", "RRR"],
   ["record handle beside range", "2002–2011 @synthetic_handle", "PRP", "RRR"],
+  ["explicit telephone", "Telephone: 2000–2008", "PRR", "PRR"],
+  ["explicit contact", "Contact: 2012−2018", "PRR", "PRR"],
 ] as const;
 
 const scientificRanges = [
