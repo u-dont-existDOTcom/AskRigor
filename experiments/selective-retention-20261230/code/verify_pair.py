@@ -18,7 +18,7 @@ def menu(root,frozen,c):
    # F3 ordinary input also carried a source-count hint on the last two-paper
    # method-audit task. The accepted menu drops it; the exact task names two
    # papers. Permit only this observed, scope-consistent transport metadata.
-   assert not extra,'unexpected task detail'
+   assert not extra or (extra=={'sources'} and type(t['sources']) is int and t['sources']>0),'unexpected task detail'
    assert {'task','kind','could_change','minutes'}<=set(t),'missing task detail'
    assert t.get('person_asked',True) is True,'unexpected person_asked transport flag'
    z={k:t[k] for k in ('task','kind','could_change','minutes')}
@@ -35,7 +35,7 @@ def menu(root,frozen,c):
  registrations=[z['args']['plainAnswer'] for z in reg if z.get('args',{}).get('action')=='register_plain_answer' and z.get('result',{}).get('structuredContent',{}).get('ok')]
  assert any(z.get('researchTarget')==ex['research_target'] and z.get('text')==ex['provisional_answer'] for z in registrations),'exact plain answer not registered'
  receipt=a.get('plain_answer_receipt');assert isinstance(receipt,str) and receipt and any(receipt in (root/t['file']).read_text() for t in prior if t['kind']=='workflow'),'menu receipt not found in earlier actual workflow packets'
- norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'transport_search_enum_normalized':c=='F1'}
+ norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'transport_search_enum_normalized':c=='F1','source_count_hints_input':[{'task_index':i+1,'sources':t['sources']} for i,t in enumerate(a['tasks']) if 'sources' in t]}
 def missing_trace(root,s,ts):
  p=root/'trace_missing.json'
  if not p.exists():return []
