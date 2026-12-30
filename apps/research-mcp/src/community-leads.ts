@@ -34,7 +34,7 @@ export const COMMUNITY_LEAD_LIMITS = {
 export const COMMUNITY_LEADS_GUIDANCE = "Turn each option, dose, form, responder group or harm these reports raise " +
   "that the question didn't name into a study search, as a task on the person's menu (manage_research_access " +
   "plan_research, loop people_to_studies), and declare it in finalize_research's later_inputs.community_leads. " +
-  "Once studies or tests are read too, compare them on the question itself. Where they differ or measure different things that matter, say both plainly; look for why on both sides (study versus real use; how reports could mislead). Test a plausible reason with a search within this task when it could matter; don't delay urgent action. Weigh each for the claim; reports alone cannot give a rate. Say what stays open.";
+  "Once studies or tests are read too, compare them on the question itself. Where they differ or measure different things that matter, say both plainly; look for why on both sides: first in how the study was done (who, dose, compared with what, what people were told, what was measured) versus real use, then in how reports could mislead. Test a plausible reason with a search within this task when it could matter; don't delay urgent action. Weigh each for the claim; reports alone cannot give a rate. Say what stays open.";
 
 export const COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE = "For new leads in reports read, later_inputs.community_leads: " +
   "{lead, from (read thread links/video:<id>), state (" + COMMUNITY_LEAD_STATES.join("/") + "), " +
