@@ -257,7 +257,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       "answer, in the answer's language. First check: later_inputs.source_reading {source, reading, quote}: " +
       `key_sources id, full_text_read, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ` +
       "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, answer_marker and " +
-      "funding (not_checked if unchecked); the first research menu lists every value." +
+      "funding (interested_party/lesser_tie/no_stake_found/funder_stake_unclear/paper_doesnt_say/not_checked; not_checked if unchecked). Top-level key_sources has no funding. See first menu for read_depth." +
       FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length);
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });

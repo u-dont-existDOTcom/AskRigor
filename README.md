@@ -143,6 +143,8 @@ and channel IDs with numbers within each retrieval before returning records.
 Names written in the comments stay, and the text and public comment IDs may
 still reveal identity. The direct reader's display-page store retains these
 numbered comments and replies for up to ten minutes in bounded process memory.
+Owner answer 606a (30 December 2026): the Privacy page covers that copy; no renewed
+acceptance.
 
 ## Run the local MCP server
 

@@ -850,6 +850,23 @@ describe("the tools that read a paper name its words before the first final chec
     }
   });
 
+  it("W408: the reading alone supplies the values accepted by the first funding check", () => {
+    const resultWords = readingResultNote(READING_RESULT_WHEN.audit, "full_text_audited");
+    const statuses = /status \(([^)]+)\)/u.exec(resultWords)![1]!.split("/");
+    const values = /funding \(([^)]+)\)/u.exec(resultWords)![1]!.split(";")[0]!.split("/");
+    // Copy the first value from the actual result, not from the first menu or the schema.
+    const row = { id: DOI, status: statuses[0], read_depth: "full_text_audited",
+      answer_marker: "Trial", funding: values[0] };
+    const first = check({ key_sources: [], later_inputs: {
+      key_sources: [row], source_reading: [entry(DOI, "full_text_audited", AUDITED)]
+    } });
+    expect(first.status).not.toBe("not_ready");
+    expect(first.study_funding_count).toBe("Study funding as declared: 1 of 1 key studies by parties with a stake in the result; 0 of 1 with a weaker tie to such a party.");
+    expect(values).toEqual(laterKeySourcesSchema.element.shape.funding.unwrap().options);
+    expect(statuses).toEqual(laterKeySourcesSchema.element.shape.status.options);
+    expect(resultWords).toContain("Top-level key_sources has no funding");
+  });
+
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +
       "from this record alone", "abstract only"));
