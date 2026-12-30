@@ -1,0 +1,27 @@
+{
+  "status": "post_hoc_selection_diagnostic_only",
+  "locatable": 26,
+  "frozen_selected_count": 98,
+  "unrestricted_anchor_count": 142,
+  "selected_recall": {
+    "lexical_top1": 2,
+    "lexical_top3": 7,
+    "numeric_top1": 5,
+    "numeric_top3": 6,
+    "union_top1": 6,
+    "union_top3": 8
+  },
+  "unrestricted_recall": {
+    "lexical_top1": 3,
+    "lexical_top3": 7,
+    "numeric_top1": 6,
+    "numeric_top3": 7,
+    "union_top1": 8,
+    "union_top3": 9
+  },
+  "unrestricted_mean_s": {
+    "lexical": 0.3886125188000733,
+    "numeric": 0.39193520139961036
+  },
+  "note": "Unrestricted ranking reuses frozen algorithm but every eligible draft clause (no cap/dedup across clauses); the oracle union doubles per-anchor hit budget, not a fair equal-budget superiority comparison. Not repair-grade or fresh."
+}
