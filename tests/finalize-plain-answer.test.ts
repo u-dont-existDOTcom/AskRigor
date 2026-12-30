@@ -672,7 +672,7 @@ describe("manage_research_access and finalize_research through the connector (ow
   // The explicitly inventoried requests for fixed-valued declarations that can cost a check or lose a field.
   // Check their actual rendered messages, not merely a separate glossary of possible inputs.
   it("names exact schema values at each costly declaration request, before another guess", async () => {
-    const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually searched; if none, leave it out.`;
+    const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
     const outcomeChoices = `outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`;
     const messages = (result: ReturnType<typeof check>) => [...result.next_steps, ...advisoryNotes(result)];
     const one = (result: ReturnType<typeof check>, prefix: string) => {

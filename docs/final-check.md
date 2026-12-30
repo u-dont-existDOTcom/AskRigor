@@ -73,6 +73,15 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    the study's classification. State the unresolved link beside the source in either case. A study with an unresolved
    link cannot count as one without a stake or confirm a lead.
 
+The harm screen also asks for serious outcomes, including deaths from any cause, reported more often
+with the exposure in studies or reviews read, including studies within reviews. Such findings need
+no new named search; give the existing reported_signal or label_warning state and copy the answer
+sentence with the comparison, population and uncertainty. Indirect or uncertain findings are
+qualified, unrelated findings omitted. The existing sources_searched value trial_serious_events
+covers serious events in clinical trials, observational studies and their reviews; the display calls
+these serious events in studies. The named search and not_found receipt requirements are unchanged.
+An absent or nonmatching answer quote remains a note, not a new blocking check.
+
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:
 missing declarations, wording and quote guidance, key terms, unfinished research or leads, discovery and

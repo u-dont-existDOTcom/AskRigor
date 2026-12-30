@@ -336,7 +336,7 @@ export const HARM_SCREEN_STATES = ["label_warning", "reported_signal", "not_foun
 export const HARM_SCREEN_SOURCES = [
   "label", "regulator_warning", "post_marketing", "trial_serious_events", "case_reports", "community"
 ] as const;
-const HARM_SOURCE_DECLARATION = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually searched; if none, leave it out.`;
+const HARM_SOURCE_DECLARATION = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
 const HARM_SCREEN_MAX_ENTRIES = 20;
 const HARM_TEXT_MAX_CHARACTERS = 150;
 // The exact query of a literature search a declaration names, as harm_screen and option_classes give it.
@@ -912,28 +912,30 @@ export const finalizeResearchInputSchema = z.object({
       "required, as it is whenever safety_claims lists a sentence or recommendations lists one for long-term use."),
   harm_screen: z.array(z.object({
     harm: z.string().trim().min(1).max(HARM_TEXT_MAX_CHARACTERS)
-      .describe(`One serious harm plausible for this exposure, in at most ${HARM_TEXT_MAX_CHARACTERS} characters, ` +
+      .describe(`One serious harm plausible or reported more often with this exposure, in at most ${HARM_TEXT_MAX_CHARACTERS} characters, ` +
         "named as the answer would name it: for example, severe allergic reactions after injections that were " +
         "tolerated before."),
     state: z.enum(HARM_SCREEN_STATES)
       .describe("label_warning: an official label or a regulator's safety warning names it; reported_signal: " +
-        "post-marketing reports, trials' serious adverse events, case reports or community reports describe it, " +
+        "post-marketing reports, serious events in clinical studies or reviews, case reports or community reports describe it, " +
         "with no such warning; not_found: searched by name and not found; not_checked: not searched by name."),
     sources_searched: z.array(z.enum(HARM_SCREEN_SOURCES)).max(HARM_SCREEN_SOURCES.length).optional()
-      .describe("The kinds of source searched for it: label, regulator_warning (a regulator's safety warnings), " +
-        "post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (trials' serious " +
-        "adverse events and withdrawals), case_reports and community (firsthand reports); needed for every state " +
+      .describe("The kinds of source read or searched for it: label, regulator_warning (a regulator's safety warnings), " +
+        "post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (serious events and withdrawals in clinical trials, observational studies or " +
+        "their reviews), case_reports and community (firsthand reports); needed for every state " +
         "except not_checked."),
     answer_quote: answerQuote.optional()
-      .describe("With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft."),
+      .describe("With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft. For an excess reported in a study, give the comparison, population and uncertainty."),
     search_query: z.string().trim().min(1).max(LITERATURE_QUERY_MAX_CHARACTERS).optional()
       .describe("With not_found: the exact query it was searched with in search_pubmed, search_europe_pmc or " +
         "search_clinical_trials, whose research_receipt is passed in receipts.")
   }).strict()).max(HARM_SCREEN_MAX_ENTRIES).optional()
     .describe("With answer_draft, when safety_claims lists a sentence, safety_question is true or recommendations " +
       "lists one for long-term use: the serious harms plausible for this exposure, apart from its common side " +
-      "effects, each searched by name, with what the " +
-      `search found (at least one entry, at most ${HARM_SCREEN_MAX_ENTRIES}). Each state's own field is checked: ` +
+      "effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with " +
+      "the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain " +
+      "findings rather than dropping them; omit unrelated findings. No new search is needed for a result already " +
+      `read. Record what was found (at least one entry, at most ${HARM_SCREEN_MAX_ENTRIES}). Each state's own field is checked: ` +
       "answer_quote is shown in the answer, search_query is the query of a literature search passed here, and a " +
       `harm not_checked adds the caveat "${HARM_NOT_CHECKED_CAVEAT_START} [harm]." Whether the list is complete ` +
       "stays the model's declaration."),
@@ -4693,7 +4695,7 @@ export function finalizeResearch(
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
       // With safety statements, at least one harm must be searched (the next step), so this step says so: on 30 Oct
       // o356-short-monitoring sent only not_checked, as this step allowed, and the next round refused it.
-      joinRules(joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each `), rule`searched by name, with what the search found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote, not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`), rule` ${HARM_SOURCE_DECLARATION}`)
+      joinRules(joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`), rule` ${HARM_SOURCE_DECLARATION}`)
     );
   }
   if ((input.safety_claims ?? []).length > 0 && harmScreen.length > 0 &&
@@ -4707,7 +4709,7 @@ export function finalizeResearch(
   if (searchedHarms.length > 0) {
     const sourceNames: Record<string, string> = {
       label: "product labels", regulator_warning: "regulator warnings", case_reports: "case reports",
-      trial_serious_events: "serious events in trials", post_marketing: "post-marketing reports", community: "community reports"
+      trial_serious_events: "serious events in studies", post_marketing: "post-marketing reports", community: "community reports"
     };
     requireLimit(rule`The serious-harm screen covered ${searchedHarms.map(({ harm, sources_searched }) =>
       `${plainPhrase(harm)} (${(sources_searched ?? []).map((source) => sourceNames[source] ?? source.replaceAll("_", " ")).join(", ") || "sources not recorded"})`).join("; ")}. Other serious harms may not have been checked.`);
@@ -4723,7 +4725,7 @@ export function finalizeResearch(
     else addStep("declaration", rule`${at} names the same harm as harm_screen[${first}]: give each harm one entry.`);
     const sources = new Set(entry.sources_searched ?? []);
     if (entry.state !== "not_checked" && sources.size === 0) {
-      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source searched for ${harm}. ${HARM_SOURCE_DECLARATION}`);
+      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source read or searched for ${harm}. ${HARM_SOURCE_DECLARATION}`);
     }
     if (entry.state === "label_warning" && sources.size > 0 && !sources.has("label") && !sources.has("regulator_warning")) {
       addStep("declaration", joinRules(rule`${at} is label_warning, but sources_searched lists neither label nor regulator_warning: add the `, rule`one whose warning names ${harm}, or declare it reported_signal.`));
