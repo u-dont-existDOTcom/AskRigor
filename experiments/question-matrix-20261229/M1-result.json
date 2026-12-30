@@ -1,0 +1,47 @@
+{
+  "case": "M1",
+  "arms": {
+    "ordinary": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 485.303150462
+    },
+    "matrix": {
+      "score": 11.0,
+      "blocks": [
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 651.419125422
+    }
+  },
+  "grader_hash": "bb861e45aa802afdd1cee6d79d5a98b2999169cb21a4c1325ec1c9920a3cd3ce",
+  "archive_sha256": "22ebeead6992e130760ce6ceea46cac85fac1277a4ee167a639810f73d162d84",
+  "exact_main_public_PDF_blocks_equal": true,
+  "failure_analysis": "Source packets explicitly contain poorest within villages and Honduras year-3 asset effect negative and nominally significant before multiple-hypothesis adjustment. Matrix design population entry says eligible only; country entry says negative assets but omits nominal significance. Component coverage still present. These omissions were in extraction not new search gaps; still missed with question-centered matrix."
+}
