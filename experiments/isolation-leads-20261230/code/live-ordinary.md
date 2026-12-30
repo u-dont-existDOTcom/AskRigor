@@ -1,0 +1,1 @@
+Ordinary arm: use your usual working notes and answer as well as possible on exact frozen menu, ordinary AskRigor transport and source audit. No experimental finding journal or note render, matrix, additional checker, or artificial restrictions. Record all actual calls and timings as in common directive. This is a fresh independent normal research session.
