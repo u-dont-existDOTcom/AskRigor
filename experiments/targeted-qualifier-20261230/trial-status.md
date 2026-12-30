@@ -1,0 +1,1 @@
+Four independently source-verified fresh keys frozen before baselines; exact menus hash recorded. Researchers A Q1/Q3, B Q2/Q4, ordinary shared first drafts only. Independent verifier (not baseline author) only after baseline passes, no key access. Four case pairs planned, not yet results. All menu lengths validated. No production change.
