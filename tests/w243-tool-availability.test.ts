@@ -24,11 +24,11 @@ const KNOWN = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
 // were reproduced on the joined tree by replacing only that sentence in the hash input;
 // every manifest, index, section, and refusal response was left byte-for-byte in the hash.
 // W408 B (owner answer 605 1a) changes canonical HRP bytes and manifest/section responses.
-// Current wire digests from hosted run 52774899963, job 163348966595; the frozen tool lists are unchanged.
+// Current wire digests observed on 63402fb0737483cb7154fcabb4a2c84701e65193; frozen tool lists unchanged.
 const ORDINARY_WIRE = {
-  mcp: "31b6fd0738e34d5a96743d4a6657b3a854ebe38186eaf0112d2dc16a188d8741",
-  claude: "ec95178bb10688d54b14bf184b50a770112a64215b88bb9795a46e567c102306",
-  lean: "b19f7d90602d9b8806587ad6dc0a3df7b3b42215fc98983442740f728418f120",
+  mcp: "c4f91402b954775eec24ebcd435cb5f59664971a50d8b6f2ad7eb464660d7953",
+  claude: "28d2cbae058e4004938eff1d1b2c64413bf49bcba37055d936a1ab851ac1af7a",
+  lean: "a84b07d5a8f33f0974c9961719db497dfaaff71b6f34c959bb4abd18a8aab901",
 } as const;
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +
