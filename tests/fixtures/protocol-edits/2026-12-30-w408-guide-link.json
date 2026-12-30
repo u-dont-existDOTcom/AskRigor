@@ -8,7 +8,7 @@
     "to": {
       "version": "20.6.66",
       "revisionDate": "2026-12-30",
-      "sha256": "a87a53ea34446fadc38a87d148db918b7ee82c9e8a01026cea76e32a33594bf7"
+      "sha256": "552762ff8e768ce2738df2a051509061c9655edd5f2aff0f85d94dd71e58cc31"
     },
     "edits": [
       [
@@ -21,7 +21,7 @@
       ],
       [
         " <RevisionHistory>\n",
-        " <RevisionHistory>\n  <Revision version=\"20.6.66\" priority=\"High\">\n   W408 (30 December 2026), owner answer 605 1a: give the guide as information when the safe, measurable time course\n   is supported but offer conditions are not established; known exclusions and interaction risks still bar both.\n   Real-AI acceptance remains pending; no delivery change.\n  </Revision>\n"
+        " <RevisionHistory>\n  <Revision version=\"20.6.66\" priority=\"High\">\n   W408 (30 December 2026), owner answer 605 1a: give the guide as information when the safe, measurable time course\n   is supported but offer conditions are not established; known exclusions and interaction risks still bar both.\n   No delivery change.\n  </Revision>\n"
       ]
     ]
   }

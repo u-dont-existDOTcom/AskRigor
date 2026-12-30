@@ -55,7 +55,7 @@ AskRigor uses this order when sources disagree:
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
 The current canonical files identify HRP `20.6.66` (2026-12-30), SHA-256
-`a87a53ea34446fadc38a87d148db918b7ee82c9e8a01026cea76e32a33594bf7`,
+`552762ff8e768ce2738df2a051509061c9655edd5f2aff0f85d94dd71e58cc31`,
 and Universal Instructions `20.5.55` (2026-12-27), SHA-256
 `0d28042be4c12b2ad4f3c35328d1e0ffcb6348761d9ca1500c013b919b6ba6aa`.
 Those values are descriptive receipts derived from the exact XML bytes, not
@@ -144,8 +144,7 @@ Names written in the comments stay, and the text and public comment IDs may
 still reveal identity. The direct reader's display-page store retains these
 numbered comments and replies for up to ten minutes in bounded process memory.
 Owner answer 606a (30 December 2026): the Privacy page covers that copy; no renewed
-acceptance. Its inclusion in the third release still requires a real app to read
-a long comment thread to its end.
+acceptance.
 
 ## Run the local MCP server
 
