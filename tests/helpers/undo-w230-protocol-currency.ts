@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { undoW418 } from "./undo-w418-comparable-harms.js";
+
 type Delta = { from: { version: string; sha256: string }; to: { version: string; sha256: string }; edits: Array<[string, string]> };
 const record = JSON.parse(readFileSync(new URL(
   "../fixtures/protocol-edits/2026-12-27-w230-protocol-currency.json", import.meta.url), "utf8")) as Record<"hrp" | "universal", Delta>;
@@ -8,6 +10,7 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 
 /** Restore #889's exact bytes so earlier approval tests still check their own version. */
 export function undoW230(text: string, protocol: "hrp" | "universal"): string {
+  if (protocol === "hrp") text = undoW418(text);
   const delta = record[protocol];
   const name = protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions";
   if (!text.includes(`<Protocol name="${name}" version="${delta.to.version}"`)) return text;

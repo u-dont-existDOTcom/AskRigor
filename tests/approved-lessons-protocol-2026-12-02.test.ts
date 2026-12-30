@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 
+import { undoW418 } from "./helpers/undo-w418-comparable-harms.js";
+
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoSpreadAndOnePersonTrials } from "./helpers/undo-spread-and-one-person-trials.js";
 
@@ -49,7 +51,15 @@ describe("owner-approved December lesson guidance", () => {
   });
 
   it("Lead with comparable absolute benefit and harm estimates", () => {
-    expect(rule("ComparableAbsoluteOutcomesFirst")).toEqual(["<Rule name=\"ComparableAbsoluteOutcomesFirst\" priority=\"High\">\n   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.\n  </Rule>"]);
+    expect(rule("ComparableAbsoluteOutcomesFirst")).toEqual(["<Rule name=\"ComparableAbsoluteOutcomesFirst\" priority=\"High\">\n   For a decision or benefit-harm comparison that isn't urgent, put the main absolute benefits and harms of each option that matters, including alternatives, together near the top. Put serious harms first, but include harms that disrupt ordinary life. Show both groups' figures where the evidence supports them, with the population, denominator, time horizon and uncertainty beside each. Say what the comparison group got if it changes what the figures mean. Name important figures or comparison details you didn't find. Label whether an estimate came from a comparison that can support a causal conclusion.\n  </Rule>"]);
+  });
+
+  it("Preserves the owner-approved wording at the previous exact version", () => {
+    const prior = undoW418(protocol);
+    expect(prior).toContain("Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.");
+    expect(prior).not.toContain('version="20.6.67"');
+    expect(undoW418(prior)).toBe(prior);
+    expect(() => undoW418(protocol.replace("ordinary life", "ordinary work"))).toThrow("W418_CURRENT_SHA_MISMATCH");
   });
 
   it("Distinguish textual absence from empirical and clinical absence", () => {

@@ -1,0 +1,26 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.65",
+      "sha256": "56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a"
+    },
+    "to": {
+      "version": "20.6.67",
+      "sha256": "f3744676b00313841bb59aead0187dda8c77347a10eaa4bb9a981646eae0dd12"
+    },
+    "edits": [
+      [
+        "version=\"20.6.65\" revisionDate=\"2026-12-27\"",
+        "version=\"20.6.67\" revisionDate=\"2026-12-30\""
+      ],
+      [
+        " <RevisionHistory>\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.67\" priority=\"High\">\n   W418 (30 December 2026): expand ComparableAbsoluteOutcomesFirst to cover the main harms of options that matter,\n   including alternatives and disruptions of ordinary life, with meaningful comparison details and important missing\n   figures or comparison details. Preserve serious-harm priority and the causal-conclusion sentence.\n  </Revision>\n"
+      ],
+      [
+        "Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each.",
+        "For a decision or benefit-harm comparison that isn't urgent, put the main absolute benefits and harms of each option that matters, including alternatives, together near the top. Put serious harms first, but include harms that disrupt ordinary life. Show both groups' figures where the evidence supports them, with the population, denominator, time horizon and uncertainty beside each. Say what the comparison group got if it changes what the figures mean. Name important figures or comparison details you didn't find."
+      ]
+    ]
+  }
+}
