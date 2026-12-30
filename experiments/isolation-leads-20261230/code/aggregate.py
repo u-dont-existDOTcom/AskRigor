@@ -5,7 +5,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def rd(p):return json.loads(p.read_text())
 def run(root):
  rows=[]
- for f in sorted((root/'menus').glob('K*.json')):
+ for f in sorted((root/'menus').glob('K[0-9].json')):
   c=f.stem;g=rd(root/'grades'/f'{c}.json');m=rd(root/'blind'/f'{c}-private-map.json');hs=rd(root/'blind'/c/'HASHES.json')
   assert g['case']==c and g['key_sha256']==sha(root/'keys'/f'{c}.md')
   maxs=g['max_score'];assert type(maxs)==int and maxs>0
