@@ -23,10 +23,12 @@ const KNOWN = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
 // W391: #882 changes the server opening only. The old 900f5f167 hashes (run 52123388896)
 // were reproduced on the joined tree by replacing only that sentence in the hash input;
 // every manifest, index, section, and refusal response was left byte-for-byte in the hash.
+// W408 B (owner answer 605 1a) changes canonical HRP bytes and manifest/section responses.
+// Current wire digests observed on 63402fb0737483cb7154fcabb4a2c84701e65193; frozen tool lists unchanged.
 const ORDINARY_WIRE = {
-  mcp: "910d226a8f1a39df8378ba0c0879332ed5134f0a08f21cfbabdb1eb472ca4f74",
-  claude: "1a845bc3e02aa1ff5835e0484e823c0f34c70f2545236349b05883be72d41ae2",
-  lean: "4d4994a8a2c64896d02b7e5585f3ff89475a1733e86f66585c61a3cc81bc401d",
+  mcp: "c4f91402b954775eec24ebcd435cb5f59664971a50d8b6f2ad7eb464660d7953",
+  claude: "28d2cbae058e4004938eff1d1b2c64413bf49bcba37055d936a1ab851ac1af7a",
+  lean: "a84b07d5a8f33f0974c9961719db497dfaaff71b6f34c959bb4abd18a8aab901",
 } as const;
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +

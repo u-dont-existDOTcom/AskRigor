@@ -1,0 +1,28 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.65",
+      "revisionDate": "2026-12-27",
+      "sha256": "56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a"
+    },
+    "to": {
+      "version": "20.6.66",
+      "revisionDate": "2026-12-30",
+      "sha256": "552762ff8e768ce2738df2a051509061c9655edd5f2aff0f85d94dd71e58cc31"
+    },
+    "edits": [
+      [
+        "   If any of these conditions is not established, or the exclusions for a trial in one person apply, or the remedy\n   could interact with a medicine the person takes, do not offer the test or the guide link.",
+        "   If any of these conditions is not established, do not offer the test. If the exclusions for a trial in one person\n   apply, or the remedy could interact with a medicine the person takes, do not offer the test or the guide link,\n   however you learned of it.\n   If the person asks how to find out whether a low-risk remedy works for them, and research supports that any effect\n   starts and wears off quickly enough for a safe, measurable trial to answer the question, give the guide link even\n   when you can't offer the test, as information, not permission to start. Say in one line that the guide suits only a\n   long-lasting, steady problem and to check its exclusions before starting (ask a doctor or pharmacist first if taking\n   any medicine or having a health condition). Give no periods, doses or plan then. Give no link if anything they said\n   points to an exclusion, an interaction, a prescribed treatment to stop or change, or a problem that needs care\n   first, or if a serious harm could develop between observations or after the test."
+      ],
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.65\" revisionDate=\"2026-12-27\"",
+        "<Protocol name=\"HRP\" version=\"20.6.66\" revisionDate=\"2026-12-30\""
+      ],
+      [
+        " <RevisionHistory>\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.66\" priority=\"High\">\n   W408 (30 December 2026), owner answer 605 1a: give the guide as information when the safe, measurable time course\n   is supported but offer conditions are not established; known exclusions and interaction risks still bar both.\n   No delivery change.\n  </Revision>\n"
+      ]
+    ]
+  }
+}
