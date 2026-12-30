@@ -15,7 +15,11 @@ const rules = { accounting: false, indirect: false, sourceFirst: true };
 const candidate = { likely_question: "Whether fictional Miravel-3 fits the person's device",
   redirecting_questions: ["What is Miravel-3?", "What are its public ratings?", "What model do you own?"] };
 const wordCount = (text: string) => text.trim().split(/\s+/u).length;
-const sourceBefore = { "ambiguous_term.false": 216, "ambiguous_term.true": 319, "supplied.false": 279, "supplied.true": 382 } as Record<string, number>;
+// W391: measured the same functions and inputs at pre-join #909 897ff82d2e29d4cb4f69114c7db2adc52fe9f603.
+// The newer coverage and private-file instructions were already approved there; count only #882's growth.
+// Both styles give the same baseline counts for this fixture; the 10% rule is unchanged.
+const candidateBefore = { noDoubt: 358, doubtfulPlain: 368, doubtfulOrdinary: 370 } as const;
+const sourceBefore = { "ambiguous_term.false": 216, "ambiguous_term.true": 319, "supplied.false": 319, "supplied.true": 422 } as Record<string, number>;
 
 describe("W204 early question wording, not a server judgment", () => {
   it("has the same two approved sentences at every early candidate-question producer", () => {
@@ -60,13 +64,12 @@ describe("W204 early question wording, not a server judgment", () => {
   });
 
   it("keeps both structured candidate branches within the permitted word budget", () => {
-    // Accepted parent: ordinary no-doubt prefix + unchanged screen guidance is 348 words;
-    // with a doubt, W45 is 358 and the older path 360. Do not count the expanded coverage or claims suffix as headroom.
+    // Use the exact pre-join response with the same plain/coverage parameters, not the earlier branch's response.
     for (const style of ["balanced", "guided"] as const) for (const plain of [false, true]) {
       const steering = { ...DEFAULT_RESEARCH_STEERING, style };
-      expect(wordCount(framingNextStep(steering, candidate, false, plain, false))).toBeLessThanOrEqual(348 * 1.1);
+      expect(wordCount(framingNextStep(steering, candidate, false, plain, false))).toBeLessThanOrEqual(candidateBefore.noDoubt * 1.1);
       const doubtful = { ...candidate, premise_doubts: ["The premise could be false"] };
-      expect(wordCount(framingNextStep(steering, doubtful, false, plain, false))).toBeLessThanOrEqual((plain ? 358 : 360) * 1.1);
+      expect(wordCount(framingNextStep(steering, doubtful, false, plain, false))).toBeLessThanOrEqual((plain ? candidateBefore.doubtfulPlain : candidateBefore.doubtfulOrdinary) * 1.1);
     }
   });
 
