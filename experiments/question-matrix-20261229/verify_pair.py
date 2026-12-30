@@ -13,7 +13,7 @@ def menu(root,frozen,c):
  assert set(a)-set(ex)<={'plain_answer_receipt'},'unexpected menu input field'
  mismatch=[k for k,v in ex.items() if a.get(k)!=v and not (k=='provisional_answer' and k not in a)];assert not mismatch,('actual input not identical frozen choices',mismatch)
  assert r['went_ahead']=='all' and r['next']=='go_on' and r.get('target_matches_plain_answer') is True and [t['n'] for t in r['tasks']]==[1,2,3,4,5]
- ts=[json.loads(l) for l in (root/'trace.jsonl').read_text().splitlines()];mi=next(i for i,t in enumerate(ts) if t['file']=='menu.json');prior=ts[:mi]
+ ts=[json.loads(l) for l in (root/'trace.jsonl').read_text().splitlines()];mi=next(i for i,t in enumerate(ts) if (root/t['file']).read_bytes()==(root/'menu.json').read_bytes());prior=ts[:mi]
  reg=[read(root/t['file']) for t in prior if t['kind']=='workflow' and (root/t['file']).suffix=='.json']
  registrations=[z['args']['plainAnswer'] for z in reg if z.get('args',{}).get('action')=='register_plain_answer' and z.get('result',{}).get('structuredContent',{}).get('ok')]
  assert any(z.get('researchTarget')==ex['research_target'] and z.get('text')==ex['provisional_answer'] for z in registrations),'exact plain answer not registered'
