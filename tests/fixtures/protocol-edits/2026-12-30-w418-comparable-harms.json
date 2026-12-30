@@ -1,0 +1,26 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.65",
+      "sha256": "56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a"
+    },
+    "to": {
+      "version": "20.6.67",
+      "sha256": "f010df605a7b131a681f9a0d8ab11557752b158ea812a7ad8943ec2062fd91a6"
+    },
+    "edits": [
+      [
+        "version=\"20.6.65\" revisionDate=\"2026-12-27\"",
+        "version=\"20.6.67\" revisionDate=\"2026-12-30\""
+      ],
+      [
+        " <RevisionHistory>\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.67\" priority=\"High\">\n   Proposed, W418 (30 December 2026): replace the first sentence of ComparableAbsoluteOutcomesFirst to include\n   material harms and alternatives, without changing the serious-harm priority, final check or tool list.\n   The new words await owner approval; the prior approved sentence remains in the historical fixture.\n  </Revision>\n"
+      ],
+      [
+        "Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each.",
+        "For non-urgent decisions or benefit-harm comparisons, put the main absolute benefits and harms of material options, including alternatives, together near the top, serious harms first but also harms that disrupt ordinary life, with both groups' figures where supported and each estimate's population, denominator, time horizon and uncertainty; name comparison contents if they change interpretation, and important missing figures or comparison details."
+      ]
+    ]
+  }
+}

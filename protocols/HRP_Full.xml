@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.65" revisionDate="2026-12-27" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.67" revisionDate="2026-12-30" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
 Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -56,6 +56,11 @@ of causality.
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.67" priority="High">
+   Proposed, W418 (30 December 2026): replace the first sentence of ComparableAbsoluteOutcomesFirst to include
+   material harms and alternatives, without changing the serious-harm priority, final check or tool list.
+   The new words await owner approval; the prior approved sentence remains in the historical fixture.
+  </Revision>
   <Revision version="20.6.65" priority="High">
    Proposed, W230 (27 December 2026): correct the listed tool-contract passages and align RO5 with owner answer 590 1a.
    The five reviewed examples follow RO5 too. The owner has not approved these protocol words; no delivery change.
@@ -5853,7 +5858,7 @@ and known limitations. Consensus is neither irrelevant nor self-proving.
   </Rule>
 
   <Rule name="ComparableAbsoluteOutcomesFirst" priority="High">
-   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.
+   For non-urgent decisions or benefit-harm comparisons, put the main absolute benefits and harms of material options, including alternatives, together near the top, serious harms first but also harms that disrupt ordinary life, with both groups' figures where supported and each estimate's population, denominator, time horizon and uncertainty; name comparison contents if they change interpretation, and important missing figures or comparison details. Label whether an estimate came from a comparison that can support a causal conclusion.
   </Rule>
 
   <Rule name="BottomLineEvenWhenUncertain" priority="Critical">
