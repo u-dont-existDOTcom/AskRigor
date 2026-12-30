@@ -24,9 +24,9 @@ const KNOWN = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
 // were reproduced on the joined tree by replacing only that sentence in the hash input;
 // every manifest, index, section, and refusal response was left byte-for-byte in the hash.
 const ORDINARY_WIRE = {
-  mcp: "910d226a8f1a39df8378ba0c0879332ed5134f0a08f21cfbabdb1eb472ca4f74",
-  claude: "1a845bc3e02aa1ff5835e0484e823c0f34c70f2545236349b05883be72d41ae2",
-  lean: "4d4994a8a2c64896d02b7e5585f3ff89475a1733e86f66585c61a3cc81bc401d",
+  mcp: "5e29f9d83df48e7877f72a27ec27eb56c3e744fad40ebd584e85a6e9b210651d",
+  claude: "59eec9c5b323282189fbfc713526e817d88616f7e1e7e3ec20888d8ecff53a2c",
+  lean: "140d9c8ee537b14d154a9e619f0c0195c3eba7748f5e258a26e6364cc42a44f0",
 } as const;
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +
