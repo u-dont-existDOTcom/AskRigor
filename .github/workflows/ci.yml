@@ -43,6 +43,9 @@ jobs:
       - name: Fetch the pinned first-release and second-release rollback schemas
         run: git fetch --no-tags --depth=1 origin 667e910c26b823588174ed7ba0203bdbefe3836d a16b947aefffa45e53c007514e781806f7de869b
 
+      - name: Fetch the published withdrawal report commit for its Atlas companion regression
+        run: git fetch --no-tags --depth=1 origin dc903a4e80c48c9020b682d303aab85424904ddd
+
       - name: Set up exact Node runtime
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:

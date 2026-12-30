@@ -7,7 +7,6 @@ import {
   ATLAS_CALLER_READINGS_SENTENCE,
   atlasRecordEvidenceLabel,
   atlasRecordLocatorLabel,
-  type CheckedAtlasRecordCitation,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
