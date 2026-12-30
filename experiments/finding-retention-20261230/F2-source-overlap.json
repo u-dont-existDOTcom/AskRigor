@@ -1,0 +1,9 @@
+{
+  "ordinary_structured_blocks": 0,
+  "retention_structured_blocks": 0,
+  "shared_exact_blocks": 0,
+  "exact_structured_block_union": 0,
+  "exact_structured_block_set_equal": false,
+  "ordinary_external_read_calls": 4,
+  "retention_external_read_calls": 6
+}

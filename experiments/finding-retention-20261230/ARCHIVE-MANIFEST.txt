@@ -1,0 +1,6 @@
+Private exact artifacts verified on owner device joel-HP-ProBook-430-G5 at /home/joel/askrigor-finding-retention-20261230/archives; all files mode 0600. No raw receipts, keys, source payloads or answer text in Git.
+cd521a71b6dfd812894041cde45e43b3480bf1ce369ff7a4c576078c73164479  frozen-keys.tar.gz
+01596bbb6cf84b1f2c397db9306566e9e87c67dd9ebc6d33ffb2d339b416b6fb  F1-case.tar.gz
+75acb8fb4be91e003127be11cfa6c5f2a3677e42dcc4e0c88e172b7bb5c98910  F2-case.tar.gz
+12964ff06659b0a72f089898e2790f72b1d680ffa29ed06e09fb97e8c1f3cb08  F3-case.tar.gz
+bcad85cf66ae241d129f52fecf907683a66caada5bfbff48fc6d00c0ecec132e  grades-results.tar.gz

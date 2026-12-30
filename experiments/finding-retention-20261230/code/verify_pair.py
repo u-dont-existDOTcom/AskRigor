@@ -14,7 +14,12 @@ def menu(root,frozen,c):
  def norm_tasks(tasks):
   out=[]
   for t in tasks:
-   assert set(t)-{'n','person_asked'}=={'task','kind','could_change','minutes'},'unexpected task detail'
+   extra=set(t)-{'n','person_asked','task','kind','could_change','minutes'}
+   # F3 ordinary input also carried a source-count hint on the last two-paper
+   # method-audit task. The accepted menu drops it; the exact task names two
+   # papers. Permit only this observed, scope-consistent transport metadata.
+   assert extra==set() or (c=='F3' and extra=={'sources'} and t['sources']==2 and t['kind']=='method_audit' and t['task']==ex['tasks'][-1]['task']),'unexpected task detail'
+   assert {'task','kind','could_change','minutes'}<=set(t),'missing task detail'
    assert t.get('person_asked',True) is True,'unexpected person_asked transport flag'
    out.append({k:t[k] for k in ('task','kind','could_change','minutes')})
   return out
@@ -26,7 +31,7 @@ def menu(root,frozen,c):
  registrations=[z['args']['plainAnswer'] for z in reg if z.get('args',{}).get('action')=='register_plain_answer' and z.get('result',{}).get('structuredContent',{}).get('ok')]
  assert any(z.get('researchTarget')==ex['research_target'] and z.get('text')==ex['provisional_answer'] for z in registrations),'exact plain answer not registered'
  receipt=a.get('plain_answer_receipt');assert isinstance(receipt,str) and receipt and any(receipt in (root/t['file']).read_text() for t in prior if t['kind']=='workflow'),'menu receipt not found in earlier actual workflow packets'
- norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True}
+ norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'source_count_hint_input':[{'task_index':i+1,'sources':t['sources']} for i,t in enumerate(a['tasks']) if 'sources' in t]}
 def check(root,target):
  p=root/'passing-draft.md';b=p.read_bytes();x=read(root/'finalizer.json');a=x['args'];r=x['result'].get('structuredContent',x['result']);assert a['research_target']==target
  assert a['answer_draft'].encode()==b==r['checked_answer'].encode(),'not exact checked bytes';assert r['answer_checked'] and r['status'] in ('ready','ready_with_limits') and not r['next_steps'],'not passed'

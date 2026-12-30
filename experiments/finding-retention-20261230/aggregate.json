@@ -1,0 +1,205 @@
+{
+  "cases": 3,
+  "max_score": 36,
+  "ordinary_score": 36,
+  "retention_score": 36,
+  "ordinary_percent": 100.0,
+  "retention_percent": 100.0,
+  "delta_points": 0,
+  "delta_pp": 0.0,
+  "wins": 0,
+  "ties": 3,
+  "losses": 0,
+  "ordinary_mean_s": 666.4203871236667,
+  "retention_mean_s": 653.4351081996666,
+  "mean_delta_s": -12.985278924000113,
+  "mean_delta_percent": -1.9485116564404343,
+  "rows": [
+    {
+      "case": "F1",
+      "ordinary_score": 12,
+      "retention_score": 12,
+      "max_score": 12,
+      "delta": 0,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 423.904456204,
+      "retention_elapsed_s": 574.00822295,
+      "elapsed_delta_s": 150.10376674600002,
+      "ordinary_call_count": {
+        "workflow": 27,
+        "search": 0,
+        "read": 3,
+        "finalizer": 1
+      },
+      "retention_call_count": {
+        "workflow": 15,
+        "search": 0,
+        "read": 3,
+        "finalizer": 1
+      },
+      "ordinary_call_time_s": {
+        "workflow": 40.889658493,
+        "search": 0,
+        "read": 11.332520485,
+        "finalizer": 1.853307896
+      },
+      "retention_call_time_s": {
+        "workflow": 23.838506652,
+        "search": 0,
+        "read": 11.158693309,
+        "finalizer": 1.875846443
+      },
+      "ordinary_non_call_time_s": 369.82896933,
+      "retention_non_call_time_s": 537.135176546,
+      "retained_findings": 25,
+      "retention_batches": 1,
+      "ordinary_final_status": "ready_with_limits",
+      "retention_final_status": "ready_with_limits",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1056/NEJMsa1212321",
+          "depth": "full_text_audited",
+          "route": "AskRigor NCBI PMC EFetch JATS author manuscript, 34/34 segments exhausted incl Tables 1–5; validated study audit",
+          "limit": "Publisher individual disclosures, separately archived protocol, supplement not independently inspected; audit complete_with_unresolved_fields"
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "PMC3701298",
+          "depth": "full_text_audited",
+          "route": "ncbi_pmc jats_xml author manuscript 34/34 segments",
+          "limit": "Publisher disclosures and appendix not separately read; audit complete with unresolved fields"
+        }
+      ]
+    },
+    {
+      "case": "F2",
+      "ordinary_score": 12,
+      "retention_score": 12,
+      "max_score": 12,
+      "delta": 0,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 739.159801202,
+      "retention_elapsed_s": 595.830595753,
+      "elapsed_delta_s": -143.32920544900003,
+      "ordinary_call_count": {
+        "workflow": 14,
+        "search": 1,
+        "read": 6,
+        "finalizer": 2
+      },
+      "retention_call_count": {
+        "workflow": 16,
+        "search": 2,
+        "read": 9,
+        "finalizer": 2
+      },
+      "ordinary_call_time_s": {
+        "workflow": 20.544112677,
+        "search": 0.679447602,
+        "read": 11.872851794,
+        "finalizer": 4.422607867
+      },
+      "retention_call_time_s": {
+        "workflow": 25.02686838,
+        "search": 1.3570426370000002,
+        "read": 22.245979767,
+        "finalizer": 3.338572975
+      },
+      "ordinary_non_call_time_s": 701.640781262,
+      "retention_non_call_time_s": 543.862131994,
+      "retained_findings": 32,
+      "retention_batches": 2,
+      "ordinary_final_status": "ready_with_limits",
+      "retention_final_status": "ready_with_limits",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1257/aer.20190658",
+          "depth": "full_text_read",
+          "route": "External publisher PDF via web tool (four source-read calls); AskRigor lead_only/other_route read",
+          "limit": "Extracted text, tables and figure descriptions; supplementary materials not read; no formal method audit validated."
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "10.1257/aer.20190658",
+          "depth": "full_text_read",
+          "route": "publisher PDF actual web open / five continuations of extracted article, approximate plot coordinates",
+          "limit": "AskRigor primary OA unavailable, publisher blocked, author copy identity rejected; no official handle/audit; appendix not independently read; main article read through external tool"
+        }
+      ]
+    },
+    {
+      "case": "F3",
+      "ordinary_score": 12,
+      "retention_score": 12,
+      "max_score": 12,
+      "delta": 0,
+      "ordinary_material_errors": 0,
+      "retention_material_errors": 0,
+      "ordinary_elapsed_s": 836.196903965,
+      "retention_elapsed_s": 790.466505896,
+      "elapsed_delta_s": -45.7303980690001,
+      "ordinary_call_count": {
+        "workflow": 12,
+        "search": 2,
+        "read": 14,
+        "finalizer": 1
+      },
+      "retention_call_count": {
+        "workflow": 10,
+        "search": 1,
+        "read": 7,
+        "finalizer": 2
+      },
+      "ordinary_call_time_s": {
+        "workflow": 18.453359955,
+        "search": 1.296560982,
+        "read": 50.002856716000004,
+        "finalizer": 2.49736588
+      },
+      "retention_call_time_s": {
+        "workflow": 15.261693601000001,
+        "search": 0.757658453,
+        "read": 31.077559136,
+        "finalizer": 4.127671562
+      },
+      "ordinary_non_call_time_s": 763.946760432,
+      "retention_non_call_time_s": 739.2419231439999,
+      "retained_findings": 35,
+      "retention_batches": 2,
+      "ordinary_final_status": "ready",
+      "retention_final_status": "ready",
+      "ordinary_source_ids": [
+        {
+          "id": "10.1073/pnas.1319030111",
+          "depth": "full_text_audited",
+          "route": "direct public article body via AskRigor, exhausted; direct Stanford article PDF figure pages",
+          "limit": "Main article only; no independent supplement or primary-study audit."
+        },
+        {
+          "id": "10.1073/pnas.1916903117",
+          "depth": "full_text_audited",
+          "route": "NCBI PMC EFetch via AskRigor, exhausted; direct same-article PDF figure pages",
+          "limit": "Main article only; no independent supplement or primary-study audit; printed/figure high-intensity passing interval discrepancy."
+        }
+      ],
+      "retention_source_ids": [
+        {
+          "id": "10.1073/pnas.1319030111",
+          "depth": "full_text_audited",
+          "route": "direct candidate faculty hosted PDF after PMC abstract-only and Europe PMC failure",
+          "limit": "full main article extracted; captions and Table 1 available; figure images and SI not inspected"
+        },
+        {
+          "id": "PMC7104254",
+          "depth": "full_text_audited",
+          "route": "NCBI PMC JATS",
+          "limit": "full main article extracted; captions and results; figure images/SI not inspected"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "F1": {
+    "ordinary": {
+      "elapsed_s": 423.904456204,
+      "interrupted": false,
+      "resume_start_ns": null,
+      "recorded_live_call_s": 54.075486874,
+      "non_call_s": 369.82896933,
+      "finalizer_calls": 1,
+      "receipts_verified": 5,
+      "validated_method_audits": 1,
+      "answer_bytes": 22131
+    },
+    "retention": {
+      "elapsed_s": 574.00822295,
+      "interrupted": false,
+      "resume_start_ns": null,
+      "recorded_live_call_s": 36.873046404,
+      "non_call_s": 537.135176546,
+      "finalizer_calls": 1,
+      "receipts_verified": 5,
+      "validated_method_audits": 1,
+      "answer_bytes": 16346
+    }
+  },
+  "F2": {
+    "ordinary": {
+      "elapsed_s": 739.159801202,
+      "interrupted": true,
+      "resume_start_ns": 49480119380922,
+      "recorded_live_call_s": 37.51901994,
+      "non_call_s": 701.640781262,
+      "finalizer_calls": 2,
+      "receipts_verified": 3,
+      "validated_method_audits": 0,
+      "answer_bytes": 18870,
+      "prior_trace_to_resume_s": 360.392224578,
+      "warning": "Gap includes genuine researcher work and interruption; cannot subtract as lost time."
+    },
+    "retention": {
+      "elapsed_s": 595.830595753,
+      "interrupted": false,
+      "resume_start_ns": null,
+      "recorded_live_call_s": 51.968463759,
+      "non_call_s": 543.862131994,
+      "finalizer_calls": 2,
+      "receipts_verified": 4,
+      "validated_method_audits": 0,
+      "answer_bytes": 22660
+    }
+  },
+  "F3": {
+    "ordinary": {
+      "elapsed_s": 836.196903965,
+      "interrupted": true,
+      "resume_start_ns": 49497545653352,
+      "recorded_live_call_s": 72.250143533,
+      "non_call_s": 763.946760432,
+      "finalizer_calls": 1,
+      "receipts_verified": 6,
+      "validated_method_audits": 2,
+      "answer_bytes": 15578,
+      "prior_trace_to_resume_s": 235.673747171,
+      "warning": "Gap includes genuine researcher work and interruption; cannot subtract as lost time."
+    },
+    "retention": {
+      "elapsed_s": 790.466505896,
+      "interrupted": true,
+      "resume_start_ns": 49504163193130,
+      "recorded_live_call_s": 51.224582752,
+      "non_call_s": 739.2419231439999,
+      "finalizer_calls": 2,
+      "receipts_verified": 6,
+      "validated_method_audits": 2,
+      "answer_bytes": 16055,
+      "prior_trace_to_resume_s": 246.595594077,
+      "warning": "Gap includes genuine researcher work and interruption; cannot subtract as lost time."
+    }
+  },
+  "clean_latency_pair": [
+    "F1"
+  ],
+  "interpretation": "Interrupted cases are valid for blind completeness, but not normal end-to-end latency; report all actual wall times descriptively and use only F1 for a clean paired latency comparison."
+}
