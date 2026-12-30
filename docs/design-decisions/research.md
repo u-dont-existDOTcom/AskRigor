@@ -80,6 +80,8 @@ When a recheck brings the total above three distinct record citations, the curre
 
 Released 29 Dec 2026 with #861 in the eligible record-citation path. A matched passage does not establish its meaning, and a card with a record citation goes public only after review.
 
+The owner-approved fourth-edition medicine-withdrawal finding can link to AskRigor’s own fixed public report edition when the accepted wording and checked record match the approved content. The link is not proof of the original read address, and does not change how record citations are checked or kept. 30 December 2026 (owner answer 598a).
+
 <a id="confidential-support-comparison"></a>
 
 **Compare confidentiality by jurisdiction, role and setting.**\

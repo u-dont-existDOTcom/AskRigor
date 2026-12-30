@@ -2359,12 +2359,12 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toEqual([]);
   });
 
-  it("W335: a refused year range receives checked-figure advice and a single whole-card retry", async () => {
+  it("W335: a refused ASCII-hyphen dose range receives checked-figure advice and a single whole-card retry", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
     const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
       findingsLibrary: true, findingsSave });
-    const card = { ...CHECKED_CARD, open_leads: ["Follow-up ran from 2004–2012."] };
+    const card = { ...CHECKED_CARD, open_leads: ["The invented dose was 1000-2000 mg."] };
     const first = await finalize(request({ findings_card: card }), "auth0|free");
     const one = first.structuredContent as unknown as FinalizeResearchOutput;
     expect(one.findings_card.status).toBe("rejected");
@@ -2372,10 +2372,22 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(resultText(first)).toContain("Resubmit the whole field.");
     expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
     expect(calls).toEqual([]);
-    const second = await finalize(request({ findings_card: { ...card, open_leads: ["Follow-up ran from 2004 to 2012."] },
+    const second = await finalize(request({ findings_card: { ...card, open_leads: ["The invented dose was 1000 to 2000 mg."] },
       round_token: one.round_token, carried_state: one.carry_forward }), "auth0|free");
     expect(second.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
     expect(calls).toHaveLength(1);
+  });
+
+  it("W396: the original scientific year range saves with its exact words", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const card = { ...CHECKED_CARD, open_leads: ["Follow-up ran from 2004–2012."] };
+    const result = await finalize(request({ findings_card: card }), "auth0|free");
+    expect(result.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toMatchObject({ open_leads: card.open_leads });
   });
 
   it("W171 A: a genuine ambiguous grouped count gets a field-specific safe form, not a phone exemption", async () => {

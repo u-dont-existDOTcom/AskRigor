@@ -7,7 +7,6 @@ import {
   ATLAS_CALLER_READINGS_SENTENCE,
   atlasRecordEvidenceLabel,
   atlasRecordLocatorLabel,
-  type CheckedAtlasRecordCitation,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
@@ -1298,12 +1297,38 @@ ${anchors.map((anchor, index) => html`<li>${one ? "" : `Video ${index + 1}: `}${
 `;
 }
 
-/**
- * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
- * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
- * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
- */
-function recordCitationsSection(records: readonly CheckedAtlasRecordCitation[] | undefined, marked: readonly number[] = []): SafeHtml | "" {
+// Owner answer 598a: this is AskRigor's own published fourth edition, not a caller's submitted/read address.
+// Only the exact accepted finding and one matched, unmarked citation can display this companion link.
+const WITHDRAWAL_REPORT = {
+  question: "In the medicine withdrawals we traced, who took the first recorded step to remove the medicine?",
+  claim: "In 41 cases of a medicine leaving the market, we looked for the earliest decision, advice or request on record to withdraw it. It came from the authority that oversees medicines in 13 of 19 EU safety withdrawals from 2002–2011, and from the maker in 5. In a second list of 22 later EU or US cases, some withdrawn for too little benefit, it was 13 and 7. The rest were unclear. AIs did the sorting; no person has checked it. This can't show how many harmful medicines stay on sale.",
+  identifier: "In the withdrawals we traced, regulators acted first more often than the makers",
+  edition: "Fourth edition, 29 December 2026",
+  href: "https://github.com/u-dont-existDOTcom/AskRigor/blob/dc903a4e80c48c9020b682d303aab85424904ddd/docs/research/medicine-withdrawals-who-acted-first/report.md",
+} as const;
+
+function withdrawalReportIndex(finding: ShownFinding): number | undefined {
+  if (finding.status.kind !== "checked" || finding.question !== WITHDRAWAL_REPORT.question ||
+      finding.claim !== WITHDRAWAL_REPORT.claim) return undefined;
+  const records = finding.recordCitations ?? [];
+  const matches = records.flatMap((record, index) =>
+    record.identifier === WITHDRAWAL_REPORT.identifier && record.edition_or_version === WITHDRAWAL_REPORT.edition
+      ? [index] : []);
+  if (matches.length !== 1) return undefined;
+  const index = matches[0]!;
+  if (records[index]!.evidence.passage !== "found" || finding.recordCitationsMarked?.includes(index)) return undefined;
+  const person = finding.personClaims;
+  if (person !== undefined && (person.state !== "read" || person.banner !== null ||
+    Object.entries(person.segments).some(([path, segments]) =>
+      (path === "claim" || path.startsWith(`recordCitations.${index}.`)) && segments.some(segment => segment.type !== "text")) ||
+    Object.keys(person.machine).some(path => path === "claim" || path.startsWith(`recordCitations.${index}.`)))) return undefined;
+  return index;
+}
+
+function recordCitationsSection(finding: ShownFinding): SafeHtml | "" {
+  const records = finding.recordCitations;
+  const marked = finding.recordCitationsMarked ?? [];
+  const companion = withdrawalReportIndex(finding);
   if (!records?.length) return "";
   return html`<section aria-labelledby="record-citations">
 <h2 id="record-citations">Reports, books and archival records</h2>
@@ -1314,13 +1339,20 @@ ${marked.includes(index) ? html`<p>Some text in this citation has been marked or
 <p>Cited for: ${record.claim}</p>
 <p>${atlasRecordEvidenceLabel(record)} ${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.</p>
 ${record.issuer === undefined ? "" : html`<p>Issuer supplied by the researcher: ${record.issuer}</p>`}
-${record.evidence.passage === "unread" ? "" : html`<details><summary>Fingerprints of the text that was read</summary>
+${companion === index ? html`<p><a href="${WITHDRAWAL_REPORT.href}" rel="noreferrer noopener">Open AskRigor's report: fourth edition, 29 December 2026</a></p>
+<p>AIs did the sorting; no person has checked it.</p>
+` : ""}${record.evidence.passage === "unread" ? "" : html`<details><summary>Fingerprints of the text that was read</summary>
 <dl><dt>Receipt SHA-256</dt><dd><code>${record.evidence.receipt.receipt_sha256}</code></dd>
 <dt>Page digest</dt><dd><code>${record.evidence.receipt.page_digest}</code></dd>
 <dt>Text digest</dt><dd><code>${record.evidence.receipt.text_digest}</code></dd></dl></details>`}</article>`)}
 </section>`;
 }
 
+/**
+ * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
+ * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
+ * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
+ */
 function researchSection(research: readonly ShownResearchSource[]): SafeHtml | "" {
   if (research.length === 0) return "";
   return html`<section aria-labelledby="research">
@@ -1638,7 +1670,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(entry => figure(entry))}</section>
-`}${renderOfficialWarningsSection(finding)}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+`}${renderOfficialWarningsSection(finding)}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
@@ -2233,7 +2265,7 @@ ${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).m
 `}${recorded.length === 0 ? "" : html`<dl class="facts">
 ${joined(recorded, "\n")}
 </dl>
-`}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
+`}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${recordCitationsSection(finding)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
     : folded("searches", finding.verifiedBases.includes("zero_record_search")
       ? "What was searched, and found nothing" : "What was searched", html`<ul class="search-list">
 ${finding.searches.map(search)}</ul>

@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The package the tool imports, so the stores' errors are the classes the tool recognizes.
 import {
   ATLAS_ERASED_TEXT,
+  atlasErasedContent,
   checkedAtlasRecordCitationSchema,
   AtlasFindingPromotionRunner,
   InMemoryAtlasCanonicalStore,
@@ -32,7 +33,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import type { ForumPage } from "@askrigor/sources";
-import { loadAtlasChanges, loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasChanges, loadAtlasFinding, loadAtlasFindings, type ShownFinding, type AtlasFindingModel } from "../apps/research-mcp/src/atlas/page-data.js";
 import { renderAtlasChanges, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { ATLAS_READER_TEXTS, atlasReaderText, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
@@ -291,7 +292,7 @@ const RECORD_CARD = {
   topic: { key: "cedar-reading-room", label: "Cedar reading room" },
 };
 
-function recordFixture(changes: { readText?: string; rereadText?: string; wholeCase?: boolean } = {}) {
+function recordFixture(changes: { readText?: string; rereadText?: string; wholeCase?: boolean; question?: string; wording?: string } = {}) {
   const reader = vi.fn(async (url: string): Promise<ForumPage> => ({
     url, access_state: "read", page_text: changes.rereadText ?? changes.readText ?? RECORD_TEXT, truncated: false,
   }));
@@ -302,8 +303,8 @@ function recordFixture(changes: { readText?: string; rereadText?: string; wholeC
   }, { secret: SECRET, now: h.clock });
   const save = (citation: Record<string, unknown> = {}) => h.save({
     ...(changes.wholeCase ? RECORD_CARD : DOI_CARD),
-    question: "When did the Cedar reading room open?",
-    findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+    question: changes.question ?? "When did the Cedar reading room open?",
+    findings: [{ ...DOI_CARD.findings[0]!, claim: changes.wording ?? RECORD.claim, answer_quote: changes.wording ?? RECORD.claim, sources: [],
       ...(changes.wholeCase ? {
         applies_to: "The western reading room of the Cedar institution",
         why_not_usual: "The opening season is stated in this record.",
@@ -664,6 +665,177 @@ describe("Atlas record citations through private save, owner review and promotio
     }
     expect(section).toContain("An invented &lt;script&gt; &amp; quotation.");
     expect(section).not.toContain("<script>");
+  });
+});
+
+// W394, owner answer 598a: independent copies of the approved identity and the
+// fixed public address. All citation text, receipts and surrounding findings are synthetic.
+const WITHDRAWAL_QUESTION = "In the medicine withdrawals we traced, who took the first recorded step to remove the medicine?";
+const WITHDRAWAL_CLAIM = "In 41 cases of a medicine leaving the market, we looked for the earliest decision, advice or request on record to withdraw it. It came from the authority that oversees medicines in 13 of 19 EU safety withdrawals from 2002–2011, and from the maker in 5. In a second list of 22 later EU or US cases, some withdrawn for too little benefit, it was 13 and 7. The rest were unclear. AIs did the sorting; no person has checked it. This can't show how many harmful medicines stay on sale.";
+const WITHDRAWAL_IDENTIFIER = "In the withdrawals we traced, regulators acted first more often than the makers";
+const WITHDRAWAL_EDITION = "Fourth edition, 29 December 2026";
+const WITHDRAWAL_HREF = "https://github.com/u-dont-existDOTcom/AskRigor/blob/dc903a4e80c48c9020b682d303aab85424904ddd/docs/research/medicine-withdrawals-who-acted-first/report.md";
+const WITHDRAWAL_LABEL = "Open AskRigor's report: fourth edition, 29 December 2026";
+const WITHDRAWAL_DISCLOSURE = "<p>AIs did the sorting; no person has checked it.</p>";
+const W394_PERSON: NonNullable<ShownFinding["personClaims"]> = {
+  state: "read", readingDigest: sha256("invented-reading"), contentDigest: sha256("invented-content"),
+  contextKeys: [], banner: null, noindex: false, neutralTitle: null, neutralDescription: null,
+  segments: {}, machine: {}, sentences: [],
+};
+
+async function ordinaryRecordFixture() {
+  const { h, save, inspect, accept } = recordFixture();
+  await save();
+  await accept((await inspect()).structured.card.cardSha256);
+  expect((await h.promote()).result.status).toBe("promoted");
+  const [row] = await h.publications!.inspect({});
+  const source = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+  return (await loadAtlasFinding(source, row!.publicationNumber))!;
+}
+
+async function withdrawalFixture() {
+  const passage = "An invented register records the first step in each case.";
+  const { h, save, inspect, accept } = recordFixture({
+    question: WITHDRAWAL_QUESTION, wording: WITHDRAWAL_CLAIM,
+    readText: [WITHDRAWAL_IDENTIFIER, WITHDRAWAL_EDITION, passage].join("\n"),
+  });
+  const saved = await save({ identifier: WITHDRAWAL_IDENTIFIER, edition_or_version: WITHDRAWAL_EDITION,
+    passage, claim: "An invented register records the first step." });
+  expect(saved, JSON.stringify(saved)).toMatchObject({ status: "saved" });
+  const preview = await inspect();
+  expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: "checked" });
+  expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+  expect((await h.promote()).result.status).toBe("promoted");
+  const [row] = await h.publications!.inspect({});
+  const source = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+  // W396: the exact 598a body now passed save, owner review and promotion unchanged.
+  // The signed read and surrounding record are still invented; no live call is made.
+  const model = (await loadAtlasFinding(source, row!.publicationNumber))!;
+  const record = model.finding.recordCitations![0]!;
+  expect(model.finding).toMatchObject({ question: WITHDRAWAL_QUESTION, claim: WITHDRAWAL_CLAIM, status: { kind: "checked" } });
+  expect(record).toMatchObject({ identifier: WITHDRAWAL_IDENTIFIER, edition_or_version: WITHDRAWAL_EDITION,
+    evidence: { passage: "found" } });
+  return { h, source, model, record };
+}
+
+function withdrawalHtml(model: AtlasFindingModel, finding: ShownFinding = model.finding): string[] {
+  return [false, true].map(readerLayout => renderAtlasFinding({ ...model, finding, readerLayout }));
+}
+function noWithdrawalLink(model: AtlasFindingModel, finding: ShownFinding = model.finding) {
+  for (const html of withdrawalHtml(model, finding)) {
+    expect(html).not.toContain(WITHDRAWAL_HREF);
+    expect(html).not.toContain(WITHDRAWAL_LABEL);
+    expect(html).not.toContain(WITHDRAWAL_DISCLOSURE);
+  }
+}
+
+describe("W394 fixed withdrawal report companion", () => {
+  it("shows exactly one link and separate disclosure inside the matched article in both layouts", async () => {
+    const { model, record } = await withdrawalFixture();
+    const original = await ordinaryRecordFixture();
+    const neighbours = [original.finding.recordCitations![0]!, record, { ...record, identifier: "Invented neighbouring report" }];
+    for (const html of withdrawalHtml(model, { ...model.finding, recordCitations: neighbours })) {
+      expect(html.split(WITHDRAWAL_HREF)).toHaveLength(2);
+      expect(html.split(WITHDRAWAL_DISCLOSURE)).toHaveLength(2);
+      const article = html.split("<article><h3>" + WITHDRAWAL_IDENTIFIER + "</h3>")[1]!.split("</article>")[0]!;
+      const issuer = article.indexOf("Issuer supplied by the researcher");
+      const link = article.indexOf('<a href="' + WITHDRAWAL_HREF + '" rel="noreferrer noopener">' + WITHDRAWAL_LABEL + "</a>");
+      expect(issuer).toBeGreaterThanOrEqual(0);
+      expect(link).toBeGreaterThan(issuer);
+      expect(article.indexOf(WITHDRAWAL_DISCLOSURE)).toBeGreaterThan(link);
+      expect(article.indexOf("Fingerprints of the text that was read")).toBeGreaterThan(link);
+    }
+    // A new reading can change all fingerprints. Neither the receipt nor a text digest is a saved key.
+    if (record.evidence.passage !== "found") throw new Error("Expected found");
+    const reread = { ...record, evidence: { ...record.evidence, receipt: {
+      receipt_sha256: "a".repeat(64), page_digest: "b".repeat(16), text_digest: "c".repeat(32),
+    } } };
+    for (const html of withdrawalHtml(model, { ...model.finding, recordCitations: [reread], personClaims: W394_PERSON })) {
+      expect(html.split(WITHDRAWAL_HREF)).toHaveLength(2);
+    }
+  });
+
+  it("refuses each single identity, state, passage or person-claim difference", async () => {
+    const { model, record } = await withdrawalFixture();
+    const f = model.finding;
+    if (record.evidence.passage !== "found") throw new Error("Expected found");
+    const receipt = record.evidence.receipt;
+    const cases: Array<[string, Partial<ShownFinding>]> = [
+      ["question", { question: WITHDRAWAL_QUESTION + " " }],
+      ["claim", { claim: WITHDRAWAL_CLAIM + "." }],
+      ["title", { recordCitations: [{ ...record, identifier: record.identifier + "." }] }],
+      ["edition", { recordCitations: [{ ...record, edition_or_version: record.edition_or_version + "." }] }],
+      ["not found", { recordCitations: [{ ...record, evidence: { passage: "not_found", receipt } }] }],
+      ["page changed", { recordCitations: [{ ...record, evidence: { passage: "page_changed", receipt } }] }],
+      ["read not confirmed", { recordCitations: [{ ...record, evidence: { passage: "read_not_confirmed", receipt } }] }],
+      ["unread source", { recordCitations: [{ ...record, evidence: { passage: "unread" } }] }],
+      ["two matching records", { recordCitations: [record, { ...record, locator: "Invented second locator" }] }],
+      ["second matching record unread", { recordCitations: [record, { ...record, evidence: { passage: "unread" } }] }],
+      ["no records", { recordCitations: [] }],
+      ["waiting for owner", { status: { kind: "unreviewed" } }],
+      ...(["lead", "contested", "superseded"] as const).map(kind =>
+        [kind, { status: { kind, atlasNumber: "F-1001", checkedOn: "2026-01-01" } }] as [string, Partial<ShownFinding>]),
+      ["stale person reading", { personClaims: { ...W394_PERSON, state: "stale" } }],
+      ["unread person reading", { personClaims: { ...W394_PERSON, state: "unread" } }],
+      ["waiting person reading", { personClaims: { ...W394_PERSON, banner: "Invented waiting notice" } }],
+      ["marked claim", { personClaims: { ...W394_PERSON, segments: { claim: [{ type: "note", text: "Invented mark" }] } } }],
+      ["withheld claim", { personClaims: { ...W394_PERSON, machine: { claim: "Invented withheld text" } } }],
+      ["marked record", { recordCitationsMarked: [0] }],
+      ["record mark in segments", { personClaims: { ...W394_PERSON, segments: {
+        "recordCitations.0.passage": [{ type: "note", text: "Invented mark" }],
+      } } }],
+      ["withheld record", { personClaims: { ...W394_PERSON, machine: { "recordCitations.0.passage": "Invented withheld text" } } }],
+    ];
+    for (const [reason, change] of cases) {
+      for (const html of withdrawalHtml(model, { ...f, ...change })) {
+        expect(html, reason).not.toContain(WITHDRAWAL_LABEL);
+        expect(html, reason).not.toContain(WITHDRAWAL_HREF);
+        expect(html, reason).not.toContain(WITHDRAWAL_DISCLOSURE);
+      }
+    }
+  });
+
+  it("never makes a caller address a link, even inside the matched record", async () => {
+    const { model, record } = await withdrawalFixture();
+    const caller = "https://invented.example/private-address";
+    for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"] as const) {
+      for (const html of withdrawalHtml(model, { ...model.finding, recordCitations: [{ ...record, [field]: caller }] })) {
+        expect(html).toContain(caller);
+        expect(html).not.toContain('href="' + caller);
+        expect(html.includes(WITHDRAWAL_HREF)).toBe(!["identifier", "edition_or_version"].includes(field));
+      }
+    }
+  });
+
+  it("uses exactly the approved immutable public report address", async () => {
+    const { model } = await withdrawalFixture();
+    for (const html of withdrawalHtml(model)) {
+      const link = html.match(/<a href="([^"]+)"[^>]*>Open AskRigor's report: fourth edition, 29 December 2026<\/a>/u);
+      expect(link?.[1]).toBe(WITHDRAWAL_HREF);
+    }
+  });
+
+  it("does not give the existing unrelated record fixture a companion link in either layout", async () => {
+    noWithdrawalLink(await ordinaryRecordFixture());
+  });
+
+  it("removes the companion when the stored research is erased and never shows a withdrawn page", async () => {
+    const { h, source, model } = await withdrawalFixture();
+    for (const html of withdrawalHtml(model)) expect(html).toContain(WITHDRAWAL_HREF);
+    const version = h.canonical.snapshot().versions[0]!;
+    expect(version.content.research?.record_citations).toHaveLength(1);
+    const erased = atlasErasedContent({ ...version.content, research: { ...version.content.research!,
+      record_citations: model.finding.recordCitations! } });
+    expect(erased.research).toBeUndefined();
+    // Even with the approved wording still supplied to the renderer, no record means no companion.
+    noWithdrawalLink(model, { ...model.finding, recordCitations: erased.research?.record_citations ?? [] });
+    const withdrawn = await h.call({ action: "withdraw_finding", atlasNumber: "F-1001", version: 1,
+      note: "Invented withdrawal", eraseWording: true });
+    expect(withdrawn.isError).toBe(false);
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions[0]!.content.research).toBeUndefined();
+    expect(await loadAtlasFinding(source, model.finding.publicationNumber)).toBeUndefined();
   });
 });
 
