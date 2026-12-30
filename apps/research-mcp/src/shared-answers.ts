@@ -35,9 +35,9 @@ import { z } from "zod";
  * encrypted, never public, for SHARED_ANSWER_RETENTION_DAYS, and a code shown once deletes it sooner.
  */
 
-/** Proposed replacement for the owner's offer, awaiting his yes: the last line of an answer when sharing is on. */
-export const SHARE_OFFER_LINE = "Would you like to send AskRigor a de-identified copy of this question and answer, " +
-  "to help improve it? You'll see it first and can change or cancel it. You can also say what should be improved.";
+/** Prepared variant, not decided: the last line of an answer when sharing is on. */
+export const SHARE_OFFER_LINE = "Send this de-identified question & answer to AskRigor for improvements? If yes, " +
+  "optionally specify what should be improved.";
 
 /** The lesson queue's deletion window. */
 export const SHARED_ANSWER_RETENTION_DAYS = 90;

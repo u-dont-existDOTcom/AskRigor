@@ -35,8 +35,8 @@ afterEach(() => {
 
 describe("shared answers (owner answer 200a)", () => {
   it("offers the proposed sentence word for word and says how the copy is kept before it is sent", () => {
-    expect(SHARE_OFFER_LINE).toBe("Would you like to send AskRigor a de-identified copy of this question and answer, " +
-      "to help improve it? You'll see it first and can change or cancel it. You can also say what should be improved.");
+    expect(SHARE_OFFER_LINE).toBe("Send this de-identified question & answer to AskRigor for improvements? If yes, " +
+      "optionally specify what should be improved.");
     expect(SHARE_OFFER.line).toBe(SHARE_OFFER_LINE);
     expect(SHARE_OFFER.on_yes).toContain(SHARED_ANSWER_KEPT);
     expect(SHARE_OFFER.on_yes).toContain("If changed, show again and confirm; no at either question means do not send or ask again.");

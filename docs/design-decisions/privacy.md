@@ -43,6 +43,8 @@ Not done: the notice on the consent page itself (each page asks one thing, and t
 Why: the owner, 30 Oct: "we aren't logging every question/answer but just the ones users send for improvement".\
 Decided: 30 Oct 2026 (owner answer 200a). The original offer was “Send this de-identified question & answer to AskRigor for improvements? If yes, optionally specify what should be improved.” The replacement offer in `SHARE_OFFER_LINE` awaits the owner's yes. In the implementation, the AI is instructed to wait for confirmation; the server checks its declaration, not the person's actual confirmation.
 
+Prepared, 30 December 2026 (not decided): the original offer, word for word; the confirmation and retention rules are unchanged.
+
 <a id="source-access-limits"></a>
 
 **AskRigor never gets past bot checks, CAPTCHAs, logins or paywalls, and respects robots.txt; a page that refuses stays unread.**\

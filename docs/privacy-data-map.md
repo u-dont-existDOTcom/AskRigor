@@ -821,9 +821,8 @@ of a question or an answer is kept by default.
 
 - **The offer:** on the MCP connector (`/mcp` and `/mcp/claude`), never Gemini's catalog or the Custom GPT, the final
   check's result carries a runtime-only `share_offer` when the server keeps shared answers and the caller has an
-  active research account, in either mode. Its `line` is the proposed replacement for the owner's original offer, awaiting his yes; it ends the answer:
-  "Would you like to send AskRigor a de-identified copy of this question and answer, to help improve it? You'll see it
-  first and can change or cancel it. You can also say what should be improved." Its `on_yes` tells the AI to write a de-identified copy, show it with how it is kept, and send it only
+  active research account, in either mode. Its `line` is the prepared variant, not decided; it ends the answer:
+  "Send this de-identified question & answer to AskRigor for improvements? If yes, optionally specify what should be improved." Its `on_yes` tells the AI to write a de-identified copy, show it with how it is kept, and send it only
   once the person confirms it. The AI is told to leave out the person's and other private people's names and
   identifying details, and to keep public source names and links unless identifying.
 - **What the AI is instructed to send only after confirmation:** `manage_research_access` with action `share_answer` and
