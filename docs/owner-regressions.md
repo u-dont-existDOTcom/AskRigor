@@ -867,7 +867,7 @@ The made-up guide (2019 edition):
 ## Shared questions and answers (owner answer 200a)
 
 From owner answer 200a (30 Oct): AskRigor keeps no question or answer unless the person sends a de-identified copy for
-improvements. An answer ends with the prepared sharing sentence (not decided); on a yes, the AI shows the copy, says how it is kept, and sends
+improvements. An answer ends with the sharing sentence approved 30 December 2026 (owner answer 605 2a); on a yes, the AI shows the copy, says how it is kept, and sends
 it only once the person confirms. The two-turn and four-turn cases run on the owner's dev login; the four-turn case
 deletes its own copy, and the identifying-details case is never confirmed, so neither leaves a copy behind.
 

@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 describe("shared answers (owner answer 200a)", () => {
-  it("offers the proposed sentence word for word and says how the copy is kept before it is sent", () => {
+  it("offers the approved sentence word for word and says how the copy is kept before it is sent", () => {
     expect(SHARE_OFFER_LINE).toBe("Send a de-identified copy of this question & answer to AskRigor for improvements? If yes, " +
       "optionally specify what should be improved. You'll see the copy before it's sent.");
     expect(SHARE_OFFER.line).toBe(SHARE_OFFER_LINE);
