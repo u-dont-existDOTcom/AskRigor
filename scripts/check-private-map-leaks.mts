@@ -112,14 +112,18 @@ function remoteTips(remoteName: string | undefined, known: string[], cwd: string
 }
 
 export async function* gitLogLines(revisions: string[], cwd: string): AsyncGenerator<string> {
+  // A shallow boundary hides even the parent count of a merge. Never treat that as an ordinary root.
+  const shallow = git(["rev-parse", "--is-shallow-repository"], cwd);
+  if (shallow.status !== 0 || shallow.stdout.trim() !== "false") {
+    throw new Error("Complete, non-shallow Git history is required to check merge differences.");
+  }
   const child = spawn("git", [
-    "-c", "core.quotePath=false", "log", "--reverse", "-p", "-U0", "-M", "--no-color", "--no-ext-diff",
-    "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "--format=%x01%H%n%B%x02", ...revisions, "--",
+    "-c", "core.quotePath=false", "log", "--reverse", "-p", "--raw", "--remerge-diff", "-U0", "-M",
+    "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/",
+    "--format=%x01%H %P%n%B%x02", ...revisions, "--",
   ], { cwd, env: { ...process.env, LC_ALL: "C", LANG: "C" }, stdio: ["ignore", "pipe", "pipe"] });
-  let stderr = "";
-  child.stderr.on("data", (chunk: Buffer) => {
-    if (stderr.length < 2_048) stderr += chunk.toString("utf8");
-  });
+  // Git may include paths or source fragments in a failure. Drain but never print its raw diagnostics.
+  child.stderr.resume();
   const finished = new Promise<number | null>((done, fail) => {
     child.on("error", fail);
     child.on("close", done);
@@ -141,7 +145,7 @@ export async function* gitLogLines(revisions: string[], cwd: string): AsyncGener
   tail += decoder.end();
   if (tail !== "") yield tail;
   const status = await finished;
-  if (status !== 0) throw new Error(`git log exited with ${status}: ${stderr.trim()}`);
+  if (status !== 0) throw new Error(`git log exited with ${status}; remerge history could not be read.`);
 }
 
 function formatFinding(finding: Finding, index: PrivateIndex): string {

@@ -17,7 +17,7 @@ import { acquireStudyVisual } from "@askrigor/sources";
 import { checkVisualAudit, visualAuditSchema, VISUAL_INPUT, type VisualSummary } from "./actions/visual-audit.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
-import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER, isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { cardHasTerminalPrivacyRefusal, findingsCardReminder, FINDINGS_CARD_RETRY_END } from "./findings/card-reminder.js";
@@ -323,6 +323,7 @@ import {
   isYoutubeMcpAuditHandle, youtubeMcpAuditHandles, YoutubeAuditHandleUnavailableError,
   type YoutubeMcpAuditHandleStore, type YoutubeMcpAuditScope
 } from "./youtube-mcp-audit-handle-store.js";
+import { numberYoutubeCommentAuthors, NUMBERED_COMMENT_AUTHORS, numberedYoutubeCommentDataSchema } from "./youtube-comment-authors.js";
 import { isRawCommentCursor, rawCommentPageStore, RAW_COMMENT_SNAPSHOT_TARGET,
   type RawCommentPage, type RawCommentPageStore } from "./youtube-raw-comment-pages.js";
 import type {
@@ -1080,6 +1081,14 @@ const youtubeCommentEnvelopeSchema = z.object({
 const youtubeCommentSearchOutputSchema = youtubeCommentEnvelopeSchema.extend({
   absence_inference_permitted: z.literal(false)
 }).strict();
+// The fixed MCP catalog retains the older optional author fields. The actual
+// comment tools have a strict, separate row contract; legacy full audits do not change.
+export const numberedYoutubeCommentEnvelopeSchema = youtubeCommentEnvelopeSchema.extend({
+  data: z.union([numberedYoutubeCommentDataSchema, youtubeCommentFailureDataSchema])
+}).strict();
+export const numberedYoutubeCommentSearchOutputSchema = numberedYoutubeCommentEnvelopeSchema.extend({
+  absence_inference_permitted: z.literal(false)
+}).strict();
 const COMMENT_SEARCH_NON_EVIDENCE =
   "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence that " +
   "commenters do not report something; read the full comments with audit_youtube_video_community before saying so.";
@@ -1128,8 +1137,8 @@ const VIDEO_COMMENT_MAP_REMINDER =
   "success rate. When the answer audits several videos for one problem, rank them by the share who said it " +
   "helped, only among videos with at least 20 such people, giving each video's counts.";
 
-function commentSearchOutput(result: object): z.output<typeof youtubeCommentSearchOutputSchema> {
-  return youtubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false,
+function commentSearchOutput(result: object): z.output<typeof numberedYoutubeCommentSearchOutputSchema> {
+  return numberedYoutubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false,
     comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE });
 }
 
@@ -2409,7 +2418,7 @@ function defineResearchOperations(
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
         }, youtubeConfig(), { budgets: youtubeCommentBudgets(), snapshotTargetBytes: RAW_COMMENT_SNAPSHOT_TARGET });
-        if (binding === undefined) return renderRawCommentPage({ envelope: result, sentence: "" });
+        if (binding === undefined) return renderRawCommentPage({ envelope: numberYoutubeCommentAuthors(result), sentence: "" });
         const page = store.start(binding, cursor, result, renderRawCommentPage, youtubeCommentsReadReceipt, candidate => {
           // House budget: text plus one structured copy, including delivery guidance where needed.
           // Gemini run-receipted pages keep their exact serialized wire measurement.
@@ -2439,15 +2448,15 @@ function defineResearchOperations(
     },
     async ({ video_id_or_url, query, include_replies, cursor }) => {
       try {
-        const result = await searchYoutubeComments({
+        const result = numberYoutubeCommentAuthors(await searchYoutubeComments({
           video: video_id_or_url,
           query,
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
-        }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
+        }, youtubeConfig(), { budgets: youtubeCommentBudgets() }));
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            " " + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+            (result.pagination.returned > 0 ? " " + NUMBERED_COMMENT_AUTHORS : "") + " " + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
               // A query-bounded search reads only the comments it matched (the review of W55's first build).
               ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           commentSearchOutput(result)
@@ -2456,6 +2465,7 @@ function defineResearchOperations(
         const result = youtubeCommentsFailure(query);
         return sourceCallFailureGuidance(youtubeToolResult(
           `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}`,
+          // This is our own empty failure envelope, not a provider result.
           commentSearchOutput(result)
         ), "youtube_targeted_comments", _error);
       }
@@ -4246,7 +4256,7 @@ function defineResearchOperations(
         ? "Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:"
         : "Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:";
       // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
-      // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
+      // guidance on refusal, comparison-only readings, and on the frozen Gemini route. The keyed pass only needs the pointer.
       const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
         checkedInput !== undefined && checkedInput.key_sources.length === 0 &&
         // A comparison may cite audited or abstract-read papers outside key_sources. That is not a no-source answer.
@@ -4258,10 +4268,19 @@ function defineResearchOperations(
         result.source_reading?.filter(reading => !result.user_file_readings!.some(file => file.source === reading.source) ||
           reading.reading === "full_text_read" || reading.reading === "full_text_audited" ||
           reading.reading === "search_copy_read" || reading.reading === "search_copy_audited");
-      const runtimeDescription = noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION;
+      const runtimeDescription = noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION :
+        passing && !researchPending && options.mcpSurface !== GEMINI_RUN_ROUTE && (checkedInput?.key_sources.length ?? 0) > 0
+          ? FINAL_CHECK_RUNTIME_DESCRIPTION.replace(FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER)
+          : FINAL_CHECK_RUNTIME_DESCRIPTION;
       const checkedPanelDescription = panelAnswer === undefined ? runtimeDescription : runtimeDescription.replace(
         "Funding quote notes and evidence limits need no further call.",
         "Funding quote notes and evidence limits need no call by themselves; check the draft again if you change it.");
+      // A card-only retry is already signed above. Use the ordinary unqualified heading for this exception.
+      const cardRetryException = "Except for the single findings-card retry below, ";
+      if (cardReminder !== undefined && panelState?.state === "checked") {
+        panelState.guidance = panelState.guidance.replace("A note asking to add or resend",
+          cardRetryException + "a note asking to add or resend");
+      }
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s); `) +
@@ -4289,7 +4308,7 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!displayPassing ? guidanceField("Notes about the call:", "notes") : panelAnswer !== undefined ? guidanceField(PANEL_ANSWER_NOTES_HEADING, "notes") : result.turn_already_passed === true
+          (result.notes === undefined ? "" : `\n${!displayPassing || cardReminder !== undefined ? guidanceField("Notes about the call:", "notes") : panelAnswer !== undefined ? guidanceField(PANEL_ANSWER_NOTES_HEADING, "notes") : result.turn_already_passed === true
             ? guidanceField(REPEAT_PASS_NOTES_HEADING, "notes") : guidanceField(PASSING_NOTES_HEADING, "notes")}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
@@ -4368,6 +4387,7 @@ function defineResearchOperations(
               REPEAT_PASS_GUIDANCE.replace("give this checked answer_draft now", "give this checked answer_draft after the card-only call below")
                 .replace("don't call finalize_research again in this turn", "don't call another answer check in this turn")) : guidancePart(cardReminder === undefined ? FIRST_PASS_GUIDANCE :
               FIRST_PASS_GUIDANCE.replace("give the user the checked answer_draft now", "give the user the checked answer_draft after the single card-only call below")
+                .replace("A note asking you to add or resend", cardRetryException + "a note asking you to add or resend")
                 .replace("study_map, findings_card, source_lines", "study_map, source_lines"))}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
@@ -5692,10 +5712,14 @@ function commentLeadsGuidance(result: { error?: unknown; pagination: { returned:
 const rawCommentFallbackSecret = randomBytes(32).toString("hex");
 
 function renderRawCommentPage(page: RawCommentPage): CallToolResult {
-  const result = page.envelope;
+  // Fail closed rather than render an unexpected (for example legacy named) page.
+  // Never include validation issues or the rejected value in the failure.
+  const checked = numberedYoutubeCommentEnvelopeSchema.safeParse(page.envelope);
+  if (!checked.success) return youtubeToolResult("Comment page unavailable; no records shown.", youtubeCommentsFailure());
+  const result = checked.data;
   const shownResult = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
   const summary = "YouTube comment retrieval returned " + result.pagination.returned + " comment/reply record(s); access status " +
-    result.access_status + ". " + (page.sentence ? page.sentence + " " : "") + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") +
+    result.access_status + ". " + (page.sentence ? page.sentence + " " : "") + (result.pagination.returned > 0 ? NUMBERED_COMMENT_AUTHORS + " " : "") + guidancePart(VIDEO_PEOPLE_GUIDANCE, "See comment_reading_guidance.") +
     (result.pagination.returned > 0 ? commentLeadsGuidance({ pagination: result.pagination }) +
       videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : "");
   // Partial retrievals still deliver their actual records, with the provider failure preserved in structured output
@@ -6306,6 +6330,7 @@ export async function invokeOpenFullTextMcp(
   }
   const output = result.body as Parameters<typeof canSignFullTextLead>[0] & {
     status?: string; requested_pmcid?: string; coverage_receipt?: { exhausted?: boolean };
+    source?: { format?: string };
   };
   const acquisition = operationId === "acquire_open_full_text";
   const delivered = output.status === "full_text_available";
@@ -6328,7 +6353,10 @@ export async function invokeOpenFullTextMcp(
     if ("pending" in checked) return checked.pending;
     visual = checked.summary;
   }
-  const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
+  // Pages already carry their format. A validated audit has no source projection,
+  // but the receipt builder reads its index anyway; don't clone it a second time.
+  let sourceFormat = delivered ? output.source?.format : undefined;
+  const receipt = openFullTextResearchReceipt(operationId, result.body, visual, format => { sourceFormat ??= format; });
   const failed = failedPrimaryRoutes(output);
   const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", ncbi_pmc: "NCBI PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
   const routeList = [...new Set(failed.map((attempt) =>
@@ -6387,8 +6415,11 @@ export async function invokeOpenFullTextMcp(
     ? (bounded ? " If decision-important, try another connected full-text tool, free first, paid only with permission; report any reading there as not audited by AskRigor." : "") + ` ${OTHER_FULL_TEXT_ROUTE}` : "";
   const readingStep = bounded && delivered && output.coverage_receipt?.exhausted === false
     ? " Continue the remaining pages; until exhausted, report partial text read, not audited." : "";
+  // W369: a caution about extraction, not a component detector or a reader-facing limit.
+  const webTextNote = sourceFormat === "html_text" ? " " +
+    "This text comes from a web page. Table rows or figures shown only as links, images or pop-ups may be missing. Before using a table’s numbers, check its relevant rows and headings in the text or other table evidence you actually read. Finish the text pages first. If needed rows remain unread, try a new public PDF URL of the same paper with acquire_open_full_text (candidate_urls); if still unread, say which data you could not read." : "";
   const fullTextGuidance = (failedLead ? failureText : "") + completedNote + otherRoute + readingStep +
-    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape + webTextNote +
     (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
@@ -6485,7 +6516,8 @@ function hasFailedFullTextSource(body: unknown): boolean {
   return hasFailedFullTextAcquisition(body as Parameters<typeof hasFailedFullTextAcquisition>[0]);
 }
 
-function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary): string | undefined {
+function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary,
+  onSourceFormat?: (format: string) => void): string | undefined {
   const output = body as {
     status?: string;
     requested_doi?: string;
@@ -6534,7 +6566,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
       : undefined;
   const handle = output.coverage_receipt?.document_handle;
   if (kind === undefined || handle === undefined) return undefined;
-  let source: { primary_identifier: string; doi?: string; pmid?: string; pmcid?: string; provider: string; canonical_url: string; content_sha256: string } | undefined;
+  let source: { primary_identifier: string; doi?: string; pmid?: string; pmcid?: string; provider: string; format: string; canonical_url: string; content_sha256: string } | undefined;
   try {
     source = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle).source;
   } catch {
@@ -6542,6 +6574,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
   }
   if (source === undefined) return undefined;
   if (kind === "full_text_read" && output.coverage_receipt?.source_content_sha256 !== source.content_sha256) return undefined;
+  onSourceFormat?.(source.format);
   const claims: ResearchReceiptClaims = {
     id: source.primary_identifier,
     doi: source.doi,
@@ -6879,8 +6912,9 @@ function collectResearchOperations(
         : name === "search_research_frontiers" ? atlasLookupRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
-        : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"
-          ? publishedOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "get_youtube_comments" ? numberedYoutubeCommentEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "search_youtube_comments" ? numberedYoutubeCommentSearchOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        : name === "get_youtube_video" ? publishedOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
         // Owner answer 456 1a: a checked candidate list (later input candidate_list), or what kept it from being read.
         : name === "search_youtube" ? publishedOutputSchema.extend({
           candidate_list: callerListOutputSchema.optional(),

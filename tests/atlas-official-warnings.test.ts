@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { officialWarningsEnabledFromEnv } from "../apps/research-mcp/src/config.js";
 import { officialWarningsSchema } from "../packages/evidence-repository/src/atlas-official-warnings.js";
 import { findingsCardDigest, findingsCardSchema, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
-import { FINDINGS_CARD_REMINDER } from "../apps/research-mcp/src/findings/card-reminder.js";
+import { findingsCardReminder } from "../apps/research-mcp/src/findings/card-reminder.js";
 
 export const readLabel = {
   status: "read", agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
@@ -14,6 +15,8 @@ const card = { question: "Does Example A help example syndrome?", usual_answer: 
   findings: [{ claim: "In an invented trial Example A helped.", certainty: "low", applies_to: "Adults",
     answer_quote: "In an invented trial Example A helped.", sources: ["10.0000/example"], why_not_usual: "A trial.",
     what_would_change_it: "A second trial.", tags: [] }], open_leads: [] };
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("W72 official warning declaration (all examples invented)", () => {
   it("accepts all six states, including a language and product mismatch, without treating silence as a state", () => {
@@ -48,7 +51,15 @@ describe("W72 official warning declaration (all examples invented)", () => {
     expect(findingsCardSchema.safeParse(withWarnings({entries:[readLabel]})).success).toBe(false);
     expect(laterFindingsCardSchema.parse(withWarnings({entries:[readLabel]})).findings[0]?.official_warnings).toEqual({entries:[readLabel]});
     expect(findingsCardDigest(laterFindingsCardSchema.parse(withWarnings({entries:[{status:"invented"}]})))).toBe(findingsCardDigest(old));
-    expect(FINDINGS_CARD_REMINDER).toContain("official_warnings");
-    expect(FINDINGS_CARD_REMINDER).toContain("not looked for");
+    const input = { findings: "save" as const, savingOn: true, status: "ready", cardStatus: "absent",
+      turnAlreadyPassed: false, cardRequested: true };
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", undefined);
+    expect(officialWarningsEnabledFromEnv()).toBe(false);
+    expect(officialWarningsEnabledFromEnv("on")).toBe(false);
+    expect(findingsCardReminder(input)).not.toContain("official_warnings");
+    vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
+    expect(officialWarningsEnabledFromEnv()).toBe(true);
+    expect(findingsCardReminder(input)).toContain("official_warnings");
+    expect(findingsCardReminder(input)).toContain("not looked for");
   });
 });

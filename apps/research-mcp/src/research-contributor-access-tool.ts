@@ -1,3 +1,4 @@
+import { EARLY_QUESTION_TEST } from "./early-question-rule.js";
 import { LIBRARY_HOUSEKEEPING_GUIDANCE } from "./findings/card-reminder.js";
 import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
@@ -26,6 +27,8 @@ import {
   CONTRIBUTION_PROBLEM_RULES,
   NOTICE_ACCEPTED_BY,
   RESEARCH_STYLES,
+  RESEARCH_ACCESS_ACTIONS,
+  RESEARCH_REQUEST_ACCESS_ACTIONS,
   RESEARCH_ACCOUNT_REFERENCE_CHARACTERS,
   RESEARCH_MAP_CONSENT,
   RESEARCH_USE_NOTICE,
@@ -74,6 +77,7 @@ import {
   CORRECTION_REPORT_OFFER,
   FINALIZE_REMINDER,
   PLAIN_ANSWER_LIMITS,
+  PLAIN_ANSWER_OUTCOMES,
   plainAnswerClaimDigest,
   sameQuote,
   sentencesOf,
@@ -164,7 +168,9 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
-import { OWN_READING_PLAN } from "./source-reading.js";
+import { OWN_READING_PLAN, OWN_READING_PLAN_COMPACT } from "./source-reading.js";
+import { KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT } from "./key-source.js";
+import { COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEADS_FIRST_CHECK_COMPACT } from "./community-leads.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
 import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
@@ -233,39 +239,7 @@ const plainAnswerInputSchema = z.object({
 }).strict();
 
 export const manageResearchAccessInputSchema = z.object({
-  action: z.enum([
-    "inspect",
-    "accept_free_contributor",
-    "activate_paid_private",
-    "revoke",
-    "register_plain_answer",
-    "set_plain_answer_note",
-    "set_detailed_lesson_reports",
-    "set_findings_save",
-    // Owner answer 200a: runtime-only actions, named by the final check's share_offer (owner answer 189a).
-    "share_answer",
-    "delete_shared_answer",
-    // Owner answer 229a: a person's report of what worked for them, to the Atlas, and its take-down (runtime only).
-    "share_report",
-    "take_down_report",
-    // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
-    "set_research_steering",
-    "prepare_answer_preferences",
-    "confirm_answer_preferences",
-    "plan_research",
-    "list_calls",
-    // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
-    "owner_pointer",
-    // Owner answer 386b (21 Nov 2026; runtime only): end every Gemini link of this account, from any connected app.
-    "disconnect_gemini",
-    // Owner answer 395b (21 Nov 2026, runtime only): a test round's pause of a dev account's planning call.
-    "pause_research_planner",
-    // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
-    // test window for the research switches.
-    "set_research_trial",
-    "inspect_own_dossier",
-    "publish_own_dossier",
-  ]),
+  action: z.enum(RESEARCH_ACCESS_ACTIONS),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
     .describe("With register_plain_answer: the plain answer and its claims."),
@@ -1166,7 +1140,7 @@ export function noticeAcceptanceSentence(acceptance: ResearchAccessView["accepta
  */
 export function plainAnswerRequest(note: boolean, accounting = false, planned = false): string {
   const { textCharacters, claims, claimCharacters } = PLAIN_ANSWER_LIMITS;
-  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action " +
+  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or search unclear terms before the screen if needed, a short screen, action " +
     "plan_research, the tasks chosen, then finalize_research; when a result says to ask the person and wait, your " +
     "reply is that question and the turn ends there. " + SOURCE_FIRST_REGISTER +
     "Before research elsewhere, write the short answer you would give without AskRigor's tools, and register it " +
@@ -1191,10 +1165,9 @@ export const CALL_RECORD_SENTENCE = "When the person asks whether AskRigor recei
   "lists the calls AskRigor received from this signed-in account in the last 7 days, without their content.";
 
 // Owner answer 279a (9 Nov 2026): the framing goes with the plain answer, before any research call.
-const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, the question the person most likely " +
-  "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
-  "up to three questions whose answers could change what to research (none when it is clear). The result says " +
-  "whether to ask the person before researching. " + FORM_PEOPLE_USE;
+const FRAMING_REQUEST = "Give later_inputs.framing: likely_question, what they most likely mean; premise_doubts, " +
+  "what looks inverted, unclear or possibly false; redirecting_questions, up to three questions. " +
+  EARLY_QUESTION_TEST + " " + FORM_PEOPLE_USE;
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -1456,8 +1429,9 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
     pendingRecordRevokes.set(accountKey, pending);
   }
-  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
-    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
+  return accessError("invalid_request", "Your research access is still active. Revoking it deletes your research record; " +
+    "daily copies on AskRigor's server can keep deleted steps, normally for up to 14 days (longer if a daily copy fails). " +
+    `You can download your research first at ${recordDownloadUrl}. ` +
     "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
     "This confirmation lasts 15 minutes.");
@@ -1501,8 +1475,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     }
     const requests = options.atlasResearchRequests;
     if (requests && (requests.enabled || requests.readOnly)) {
-      const submitting = input.action === "submit_research_request";
-      const withdrawing = input.action === "withdraw_research_request";
+      const submitting = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[0];
+      const withdrawing = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[1];
       if (submitting || withdrawing || input.atlasResearchRequest !== undefined || input.researchRequestNumber !== undefined) {
         const parsed = manageResearchAccessWithRequests.safeParse(input);
         if (!parsed.success || submitting !== (input.atlasResearchRequest !== undefined) ||
@@ -2585,8 +2559,8 @@ async function registerPlainAnswer(
     guidancePart(accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
       : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + guidancePart("Pass " +
     "this research_receipt to finalize_research with the others; there, plain_answer_comparison gives each claim, " +
-    "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check it. ",
-    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, with whether the research confirmed, corrected or qualified it, or did not check it.") +
+    `copied exactly as listed here, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `,
+    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, " + `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`) +
     // Owner answer 416a: what can back a point, and its paper's sentence, said before the research where the switch holds.
     `${closingComparison ? `${guidancePart(CLOSING_COMPARISON_REGISTERED)} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
       `${index + (accounting ? 1 : 0)} ${JSON.stringify(claim)}`).join("; ") + ". " +
@@ -2680,9 +2654,8 @@ async function registerPlainAnswer(
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const markedScreen = (coverage: boolean) => before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
-    "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
-    "If their answer changes the target, register anew with the prior source_first_receipt. " +
+    sourceReading(before) + "After the check, honor their research style. Ask remaining qualifying facts together once; " +
+    "guided confirms if none. If their answer changes the target, register anew with prior source_first_receipt. " +
     screenFirst(accounting, plain, true, coverage) + " Give later_inputs.source_first beside researchMenu as " +
     SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
   const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
@@ -3544,7 +3517,10 @@ async function planResearchAction(
     return withPracticalLayout({
       content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
-        guidanceText(firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE),
+        guidanceText(firstMenu ? guidancePart(OWN_READING_PLAN + "\n" + KEY_SOURCE_FIRST_CHECK_GUIDANCE + "\n" +
+          COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, core !== undefined && !core.relevantInstructions && !chatGpt
+          ? OWN_READING_PLAN_COMPACT + "\n" + KEY_SOURCE_FIRST_CHECK_COMPACT + "\n" + COMMUNITY_LEADS_FIRST_CHECK_COMPACT
+          : undefined) : READING_MARK_GUIDANCE),
         ...(coverage === undefined ? [] : [{ type: "text" as const,
           text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
             `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),

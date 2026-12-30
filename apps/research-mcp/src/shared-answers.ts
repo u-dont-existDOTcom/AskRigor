@@ -30,14 +30,14 @@ import { z } from "zod";
 
 /**
  * Shared questions and answers (owner answer 200a, 2026-10-30): "we aren't logging every question/answer but just the
- * ones users send for improvement". An answer ends with the owner's offer; on the person's yes the AI writes a
+ * ones users send for improvement". An answer ends with the proposed share offer; on the person's yes the AI writes a
  * de-identified copy, shows it, and sends it only once they confirm. The copy is kept apart from their account,
  * encrypted, never public, for SHARED_ANSWER_RETENTION_DAYS, and a code shown once deletes it sooner.
  */
 
-/** The owner's sentence, word for word: the last line of an answer when sharing is on. */
-export const SHARE_OFFER_LINE = "Send this de-identified question & answer to AskRigor for improvements? If yes, " +
-  "optionally specify what should be improved.";
+/** Proposed replacement for the owner's offer, awaiting his yes: the last line of an answer when sharing is on. */
+export const SHARE_OFFER_LINE = "Would you like to send AskRigor a de-identified copy of this question and answer, " +
+  "to help improve it? You'll see it first and can change or cancel it. You can also say what should be improved.";
 
 /** The lesson queue's deletion window. */
 export const SHARED_ANSWER_RETENTION_DAYS = 90;
@@ -52,22 +52,24 @@ const DAY_MS = 86_400_000;
 const ENVELOPE_VERSION = "askrigor_shared_answer_v1";
 
 /** What the person is told before they confirm, and again in the result. */
-export const SHARED_ANSWER_KEPT = `AskRigor keeps this copy apart from your account for ${SHARED_ANSWER_RETENTION_DAYS} days; ` +
-  "with the code it gives you, your AI can delete it sooner. It is never published. Only AskRigor's owner can open it, to make test " +
-  "cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, " +
-  "and what was opened can stay in that chat after AskRigor deletes its copy.";
+export const SHARED_ANSWER_KEPT = `AskRigor keeps this copy encrypted for ${SHARED_ANSWER_RETENTION_DAYS} days, without your account on it; ` +
+  "with the code it gives you, your AI can delete it sooner. It is never published. Only AskRigor's owner can open it, " +
+  "to make test cases and fixes, through an AI app such as Claude or ChatGPT. That app's AI processes it too, and what " +
+  "was opened can stay in that chat after AskRigor deletes its copy. If your research record or full call log is on, " +
+  "any draft sent to the final check may already be saved there. They may also note the action, outcome and time of a new " +
+  "share or deletion step, but not the copy or its code.";
 
 /** The final check's offer (runtime only; the published tool list stays fixed, owner answer 189a). */
 export const SHARE_OFFER = Object.freeze({
   line: SHARE_OFFER_LINE,
-  on_yes: "End the answer you deliver with line, as its last line, after check_line or unchecked_line. If the person " +
-    "says yes: write a de-identified copy of their question, with the earlier messages it needs, and of your answer. " +
-    "Leave out names, contact details, exact dates, places smaller than a country, and anything else that could " +
-    "identify them or anyone they mention; give an age or another personal detail only as a range, and only when it " +
-    "matters. Keep the sources and their links. Show the copy and what they want improved, tell them: " +
-    `"${SHARED_ANSWER_KEPT}", and ask them to confirm. Send nothing before they confirm. Then call ` +
-    "manage_research_access with action share_answer and later_inputs.sharedAnswer: {question, answer, improve " +
-    "(only if they said what to improve), confirmed: true}, and give them the code the result returns.",
+  on_yes: "End the answer with line as its last line after check_line or unchecked_line. If yes, write the de-identified " +
+    "question, needed earlier context and answer, including the applicable check's status and limits. Leave out names, " +
+    "contact details, exact dates, places smaller than a country and other identifying details of the person or private " +
+    "people mentioned; age or other personal details only in ranges if material. Keep public source names and links unless " +
+    "identifying. Shorten within the field limits before showing. Show the exact copy and any nonblank improvement request, " +
+    `say "${SHARED_ANSWER_KEPT}", and ask to confirm. If changed, show again and confirm; no at either question means do not send or ask again. ` +
+    "Only after confirmation call manage_research_access with action share_answer, later_inputs.sharedAnswer and confirmed:true " +
+    "in that object (omit empty improve). Give the returned code privately on success.",
 });
 
 export const sharedAnswerInputSchema = z.object({

@@ -1,3 +1,7 @@
+import { laterKeySourcesSchema, KEY_SOURCE_STATUSES, READ_DEPTH_VALUES, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { communityLeadsSchema, COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES } from "../apps/research-mcp/src/community-leads.js";
+import { OWN_READINGS } from "../apps/research-mcp/src/source-reading.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a (24 November 2026): registering the plain answer hands over HRP's core, the bytes load_protocol serves
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
@@ -694,6 +698,18 @@ describe("the core with plan_research, when the registration has no room for it"
       expect(directions).toContain("Write significant only with its sense and number.");
       expect(directions).toContain("Declare each lead in finalize_research's later_inputs.community_leads.");
       expect(directions).toContain("check for missing obvious shared causes");
+      // W374: the compact structured-only result retains the whole row shapes and allowed values,
+      // rather than exchanging the full core for a first-menu declaration or crossing the client ceiling.
+      for (const value of [...Object.keys(laterKeySourcesSchema.element.shape), ...KEY_SOURCE_STATUSES,
+        ...READ_DEPTH_VALUES, ...OTHER_ROUTE_VALUES, ...TARGET_MATCHES, ...FUNDING_STATUSES,
+        ...Object.keys(communityLeadsSchema.element.shape), ...COMMUNITY_LEAD_STATES, ...COMMUNITY_LEAD_STUDIES,
+        ...OWN_READINGS, "later_inputs.key_sources", "later_inputs.community_leads", "later_inputs.source_reading"]) {
+        expect(directions, value).toContain(value);
+      }
+      expect(directions).toContain("unseen by AskRigor");
+      expect(directions).toContain("abstract/conference abstract");
+      expect(directions).toContain("ForumSignalDefaultTrigger");
+      expect(directions).toContain("Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.");
       expect(sizeOf(without, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     }
 

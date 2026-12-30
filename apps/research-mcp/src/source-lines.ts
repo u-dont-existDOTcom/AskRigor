@@ -206,7 +206,7 @@ export const NEWS_QUOTE_LABELS: ReadonlySet<string> = new Set([
 
 /** A label, compared as NEWS_QUOTE_LABELS holds it: Unicode's NFKC form, small letters, single spaces, no closing mark. */
 function labelKey(label: string): string {
-  return label.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim().replace(/[\s:：.]+$/u, "");
+  return label.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim().replace(/(?<![\s:：.])[\s:：.]+$/u, "");
 }
 
 /** Whether a news quote's own label is a section's: one full-text admission knows, or one of NEWS_QUOTE_LABELS. */
@@ -305,7 +305,7 @@ const ABBREVIATION_END = /(?:^|[^\p{L}\p{M}.])(?:(?:\p{L}\p{M}*)+\.){2,}$/u;
 // before it: a colon, dash or slash beside an abbreviation ("…the earlier report:i.e. Vitamin D…", round 1), then an
 // underscore of Markdown emphasis ("…report, _i.e. Vitamin D…_", round 2). "www.i.e." has no host name, so it runs on.
 // The one case left that could end a sentence early: an abbreviation written onto the end of an address.
-const ADDRESS_END = /(?:\S*:\/\/\S*|(?:^|\s)www\.\s?[\p{L}\p{N}-]{2,}\.\S+)$/iu;
+const ADDRESS_END = /(?:(?<!\S)\S*:\/\/\S*|(?:^|\s)www\.\s?[\p{L}\p{N}-]{2,}\.\S+)$/iu;
 
 /** Whether a sentence (its end trimmed) ends in an abbreviation, so the next one runs on from it. */
 function endsInAbbreviation(sentence: string, matching: QuoteMatching): boolean {

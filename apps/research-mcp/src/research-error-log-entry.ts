@@ -145,6 +145,9 @@ function flaggedSearchSpans(value: string): Array<{ start: number; end: number }
 export function screenFailedSearch(value: string): string | undefined {
   if (value.length > 5_000) return undefined;
   const normalized = value.normalize("NFKC");
+  // Compatibility folding can expand a short string. Keep the established
+  // screening limit after folding too; refuse the whole field, never a prefix.
+  if (normalized.length > 5_000) return undefined;
   if (sensitiveAssignment.test(normalized) || labeledRecordValue.test(normalized) || containsSecretLikeData(normalized) ||
       /[\p{Cc}\p{Cf}]/u.test(normalized)) return undefined;
   // Match against the original text so a partial match cannot hide a larger identifier from a later screen.

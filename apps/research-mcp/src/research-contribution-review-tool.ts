@@ -29,6 +29,7 @@ import {
   atlasYoutubeFindingsSchema,
   isAtlasReviewAction,
   refineAtlasReviewInput,
+  RATING_ACCEPT_FIRST,
   type AtlasProviderConfig,
   type AtlasReview,
   type AtlasReviewRequest,
@@ -46,7 +47,8 @@ import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
 import { atlasPublicationsSchema, topicPrivacyPreviewSchema } from "./atlas/publication-review.js";
 import type { AtlasNewsReviewStore } from "@askrigor/evidence-repository";
-import { MCP_RESULT_MAX_BYTES, type AtlasNewsMode } from "./config.js";
+import { MCP_RESULT_MAX_BYTES, officialWarningsEnabledFromEnv, type AtlasNewsMode } from "./config.js";
+import { OFFICIAL_WARNINGS_REVIEW_REFUSAL } from "./findings/official-warnings-switch.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
@@ -485,6 +487,14 @@ export function createResearchContributionReviewHandler(
   ): Promise<CallToolResult> => {
     const initial = authorizeOwnerReview(extra, options, input);
     if (typeof initial !== "string") return initial;
+    // This is a different step from acceptance, even if a malformed rating was sent with the accepting call.
+    if ((Object.hasOwn(input, "rating") || Object.hasOwn(input, "ratingDecidedByOwner")) &&
+        (input.action !== "edit_finding" || input.version === undefined || input.lead !== undefined)) {
+      return reviewError("invalid_request", RATING_ACCEPT_FIRST);
+    }
+    if (!officialWarningsEnabledFromEnv() && Object.hasOwn(input, "official_warnings")) {
+      return reviewError("invalid_request", OFFICIAL_WARNINGS_REVIEW_REFUSAL);
+    }
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
@@ -1017,12 +1027,18 @@ function reviewError(
  * checks_not_passed, try_again_later) has ok false and is an answer the AI acts on, not an error.
  */
 function atlasToolResult(result: AtlasReviewResult): CallToolResult {
+  // The rating is delivered in the inspection's explicitly declared guidance, not a new tool-list field.
+  let atlas;
+  if (result.atlas !== undefined) {
+    const { currentRating: _currentRating, ratingCorrectable: _ratingCorrectable, ...view } = result.atlas;
+    atlas = view;
+  }
   const structuredContent = researchContributionReviewRuntimeOutputSchema.parse({
     ok: result.ok,
     ...(result.outcome === undefined ? {} : { outcome: result.outcome }),
     ...(result.findings === undefined ? {} : { findings: result.findings }),
     ...(result.card === undefined ? {} : { card: result.card }),
-    ...(result.atlas === undefined ? {} : { atlas: result.atlas }),
+    ...(atlas === undefined ? {} : { atlas }),
     ...(result.checks === undefined ? {} : { checks: result.checks }),
     ...(result.retry === undefined ? {} : { retry: result.retry }),
     ...(result.forget === undefined ? {} : { forget: result.forget }),

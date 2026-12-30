@@ -1,3 +1,4 @@
+import { officialWarningsEnabledFromEnv } from "../config.js";
 import { containsSecretLikeData } from "../lessons/privacy-screen.js";
 import { ambiguousCountOnly, terminalFindingsPrivacyReason } from "./text-screen.js";
 import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
@@ -36,7 +37,7 @@ export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, 
   "and each person counted once. Within the card's five-finding limit, keep the answer's decision-changing primary " +
   "result as well as distinct secondary results, including uncertain unintended effects, with their actual comparator, " +
   "certainty and reading depth. Send no card only when no finding qualifies, or when the person asked not to save " +
-  "their findings. " + OFFICIAL_WARNINGS_REQUEST;
+  "their findings.";
 
 export const FINDINGS_CARD_RETRY = "The answer passed, but the findings card did not. Before giving the answer, " +
   "call finalize_research once more in this turn, with the same answer_draft, receipts and other inputs, the latest " +
@@ -80,9 +81,13 @@ export const PRIVACY_OMISSION_GUIDANCE = "If a correction is invited, leave that
 
 export const TERMINAL_PRIVACY_GUIDANCE = "Do not resubmit this card in this turn.";
 
-export const COUNT_FORM_GUIDANCE = "If this is a genuine aggregate count supported by the evidence, words such as " +
-  "500 million can express it without changing the value. Do not disguise a phone number or other private detail as a " +
-  "count. Keep exact quotes verbatim; choose a different exact supporting sentence if one exists.";
+// Advice only: never an exception to the screen or permission to re-express a contact.
+export const STUDY_FIGURE_GUIDANCE = "Only for study figures checked against their public source, preserve meaning, value, units and precision. " +
+  "Group counts as usual for the answer's language; if refused, use apostrophes as thousands separators or exact place-value words. " +
+  "Write range separators as words. Resubmit the whole field. Omit contacts and private details; never rewrite them. " +
+  "Keep quotations verbatim and identifier digits unchanged. If still refused, hold.";
+
+export const COUNT_FORM_GUIDANCE = "For a verified rounded count, write its own exact value in place-value words. " + STUDY_FIGURE_GUIDANCE;
 
 export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsPrivacyProblem): boolean {
   if (problem.reasonCode !== "direct_identifier" || problem.field.includes(".record_citations[")) return false;
@@ -125,6 +130,7 @@ export function findingsCardReminder(input: FindingsCardReminderInput): string |
   const passed = input.status === "ready" || input.status === "ready_with_limits";
   if (input.findings !== "save" || !input.savingOn || !passed || input.turnAlreadyPassed) return undefined;
   if (input.cardStatus === "absent" && input.cardRequested) return FINDINGS_CARD_REMINDER +
+    (officialWarningsEnabledFromEnv() ? " " + OFFICIAL_WARNINGS_REQUEST : "") +
     (input.fileReadingDeclared ? " " + FILE_ONLY_FINDINGS_GUIDANCE : "");
   if (input.cardStatus === "rejected" && input.repairableRefusal) return FINDINGS_CARD_RETRY;
   return undefined;

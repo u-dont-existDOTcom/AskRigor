@@ -29,8 +29,16 @@ const disallowedInvisibleCharacters = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u2
 const invisibleCharacters = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu;
 const forbiddenControlCharacters = /[\u0000-\u001F\u007F]/u;
 const urlPattern = /https?:\/\/[^\s<>()\[\]{}]+/gu;
-const markdownOrHtmlLinkPattern = /\[[^\]]*\]\([^)]*\)|<\/?[A-Za-z][^>]*>/u;
-const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu;
+// Only existence is needed. The first opener followed by a closer suffices;
+// a later opener cannot have a closer if the first one has none. For a
+// Markdown label the last '[' before the first ']' works just as well.
+function hasMarkdownOrHtmlLink(value: string): boolean {
+  const html = value.search(/<\/?[A-Za-z]/u);
+  if (html >= 0 && value.indexOf(">", html + 1) >= 0) return true;
+  const markdown = /\[[^\[\]]*\]\(/u.exec(value);
+  return markdown !== null && value.indexOf(")", markdown.index + markdown[0].length) >= 0;
+}
+const emailPattern = /(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu;
 const phonePattern = /(?:\+?\d[\d .()-]{6,}\d)/u;
 const secretPatterns = [
   /\bsk-[A-Za-z0-9_-]{16,}\b/u,
@@ -40,8 +48,8 @@ const secretPatterns = [
 ];
 const addressPattern = /\b\d{1,5}\s+[A-Za-z][A-Za-z.'-]*(?:\s+[A-Za-z][A-Za-z.'-]*){0,3}\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|court|ct\.?)\b/iu;
 const postalAddressPattern = /\b(?:postal\s+code|zip\s+code)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{2,9}\b/iu;
-const rawConversationPattern = /<\|\s*(?:user|assistant|system|tool)\s*\|>|(?:^|\n)\s*(?:user|assistant|system|tool)\s*:/iu;
-const longCopiedMaterialPattern = /(?:["“][^"”\n]{280,}["”]|['‘][^'’\n]{280,}['’]|(?:^|\n)\s*>\s*[\s\S]{280,}|```[\s\S]{280,}(?:```|$))/u;
+const rawConversationPattern = /<\|\s*(?:user|assistant|system|tool)\s*\|>|(?:^|\n)[^\S\n]*(?:user|assistant|system|tool)\s*:/iu;
+const longCopiedMaterialPattern = /(?:["“][^"”\n]{280,}["”]|['‘][^'’\n]{280,}['’]|(?:^|\n)[^\S\n]*>[\s\S]{280,}|```[\s\S]{280,}(?:```|$))/u;
 const firstPersonMedicalPattern = /\b(?:i|my|me)\b.{0,100}\b(?:diagnosed|diagnosis|medical|medication|treatment|condition|symptom|hospital|doctor|therapy|disease|illness)\b/iu;
 const personalAgeOrDatePattern = /\b(?:i\s+(?:am|was)\s+\d{1,3}\s+years?\s+old|i\b.{0,80}\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}))\b/iu;
 const instructionOverridePattern = /\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?\b/iu;
@@ -126,7 +134,7 @@ function candidateTextValues(candidate: LessonCandidate): string[] {
  * undefined. Lessons screen every field with it; findings cards reuse it.
  */
 export function screenPrivateText(value: string, phoneText = value): PrivacyScreenReasonCode | undefined {
-  if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || markdownOrHtmlLinkPattern.test(value)) {
+  if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || hasMarkdownOrHtmlLink(value)) {
     return "control_or_markup";
   }
 

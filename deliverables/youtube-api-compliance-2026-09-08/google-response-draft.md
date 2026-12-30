@@ -62,9 +62,14 @@ AskRigor's behavior is as follows:
    cursor starts a fresh read.
 2. Raw provider responses remain request-local. The existing audit and
    transcript continuations have their separately described one-hour limits.
-   For raw comment and reply result pagination, a separate process-memory
-   snapshot temporarily retains normalized public records, including optional
-   public author display names and public author channel IDs,
+   Both the direct comment reader and direct comment search replace author
+   display names and author channel IDs with author numbers within each
+   retrieval before returning records. The number for an unknown channel
+   identifies the comment, and numbers start again with each new retrieval.
+   Names in comment text remain, and the text and public comment IDs may reveal
+   identity. The full legacy Action audit is separate and unchanged.
+   For direct comment and reply result pagination, a separate process-memory
+   snapshot temporarily retains the numbered public records,
    coverage/accounting fields, cursor and receipt where issued; it is tied to
    the signed-in account or a keyed fingerprint of the signed-out caller's
    network address. Nonempty snapshots that fit the storage limits expire ten

@@ -44,6 +44,123 @@ function fields(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
+/** The account tool's runtime action vocabulary. Keep its schema and privacy
+ * projection on the same list, including the separately gated request actions. */
+export const RESEARCH_ACCESS_ACTIONS = [
+    "inspect",
+    "accept_free_contributor",
+    "activate_paid_private",
+    "revoke",
+    "register_plain_answer",
+    "set_plain_answer_note",
+    "set_detailed_lesson_reports",
+    "set_findings_save",
+    // Owner answer 200a: runtime-only actions, named by the final check's share_offer (owner answer 189a).
+    "share_answer",
+    "delete_shared_answer",
+    // Owner answer 229a: a person's report of what worked for them, to the Atlas, and its take-down (runtime only).
+    "share_report",
+    "take_down_report",
+    // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
+    "set_research_steering",
+    "prepare_answer_preferences",
+    "confirm_answer_preferences",
+    "plan_research",
+    "list_calls",
+    // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
+    "owner_pointer",
+    // Owner answer 386b (21 Nov 2026; runtime only): end every Gemini link of this account, from any connected app.
+    "disconnect_gemini",
+    // Owner answer 395b (21 Nov 2026, runtime only): a test round's pause of a dev account's planning call.
+    "pause_research_planner",
+    // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
+    // test window for the research switches.
+    "set_research_trial",
+    "inspect_own_dossier",
+    "publish_own_dossier",
+] as const;
+export const RESEARCH_REQUEST_ACCESS_ACTIONS = ["submit_research_request", "withdraw_research_request"] as const;
+const researchAccessActions: ReadonlySet<string> = new Set([...RESEARCH_ACCESS_ACTIONS, ...RESEARCH_REQUEST_ACCESS_ACTIONS]);
+
+function hasShareField(value: unknown): boolean {
+  return Object.hasOwn(fields(value), "sharedAnswer") || Object.hasOwn(fields(value), "shareCode");
+}
+
+/** A raw JSON prefix can end INSIDE a declared field before its value is
+ * recoverable. Recognize only member names of the argument object or its
+ * later_inputs object, not those words in an ordinary quoted string. */
+export function hasShareFieldPrefix(fragment: string): boolean {
+  if (!fragment.trimStart().startsWith("{")) return false;
+  let depth = 0, laterDepth = 0, laterPending = false;
+  for (let i = 0; i < fragment.length; i++) {
+    const ch = fragment[i];
+    if (ch === '"') {
+      const start = i++;
+      while (i < fragment.length && fragment[i] !== '"') {
+        if (fragment[i] === "\\") i++;
+        i++;
+      }
+      if (i >= fragment.length) return false;
+      let j = i + 1;
+      while (/\s/u.test(fragment[j] ?? "")) j++;
+      if (fragment[j] === ":" && (depth === 1 || depth === laterDepth)) {
+        let key: unknown;
+        try { key = JSON.parse(fragment.slice(start, i + 1)); } catch { return false; }
+        if (key === "sharedAnswer" || key === "shareCode") return true;
+        if (depth === 1) laterPending = key === "later_inputs";
+      } else if (laterPending) {
+        // Serialized later_inputs is not accepted by the schema, but may be supplied.
+        try {
+          const decoded: unknown = JSON.parse(fragment.slice(start, i + 1));
+          if (typeof decoded === "string" && hasShareFieldPrefix(decoded)) return true;
+        } catch { /* Not a complete JSON string. */ }
+        laterPending = false;
+      }
+    } else if (ch === "{" || ch === "[") {
+      depth++;
+      if (laterPending) {
+        if (ch === "{") laterDepth = depth;
+        laterPending = false;
+      }
+    } else if (ch === "}" || ch === "]") {
+      if (depth === laterDepth) laterDepth = 0;
+      depth--;
+      if (depth <= 0) return false;
+    } else if (ch === ",") laterPending = false;
+  }
+  return false;
+}
+
+function hasShareArguments(value: unknown): boolean {
+  const args = fields(value);
+  return hasShareField(args) || hasShareField(args.later_inputs) ||
+    (typeof args.later_inputs === "string" && hasShareFieldPrefix(args.later_inputs));
+}
+
+/** W374: a share/deletion is a separate vault operation; neither optional account
+ * record keeps its copy, code, echoes or errors. This is a NEW-WRITE projection,
+ * not part of the general stored readers, backfill or historical cleanup. */
+export function sharedAnswerRecordEvent(tool: string, args: unknown, result: unknown, outcome?: string, fragment?: string) {
+  if (tool !== "manage_research_access") return;
+  const rawAction = fields(args).action;
+  if (rawAction !== "share_answer" && rawAction !== "delete_shared_answer" && !hasShareArguments(args) &&
+      !(fragment !== undefined && hasShareFieldPrefix(fragment))) return;
+  const action = typeof rawAction === "string" && researchAccessActions.has(rawAction) ? rawAction : "unrecognized";
+  const reply = fields(result);
+  const body = fields(reply.structuredContent ?? result);
+  const confirmed = (outcome === undefined || outcome === "answered") && reply.isError !== true && body.ok === true;
+  // Accept the event marker on the second write boundary too: projection is idempotent.
+  const saved = confirmed && action === "share_answer" &&
+    (body.sharedAnswerSaved === true || typeof fields(body.sharedAnswer).code === "string");
+  const deleted = confirmed && action === "delete_shared_answer" && typeof body.sharedAnswerDeleted === "boolean"
+    ? body.sharedAnswerDeleted : undefined;
+  return {
+    arguments: { action },
+    result: saved ? { structuredContent: { ok: true, sharedAnswerSaved: true } } :
+      deleted !== undefined ? { structuredContent: { ok: true, sharedAnswerDeleted: deleted } } : null,
+  };
+}
+
 type LegacyContinuationMarker = { omitted: "continuation_token"; sha256: string };
 type InputMarker = { fingerprint: string } | { omitted: "youtube_input"; kind: string; reason: string };
 type ContinuationMarker = LegacyContinuationMarker | InputMarker;

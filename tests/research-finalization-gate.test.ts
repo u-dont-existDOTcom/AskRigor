@@ -12,7 +12,6 @@ import {
   FINDINGS_AND_MAP_SAVE_OFFER,
   FINDINGS_ATLAS_SENTENCE,
   FINDINGS_SAVE_OFFER,
-  OFFICIAL_WARNINGS_REQUEST,
   findingsAndMapSaveOffer,
   findingsCardDigest,
   findingsCardSchema,
@@ -4270,7 +4269,6 @@ describe("findings card at the final gate", () => {
       "card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers (for an " +
       "effect, harm or overlooked_option) and searches (for nothing_found), as the findings description says. With no " +
       "finding that a plain web search of the problem wouldn't already give, send no card. " +
-      OFFICIAL_WARNINGS_REQUEST + " " +
       // Owner answer 219b: this research read YouTube comments, so each finding also says whether it draws on them.
       "This research read YouTube comments, so each finding also gives draws_on_youtube_comments: true when any part " +
       "of it rests on what commenters wrote, false when none does; send the card in later_inputs.findings_card. A " +
@@ -4658,7 +4656,7 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(checked.status).toBe("not_ready");
     expect(checked.next_steps).toEqual([
-      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status for each source.`,
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status (validated, lead_only) for each source. Match receipts.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
     expect(checked.notes).toContain(TOOL_LIST_REFRESH_HINT);

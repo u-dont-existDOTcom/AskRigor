@@ -1,7 +1,7 @@
 import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { checkDelivery } from "./helpers/w140-delivery.js";
 import { serverDirectionPaths, serverDirectionValues, withGuidanceInventory, withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_INPUT_GUIDANCE, FUNDING_PASS_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { servedToolList } from "../scripts/freeze-tool-lists.mts";
@@ -47,7 +47,8 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, expectedPlainOutcomeWording, leadSearchWordingChanges, missingComparisonPlan,
+  plainOutcomeRequestWording, plainOutcomeWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -712,7 +713,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expectedFundingDeclarationCount(expectedLeadSearchWording(saved[name]), name));
+      .toEqual(expectedFundingDeclarationCount(expectedPlainOutcomeWording(expectedLeadSearchWording(saved[name])), name));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -1179,11 +1180,14 @@ describe("evidence explorer switch and text fallback", () => {
       ? CHECK_FIT_GUIDANCE.replace("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       : CHECK_FIT_GUIDANCE;
     if (closing >= 0 && lines[closing + 1] !== expected) lines.splice(closing + 1, 0, expected);
-    const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
+    // W382 adds a single express exception for a funding-only sentence.
+    // Compare against the exact reviewed old wording; every other byte remains.
+    const beforeFundingException = FIRST_PASS_GUIDANCE.replace(" (one added sentence on study funding needs no check)", "");
+    const previousFirstPass = beforeFundingException.replace(
       "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
       ") or to add the closing questions this result asks for;",
     );
-    const pass = lines.indexOf(previousFirstPass);
+    const pass = lines.findIndex(line => line === previousFirstPass || line === beforeFundingException);
     if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
     const oldHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
       "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
@@ -1296,7 +1300,11 @@ describe("evidence explorer switch and text fallback", () => {
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
-    let wire = text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
+    // Once the archived base also uses this exact short pointer, keep the pointer
+    // byte-for-byte on both sides of the wire comparison. Only expand it when
+    // comparing to an older producer that does not yet have it.
+    let wire = (baseHasSameFundingPassPointer ? text : text.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE))
+      .replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
     // W187: only the exact sentence computed from the fixture's three counts may change.
     // Match its summary line, structured field, and field inside the JSON text separately.
     // A different count, an extra occurrence or a different suffix is not normalized.
@@ -1459,7 +1467,7 @@ describe("evidence explorer switch and text fallback", () => {
     if (key === "unclear") expect(limits.join(" ")).toContain("but couldn't establish whether that funder had a stake in the result.");
     if (key === "not-reported") expect(limits.join(" ")).toContain("The AI found no statement of who paid in ");
     if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
-    expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    expect(text).toContain(FUNDING_PASS_POINTER);
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("even if only to say that it didn't check who paid");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("the sources are real and the ones named (not that they support the claim),");
@@ -2244,6 +2252,15 @@ describe("evidence explorer switch and text fallback", () => {
           // This draft adds repeat-check diagnostics to the signed round token. Compare the rest of the
           // verified state, including pending research, wherever the token appears in the result.
           const { comparison: _comparison, ...sharedRound } = round!;
+          // An approved request wording can change only its own declaration-step fingerprint. Keep all other
+          // authenticated round fields, including the old step's repetition count, in the exact replay.
+          if (fromBase) {
+            const previous = (run.result.structuredContent?.next_steps ?? []) as string[];
+            const sha = (text: string) => createHash("sha256").update(`declaration\u0000${text}`, "utf8").digest("hex").slice(0, 16);
+            const changed = plainOutcomeWordingChanges(previous);
+            sharedRound.steps = sharedRound.steps.map(([digest, count]) => [changed.find(({ before }) => sha(before) === digest)
+              ? sha(changed.find(({ before }) => sha(before) === digest)!.after) : digest, count]);
+          }
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
@@ -2266,9 +2283,11 @@ describe("evidence explorer switch and text fallback", () => {
             const newNote = oldNote.slice(0, -oldTail.length) + newTail;
             wire = wire.replaceAll(oldNote, newNote);
           }
-          const changes = Array.isArray(structured.notes) ? leadSearchWordingChanges(structured.notes as string[]) : [];
-          if (changes.length !== 0) {
-            const expected = expectedLeadSearchWording(structured);
+          const noteChanges = Array.isArray(structured.notes) ? [...leadSearchWordingChanges(structured.notes as string[]),
+            ...plainOutcomeWordingChanges(structured.notes as string[])] : [];
+          const stepChanges = Array.isArray(structured.next_steps) ? plainOutcomeWordingChanges(structured.next_steps as string[]) : [];
+          if (noteChanges.length !== 0) {
+            const expected = expectedPlainOutcomeWording(expectedLeadSearchWording(structured));
             if (typeof structured.carry_forward === "string") {
               expect(verifyCarriedState(structured.carry_forward, { secret: SAVED_SECRET }))
                 .toEqual({ ok: true, state: structured.carried });
@@ -2276,12 +2295,11 @@ describe("evidence explorer switch and text fallback", () => {
               expect(newToken).toBeDefined();
               wire = wire.replaceAll(structured.carry_forward, newToken!);
             }
-            for (const change of changes) {
-              // Only the approved exact old note and its note digest differ. Use both wire escape depths
-              // so the text block and structured result keep every other byte.
-              for (const times of [2, 1]) wire = wire.replaceAll(escaped(change.before, times), escaped(change.after, times));
-              wire = wire.replaceAll(change.beforeDigest, change.afterDigest);
-            }
+          }
+          for (const change of [...noteChanges, ...stepChanges]) {
+            // Only the approved exact old message and digest differ. Keep both escaped wire renderings.
+            for (const times of [2, 1]) wire = wire.replaceAll(escaped(change.before, times), escaped(change.after, times));
+            wire = wire.replaceAll(change.beforeDigest, change.afterDigest);
           }
         }
         return JSON.parse(sinceBase?.(wire) ?? wire);
@@ -2290,11 +2308,20 @@ describe("evidence explorer switch and text fallback", () => {
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
       const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(withoutDeliveryGuidance(run.result)));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
+      // W374 shortens only the approved funding paragraph on a keyed pass. Count the older W55
+      // clause in the otherwise identical description, whether its funding paragraph is full or short.
+      const keyedPass = passingResult(off!.result) && ((call.key_sources as unknown[] | undefined)?.length ?? 0) > 0;
+      if (occurrences(draftWire!, FUNDING_PASS_POINTER) > 0) expect(keyedPass).toBe(true);
+      const w55Wire = draftWire!.replaceAll(FUNDING_PASS_POINTER, FUNDING_INPUT_GUIDANCE);
+      // For W55's separate historical description occurrence counts only, expand
+      // the identical pointer on the archived base too; the wire above is exact.
+      const baseW55Wire = baseHasSameFundingPassPointer
+        ? mainWire!.replaceAll(FUNDING_PASS_POINTER, baseFundingGuidance!) : mainWire!;
       for (const [draft, main] of W55_WORDINGS) {
-        expect(occurrences(draftWire!, main), main).toBe(0);
-        expect(occurrences(draftWire!, draft), draft)
-          .toBe(occurrences(mainWire!, withBaseFundingWordings(main)) +
-            occurrences(mainWire!, withBaseFundingWordings(draft)));
+        expect(occurrences(w55Wire, main), main).toBe(0);
+        expect(occurrences(w55Wire, draft), draft)
+          .toBe(occurrences(baseW55Wire, withBaseFundingWordings(main)) +
+            occurrences(baseW55Wire, withBaseFundingWordings(draft)));
       }
       if (passingResult(base.result)) {
         for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
@@ -2349,6 +2376,7 @@ describe("evidence explorer switch and text fallback", () => {
   let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let baseFundingGuidance: string | undefined;
+  let baseHasSameFundingPassPointer = false;
   let baseHasShortComparison = false;
   let baseUsesUnscopedSourceLines = false;
   let baseUsesOldRefreshHint = false;
@@ -2387,6 +2415,7 @@ describe("evidence explorer switch and text fallback", () => {
       // the earlier declaration prefix. Normalize both wires to the actual base version.
       const baseFunding = await import(/* @vite-ignore */ join(source, "study-funding.ts"));
       baseFundingGuidance = baseFunding.FUNDING_INPUT_GUIDANCE ?? baseFunding.FUNDING_DECLARATION_GUIDANCE;
+      baseHasSameFundingPassPointer = baseFunding.FUNDING_PASS_POINTER === FUNDING_PASS_POINTER;
     }
   });
   afterAll(() => {
@@ -2888,7 +2917,7 @@ describe("evidence explorer switch and text fallback", () => {
     if (baseline !== undefined) {
       const before = await baseline.finish(open);
       expect(before.structuredContent?.status).toBe("not_ready");
-      expect(before.structuredContent?.next_steps).toEqual(steps);
+      expect((before.structuredContent?.next_steps as string[]).map(plainOutcomeRequestWording)).toEqual(steps);
       const previousPassing = await baseline.finish(complete);
       expect(JSON.stringify(passing)).toBe(JSON.stringify(previousPassing));
       const size = (result: CallToolResult) => JSON.stringify(result).length;
@@ -2919,7 +2948,7 @@ describe("evidence explorer switch and text fallback", () => {
       const old = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
       const before = await old.finish(bindPlainAnswer(saved.call, old.account), "dev");
       expect(before.structuredContent?.status).toBe("not_ready");
-      expect(before.structuredContent?.next_steps).toEqual(steps);
+      expect((before.structuredContent?.next_steps as string[]).map(plainOutcomeRequestWording)).toEqual(steps);
       console.log("W142_REFUSAL "+JSON.stringify({base:configuredBase,
         before:JSON.stringify(before).length,after:JSON.stringify(result).length,
         oldNotes:before.structuredContent?.notes,notes:data.notes,steps,repair:plan.required}));

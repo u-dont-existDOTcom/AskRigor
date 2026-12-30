@@ -943,8 +943,8 @@ function redactBasicContactPatterns(value: string): {
 } {
   let text = value;
   text = text.replace(
-    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu,
-    "[email removed]",
+    /(?<![A-Z0-9._%+-])([.%+-]*)[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu,
+    "$1[email removed]",
   );
   text = text.replace(/\bhttps?:\/\/\S+\b/giu, "[link removed]");
   text = text.replace(

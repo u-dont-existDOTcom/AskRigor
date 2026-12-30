@@ -125,3 +125,5 @@ provider call or full-release decision accompanies it. See [W116](../superpowers
 RELEASE-DAY MARKER: before releasing this build, set the Privacy Notice effective date to the actual release day of the fifth join. The 24 December draft date is not a release decision, and the 27 December date belongs to #813, not this build. No date is asserted here.
 
 OWNER YES REQUIRED BEFORE RELEASE: the coordinator's W142 correction to the shared-copy disclosure applies to the Privacy Notice, confirmation text and receipt, and privacy data map. The exact old/new wording is in the integration ledger. This changes what a person is told about AI processing and possible chat retention; no release approval is inferred.
+
+Outcome, 29 Dec 2026 (owner answer 594 1a): the separate #861 release went live with the reviewed Privacy Notice and Terms effective on this day, the matching shared-copy wording, corrected Terms deletion disclosure and accurate retention of older saved video inputs. No new switch was enabled.

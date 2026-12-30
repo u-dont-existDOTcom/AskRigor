@@ -330,6 +330,8 @@ describe("inspect's next step for an account whose research waits on the notice"
       message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
+    expect(words).toContain("Your research access is still active. Revoking it deletes your research record; " +
+      "daily copies on AskRigor's server can keep deleted steps, normally for up to 14 days (longer if a daily copy fails).");
     expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");
     const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
     expect(code).toBeDefined();
@@ -339,7 +341,10 @@ describe("inspect's next step for an account whose research waits on the notice"
     expect((await call(first, { ...confirm, action: "inspect" })).isError).toBe(true);
     expect((await call(second, confirm)).isError).toBe(true);
     expect(await service.inspect(secondSubject)).toMatchObject({ status: "ACTIVE" });
-    expect((await call(first, confirm)).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    const revoked = await call(first, confirm);
+    expect(revoked.structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    expect(textOf(revoked)).toContain("AskRigor research access is revoked.");
+    expect(textOf(revoked)).not.toContain("permanently deletes");
     await service.acceptFreeContributor(firstSubject, agreement(V7), "PERSON");
     expect((await call(first, confirm)).isError).toBe(true);
     expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });

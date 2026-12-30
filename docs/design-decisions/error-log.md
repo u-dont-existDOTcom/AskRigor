@@ -54,6 +54,8 @@ Attribute calls by signed research IDs bound to an account and registration, ver
 
 When applying for API quota, the owner told YouTube that AskRigor would store nothing from YouTube durably. Both stores keep the tool, what the app asked, the time, the outcome and any error code. A marker takes the place of the entire YouTube tool result. The record still groups the step using receipt fingerprints and keeps the AI’s own notes and submitted answer. The owner accepted that a YouTube step cannot be reconstructed in full. He considered keeping YouTube results for 30 days, asking YouTube first, and keeping every result. He chose to leave the results out of both stores before release. Decided by the owner on 12 December 2026, answer 509a.
 
+For new saved calls, both stores replace structured YouTube identifiers, addresses, page markers and receipts with account-specific fingerprints; free-text search words and research notes stay. A separate cleanup of older entries was offered. On 28 December 2026 the owner chose not to run it or count the old entries. Original values from older calls can remain in saved research until deletion and in the full call log until deletion or expiry (up to 30 days after the call). Daily research-record copies can keep original values from older steps until the steps are deleted and the copies containing them rotate out under the normal retention rule.
+
 <a id="library-pdf-headings"></a>
 
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**

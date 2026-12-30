@@ -197,6 +197,33 @@ describe("bounded discovered-document transport", () => {
 });
 
 describe("PDF identity extraction", () => {
+  it("yields to pending work between successive PDF pages without changing the extracted text", async () => {
+    const lines = syntheticArticleText(`A careful open study DOI ${DOI}`).split("\n");
+    const pages = [lines.slice(0, 65), lines.slice(65)];
+    let pendingWorkRan = false;
+    let secondPageSawPendingWork = false;
+    const getPage = vi.fn(async (number: number) => {
+      if (number === 2) secondPageSawPendingWork = pendingWorkRan;
+      return {
+        getTextContent: async () => {
+          if (number === 1) setImmediate(() => { pendingWorkRan = true; });
+          return { items: pages[number - 1]!.map(str => ({ str, hasEOL: true })) };
+        }
+      };
+    });
+    vi.mocked(getDocument).mockReturnValueOnce({
+      promise: Promise.resolve({ numPages: pages.length, getPage }),
+      destroy: async () => {}
+    } as unknown as ReturnType<typeof getDocument>);
+    const index = await extractAuditablePdf({ doi: DOI, canonicalUrl: "https://repository.example.org/open-study.pdf",
+      bytes: syntheticPdf(lines.join("\n")) });
+    expect(secondPageSawPendingWork).toBe(true);
+    expect(getPage.mock.calls).toEqual([[1], [2]]);
+    expect(index?.source.identity_verification).toBe("doi_exact");
+    expect(index?.blocks.map(block => block.text).join(" ").replace(/\s+/gu, " ").trim())
+      .toBe(lines.join(" ").replace(/\s+/gu, " ").trim());
+  });
+
   it("extracts non-embedded Helvetica silently using installed font and CMap assets", async () => {
     const text = syntheticArticleText(`A careful open study DOI ${DOI}`);
     const bytes = syntheticPdf(text);

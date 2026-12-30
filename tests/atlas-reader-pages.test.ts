@@ -1,3 +1,4 @@
+import { replaceAngleMarkup } from "../packages/sources/src/angle-markup.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
@@ -376,7 +377,7 @@ describe("withReaderTexts", () => {
         expect(on.match(note)).toEqual(offNotes);
         expect(offNotes![0]).toContain('href="https://example.test/invented-declaration" rel="nofollow noopener noreferrer">the company&#39;s own page</a>');
         expect(offNotes![0]).toContain('href="https://example.test/invented-paper" rel="nofollow noopener noreferrer">the paper</a>');
-        expect(offNotes![0]!.replace(/<[^>]+>/gu, "")).toBe(
+        expect(replaceAngleMarkup(offNotes![0]!, "", false)).toBe(
           "Checked against the company&#39;s own page and the paper by AskRigor&#39;s reviewers, AI included, on 1 December 2026.");
         for (const page of [off, on]) {
           expect(page).toContain(company);
@@ -664,7 +665,7 @@ describe("a finding's page in the reader layout", () => {
   it("keeps the whole status block for a contested finding", () => {
     const html = page(finding({ reader: READER, status: { kind: "contested", atlasNumber: "F-1001", checkedOn: "2026-11-20" } }));
     expect(html).toContain('<div class="status status-contested">');
-    expect(html).toContain("Another checked finding disagrees with it.");
+    expect(html).toContain("Another accepted finding disagrees.");
   });
 });
 
@@ -833,7 +834,7 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(rendered).not.toContain('href="#change"');
     expect(rendered).toContain('href="#more">More from the studies');
     expect(rendered.split(text.wouldChange)).toHaveLength(2);
-    expect(rendered).not.toMatch(/<script|<details[^>]* open/u);
+    expect(rendered).not.toMatch(/<script|<details[^>]* open/iu);
     expect(atlasPageProblems(rendered)).toEqual([]);
     const oldPage = page(finding({ reader: READER_WITH_STUDIES }));
     expect(oldPage).not.toContain('id="more"');
@@ -1055,9 +1056,9 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
   const missing = "None of AskRigor’s own checks of the research behind it is on record yet.";
   it("says what is missing from the record, not that evidence is missing", () => {
     const html = readerPage(finding({ status }));
-    expect(html).toContain("Lead: page reviewed, no AskRigor research check on record");
+    expect(html).toContain("Lead: finding reviewed, no AskRigor research check on record");
     expect(html).not.toContain("research not yet verified");
-    expect(html).toContain("AskRigor’s owner reviewed this page on <time");
+    expect(html).toContain("AskRigor kept this finding as a lead on <time");
     expect(html).toContain(missing);
     expect(html).not.toContain("no verified basis backs it yet");
     for (const words of ["full text", "something is absent", "correction", "forum threads", "search that found no records"]) {
@@ -1074,7 +1075,7 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     expect(older).not.toContain(missing);
     expect(older).not.toContain("no AskRigor research check on record");
     const off = renderAtlasFinding({ finding: finding({ status, research }), siblings: [], participation: null });
-    expect(off).toContain("kept it as a lead: no verified basis backs it yet.");
+    expect(off).toContain("Its review process uses AI. No verified basis backs it yet.");
     expect(off).not.toContain(missing);
     expect(off).not.toContain("no AskRigor research check on record");
   });
@@ -1172,15 +1173,60 @@ it("W76 point 4: a checked page does not mean a certain result", () => {
   const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" }, reader: READER });
   const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
   const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
-  expect(on).toContain('<span class="badge badge-page-checked">Page checked</span>');
-  expect(on).toContain('AskRigor’s owner checked this page on <time datetime="2026-11-20">20 Nov 2026</time>; that doesn’t make the result certain.');
+  expect(on).toContain('<span class="badge badge-page-checked">Finding checked</span>');
+  expect(on).toContain('AskRigor accepted this finding on <time datetime="2026-11-20">20 Nov 2026</time>. Its review process uses AI. That doesn’t make the result certain.');
   expect(on).not.toContain("Checked by supervisors");
   expect(on).toContain("<strong>Low</strong>");
   expect(off).toContain("Checked by supervisors");
-  expect(off).not.toContain("that doesn’t make the result certain");
+  expect(off).not.toContain("That doesn’t make the result certain");
 });
 
-it("W76 point 4: list, map and history use the same page-review label only with the switch on", () => {
+it("W291: each reviewed finding state gives the same finding-level line above and in How this page was made", () => {
+  const date = '<time datetime="2026-11-20">20 Nov 2026</time>';
+  const accepted = `AskRigor accepted this finding on ${date}. Its review process uses AI.`;
+  const lead = `AskRigor kept this finding as a lead on ${date}. Its review process uses AI.`;
+  const states = [
+    ["checked", `${accepted} That doesn’t make the result certain.`],
+    ["lead", lead],
+    ["superseded", `${accepted} A newer finding replaces it.`],
+    ["contested", `${accepted} Another accepted finding disagrees.`],
+  ] as const;
+  for (const [kind, line] of states) {
+    for (const reader of [undefined, READER]) {
+      const shown = finding({
+        status: { kind, atlasNumber: "F-1001", checkedOn: "2026-11-20" },
+        ...(reader === undefined ? {} : { reader }),
+        researchCheckedOn: "2026-11-30",
+        contested: kind === "contested" ? [{ atlasNumber: "F-1002", publicationNumber: "P-1002", disagreement: "population" }] : [],
+        replacedBy: kind === "superseded" ? [{ atlasNumber: "F-1003", publicationNumber: "P-1003" }] : [],
+      });
+      const model = { finding: shown, siblings: [], participation: null };
+      const on = renderAtlasFinding({ ...model, readerLayout: true });
+      const made = on.indexOf('id="made"');
+      expect(on.slice(0, made)).toContain(line);
+      expect(on.slice(made)).toContain(line);
+      expect(on.slice(made)).toContain(kind === "lead" ? "Finding reviewed" : "Finding checked");
+      expect(on).toContain("Research last checked");
+      if (reader !== undefined) expect(on.slice(made)).toContain(reader.checkedBy);
+      if (kind === "superseded") expect(on).toContain('href="/atlas/findings/P-1003"');
+      if (kind === "contested") {
+        expect(on).toContain('href="/atlas/findings/P-1002"');
+        expect(on).toContain("disagrees with it on who was studied.");
+      }
+      const off = renderAtlasFinding({ ...model, readerLayout: false });
+      expect(off).not.toContain("AI included");
+      expect(off).toContain(kind === "lead" ? lead : accepted);
+      expect(off).not.toContain("AskRigor’s owner checked it on");
+      expect(off).not.toContain("AskRigor’s owner reviewed it on");
+    }
+  }
+  const unreviewed = renderAtlasFinding({ finding: finding(), siblings: [], participation: null, readerLayout: true });
+  expect(unreviewed).toContain("Written by an AI, not yet reviewed by a person");
+  expect(unreviewed).not.toContain("AI included");
+  expect(unreviewed).not.toContain("Its review process uses AI.");
+});
+
+it("W76 point 4: list, map and history use the same finding-review label only with the switch on", () => {
   const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
   for (const draw of [
     () => readerList(shown),
@@ -1189,19 +1235,19 @@ it("W76 point 4: list, map and history use the same page-review label only with 
     () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
       finding: shown, labelBefore: null, labelAfter: "checked", note: null }] }),
   ]) {
-    expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Page checked</p>');
+    expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Finding checked</p>');
     expect(atlasReaderLayout.run(false, draw)).toContain('<p class="badge badge-checked">Checked by supervisors</p>');
-    expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
+    expect(atlasReaderLayout.run(false, draw)).not.toContain("Finding checked");
   }
 });
 
-it("uses the same review-event wording for a checked page and an accepted lead in reader history", () => {
+it("distinguishes checked findings from accepted leads in reader history", () => {
   for (const labelAfter of ["checked", "lead"] as const) {
     const shown = finding({ status: { kind: labelAfter, atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
     const draw = () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
       finding: shown, labelBefore: null, labelAfter, note: null }] });
     const on = atlasReaderLayout.run(true, draw);
-    expect(on).toContain('20 Nov 2026</time> · Page checked</p>');
+    expect(on).toContain(`20 Nov 2026</time> · ${labelAfter === "lead" ? "Finding reviewed and kept as a lead" : "Finding checked"}</p>`);
     expect(on).not.toContain("Reviewed by supervisors and kept as a lead");
     if (labelAfter === "lead") {
       expect(on).toContain('<p class="badge badge-lead">Lead</p>');
@@ -1210,7 +1256,7 @@ it("uses the same review-event wording for a checked page and an accepted lead i
   }
 });
 
-it("W85: Page checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
+it("W85: Finding checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
   expect(ATLAS_READER_CSS).toContain(".badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }");
   expect(ATLAS_CSS).not.toContain(".badge-page-checked");
   expect(ATLAS_CSS).toContain(".badge-checked { background: var(--checked-surface); color: var(--checked); }");

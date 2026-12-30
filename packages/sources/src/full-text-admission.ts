@@ -248,7 +248,7 @@ export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text:
     : new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()));
   note("doi", doi !== undefined, doiMatch, declared !== undefined);
   const pii = compactIdentityText(identity.pii ?? "");
-  note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^\s*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^[^\S\r\n\u2028\u2029]*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
   const titles = titleVariants(identity.title, ...(identity.title_variants ?? []));
   const titleMatch = titles.some((title) => ownTitle !== undefined
     ? compactIdentityText(ownTitle) === compactIdentityText(title)
@@ -257,8 +257,8 @@ export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text:
   const author = identity.first_author?.split(",")[0]?.trim().split(/\s+/u).filter(Boolean) ?? [];
   if (author.length > 1 && /^(?:\p{Lu}\.?){1,5}$/u.test(author.at(-1)!)) author.pop();
   note("first_author", identity.first_author !== undefined,
-    author.length > 0 && normalized.includes(` ${normalizeIdentityText(author.join(" "))} `), /^\s*(?:first.author|author)[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
-  note("year", identity.year !== undefined, identity.year !== undefined && normalized.includes(` ${identity.year} `), /^\s*(?:publication.year|year)[^\S\r\n]*:[^\S\r\n]*\d{4}/imu.test(front));
+    author.length > 0 && normalized.includes(` ${normalizeIdentityText(author.join(" "))} `), /^[^\S\r\n\u2028\u2029]*(?:first.author|author)[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  note("year", identity.year !== undefined, identity.year !== undefined && normalized.includes(` ${identity.year} `), /^[^\S\r\n\u2028\u2029]*(?:publication.year|year)[^\S\r\n]*:[^\S\r\n]*\d{4}/imu.test(front));
   const area = options.pdf ? "PDF pages 1–2 before references" : "page front before body/references (up to 8,000 characters) and its title/DOI metadata";
   const title = ownTitle === undefined ? "" : ` page text (own title): ${JSON.stringify(Array.from(ownTitle.replace(/[\p{Cc}\p{Cf}]/gu, " ")).slice(0, 200).join(""))}.`;
   return `Identity checks in ${area}: matched: ${seen.matched.join(", ") || "none"}; differed: ${seen.differed.join(", ") || "none"}; not found: ${seen["not found"].join(", ") || "none"}.${title} ` +
@@ -376,7 +376,7 @@ export function canSignFullTextLead(body: Parameters<typeof hasFailedFullTextAcq
 export function manuscriptVersion(url: string, front: string): string | undefined {
   const host = new URL(url).hostname;
   if (/(^|\.)(biorxiv\.org|medrxiv\.org|arxiv\.org|preprints\.org|researchsquare\.com)$/iu.test(host) ||
-      /(?:^|\n)\s*(?:this (?:article|manuscript) is a )?preprint\b/imu.test(front.slice(0, 5_000))) return "preprint";
-  if (/(?:^|\n)\s*(?:(?:author|accepted)[ -]accepted manuscript|accepted manuscript|author manuscript)\b/imu.test(front.slice(0, 5_000))) return "accepted manuscript";
+      /^[^\S\r\n\u2028\u2029]*(?:this (?:article|manuscript) is a )?preprint\b/imu.test(front.slice(0, 5_000))) return "preprint";
+  if (/^[^\S\r\n\u2028\u2029]*(?:(?:author|accepted)[ -]accepted manuscript|accepted manuscript|author manuscript)\b/imu.test(front.slice(0, 5_000))) return "accepted manuscript";
   return undefined;
 }

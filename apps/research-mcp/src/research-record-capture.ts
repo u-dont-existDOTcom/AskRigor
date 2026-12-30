@@ -2,7 +2,7 @@ import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, storedResearchQuestion, type ResearchInputFingerprint, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, sharedAnswerRecordEvent, storedResearchArguments, storedResearchResult, storedResearchQuestion, type ResearchInputFingerprint, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
@@ -239,12 +239,17 @@ export class ResearchRecordCapture {
       if (!recordingOn) return registering ? off : undefined;
       const hint = chatHint(call.app, meta);
       const scrub = hint === undefined ? secrets : [...secrets, hint];
-      const note = researchRecordNote(call.arguments);
+      const shareEvent = sharedAnswerRecordEvent(call.tool, call.arguments,
+        attempt?.replyState === "disconnected" ? null : call.result, call.outcome);
+      const recorded = shareEvent === undefined ? call : { ...call, ...shareEvent };
+      const note = researchRecordNote(recorded.arguments);
       const repair = note.invalid ? "The submitted value is in the complete arguments. Use plain text for a research note. "
         : note.previewEnd !== undefined ? "The complete note was kept. The readable download shows its first 8,000 characters. " : "";
       const kept = registering ? "Your research record is on and this step was kept" : "This step was kept in your research record";
-      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(call.arguments, scrub)) as unknown,
-        result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
+      const clean = shareEvent === undefined
+        ? { ...recorded, arguments: JSON.parse(scrubResearchJson(recorded.arguments, scrub)) as unknown,
+          result: JSON.parse(scrubResearchJson(recorded.result, scrub)) as unknown }
+        : { ...recorded, arguments: shareEvent.arguments as unknown, result: shareEvent.result as unknown };
       if (attempt?.replyState === "disconnected") {
         clean.result = null;
         clean.outcome = "interrupted";
@@ -253,7 +258,9 @@ export class ResearchRecordCapture {
       if (attempt?.replyState) grouping.replyState = attempt.replyState;
       let notice: ResearchRecordReply;
       const omitResult = isYoutubeResearchTool(call.tool);
-      if (omitResult) {
+      if (shareEvent !== undefined) {
+        notice = "This step was kept without the shared copy or its code.";
+      } else if (omitResult) {
         if (gemini) {
           const noteStatus = note.invalid ? "The submitted note value is in the arguments."
             : note.previewEnd !== undefined ? "Full AI note kept. Download preview shows 8,000 characters."
@@ -287,11 +294,13 @@ export class ResearchRecordCapture {
       }
       const fingerprint = this.options.fingerprint?.(accountKey);
       if (grouping.question !== undefined) grouping.question = storedResearchQuestion(grouping.question, fingerprint);
-      clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
-        args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
-      clean.result = JSON.parse(scrubResearchJson(storedResearchResult(call.tool,
-        attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint, call.arguments), scrub));
-      if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
+      if (shareEvent === undefined) {
+        clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
+          args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
+        clean.result = JSON.parse(scrubResearchJson(storedResearchResult(call.tool,
+          attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint, call.arguments), scrub));
+      }
+      if (shareEvent === undefined && !omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));

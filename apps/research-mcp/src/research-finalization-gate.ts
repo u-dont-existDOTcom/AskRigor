@@ -1,12 +1,12 @@
 import { screenFindingsText, terminalFindingsPrivacyReason } from "./findings/text-screen.js";
-import { FILE_ONLY_FINDINGS_GUIDANCE, cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { FILE_ONLY_FINDINGS_GUIDANCE, cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, STUDY_FIGURE_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { USER_FILE_READING, userFileDepthSchema, userFileReadingSchema, userFileReadingWords, type UserFileReading }
   from "./user-file-reading.js";
 import { visualDepth } from "./actions/visual-audit.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
-import { keySourcesSchema, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
+import { keySourcesSchema, KEY_SOURCE_STATUSES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
 export { OTHER_ROUTE_VALUES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
 import { checkStudyFunding, fundingRecommendationsSchema, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
   signedFundingFlags, trialRegistryQueryDigest } from "./study-funding.js";
@@ -28,7 +28,8 @@ import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } 
 import { buildCheckReport, checkReportSchema, issueCheckReportToken, type ReportReceipt } from "./check-report.js";
 import { reportValueCheck } from "./check-report-values.js";
 import { REPORT_PROTOCOL_VERSIONS } from "./check-report-vocabulary.js";
-import { askrigorBuildCommitFromEnv } from "./config.js";
+import { askrigorBuildCommitFromEnv, officialWarningsEnabledFromEnv } from "./config.js";
+import { OFFICIAL_WARNINGS_OMITTED, withoutNewOfficialWarningsInCall } from "./findings/official-warnings-switch.js";
 import type { RunningVersions } from "./version.js";
 import { createHash, createHmac } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, FIRST_PASS_LIMIT, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
@@ -335,6 +336,7 @@ export const HARM_SCREEN_STATES = ["label_warning", "reported_signal", "not_foun
 export const HARM_SCREEN_SOURCES = [
   "label", "regulator_warning", "post_marketing", "trial_serious_events", "case_reports", "community"
 ] as const;
+const HARM_SOURCE_DECLARATION = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
 const HARM_SCREEN_MAX_ENTRIES = 20;
 const HARM_TEXT_MAX_CHARACTERS = 150;
 // The exact query of a literature search a declaration names, as harm_screen and option_classes give it.
@@ -1275,6 +1277,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   /** Each accepted community_leads entry's place as given, in order (5 November 2026). */
   leadPlaces?: number[];
 } {
+  const warnings = withoutNewOfficialWarningsInCall(rawInput);
+  rawInput = warnings.input;
   const topLevel = new Set([...Object.keys(finalizeResearchInputSchema.shape), "later_inputs"]);
   // The usable later inputs are kept, each bad key dropped alone, and a key in both places takes its later form. Owner
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
@@ -1289,6 +1293,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     kind === "dropped" ? `${inputPath(path)}: dropped. ${message}` : `${inputPath(path)}: ${message}`);
   // The test marker, read from the raw call on its own: a value other than "off", or later_inputs sent as text, is read
   // as off, which a note says (the recheck of 5 Nov 2026).
+  if (warnings.omitted) notes.push(OFFICIAL_WARNINGS_OMITTED);
   const marker = findingsSaveMarker(rawInput).note;
   if (marker !== undefined) notes.push(marker);
   const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison, evidenceMatch });
@@ -1388,7 +1393,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   if (parsed.success && rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources") &&
       (!Array.isArray(normalized.key_sources) || parsed.data.key_sources.length < normalized.key_sources.length)) {
     return { success: false, error: new z.ZodError([{ code: "custom", path: ["key_sources"],
-      message: "Give the complete later_inputs.key_sources list, including id, status, read_depth and funding for each source." }]) as z.ZodError<FinalizeResearchInput>, notes, droppedFindingsCard: false };
+      message: `Give the complete later_inputs.key_sources list, including id, status (${KEY_SOURCE_STATUSES.join(", ")}), read_depth (${READ_DEPTH_VALUES.join(", ")}) and study funding (${FUNDING_STATUSES.join(", ")}; not_checked if unchecked). Match actual reading and receipts.` }]) as z.ZodError<FinalizeResearchInput>, notes, droppedFindingsCard: false };
   }
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard,
     ...(conflicts.size === 0 ? {} : { readingConflicts: { normalized: conflicts, exact } }), ...(droppedFindingsCard ? { droppedCard } : {}),
@@ -3798,7 +3803,7 @@ export function finalizeResearch(
       // A connector without later_inputs cannot supply the missing declaration; use the existing version-aware refresh note.
       if (source.funding === undefined && !suppliedLaterKeySources) missingDeclaration = true;
       const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
-        " Send the complete list in later_inputs.key_sources, with id and status for each source.");
+        rule` Send the complete list in later_inputs.key_sources, with id and status (${KEY_SOURCE_STATUSES.join(", ")}) for each source. Match receipts.`);
       addBlockingStep("funding", "declaration", fundingNeedsFullRead
         ? joinRules(guidance, rule` ${source.funding} requires read_depth full_text_read or full_text_audited.`) : guidance);
     }
@@ -4690,7 +4695,7 @@ export function finalizeResearch(
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
       // With safety statements, at least one harm must be searched (the next step), so this step says so: on 30 Oct
       // o356-short-monitoring sent only not_checked, as this step allowed, and the next round refused it.
-      joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`)
+      joinRules(joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`), rule` ${HARM_SOURCE_DECLARATION}`)
     );
   }
   if ((input.safety_claims ?? []).length > 0 && harmScreen.length > 0 &&
@@ -4698,7 +4703,7 @@ export function finalizeResearch(
     // A product known only by its kind (the user's unnamed supplement, a hypothetical drug) has the serious harms of
     // that kind: on 30 Oct o356-short-monitoring searched a parsley case report and o356-dropout-nausea imported
     // another drug's label to meet this step.
-    addBlockingStep("harm_screen", "declaration", rule`harm_screen names no harm searched: search at least one named serious harm (for a product known only by its kind, one plausible for that kind) and record it in harm_screen.`);
+    addBlockingStep("harm_screen", "declaration", rule`harm_screen names no harm searched: search at least one named serious harm (for a product known only by its kind, one plausible for that kind) and record it in harm_screen: state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}. ${HARM_SOURCE_DECLARATION}`);
   }
   const searchedHarms = harmScreen.filter(({ state }) => state !== "not_checked");
   if (searchedHarms.length > 0) {
@@ -4720,7 +4725,7 @@ export function finalizeResearch(
     else addStep("declaration", rule`${at} names the same harm as harm_screen[${first}]: give each harm one entry.`);
     const sources = new Set(entry.sources_searched ?? []);
     if (entry.state !== "not_checked" && sources.size === 0) {
-      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source searched for ${harm}.`);
+      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source read or searched for ${harm}. ${HARM_SOURCE_DECLARATION}`);
     }
     if (entry.state === "label_warning" && sources.size > 0 && !sources.has("label") && !sources.has("regulator_warning")) {
       addStep("declaration", joinRules(rule`${at} is label_warning, but sources_searched lists neither label nor regulator_warning: add the `, rule`one whose warning names ${harm}, or declare it reported_signal.`));
@@ -5182,7 +5187,7 @@ export function finalizeResearch(
       cardRequested = true;
       requireDeclaration(
         joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
-          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + ` ${OFFICIAL_WARNINGS_REQUEST}` +
+          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + (officialWarningsEnabledFromEnv() ? ` ${OFFICIAL_WARNINGS_REQUEST}` : "") +
             (fileEntries.length > 0 ? " " + FILE_ONLY_FINDINGS_GUIDANCE : ""),
           // Owner answer 219b: once comments were read, each finding says whether it draws on them.
           !commentsRead ? "" : joinRules(" This research read YouTube comments, so each finding also gives ",
@@ -5367,9 +5372,9 @@ export function finalizeResearch(
       if (comparison === undefined) {
         missingDeclaration = true;
         if (noteOn) {
-          addBlockingStep("plain_answer_comparison", "declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, "before this research, copied exactly as manage_research_access listed it, whether the research confirmed, "), "corrected or qualified it, or did not check it (outcome); a confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). The answer then ends with the note "), "comparing the two, which the panel also shows."));
+          addBlockingStep("plain_answer_comparison", "declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, rule`before this research, copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `), "A confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). The answer then ends with the note "), "comparing the two, which the panel also shows."));
         } else {
-          addStep("declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, "before this research, copied exactly as manage_research_access listed it, whether the research confirmed, "), "corrected or qualified it, or did not check it (outcome); a confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). Without that field, leave the "), "plain answer's research_receipt out of receipts: the answer then ends without the note."));
+          addStep("declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, rule`before this research, copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `), "A confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). Without that field, leave the "), "plain answer's research_receipt out of receipts: the answer then ends without the note."));
         }
       } else {
         // Registered claim number -> the entry giving it, and what the research found for it.
@@ -5559,7 +5564,7 @@ export function finalizeResearch(
         if (noteOn && withoutSentence.length > 0) notes.push(inputNote(sentenceMissingNote(withoutSentence)));
         const left = registered.flatMap((_, number) => entryFor.has(number) ? [] : [number + plainAnswer.first]);
         if (left.length > 0) {
-          const leftOut = joinRules(joinRules(joinRules(rule`plain_answer_comparison leaves out ${left.length === 1 ? rule`claim` : rule`claims`} `, rule`${joinNames(left.map(String))} of the plain answer registered before this research, as `), "manage_research_access numbered them: give each, copied exactly, with whether the research confirmed, "), "corrected or qualified it, or did not check it.");
+          const leftOut = joinRules(joinRules(joinRules(rule`plain_answer_comparison leaves out ${left.length === 1 ? rule`claim` : rule`claims`} `, rule`${joinNames(left.map(String))} of the plain answer registered before this research, as `), "manage_research_access numbered them: give each, copied exactly, "), rule`with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`);
           if (noteOn) addBlockingStep("plain_answer_comparison", "declaration", leftOut);
           else addStep("declaration", leftOut);
         } else {
@@ -6907,7 +6912,7 @@ const MEANING_JUDGE_SKIP_REASONS: Readonly<Record<string, string>> = {
 
 /** The meaning judge's reason, as its note gives it: " (reason)", or nothing when it gave none. */
 function because(why: string): string {
-  const reason = why.replace(/[.\s]+$/u, "");
+  const reason = why.replace(/(?<![.\s])[.\s]+$/u, "");
   return reason === "" ? "" : ` (${reason})`;
 }
 
@@ -7685,7 +7690,9 @@ function findingsCardCheck(
     const terminal = reasonCode === "secret_like_data" || (reasonCode === "prompt_injection_like_text" &&
       cardTexts(card).some(([at, value]) => at === field && terminalFindingsPrivacyReason(value) !== undefined));
     problems.push(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: the card is refused for privacy. `,
-      terminal ? TERMINAL_PRIVACY_GUIDANCE : PRIVACY_OMISSION_GUIDANCE));
+      terminal ? TERMINAL_PRIVACY_GUIDANCE
+        : reasonCode === "direct_identifier" && !field.includes(".record_citations[") ? STUDY_FIGURE_GUIDANCE
+        : PRIVACY_OMISSION_GUIDANCE));
   }
   return problems.length === 0 ? { status: "checked", problems: [] } : { status: "rejected", problems: problems.map(ruleText) };
 }

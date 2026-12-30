@@ -222,9 +222,9 @@ export interface ScanResult {
   yearLineCandidates: YearLineCandidate[];
 }
 
-// Reads `git log -p -U0` output whose format is "\x01<sha>", the message, "\x02", then the diff, and returns the
-// findings of every commit in order. Merge commits carry no diff there, so only their messages are read. Video IDs
-// the caller says are already public (`isPublic`) are not findings.
+// Reads the commit marker (sha and optional parent hashes), message, raw names and patch.
+// For two-parent merges the patch is against Git's reconstructed merge, not against either parent.
+// Video IDs the caller says are already public (`isPublic`) are not findings.
 export async function scanDiff(
   lines: AsyncIterable<string> | Iterable<string>,
   index: PrivateIndex,
@@ -234,6 +234,8 @@ export async function scanDiff(
   const findings: Finding[] = [];
   let commits = 0;
   let commit = "";
+  let merge = false;
+  const unreadable = new Set<string>();
   let path: string | null = null;
   let state: "message" | "header" | "hunk" = "header";
   let counter = 0;
@@ -346,7 +348,10 @@ export async function scanDiff(
     }
     if (text.startsWith("\x01")) {
       endFile();
-      commit = text.slice(1).trim();
+      const [sha, ...parents] = text.slice(1).trim().split(/ +/);
+      commit = sha ?? "";
+      merge = parents.length >= 2;
+      if (parents.length > 2) unreadable.add(`${commit.slice(0, 8)}: more than two merge parents`);
       commits += 1;
       state = "message";
       path = MESSAGE_PATH;
@@ -371,6 +376,27 @@ export async function scanDiff(
       continue;
     }
     if (state === "header") {
+      // Raw records precede the patches. A merge may add an empty file or perform a pure
+      // rename without a +++ header; read the destination name even when there is no hunk.
+      if (merge && text.startsWith(":")) {
+        const fields = text.split("\t");
+        const status = /^:[0-7]{6} [0-7]{6} [0-9a-f]+ [0-9a-f]+ ([AMDRCT])\d*$/.exec(fields[0] ?? "")?.[1];
+        const names = fields.slice(1);
+        const renamed = status === "R" || status === "C";
+        if (status === undefined || names.length !== (renamed ? 2 : 1)
+          || names.some((name) => !yearLinePath(name))) {
+          unreadable.add(`${commit.slice(0, 8)}: unrecognized or ambiguous merge path`);
+        } else if (status !== "D") {
+          scanPath(names[names.length - 1]!, false);
+          endFile();
+          path = null;
+        }
+        continue;
+      }
+      if (merge && (text.startsWith("Binary files ") || text === "GIT binary patch")) {
+        unreadable.add(`${commit.slice(0, 8)}: binary merge difference`);
+        continue;
+      }
       if (text.startsWith("+++ ")) {
         const name = diffPath(text.slice(4));
         if (name !== null) scanPath(name, text.slice(4).startsWith('"'));
@@ -382,6 +408,7 @@ export async function scanDiff(
     if (text.startsWith("@@")) {
       counter = Number(/\+(\d+)/.exec(text)?.[1] ?? 1);
     } else if (path !== null && text.startsWith("+")) {
+      if (merge && text.includes("\uFFFD")) unreadable.add(`${commit.slice(0, 8)}: undecodable merge addition`);
       pending = { text: text.slice(1), line: counter++ };
     } else if (text.startsWith(" ")) {
       counter += 1;
@@ -389,6 +416,8 @@ export async function scanDiff(
   }
 
   if (pending !== null) scanText(pending.text, pending.line);
+  // Complete the stream so no Git child or temporary objects are left behind on refusal.
+  if (unreadable.size > 0) throw new Error("Cannot inspect merge difference: " + [...unreadable].join("; "));
 
   const kept: Finding[] = [];
   const known = new Map<string, boolean>();

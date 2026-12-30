@@ -1,7 +1,8 @@
 import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { recordOf, FREE } from "./helpers/atlas-participation-fixture.js";
 import { writeFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+afterEach(() => vi.unstubAllEnvs());
 
 import {
   ATLAS_PUBLICATION_SCHEMA_V2,
@@ -1549,6 +1550,7 @@ describe("who made the final check's AI readings (owner answer 311a)", () => {
 });
 
 it("W72 carries a warning from the signed card through its saved record and public/canonical JSON without claiming checked evidence", async () => {
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
   const official_warnings = { entries: [{ status: "read" as const, agency: "Example Medicines Office", country: "Exampleland",
     product: "Example A", form: "tablet", route: "oral", use: "Adults", source_type: "label" as const,
     printed_date: "2024-03", opened_on: "2026-11-04", url: "https://medicines.example/label-a",
@@ -1558,6 +1560,7 @@ it("W72 carries a warning from the signed card through its saved record and publ
   const h = saveHarness();
   await expect(h.save(given, { bases: ["full_text_audit"] })).resolves.toMatchObject({ status: "saved" });
   const body = h.github.issue(42).body;
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "off");
   const parsed = parseFindingsRecordBody(body, "card");
   expect(parsed).toMatchObject({record:{card:{findings:[{official_warnings}]}}});
   expect(parseFindingsRecordBody(body.replaceAll("possible interaction", "invented other interaction"), "card")).toBe("tampered");
@@ -1631,6 +1634,7 @@ it("W72 shows blood levels, unstated basis and a stated human denominator withou
 });
 
 it("W72 reads a historically saved declaration that the current screens refuse, without losing or exposing the finding", async () => {
+  vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
   const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
     form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "2024",
     opened_on: "2026-11-04", url: "https://medicines.example/label-a",

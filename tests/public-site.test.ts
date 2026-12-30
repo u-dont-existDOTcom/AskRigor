@@ -57,6 +57,17 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("shows no bracketed text such as a forgotten placeholder for the release day on any public page", async () => {
+    const visible = (html: string) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/giu, " ").replace(/<[^<>]*>/gu, " ");
+    // A numbered note such as [1] is fine; brackets around words are a placeholder.
+    const bracketed = /\[[^[\]]*\p{L}[^[\]]*\]/u;
+    expect(visible("<p>As one study found.<sup>[1]</sup></p>")).not.toMatch(bracketed);
+    expect(visible("<p>From the release on [release day], new steps keep less.</p>")).toMatch(bracketed);
+    const files = (await readdir(rootFile("site/"), { recursive: true })).filter(file => file.endsWith(".html"));
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    for (const file of files) expect(visible(await pageHtml("site/" + file)), file).not.toMatch(bracketed);
+  });
+
   it("rejects trailing content after the closing HTML tag on any public page", async () => {
     const scratch = await mkdtemp(resolve(tmpdir(), "askrigor-site-"));
     try {
@@ -112,7 +123,8 @@ describe("AskRigor public site", () => {
     // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
     // W122: ten missing Atlas menu links and six contextual privacy links.
     // W129: 17 links (new guide frame and three contextual links).
-    expect(result.internalLinks).toBe(218);
+    // 29 December's roadmap entry: one link to that guide.
+    expect(result.internalLinks).toBe(219);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -536,7 +548,7 @@ describe("AskRigor public site", () => {
       "request YouTube OAuth scopes",
       "receive user access or refresh tokens",
       "Each new YouTube search, metadata lookup, or comment/reply retrieval starts a fresh read from YouTube",
-      "For a video’s comment audit, the connected app normally gets a short continuation handle.",
+      "Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle.",
       "in limited working memory for at most one hour from the start of the audit",
       "A signed-in handle is tied to the account.",
       "A signed-out handle is not tied to a network address; keep it private.",
@@ -551,7 +563,7 @@ describe("AskRigor public site", () => {
         "bodies, or credentials. Those two keep the AI’s search words, and never what YouTube returned to a YouTube tool. The research record also keeps the AI’s research notes. " +
         "Where a structured input calls for a YouTube video or channel ID, video address, page marker or YouTube receipt, AskRigor keeps a fingerprint instead of the original value. " +
         "The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value. " +
-        "If the AI includes an address or ID in its search words or a note, that text stays. Earlier daily research-record copies can retain the original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
+        "If the AI includes an address or ID in its search words or a note, that text stays. The research record can still hold original values from steps saved before this change on 29 December 2026 until those steps are deleted. The full call log can keep original values from earlier calls for up to 30 days after the call. After a step is deleted from the research record, daily copies can keep its original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");
@@ -756,12 +768,16 @@ describe("AskRigor public site", () => {
       "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
       "We exclude these logs from backups.</p>",
       "<p><strong>Your research record.</strong> On your Atlas account page",
+      "in full, private details included, except for the steps named below",
       "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and the time, and never what YouTube returned.",
       "Turning the record off stops recording and keeps what is saved.",
       "Deleting a step also deletes its matching copy in the full call log.",
       "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
       "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
       "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
+      "a question and answer you shared and its deletion code in steps saved before the change took effect on ",
+      "share and delete-shared-answer steps keep their action and outcome with the usual call details (including time, tool and account key), not the shared copy or deletion code, in the research record and full call log.",
+      "An earlier final-check draft or content sent in another call may still be kept there.",
       "or turn the full call log off, which deletes that log.</p>",
     ]) expect(section).toContain(fragment);
   });
@@ -828,17 +844,25 @@ describe("AskRigor public site", () => {
     ]) expect(terms).toContain(fragment);
   });
 
+  it("limits the 60,000-byte promise to the bounded controlled path", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    expect(privacy).toContain("In the bounded controlled research path, responses are limited to 60,000 UTF-8 bytes.");
+    expect(privacy).not.toContain("Responses are limited to 60,000 UTF-8 bytes.");
+  });
+
   // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
   // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("says how a shared question and answer is sent, kept and deleted", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
       '<section id="shared-answer"><h2>Shared questions and answers: a separate, private copy</h2>',
-      "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
+      "Your AI is told to send nothing until you say yes and then confirm the exact copy it shows you. AskRigor can't see whether it asked you.",
+      "The AI is told to write the copy and leave out your name and the names of private people you mention, contact details, exact dates, places smaller than a country and anything else that could identify you or those people. It is told to keep public source names and links unless they could identify you or a private person you mention.",
       "AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "apart from your account: it does not store which account sent it.",
       "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "It is deleted after 90 days, or sooner when you ask AskRigor to delete it with the code it gives you when you send it.",
+      "counts them in its server’s memory only and does not save that daily counter.",
       "To delete a shared question and answer sooner, ask AskRigor to delete it with the code it gave you when you sent it",
     ]) expect(privacy).toContain(fragment);
     const support = await pageHtml("site/support/index.html");

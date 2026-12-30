@@ -20,11 +20,13 @@ type Surface = typeof SURFACES[number];
 const SUBJECT = "auth0|w243-synthetic";
 const RUNNING = { hrp: "20.6.30", universal: "20.5.55", build: "900f5f1677e2f8d4f3d34a29f40b933132ce0ed3" };
 const KNOWN = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
-// Captured on the unchanged 900f5f167 product in hosted run 52123388896.
+// W391: #882 changes the server opening only. The old 900f5f167 hashes (run 52123388896)
+// were reproduced on the joined tree by replacing only that sentence in the hash input;
+// every manifest, index, section, and refusal response was left byte-for-byte in the hash.
 const ORDINARY_WIRE = {
-  mcp: "2cee356ba46beb37ab37ea0d568e52fe96fc5719a34a1d8485603903001a9b00",
-  claude: "8023927e479cf0de62032e4a65028348a04efd940bc19fa5ce1ed7610536adcf",
-  lean: "fec19c39f9ed21555137b418caf297c610af480ca8836005dd3a140e0ee355b6",
+  mcp: "910d226a8f1a39df8378ba0c0879332ed5134f0a08f21cfbabdb1eb472ca4f74",
+  claude: "1a845bc3e02aa1ff5835e0484e823c0f34c70f2545236349b05883be72d41ae2",
+  lean: "4d4994a8a2c64896d02b7e5585f3ff89475a1733e86f66585c61a3cc81bc401d",
 } as const;
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +

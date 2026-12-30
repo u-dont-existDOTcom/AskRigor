@@ -170,7 +170,7 @@ function completed(start: string, phrases: readonly string[]): string {
 
 // The end of a family that only closes it: white space and . , : ; with their full-width and CJK forms, as a lead
 // from people's reports is named (community-leads.ts). Structural, the same in any language.
-const FAMILY_CLOSING = /[\s.,:;。、：；，．]+$/u;
+const FAMILY_CLOSING = /(?<![\s.,:;。、：；，．])[\s.,:;。、：；，．]+$/u;
 
 /** A family as a limit names it: on one line, a semicolon inside it a comma, without its closing mark. */
 export function familyPhrase(family: string): string {

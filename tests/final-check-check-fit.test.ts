@@ -59,12 +59,18 @@ describe("guidance on a check that does not fit the question", () => {
     expect(FIRST_PASS_GUIDANCE.endsWith(ending)).toBe(true);
     expect(createHash("sha256").update(ending).digest("hex"))
       .toBe("b0d6e7adae7a29ad5efc799edc4460c5bbcb506f8dc4f09854304105c5a37485");
-    // Funding adds the seventh blocking check; no other wording in the approved first-pass line changes.
-    expect(FIRST_PASS_GUIDANCE).toContain("a pass covers the seven checks");
-    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE.replace("a pass covers the seven checks",
+    // The single funding-sentence exception is a new proposal; pin it in place
+    // and pin every other byte to the earlier wording.
+    const fundingException = " (one added sentence on study funding needs no check)";
+    expect(FIRST_PASS_GUIDANCE).toContain("a limit listed here that changes what this person should believe or do" +
+      fundingException + ", limits it");
+    expect(FIRST_PASS_GUIDANCE.split(fundingException)).toHaveLength(2);
+    const earlier = FIRST_PASS_GUIDANCE.replace(fundingException, "");
+    expect(earlier).toContain("a pass covers the seven checks");
+    expect(createHash("sha256").update(earlier.replace("a pass covers the seven checks",
       "a pass covers the six checks")).digest("hex"))
       .toBe("6b92534b5a08be256ff0b80e396ec7e0d95df00794ac595fcae0bff1efaeb463");
-    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE).digest("hex"))
+    expect(createHash("sha256").update(earlier).digest("hex"))
       .toBe("4a3f84fce6e1b4aa4a16723dec09a39b7b56365067bde045373d81a067005825");
   });
 

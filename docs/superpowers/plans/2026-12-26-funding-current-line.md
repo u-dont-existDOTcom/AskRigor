@@ -40,3 +40,5 @@ A maker's own valid test is still evidence (471 1a); its favourable result is a 
 For the exact-target hosted parity evidence only, the existing CI source temporarily chooses the pinned target for draft 631's replay baseline instead of the PR's main base. No repository settings change. Restore the ordinary source after the proof. Compare both switch modes, including unchanged provider inputs and wire fields, with only the already documented intentional funding differences excluded. The reviewed draft adds no funding switch; a strictly identical result from active new funding guidance cannot be asserted.
 
 W111 carries the later accepted panel wording: “(even if only to say that it didn't check who paid)”. The prior proposed sentence above is the history of #631's join, not the current wording.
+
+Outcome, 29 Dec 2026 (owner answer 594 1a): the separately approved #861 release carries the funding wording listed in the completed release record (HRP 20.6.63), the seventh key-study funding declaration check, and the limited panel claim. The check does not verify funding independently; an unchecked or missing funding statement does not establish independence.

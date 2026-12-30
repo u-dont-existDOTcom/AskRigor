@@ -455,7 +455,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       id: "sharing",
       name: "Sharing an answer with AskRigor",
       ...available(server.sharedAnswers, usable, "When an answer ends with AskRigor's offer, you can send a " +
-        "de-identified copy of your question and the answer to help improve AskRigor. Nothing is sent before you confirm."),
+        "de-identified copy of your question and the answer to help improve AskRigor. Your AI is told to wait until you confirm."),
       whoPays: "No one.",
       limit: `${SHARED_ANSWER_DAILY_LIMIT} a day from your account. Each copy is kept apart from your account and never ` +
         `made public, for ${SHARED_ANSWER_RETENTION_DAYS} days; the code you get deletes it sooner.`,

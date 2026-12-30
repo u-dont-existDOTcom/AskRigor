@@ -96,7 +96,8 @@ export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the 
   `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
   "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
   "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
-  "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
+  "note here says is wrong in it, a limit listed here that changes what this person should believe or do " +
+  "(one added sentence on study funding needs no check), limits it " +
   "repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to " +
   "add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research " +
   "once more with the changed draft, the turn's last check.";

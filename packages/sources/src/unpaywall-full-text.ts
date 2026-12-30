@@ -4,6 +4,7 @@ import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js"
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 import { fullTextSignal } from "./full-text-budget.js";
 import { createHash } from "node:crypto";
+import { setImmediate as yieldToTimers } from "node:timers/promises";
 import { pdfResources } from "./pdf-resources.js";
 
 import {
@@ -259,6 +260,9 @@ export async function extractAuditablePdf(
     const pageTexts: string[] = [];
     let extractedCharacters = 0;
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      // Let pending request deadlines and other work run between PDF pages.
+      // No new retrieval or cutoff; keep checking the existing request signal.
+      if (pageNumber > 1) await yieldToTimers();
       signal?.throwIfAborted();
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({ disableNormalization: false });
@@ -514,7 +518,7 @@ function splitText(value: string, maximum: number): string[] {
 }
 
 function normalizeText(value: string): string {
-  return value.replace(/[ \t\f\v]+/gu, " ").replace(/\s*\n\s*/gu, "\n").trim();
+  return value.replace(/[ \t\f\v]+/gu, " ").replace(/(?<!\s)\s*\n\s*/gu, "\n").trim();
 }
 
 function normalizeDoi(value: string): string {

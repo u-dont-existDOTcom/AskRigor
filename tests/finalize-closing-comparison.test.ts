@@ -457,7 +457,7 @@ describe("owner answer 416a through the connector: manage_research_access and fi
   it("says the later form at registration, looks the sentences up and shows them, where the switch holds", async () => {
     const { manage, finalize, fullText, abstract } = await connector("dev");
     const registered = await manage(register, "auth0|dev");
-    expect(text(registered)).toContain(`or did not check it. ${CLOSING_COMPARISON_REGISTERED} Claims: `);
+    expect(text(registered)).toContain(`with outcome: confirmed, corrected, qualified, not_checked. ${CLOSING_COMPARISON_REGISTERED} Claims: `);
     const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
     const result = await finalize(call([receipt, ...research()]), "auth0|dev");
     expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
@@ -478,7 +478,7 @@ describe("owner answer 416a through the connector: manage_research_access and fi
       const { manage, finalize, fullText, abstract } = await connector(mode);
       const registered = await manage(register, subject);
       expect(text(registered), `${mode} ${subject}`).not.toContain("source_sentence");
-      expect(text(registered)).toContain("or did not check it. Claims: ");
+      expect(text(registered)).toContain("with outcome: confirmed, corrected, qualified, not_checked. Claims: ");
       const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
       const result = await finalize(call([receipt, ...research()]), subject);
       // The comparison given in later_inputs is a published input in the wrong place, as before the switch, so the note

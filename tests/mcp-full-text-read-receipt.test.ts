@@ -1,6 +1,6 @@
 import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
@@ -17,6 +17,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { BRACKET_FORM, readingResultNote, SOURCE_RESULT_WHEN } from "../apps/research-mcp/src/source-reading.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
+import { acquireCandidateFullText } from "../packages/sources/src/candidate-full-text.js";
+import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
+import { finalizeResearch, communitySkipCaveat } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { checkedDraftPanelPayload } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
+import { withSourceReading } from "./helpers/source-reading.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
@@ -249,10 +254,11 @@ describe("full_text_read receipts through the MCP endpoint", () => {
   it("names the reading's words once the full text is read to its end", async () => {
     // W55 point 4 (owner answer 493): the bracket's words, then the bracket's form.
     const sentence = "With this study's full text read to its end, say \"full text read, not audited\" beside it in the " +
-      "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-      "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
-      "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_INPUT_GUIDANCE}`;
+      "answer, in the answer's language. First check: later_inputs.source_reading {source, reading, quote}: " +
+      `key_sources id, full_text_read, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ` +
+      "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, answer_marker and " +
+      "funding (not_checked if unchecked); the first research menu lists every value." +
+      FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length);
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);
@@ -354,6 +360,115 @@ function studyAudit(index: AuditableDocumentIndex): StudyMethodAuditSubmission {
     ],
   };
 }
+
+// W369: the same advisory for any admitted web text, not a measurement of missing rows.
+const WEB_TEXT_NOTE = "This text comes from a web page. Table rows or figures shown only as links, images or pop-ups may be missing. Before using a table’s numbers, check its relevant rows and headings in the text or other table evidence you actually read. Finish the text pages first. If needed rows remain unread, try a new public PDF URL of the same paper with acquire_open_full_text (candidate_urls); if still unread, say which data you could not read.";
+const WEB_TEXT_PREFIX = "This text comes from a web page.";
+function checkWebTextNote(result: CallToolResult, expected: boolean) {
+  expect(result.isError).not.toBe(true);
+  const guide = String(result.structuredContent?.full_text_guidance ?? "");
+  const summary = result.content[0];
+  expect(summary?.type).toBe("text");
+  const text = summary?.type === "text" ? summary.text : "";
+  for (const half of [guide, text]) {
+    expect(half.split(WEB_TEXT_PREFIX)).toHaveLength(expected ? 2 : 1);
+    if (expected) expect(half).toContain(WEB_TEXT_NOTE);
+  }
+  expect(String(result.structuredContent?.access_boundary ?? "")).not.toContain(WEB_TEXT_PREFIX);
+}
+
+it.each([
+  [true, false], [true, true], [false, false], [false, true]
+])("gives identical web guidance when table cells are present=%s (ChatGPT=%s)", async (complete, chatGpt) => {
+  const title = "Synthetic web reading receipt study";
+  const url = "https://publisher.example.test/web-reading";
+  const table = complete ? '<table><caption>Table A</caption><tr><td>Invented row</td><td>12.3456</td></tr></table>'
+    : '<div class="table-wrap"><p>Table A</p><a href="/table">Open the table</a></div>';
+  const article = syntheticArticleText(title + "\nDOI " + DOI);
+  const longDiscussion = Array.from({length: 600}, (_, n) =>
+    '<p>Invented discussion paragraph ' + n + ': the two simulated groups were described for the article fixture.</p>').join("");
+  const html = '<article><p>' + article.replaceAll("\n", "</p><p>") + '</p>' + longDiscussion + table + '</article>';
+  const bytes = new TextEncoder().encode(html);
+  const admitted = await acquireCandidateFullText({url}, {doi:DOI,title}, {fetchDocument:async () =>
+    ({finalUrl:url, bytes, contentType:"text/html", contentLength:bytes.length, redirects:[]})});
+  expect(admitted.candidate.state).toBe("FULL_TEXT_READABLE");
+  const index = admitted.index!;
+  expect(index.source.format).toBe("html_text");
+  expect(index.blocks.some(block => block.text.includes("12.3456"))).toBe(complete);
+  const envelope = acquisition(index);
+  acquire.mockResolvedValueOnce({...envelope,data:{...envelope.data,discovery_attempts:[{route:"candidate",result:"indexed",identifier:"candidate_1"}]}});
+  const invoke = (name: string, input: Record<string, unknown>) => client.callTool({name, arguments:input,
+    ...(chatGpt ? {_meta:{"openai/locale":"en-US"}} : {})});
+  const coverage = (result: CallToolResult) => result.structuredContent?.coverage_receipt as {
+    document_handle:string; exhausted:boolean
+  };
+  let page = await invoke("acquire_open_full_text", {doi:DOI,candidate_urls:[{url}]});
+  checkWebTextNote(page,true);
+  expect(coverage(page).exhausted).toBe(false);
+  const handle = coverage(page).document_handle;
+  let pages = 1;
+  while (!coverage(page).exhausted && pages < 100) {
+    expect(page.structuredContent?.research_receipt).toBeUndefined();
+    page = await invoke("continue_open_full_text", {document_handle:handle});
+    checkWebTextNote(page,true);
+    pages++;
+  }
+  expect(coverage(page).exhausted).toBe(true);
+  expect(pages).toBeGreaterThan(2);
+  const read = verifyResearchReceipt(page.structuredContent?.research_receipt as string,{secret:SECRET});
+  expect(read).toMatchObject({ok:true,kind:"full_text_read"});
+  const audited = await invoke("validate_study_method_audit", {document_handle:handle,audit:studyAudit(index)});
+  checkWebTextNote(audited,true);
+  const signed = audited.structuredContent?.research_receipt as string;
+  const verified = verifyResearchReceipt(signed,{secret:SECRET});
+  expect(verified).toMatchObject({ok:true,kind:"study_audit"});
+  for (const receipt of [read,verified]) {
+    if (!receipt.ok) throw new Error("Receipt not verified");
+    for (const key of ["htab","hfig","hlim","hpdf"]) expect(receipt.claims).not.toHaveProperty(key);
+  }
+  expect(acquire).toHaveBeenCalledTimes(1);
+
+  // Exercise finalization and its actual checked-panel projection with the actual HTML audit receipt.
+  if (complete && !chatGpt) {
+    const reason = "Synthetic fixture isolates extraction guidance.";
+    const options = {secret:SECRET,checkedDraftPanelAnswer:true};
+    const result = finalizeResearch(withSourceReading({
+      receipts:[signed],research_target:"Invented study's design",research_depth:"deep",
+      treatment_choice:"not_compared",community_evidence:"not_relevant",not_relevant_basis:"no_real_world_outcome",
+      not_relevant_reason:reason,question_about:"other",
+      commercial_review_applicability:{status:"not_applicable",reason},intervention_identity:{status:"not_applicable",reason},
+      full_text_search:{status:"not_needed",reason},lab_preparation:{status:"not_applicable",reason},
+      key_sources:[{id:DOI,status:"validated",funding:"no_stake_found",read_depth:"full_text_audited",answer_marker:"Invented study"}],
+      absence_claims:[],scale_results:[],binary_results:[],user_observations:[],proposed_tests:[],safety_claims:[],
+      safety_question:false,key_terms:[],mechanism_claims:[],recommendations:[],
+      answer_draft:"The [Invented study](https://doi.org/" + DOI + ") compared two programmes.\n\n" + communitySkipCaveat(reason)
+    }, {check:options}), options);
+    const panel = checkedDraftPanelPayload(result,SECRET);
+    expect(panel?.state).toBe("checked");
+    expect(JSON.stringify({limits:result.limits,notes:result.notes,answer:result.checked_answer,panel})).not.toMatch(
+      /This text comes from a web page|Table bodies unavailable|did not include the data from/u);
+  }
+});
+
+it("does not give the web caution for PDF or PMC XML", async () => {
+  const index = documentIndex("Synthetic method-rich paragraph. ".repeat(4_000));
+  acquire.mockResolvedValueOnce(acquisition(index));
+  let page = await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}});
+  const coverage = (result: CallToolResult) => result.structuredContent?.coverage_receipt as {
+    document_handle:string; exhausted:boolean
+  };
+  checkWebTextNote(page,false);
+  const handle = coverage(page).document_handle;
+  for(let n=0; !coverage(page).exhausted && n<100; n++) {
+    page = await client.callTool({name:"continue_open_full_text",arguments:{document_handle:handle}});
+    checkWebTextNote(page,false);
+  }
+  expect(coverage(page).exhausted).toBe(true);
+  checkWebTextNote(await client.callTool({name:"validate_study_method_audit",arguments:{document_handle:handle,audit:studyAudit(index)}}),false);
+  const pmc = await readEuropePmcArticle(await readFile(EUROPE_PMC_FIXTURE,"utf8"));
+  expect(pmc.structuredContent?.source).toMatchObject({format:"jats_xml"});
+  checkWebTextNote(pmc,false);
+});
 
 it("does not turn on visual audits for an unidentified caller even with the dev setting", async () => {
   vi.stubEnv("ASKRIGOR_MATERIAL_VISUAL_EVIDENCE","dev");

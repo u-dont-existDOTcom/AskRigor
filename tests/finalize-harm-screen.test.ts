@@ -85,6 +85,7 @@ const steps = (overrides: Partial<FinalizeResearchInput> = {}, protocolNames?: R
 const missing = (caveat: string) => "The answer leaves out this caveat; include each as its own sentence, as written " +
   "(a link's text may change), or, in an answer not in English, in the answer's language with the same links, given " +
   `in caveat_renderings: "${caveat}"`;
+const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
 const required = (gap: "is missing" | "lists no harm", why: string) => `harm_screen ${gap}: ${why}, so harm_screen ` +
   "lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also " +
   "serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews " +
@@ -93,7 +94,7 @@ const required = (gap: "is missing" | "lists no harm", why: string) => `harm_scr
   "or reported_signal with the answer's sentence as answer_quote (comparison, population and uncertainty for a study's excess), " +
   "not_found with the exact search_query of a literature search passed here, or not_checked " +
   // With safety statements, the step says that one harm must be searched, as the next step requires (30 Oct rerun).
-  (why === BECAUSE_CLAIMS ? "(at least one entry, and at least one harm searched)." : "(at least one entry).");
+  (why === BECAUSE_CLAIMS ? "(at least one entry, and at least one harm searched)." : "(at least one entry).") + " " + sourceChoices;
 const BECAUSE_CLAIMS = "the answer makes safety statements (safety_claims)";
 const BECAUSE_QUESTION = "the question is about safety (safety_question)";
 const BECAUSE_LONG_TERM = "the answer recommends, puts forward or ranks a medicine likely to be taken for months or " +
@@ -164,7 +165,7 @@ describe("finalize_research harm_screen: when it is required (owner answer 128b)
     const result = check({ harm_screen: [notChecked], answer_draft: `${base().answer_draft}\n\n${NOT_CHECKED}` });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toContain("harm_screen names no harm searched: search at least one named serious harm " +
-      "(for a product known only by its kind, one plausible for that kind) and record it in harm_screen.");
+      `(for a product known only by its kind, one plausible for that kind) and record it in harm_screen: state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}. ${sourceChoices}`);
     expect(check({ harm_screen: [notChecked], safety_claims: [], safety_question: true, answer_draft: `${LINKS}\n\n${NOT_CHECKED}` })
       .status).toBe("ready_with_limits");
   });
@@ -338,8 +339,8 @@ describe("finalize_research harm_screen: label warnings and reported signals are
     ]);
     for (const sources_searched of [undefined, []]) {
       expect(steps({ harm_screen: [{ ...onLabel, sources_searched }] })).toEqual([
-        "harm_screen[0] is label_warning without sources_searched: give the kinds of source searched for severe " +
-          "allergic reactions."
+        "harm_screen[0] is label_warning without sources_searched: give the kinds of source read or searched for severe " +
+          `allergic reactions. ${sourceChoices}`
       ]);
     }
     expect(steps({ harm_screen: [{ ...onLabel, sources_searched: ["case_reports", "community"] }] })).toEqual([
@@ -413,7 +414,7 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
         "that search's research_receipt, or declare it not_checked."
     ]);
     expect(steps({ receipts: [audit, search()], harm_screen: [{ ...notFound, sources_searched: undefined }], answer_draft: answer }))
-      .toEqual(["harm_screen[0] is not_found without sources_searched: give the kinds of source searched for anaphylaxis."]);
+      .toEqual([`harm_screen[0] is not_found without sources_searched: give the kinds of source read or searched for anaphylaxis. ${sourceChoices}`]);
   });
 
   it("shares the bounding caveats of absence claims, once, including the full-text one", () => {
