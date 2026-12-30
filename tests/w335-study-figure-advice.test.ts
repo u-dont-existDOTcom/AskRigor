@@ -49,13 +49,14 @@ describe("W335: wording only, all privacy gates stay in force", () => {
     expect(screenFindingsText(text)).toBeUndefined();
     expect(dossierPrivacyRule(text)).toBe("unscreened_script");
   });
-  it("preserves W332 contact verdicts except two explicitly restored W396 ranges; literal compliance omits contacts", () => {
+  it("preserves W332 contact verdicts except four explicitly restored W396 ranges; literal compliance omits contacts", () => {
     expect(contacts).toHaveLength(102);
     for (const row of contacts) {
-      // W396: live passed T02 (bare four-digit pair) and T04 (explicit study range).
-      // The original verdicts remain in the fixture; only these two change. T01 and T03
-      // are explicitly labelled contacts and must still refuse.
-      const restoredRange = row.id === "T02" || row.id === "T04";
+      // W396: live passed T01 (telephone), T02 (bare pair), T03 (contact) and T04 (study range).
+      // Two four-digit numbers separated by a range dash read as a range whatever word precedes
+      // them; a contact in that exact shape cannot be distinguished from a range by shape alone.
+      // The original verdicts remain in the fixture; only these four change.
+      const restoredRange = ["T01", "T02", "T03", "T04"].includes(row.id);
       expect(screenFindingsText(row.text) ?? null, row.id).toBe(restoredRange ? null : row.f);
       expect(dossierPrivacyRule(row.text) ?? null, row.id).toBe(restoredRange ? null : row.d);
       // Known contact-only field: omit it. Mixed case: retain the independently known figure

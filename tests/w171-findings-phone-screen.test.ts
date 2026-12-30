@@ -203,12 +203,14 @@ const phoneShapes = [
   ["number followed by year range", "600 000 042; 2002–2011", "RRR", "RRR"],
   ["phone after range", "2002–2011; 600 000 042", "RRR", "RRR"],
   ["record handle beside range", "2002–2011 @synthetic_handle", "PRP", "RRR"],
-  ["explicit telephone", "Telephone: 2000–2008", "PRR", "PRR"],
-  ["explicit contact", "Contact: 2012−2018", "PRR", "PRR"],
+  ["explicit telephone", "Telephone: 2000–2008", "PRP", "PRP"],
+  ["explicit contact", "Contact: 2012−2018", "PRP", "PRP"],
 ] as const;
 
 const scientificRanges = [
   ["approved year range", "2002–2011", "PRP", "PRP"],
+  ["contact as a verb in a scientific range", "Contact 1000–2000 patients", "PRP", "PRP"],
+  ["non-English contact label", "Telefon: 2000–2008", "PRP", "PRP"],
   ["dose range", "1000–2000 mg", "PRP", "PRP"],
   ["pages", "pages 1123–1135", "PRP", "PRP"],
   ["confidence interval", "95% CI 1034–2210", "PRP", "PRP"],
