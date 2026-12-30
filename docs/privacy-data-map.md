@@ -1068,8 +1068,13 @@ card excludes the submitted page URL, raw read receipt and complete page text.
 Keeping the submitted address would expand retained data to raw locators, which
 can contain identifiers or tracking parameters. The digests bind the private
 check but are not a publicly usable link, so a public reader cannot independently
-open the exact page from this citation. Any change to retention or display of
-the address awaits the owner’s release decision.
+open the exact page from this citation. For the approved fourth-edition
+medicine-withdrawal finding only, the page can also link to AskRigor’s own
+published report at its fixed edition address. That address comes from the
+approved public report, not the caller or the saved citation; the link does not
+identify the submitted or read address. 30 December 2026 (owner answer 598a).
+Any change to retention or display of the address awaits the owner’s release
+decision.
 Separately enabled private call logs and research records can include tool
 arguments and results under their own retention settings.
 
