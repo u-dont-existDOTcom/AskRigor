@@ -47,7 +47,8 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, expectedPlainOutcomeWording, leadSearchWordingChanges, missingComparisonPlan,
+  plainOutcomeRequestWording, plainOutcomeWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -712,7 +713,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expectedFundingDeclarationCount(expectedLeadSearchWording(saved[name]), name));
+      .toEqual(expectedFundingDeclarationCount(expectedPlainOutcomeWording(expectedLeadSearchWording(saved[name])), name));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -2251,6 +2252,15 @@ describe("evidence explorer switch and text fallback", () => {
           // This draft adds repeat-check diagnostics to the signed round token. Compare the rest of the
           // verified state, including pending research, wherever the token appears in the result.
           const { comparison: _comparison, ...sharedRound } = round!;
+          // An approved request wording can change only its own declaration-step fingerprint. Keep all other
+          // authenticated round fields, including the old step's repetition count, in the exact replay.
+          if (fromBase) {
+            const previous = (run.result.structuredContent?.next_steps ?? []) as string[];
+            const sha = (text: string) => createHash("sha256").update(`declaration\u0000${text}`, "utf8").digest("hex").slice(0, 16);
+            const changed = plainOutcomeWordingChanges(previous);
+            sharedRound.steps = sharedRound.steps.map(([digest, count]) => [changed.find(({ before }) => sha(before) === digest)
+              ? sha(changed.find(({ before }) => sha(before) === digest)!.after) : digest, count]);
+          }
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
@@ -2273,9 +2283,11 @@ describe("evidence explorer switch and text fallback", () => {
             const newNote = oldNote.slice(0, -oldTail.length) + newTail;
             wire = wire.replaceAll(oldNote, newNote);
           }
-          const changes = Array.isArray(structured.notes) ? leadSearchWordingChanges(structured.notes as string[]) : [];
-          if (changes.length !== 0) {
-            const expected = expectedLeadSearchWording(structured);
+          const noteChanges = Array.isArray(structured.notes) ? [...leadSearchWordingChanges(structured.notes as string[]),
+            ...plainOutcomeWordingChanges(structured.notes as string[])] : [];
+          const stepChanges = Array.isArray(structured.next_steps) ? plainOutcomeWordingChanges(structured.next_steps as string[]) : [];
+          if (noteChanges.length !== 0) {
+            const expected = expectedPlainOutcomeWording(expectedLeadSearchWording(structured));
             if (typeof structured.carry_forward === "string") {
               expect(verifyCarriedState(structured.carry_forward, { secret: SAVED_SECRET }))
                 .toEqual({ ok: true, state: structured.carried });
@@ -2283,12 +2295,11 @@ describe("evidence explorer switch and text fallback", () => {
               expect(newToken).toBeDefined();
               wire = wire.replaceAll(structured.carry_forward, newToken!);
             }
-            for (const change of changes) {
-              // Only the approved exact old note and its note digest differ. Use both wire escape depths
-              // so the text block and structured result keep every other byte.
-              for (const times of [2, 1]) wire = wire.replaceAll(escaped(change.before, times), escaped(change.after, times));
-              wire = wire.replaceAll(change.beforeDigest, change.afterDigest);
-            }
+          }
+          for (const change of [...noteChanges, ...stepChanges]) {
+            // Only the approved exact old message and digest differ. Keep both escaped wire renderings.
+            for (const times of [2, 1]) wire = wire.replaceAll(escaped(change.before, times), escaped(change.after, times));
+            wire = wire.replaceAll(change.beforeDigest, change.afterDigest);
           }
         }
         return JSON.parse(sinceBase?.(wire) ?? wire);
@@ -2906,7 +2917,7 @@ describe("evidence explorer switch and text fallback", () => {
     if (baseline !== undefined) {
       const before = await baseline.finish(open);
       expect(before.structuredContent?.status).toBe("not_ready");
-      expect(before.structuredContent?.next_steps).toEqual(steps);
+      expect((before.structuredContent?.next_steps as string[]).map(plainOutcomeRequestWording)).toEqual(steps);
       const previousPassing = await baseline.finish(complete);
       expect(JSON.stringify(passing)).toBe(JSON.stringify(previousPassing));
       const size = (result: CallToolResult) => JSON.stringify(result).length;
@@ -2937,7 +2948,7 @@ describe("evidence explorer switch and text fallback", () => {
       const old = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
       const before = await old.finish(bindPlainAnswer(saved.call, old.account), "dev");
       expect(before.structuredContent?.status).toBe("not_ready");
-      expect(before.structuredContent?.next_steps).toEqual(steps);
+      expect((before.structuredContent?.next_steps as string[]).map(plainOutcomeRequestWording)).toEqual(steps);
       console.log("W142_REFUSAL "+JSON.stringify({base:configuredBase,
         before:JSON.stringify(before).length,after:JSON.stringify(result).length,
         oldNotes:before.structuredContent?.notes,notes:data.notes,steps,repair:plan.required}));

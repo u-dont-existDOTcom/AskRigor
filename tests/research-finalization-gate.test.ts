@@ -4656,7 +4656,7 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(checked.status).toBe("not_ready");
     expect(checked.next_steps).toEqual([
-      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status for each source.`,
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status (validated, lead_only) for each source. Match receipts.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
     expect(checked.notes).toContain(TOOL_LIST_REFRESH_HINT);

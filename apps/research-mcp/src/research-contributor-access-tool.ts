@@ -77,6 +77,7 @@ import {
   CORRECTION_REPORT_OFFER,
   FINALIZE_REMINDER,
   PLAIN_ANSWER_LIMITS,
+  PLAIN_ANSWER_OUTCOMES,
   plainAnswerClaimDigest,
   sameQuote,
   sentencesOf,
@@ -2558,8 +2559,8 @@ async function registerPlainAnswer(
     guidancePart(accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
       : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + guidancePart("Pass " +
     "this research_receipt to finalize_research with the others; there, plain_answer_comparison gives each claim, " +
-    "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check it. ",
-    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, with whether the research confirmed, corrected or qualified it, or did not check it.") +
+    `copied exactly as listed here, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `,
+    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, " + `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`) +
     // Owner answer 416a: what can back a point, and its paper's sentence, said before the research where the switch holds.
     `${closingComparison ? `${guidancePart(CLOSING_COMPARISON_REGISTERED)} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
       `${index + (accounting ? 1 : 0)} ${JSON.stringify(claim)}`).join("; ") + ". " +

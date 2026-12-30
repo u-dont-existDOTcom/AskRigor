@@ -28,12 +28,14 @@ import {
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
   FINALIZE_REMINDER, FINALIZE_RESEARCH_SHAPES_DESCRIPTION, TOOL_LIST_REFRESH_HINT, finalizeResearch, meaningJudgeSourceOf,
-  comparisonClosingGuidanceOf,
+  comparisonClosingGuidanceOf, HARM_SCREEN_SOURCES, HARM_SCREEN_STATES, PLAIN_ANSWER_OUTCOMES, parseFinalizeResearchInput,
   finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
+import { KEY_SOURCE_STATUSES, READ_DEPTH_VALUES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -357,8 +359,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toEqual([
       "Give plain_answer_comparison: for each of the 2 claims of the plain answer registered before this research, " +
-        "copied exactly as manage_research_access listed it, whether the research confirmed, corrected or qualified " +
-        "it, or did not check it (outcome); a confirmation, correction or qualification also gives the answer's sentence stating " +
+        `copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. ` +
+        "A confirmation, correction or qualification also gives the answer's sentence stating " +
         "it (answer_quote) and what backs it (sources). The answer then ends with the note comparing the two, which " +
         "the panel also shows."
     ]);
@@ -368,8 +370,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(off.status).toBe("ready_with_limits");
     expect(advisoryNotes(off)).toEqual([
       "Give plain_answer_comparison: for each of the 2 claims of the plain answer registered before this research, " +
-        "copied exactly as manage_research_access listed it, whether the research confirmed, corrected or qualified " +
-        "it, or did not check it (outcome); a confirmation, correction or qualification also gives the answer's sentence stating " +
+        `copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. ` +
+        "A confirmation, correction or qualification also gives the answer's sentence stating " +
         "it (answer_quote) and what backs it (sources). Without that field, leave the plain answer's research_receipt " +
         "out of receipts: the answer then ends without the note.",
       TOOL_LIST_REFRESH_HINT
@@ -413,8 +415,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(left.status).toBe("not_ready");
     expect(left.next_steps).toEqual([
       "plain_answer_comparison leaves out claim 1 of the plain answer registered before this research, as " +
-        "manage_research_access numbered them: give each, copied exactly, with whether the research confirmed, " +
-        "corrected or qualified it, or did not check it."
+        `manage_research_access numbered them: give each, copied exactly, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`
     ]);
     expect(steps({ plain_answer_comparison: [
       ...COMPARISON, { claim: CLAIMS[0]!, outcome: "confirmed" }, { claim: "Vitamin D cures colds.", outcome: "not_checked" }
@@ -667,6 +668,58 @@ describe("manage_research_access and finalize_research through the connector (ow
   // The research a fixture reports: one audited study, passed after the plain answer was registered.
   const request = (receipts: string[], overrides: Record<string, unknown> = {}) => ({ ...base({ receipts }), ...overrides });
   const laterAudit = () => audit(Date.now() + 60_000);
+
+  // The explicitly inventoried requests for fixed-valued declarations that can cost a check or lose a field.
+  // Check their actual rendered messages, not merely a separate glossary of possible inputs.
+  it("names exact schema values at each costly declaration request, before another guess", async () => {
+    const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually searched; if none, leave it out.`;
+    const outcomeChoices = `outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`;
+    const messages = (result: ReturnType<typeof check>) => [...result.next_steps, ...advisoryNotes(result)];
+    const one = (result: ReturnType<typeof check>, prefix: string) => {
+      const matched = messages(result).filter(message => message.startsWith(prefix));
+      expect(matched, prefix).toHaveLength(1);
+      return matched[0]!;
+    };
+    for (const harm_screen of [undefined, []]) {
+      const first = one(check({ safety_question: true, harm_screen }), "harm_screen ");
+      for (const state of HARM_SCREEN_STATES) expect(first).toContain(state);
+      expect(first).toContain(sourceChoices);
+    }
+    const safety_claims: FinalizeResearchInput["safety_claims"] = [{
+      quote: CORRECTED, direction: "harm", exposure: "invented exposure", basis: "not_quantified",
+      measured_exposure: "invented exposure", studies: [DOI]
+    }];
+    const unchecked = { harm: "invented harm", state: "not_checked" } as const;
+    const retry = one(check({ safety_claims, harm_screen: [unchecked] }), "harm_screen names no harm searched:");
+    expect(retry).toContain(`state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}.`);
+    expect(retry).toContain(sourceChoices);
+    expect(messages(check({ safety_question: true, harm_screen: [unchecked] })).join("\n")).not.toContain("without sources_searched");
+    for (const state of HARM_SCREEN_STATES.filter(state => state !== "not_checked")) {
+      const result = check({ safety_question: true, harm_screen: [{ harm: "invented harm", state }] });
+      expect(one(result, `harm_screen[0] is ${state} without sources_searched:`)).toContain(sourceChoices);
+      expect(result.limits.join(" ")).toContain("invented harm (sources not recorded)");
+    }
+    const key = base().key_sources[0]!;
+    const incomplete = parseFinalizeResearchInput({ ...base(), later_inputs: { key_sources: [{ id: key.id, funding: key.funding }] } });
+    expect(incomplete.success).toBe(false);
+    if (incomplete.success) throw new Error("Expected an incomplete replacement to be refused");
+    const replacement = incomplete.error.issues.find(issue => issue.message.startsWith("Give the complete later_inputs.key_sources list"))?.message;
+    expect(replacement).toContain(`status (${KEY_SOURCE_STATUSES.join(", ")})`);
+    expect(replacement).toContain(`read_depth (${READ_DEPTH_VALUES.join(", ")})`);
+    expect(replacement).toContain(`study funding (${FUNDING_STATUSES.join(", ")}; not_checked if unchecked)`);
+    const funding = one(check({ key_sources: [{ ...key, funding: undefined }] }), "Give key_sources.funding");
+    expect(funding).toContain(FUNDING_STATUSES.join(", "));
+    expect(funding).toContain(`status (${KEY_SOURCE_STATUSES.join(", ")})`);
+    for (const note of [true, false]) {
+      expect(one(check({ plain_answer_comparison: undefined }, note), "Give plain_answer_comparison:")).toContain(outcomeChoices);
+      expect(one(check({ plain_answer_comparison: [COMPARISON[0]!] }, note), "plain_answer_comparison leaves out")).toContain(outcomeChoices);
+    }
+    const { service } = await accounts();
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const registered = await manage(register(), "auth0|paid");
+    expect(text(registered)).toContain(outcomeChoices);
+    expect(JSON.stringify(registered.structuredContent?.ai_guidance)).toContain(outcomeChoices);
+  });
 
   it("reads the dev accounts from the server's settings, ignoring entries that are not references or keys", () => {
     // A whole key counts as its reference; an entry of another length is ignored.
@@ -1291,7 +1344,7 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   it("still withholds the note when a registered claim is left out, naming that claim, and blocks while the note is on", () => {
     const leftOut = "plain_answer_comparison leaves out claim 1 of the plain answer " +
       "registered before this research, as manage_research_access numbered them: give each, copied exactly, " +
-      "with whether the research confirmed, corrected or qualified it, or did not check it.";
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`;
     const result = check({ plain_answer_comparison: [COMPARISON[0]!] });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toEqual([leftOut]);

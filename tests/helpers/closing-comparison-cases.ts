@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 
 import {
-  plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
+  PLAIN_ANSWER_OUTCOMES, plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../../apps/research-mcp/src/research-finalization-gate.js";
 import {
   issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest
@@ -189,6 +189,37 @@ export function expectedLeadSearchWording(result: Record<string, unknown>): Reco
   const carried = result.carried as { turn_notes?: string[] } | undefined;
   return { ...result, notes, ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
     turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
+}
+
+// Keep historical results frozen; only the exact request wording (and fingerprints of that wording) changes.
+// The comparison itself, its displayed note and every other result field remain byte-for-byte evidence.
+export function plainOutcomeRequestWording(before: string): string {
+  if (before.startsWith("Give plain_answer_comparison: ")) {
+    return before.replace("whether the research confirmed, corrected or qualified it, or did not check it (outcome); a",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. A`);
+  }
+  if (before.startsWith("plain_answer_comparison leaves out ")) {
+    return before.replace("with whether the research confirmed, corrected or qualified it, or did not check it.",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`);
+  }
+  return before;
+}
+
+export function plainOutcomeWordingChanges(messages: readonly string[]) {
+  return messages.flatMap(before => {
+    const after = plainOutcomeRequestWording(before);
+    return after === before ? [] : [{ before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) }];
+  });
+}
+
+export function expectedPlainOutcomeWording(result: Record<string, unknown>): Record<string, unknown> {
+  const changes = Array.isArray(result.notes) ? plainOutcomeWordingChanges(result.notes as string[]) : [];
+  const carried = result.carried as { turn_notes?: string[] } | undefined;
+  return { ...result,
+    ...(Array.isArray(result.next_steps) ? { next_steps: (result.next_steps as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(Array.isArray(result.notes) ? { notes: (result.notes as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
+      turn_notes: carried.turn_notes.map(digest => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
 }
 
 // The funding count is the one new runtime-only field for the two frozen calls with a lesser-tie declaration.
