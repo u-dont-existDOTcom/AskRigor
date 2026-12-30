@@ -1,0 +1,47 @@
+{
+  "case": "M3",
+  "arms": {
+    "matrix": {
+      "score": 11.5,
+      "blocks": [
+        1,
+        1,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 465.453305117
+    },
+    "ordinary": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 472.002194053
+    }
+  },
+  "grader_hash": "19f907c4be5a2168b0c980b40503ab8a2c08db46a481a5bf1c3e66d84b3aed0a",
+  "archive_sha256": "14c375a82d6aec7b3c8d8eb40a74d27bd4d0643ae32701481c722185cef7efd3",
+  "exact_full_review_blocks_equal": true,
+  "analysis": "Matrix omitted strict-vs-partly-conditioned statistically significant meta-regression contrast, source already read. Ordinary finalizer interval explicitly bounded after phase typo; gross latency includes recovery overhead."
+}

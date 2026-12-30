@@ -1,0 +1,47 @@
+{
+  "case": "M2",
+  "arms": {
+    "ordinary": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 350.851449037
+    },
+    "matrix": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": [],
+      "elapsed_s": 571.346742137
+    }
+  },
+  "grader_hash": "5b7edfb5a0c3c0f6e0fba9d99df8e06fcba837bea38778603edc1a06d049d26c",
+  "archive_sha256": "2a1dac1a91fb877170348722813a24fd208e77269bb142287563d86bf54e112c",
+  "exact_Bolier_and_White_JATS_blocks_equal": true,
+  "analysis": "Both full score and no material errors; both correctly distinguished the outcome-specific depression reanalysis from complete replication including outlier sensitivity. Matrix slower and no additional target research."
+}

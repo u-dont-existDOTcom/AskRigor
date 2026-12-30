@@ -1,0 +1,164 @@
+{
+  "M1": {
+    "research_target": "In Banerjee et al. (2015), did the six-country Graduation program produce durable economic and broader well-being gains? Compare the pooled effects at both endlines, including uncertainty, the country exceptions and why Honduras behaved differently, distributional effects, and whether the cost-benefit conclusion survives changes to persistence and discount assumptions. What does the trial actually establish?",
+    "person_reason": "In Banerjee et al. (2015), did the six-country Graduation program produce durable economic and broader well-being gains? Compare the pooled effects at both endlines, including uncertainty, the country exceptions and why Honduras behaved differently, distributional effects, and whether the cost-benefit conclusion survives changes to persistence and discount assumptions. What does the trial actually establish?",
+    "steering_choice": "none",
+    "person_go_ahead": "all",
+    "provisional_answer": "The 2015 six-country Graduation evaluation is a randomized study of a package intended to improve livelihoods. The durability and generalizability of its findings, and the modelled cost-benefit results, need to be checked against the published estimates, country results and sensitivity analyses.",
+    "tasks": [
+      {
+        "task": "Locate Banerjee et al. 2015 (PMID 25977558, DOI 10.1126/science.1260799) and identify the exact published study and design.",
+        "kind": "study_search",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the full published paper; candidate public PDF https://economics.mit.edu/sites/default/files/2022-08/science.1260799.pdf . Compare pooled outcomes, estimates and uncertainty across the two endlines.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect country-specific outcome differences and the distributional analyses, including exceptions and interpretation.",
+        "kind": "other",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check the cost-benefit table, its persistence/discount rate assumptions and alternative scenarios.",
+        "kind": "other",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit randomization, estimands, multiple outcomes, timing, mechanisms, and the limits of causal conclusions.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "M2": {
+    "research_target": "How robust were the findings of Bolier et al. (2013) on positive psychology interventions when White et al. (2019) reanalysed and replicated them? Separate subjective and psychological well-being from depression, quantify original short-term and follow-up estimates and bias corrections, distinguish reanalysis of reported effects from complete replication including outlier sensitivity, and explain what conclusions survive.",
+    "person_reason": "How robust were the findings of Bolier et al. (2013) on positive psychology interventions when White et al. (2019) reanalysed and replicated them? Separate subjective and psychological well-being from depression, quantify original short-term and follow-up estimates and bias corrections, distinguish reanalysis of reported effects from complete replication including outlier sensitivity, and explain what conclusions survive.",
+    "steering_choice": "none",
+    "person_go_ahead": "all",
+    "provisional_answer": "The 2013 review and 2019 reanalysis address related questions about effects of positive psychology interventions. To judge robustness, the original outcome estimates and longer-term data need to be compared with the later analyses on a like-for-like basis.",
+    "tasks": [
+      {
+        "task": "Locate Bolier et al. 2013 (PMID 23390882, DOI 10.1186/1471-2458-13-119) and White et al. 2019 (PMID 31141537, DOI 10.1371/journal.pone.0216588).",
+        "kind": "study_search",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Bolier et al. full text (PMC3599475): check original estimates, follow-up, heterogeneity, and publication-bias results by outcome.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read White et al. full text; candidate https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216588 . Compare results for each outcome using the reported-study-effect reanalysis and complete replication.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Reconcile the outlier sensitivity and small-study-adjusted estimates for each outcome with the original results.",
+        "kind": "other",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit scope, study quality, methods, uncertainty, and how strongly the two papers support a conclusion.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "M3": {
+    "research_target": "In Baird et al.'s 2013 Campbell review, do conditional cash transfers outperform unconditional transfers on schooling? Contrast enrollment, attendance and learning, giving the estimates and uncertainty versus no transfer and between program types; examine monitoring/enforcement, the ambiguous program recategorizations, direct experiments, sensitivity to study design and publication, and what the evidence does not establish.",
+    "person_reason": "In Baird et al.'s 2013 Campbell review, do conditional cash transfers outperform unconditional transfers on schooling? Contrast enrollment, attendance and learning, giving the estimates and uncertainty versus no transfer and between program types; examine monitoring/enforcement, the ambiguous program recategorizations, direct experiments, sensitivity to study design and publication, and what the evidence does not establish.",
+    "steering_choice": "none",
+    "person_go_ahead": "all",
+    "provisional_answer": "This Campbell review evaluates schooling outcomes from cash transfers with different program conditions. The apparent comparison depends on the outcome and analysis. The quantitative results, direct trials, definitions and sensitivity checks will determine how strongly any policy conclusion is supported.",
+    "tasks": [
+      {
+        "task": "Locate the 2013 Baird et al. Campbell systematic review, DOI 10.4073/csr.2013.8. Establish the review scope and included designs.",
+        "kind": "study_search",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read the published full review; candidate https://journals.sagepub.com/doi/10.4073/csr.2013.8 . Compare enrollment, attendance and learning effect estimates and uncertainty.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect the conditionality definitions/enforcement gradient and sensitivity to ambiguous program classifications.",
+        "kind": "other",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check the findings of direct experiments and study-design/publication sensitivity analyses, including different outcomes.",
+        "kind": "other",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit methods, risk of bias, heterogeneity, outcome and contrast definitions, and limits on causal or policy conclusions.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

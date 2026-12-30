@@ -1,0 +1,27 @@
+{
+  "case": "M1",
+  "arm": "ordinary",
+  "start_ns": 35316088559288,
+  "end_ns": 35801391709750,
+  "elapsed_s": 485.303150462,
+  "finalizer_calls": 1,
+  "status": "ready_with_limits",
+  "receipts_verified": 6,
+  "receipts_rejected": [],
+  "validated_method_audits": 1,
+  "findings_status": "absent",
+  "source_ids": [
+    {
+      "id": "10.1126/science.1260799",
+      "depth": "full_text_audited",
+      "route": "AskRigor MIT public PDF extracted text",
+      "limit": "Figures not visual, supplements not included; no independent verification, data/code rerun"
+    }
+  ],
+  "notes": "First planner + menu attempts rejected overlength; pre-selection parent approval wait and common transport amendment included in measured elapsed. Original public PDF used. All five tasks. Passing first gate with notes; no findings save/publication. Finalization receipt fs=off.",
+  "distinct_search_count": 1,
+  "distinct_read_count": 1,
+  "passing_draft_sha256": "68cccb39ac10efd7665fdd7b970cb5e7670295f081f839811e63f0c680349bfb",
+  "exact_checked_draft_verified": true,
+  "accepted_menu_match": true
+}

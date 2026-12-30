@@ -1,0 +1,200 @@
+{
+  "M1": {
+    "ordinary": {
+      "gross_s": 485.303150462,
+      "call_packet_seconds": {
+        "workflow": 43.152354443,
+        "search": 4.001000385999999,
+        "read": 15.518118138,
+        "finalizer": 2.616205364
+      },
+      "call_counts": {
+        "workflow": 16,
+        "search": 2,
+        "read": 5,
+        "finalizer": 1
+      },
+      "unallocated_s": 420.015472131,
+      "bounded_intervals": [],
+      "M1_rejected_menu_to_next_call_gap_s": 65.790362471,
+      "gross_minus_M1_gap_s": 419.51278799100004,
+      "source_ids": [
+        {
+          "id": "10.1126/science.1260799",
+          "depth": "full_text_audited",
+          "route": "AskRigor MIT public PDF extracted text",
+          "limit": "Figures not visual, supplements not included; no independent verification, data/code rerun"
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "matrix": {
+      "gross_s": 651.419125422,
+      "call_packet_seconds": {
+        "workflow": 33.36397746,
+        "search": 1.087227791,
+        "read": 14.146296222,
+        "finalizer": 3.321931874
+      },
+      "call_counts": {
+        "workflow": 13,
+        "search": 1,
+        "read": 6,
+        "finalizer": 1
+      },
+      "unallocated_s": 599.499692075,
+      "bounded_intervals": [],
+      "M1_rejected_menu_to_next_call_gap_s": 74.508078091,
+      "gross_minus_M1_gap_s": 576.911047331,
+      "source_ids": [
+        {
+          "id": "10.1126/science.1260799",
+          "depth": "full_text_audited",
+          "route": "MIT author PDF via AskRigor direct candidate; 19/19 text segments; PMID 25977558 abstract verified",
+          "limit": "Extracted 18 pages; separate supplementary materials and graphical details not read; audit validated with unresolved fields"
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "delta_gross_s": 166.11597495999996,
+    "delta_gap_sensitivity_s": 157.39825933999992
+  },
+  "M2": {
+    "ordinary": {
+      "gross_s": 350.851449037,
+      "call_packet_seconds": {
+        "workflow": 14.989679635,
+        "search": 1.110688497,
+        "read": 40.766937788,
+        "finalizer": 2.763385901
+      },
+      "call_counts": {
+        "workflow": 7,
+        "search": 1,
+        "read": 13,
+        "finalizer": 1
+      },
+      "unallocated_s": 291.22075721600004,
+      "bounded_intervals": [],
+      "M1_rejected_menu_to_next_call_gap_s": 0,
+      "gross_minus_M1_gap_s": 350.851449037,
+      "source_ids": [
+        {
+          "id": "10.1186/1471-2458-13-119",
+          "depth": "full_text_audited",
+          "route": "NCBI PMC3599475 JATS text 59/59 segments via AskRigor; abstract PMID 23390882",
+          "limit": "Figures captions only; underlying trial and data reanalysis not done; review audit complete with unresolved fields"
+        },
+        {
+          "id": "10.1371/journal.pone.0216588",
+          "depth": "full_text_audited",
+          "route": "NCBI PMC6541265 JATS text 98/98 segments via AskRigor; abstract PMID 31141537",
+          "limit": "Figures captions only; underlying trials not independently re-extracted; review audit complete with unresolved fields"
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "matrix": {
+      "gross_s": 571.346742137,
+      "call_packet_seconds": {
+        "workflow": 13.615288409,
+        "search": 6.267271232000001,
+        "read": 35.135793206,
+        "finalizer": 2.935062306
+      },
+      "call_counts": {
+        "workflow": 5,
+        "search": 3,
+        "read": 10,
+        "finalizer": 1
+      },
+      "unallocated_s": 513.3933269839999,
+      "bounded_intervals": [],
+      "M1_rejected_menu_to_next_call_gap_s": 0,
+      "gross_minus_M1_gap_s": 571.346742137,
+      "source_ids": [
+        {
+          "id": "10.1186/1471-2458-13-119",
+          "depth": "full_text_audited",
+          "route": "AskRigor PMC JATS",
+          "limit": "Figures captions only; no supplementary extraction or underlying-data recomputation"
+        },
+        {
+          "id": "10.1371/journal.pone.0216588",
+          "depth": "full_text_audited",
+          "route": "AskRigor PMC JATS",
+          "limit": "Figures captions only; no supplementary extraction or underlying-data recomputation"
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "delta_gross_s": 220.49529309999997,
+    "delta_gap_sensitivity_s": 220.49529309999997
+  },
+  "M3": {
+    "ordinary": {
+      "gross_s": 472.002194053,
+      "call_packet_seconds": {
+        "workflow": 15.043354758,
+        "search": 1.283360937,
+        "read": 110.648456204,
+        "finalizer": 0
+      },
+      "call_counts": {
+        "workflow": 5,
+        "search": 1,
+        "read": 10,
+        "finalizer": 1
+      },
+      "unallocated_s": 345.02702215399995,
+      "bounded_intervals": [
+        {
+          "kind": "finalizer",
+          "file": "finalizer-1.json",
+          "interval_upper_s": 187.971688162
+        }
+      ],
+      "M1_rejected_menu_to_next_call_gap_s": 0,
+      "gross_minus_M1_gap_s": 472.002194053,
+      "source_ids": [
+        {
+          "id": "10.4073/csr.2013.8",
+          "depth": "full_text_audited",
+          "route": "AskRigor exact published PDF extracted text, owner-library acquisition with documented public basis",
+          "limit": "No visual figure inspection; numeric figure labels extracted; original protocol and individual trial reports not separately read."
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "matrix": {
+      "gross_s": 465.453305117,
+      "call_packet_seconds": {
+        "workflow": 17.552033731,
+        "search": 1.442978445,
+        "read": 116.07382550999999,
+        "finalizer": 2.984747019
+      },
+      "call_counts": {
+        "workflow": 7,
+        "search": 1,
+        "read": 10,
+        "finalizer": 1
+      },
+      "unallocated_s": 327.399720412,
+      "bounded_intervals": [],
+      "M1_rejected_menu_to_next_call_gap_s": 0,
+      "gross_minus_M1_gap_s": 465.453305117,
+      "source_ids": [
+        {
+          "id": "10.4073/csr.2013.8",
+          "depth": "full_text_audited",
+          "route": "owner-library published PDF admitted via exact DOI/public Unpaywall basis, after publisher fetch failure",
+          "limit": "124/124 text segments exhausted, numerical tables and figure extraction; figures not visually inspected; historical review only, no individual trial re-audit; methods audit validated with unresolved fields"
+        }
+      ],
+      "finalizer_calls": 1
+    },
+    "delta_gross_s": -6.548888935999969,
+    "delta_gap_sensitivity_s": -6.548888935999969
+  }
+}
