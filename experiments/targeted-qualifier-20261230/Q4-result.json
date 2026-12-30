@@ -1,0 +1,57 @@
+{
+  "case": "Q4",
+  "arms": {
+    "baseline": {
+      "score": 11.5,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1
+      ],
+      "material_errors": []
+    },
+    "qualifier": {
+      "score": 11.5,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.5,
+        1
+      ],
+      "material_errors": []
+    }
+  },
+  "summary": {
+    "baseline_elapsed_s": 364.604205506,
+    "verifier_start_ns": 38631827236732,
+    "verifier_end_ns": 38665317964681,
+    "verifier_elapsed_s": 33.490727949,
+    "treatment_effective_elapsed_s": 398.09493345500005,
+    "patch_count": 0,
+    "finalizer_calls": 0,
+    "status": "unchanged_baseline_check_reused",
+    "baseline_draft_sha256": "acf5ee864649b42fd408b3e0ff7e227b65599fa99a40a24ed363e821e4e40715",
+    "treatment_draft_sha256": "acf5ee864649b42fd408b3e0ff7e227b65599fa99a40a24ed363e821e4e40715",
+    "probe_count": 3
+  },
+  "archive_sha256": "13a6a950b41d3e9f5c5b0c83ea99d8d7cdfc85bc7656390363a9b226bdc27c70",
+  "grader_hash": "48bbaae5a532de9035666b498a6fe36256f800aefe2ff23ed98a5de0c86b1dd2",
+  "analysis": "Unchanged exact 11.5/12; selected enrollment probe returned broad source passages, missed both subgroup p-values directly in yeager-2.json. Post-hoc exact effect-size anchor retrieved both in top hit; no scoring change."
+}

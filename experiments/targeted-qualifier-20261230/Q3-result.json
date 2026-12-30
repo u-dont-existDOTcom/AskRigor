@@ -1,0 +1,57 @@
+{
+  "case": "Q3",
+  "arms": {
+    "baseline": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    },
+    "qualifier": {
+      "score": 12,
+      "blocks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "material_errors": []
+    }
+  },
+  "summary": {
+    "baseline_elapsed_s": 324.790065995,
+    "verifier_start_ns": 38719032588356,
+    "verifier_end_ns": 38783966299551,
+    "verifier_elapsed_s": 64.933711195,
+    "treatment_effective_elapsed_s": 389.72377719,
+    "patch_count": 1,
+    "finalizer_calls": 1,
+    "status": "rechecked",
+    "baseline_draft_sha256": "418045696b28c0a8a9c789918be16e5d5188e32206276f51efea3a869688e5a1",
+    "treatment_draft_sha256": "a889bbb16a11085b687da9e4d2daadf385ef90e269f0f1d4988d296243ea8974",
+    "probe_count": 3
+  },
+  "archive_sha256": "a12118c64ea7b85502958444cef0e1185e279914d843ee75685dddbff7de2810",
+  "grader_hash": "b1fa931476bb1ba2e492c5a5b56ca59c19411be2f1ac7d974ff5873590f0cf8f",
+  "analysis": "One supported longitudinal per-protocol caveat, exact official pass, both blind 12/12; unscored refinement."
+}
