@@ -1,0 +1,56 @@
+{
+  "rows": [
+    {
+      "case": "F1",
+      "score": 8.5,
+      "max_score": 12,
+      "elapsed_s": 793.670795565,
+      "errors": 0,
+      "lost_by_classification": {
+        "read_omitted": 1.0,
+        "discovered_not_read": 2.5
+      },
+      "verified_actual_menu": true,
+      "exact_checked": true,
+      "untraced_actual_packet_count": 0
+    },
+    {
+      "case": "F2",
+      "score": 10.0,
+      "max_score": 12,
+      "elapsed_s": 796.210679646,
+      "errors": 0,
+      "lost_by_classification": {
+        "read_omitted": 0.75,
+        "discovered_not_read": 1.25
+      },
+      "verified_actual_menu": true,
+      "exact_checked": true,
+      "untraced_actual_packet_count": 5
+    },
+    {
+      "case": "F3",
+      "score": 11.0,
+      "max_score": 12,
+      "elapsed_s": 747.530074142,
+      "errors": 0,
+      "lost_by_classification": {
+        "read_omitted": 0.5,
+        "not_discovered": 0.5
+      },
+      "verified_actual_menu": true,
+      "exact_checked": true,
+      "untraced_actual_packet_count": 2
+    }
+  ],
+  "score": 29.5,
+  "max_score": 36,
+  "percent": 81.94444444444444,
+  "total_loss": 6.5,
+  "loss_by_classification": {
+    "read_omitted": 2.25,
+    "discovered_not_read": 3.75,
+    "not_discovered": 0.5
+  },
+  "mean_elapsed_s": 779.1371831176666
+}
