@@ -1,5 +1,7 @@
 # Who moved first in 19 European withdrawals?
 
+> **Replaced report.** This report has been replaced by [the fourth edition, dated 29 December 2026](../medicine-withdrawals-who-acted-first/report.md). For the same 19 medicines, the count is now 5 maker first, 13 regulator first and 1 unclear, instead of 3, 15 and 1. We now count the earliest recorded removal decision or request, including in another country or a temporary suspension. Mediator's earlier Swiss withdrawal by its maker now counts; new Swedish and Norwegian records also place nefazodone's maker-led withdrawal before Spain's regulatory action. A requirement for liver tests was not a request to withdraw. The new report also revises some study-evidence ratings and adds 22 newer cases.
+
 **In two cases, the maker’s own study was decisive and the maker initiated withdrawal.** Rofecoxib and ximelagatran both fit. In both, the public decision came before the journal article. Neither shows that a published paper forced a company off the market. In another two cases a maker study triggered action, but the maker acted on regulatory advice or the order of events is unclear.
 
 ## Scope and method
