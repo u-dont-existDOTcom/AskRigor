@@ -1,0 +1,108 @@
+{
+  "status": "complete development trial, not deployment",
+  "model_configuration": "GPT-6.2-Sol high for independent live arms and fixed-corpus readers",
+  "cases": [
+    {
+      "case": "K1",
+      "live": {
+        "baseline_score": 11,
+        "treatment_score": 10.5,
+        "maximum": 12,
+        "paired_difference": -0.5,
+        "ordinary_seconds": 481.055,
+        "lead_seconds": 482.266,
+        "time_comparison": "elapsed before inspect to pass/byte verification; K2 wall, K1 monotonic observed",
+        "qualified_leads": 2,
+        "focused_follow_up_calls": 5,
+        "baseline_verified_receipts": 15,
+        "treatment_verified_receipts": 10,
+        "baseline_validated_method_audits": 5,
+        "treatment_validated_method_audits": 2,
+        "baseline_admitted_blocks": 247,
+        "treatment_admitted_blocks": 89,
+        "shared_admitted_blocks": 89
+      },
+      "replay": {
+        "baseline_score": 11.5,
+        "treatment_score": 11.5,
+        "maximum": 12,
+        "paired_difference": 0.0,
+        "supported_content": {
+          "baseline": 11.5,
+          "treatment": 11.5,
+          "maximum": 11.5
+        },
+        "fully_supported_blocks_only": {
+          "baseline": 11,
+          "treatment": 11,
+          "maximum": 11
+        },
+        "ordinary_seconds": 77.340273371,
+        "selective_seconds": 109.88331593,
+        "notes": 19,
+        "source_units": 13,
+        "source_characters": 160666
+      }
+    },
+    {
+      "case": "K2",
+      "live": {
+        "baseline_score": 9,
+        "treatment_score": 11,
+        "maximum": 12,
+        "paired_difference": 2,
+        "ordinary_seconds": 415.252,
+        "lead_seconds": 395.956,
+        "time_comparison": "elapsed before inspect to pass/byte verification; K2 wall, K1 monotonic observed",
+        "qualified_leads": 1,
+        "focused_follow_up_calls": 3,
+        "baseline_verified_receipts": 4,
+        "treatment_verified_receipts": 6,
+        "baseline_validated_method_audits": 0,
+        "treatment_validated_method_audits": 0,
+        "baseline_admitted_blocks": 0,
+        "treatment_admitted_blocks": 0,
+        "shared_admitted_blocks": 0
+      },
+      "replay": {
+        "baseline_score": 8.5,
+        "treatment_score": 8.5,
+        "maximum": 12,
+        "paired_difference": 0.0,
+        "packet_supported": {
+          "baseline": 8.5,
+          "treatment": 8.5,
+          "maximum": 11
+        },
+        "packet_fully_supported": {
+          "baseline": 7,
+          "treatment": 7,
+          "maximum": 8
+        },
+        "ordinary_seconds": 62.547209823,
+        "selective_seconds": 82.315814555,
+        "notes": 15,
+        "source_units": 10,
+        "source_characters": 130778
+      }
+    }
+  ],
+  "replay_overall": {
+    "baseline_score": 20.0,
+    "treatment_score": 20.0,
+    "max": 24,
+    "difference_pp": 0.0,
+    "mean_baseline_seconds": 69.943741597,
+    "mean_treatment_seconds": 96.0995652425,
+    "relative_elapsed_change_percent": 37.39551680864306
+  },
+  "live_overall": {
+    "baseline_score": 20,
+    "treatment_score": 21.5,
+    "max": 24,
+    "difference_pp": 6.25,
+    "mean_baseline_seconds": 448.1535,
+    "mean_treatment_seconds": 439.111,
+    "relative_elapsed_change_percent": -2.0177238379260665
+  }
+}
