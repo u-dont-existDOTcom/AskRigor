@@ -55,7 +55,7 @@ AskRigor uses this order when sources disagree:
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
 The current canonical files identify HRP `20.6.67` (2026-12-30), SHA-256
-`f010df605a7b131a681f9a0d8ab11557752b158ea812a7ad8943ec2062fd91a6`,
+`f3744676b00313841bb59aead0187dda8c77347a10eaa4bb9a981646eae0dd12`,
 and Universal Instructions `20.5.55` (2026-12-27), SHA-256
 `0d28042be4c12b2ad4f3c35328d1e0ffcb6348761d9ca1500c013b919b6ba6aa`.
 Those values are descriptive receipts derived from the exact XML bytes, not

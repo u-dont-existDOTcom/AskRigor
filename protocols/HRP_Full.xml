@@ -57,9 +57,9 @@ of causality.
 
  <RevisionHistory>
   <Revision version="20.6.67" priority="High">
-   Proposed, W418 (30 December 2026): replace the first sentence of ComparableAbsoluteOutcomesFirst to include
-   material harms and alternatives, without changing the serious-harm priority, final check or tool list.
-   The new words await owner approval; the prior approved sentence remains in the historical fixture.
+   W418 (30 December 2026): expand ComparableAbsoluteOutcomesFirst to cover the main harms of options that matter,
+   including alternatives and disruptions of ordinary life, with meaningful comparison details and important missing
+   figures or comparison details. Preserve serious-harm priority and the causal-conclusion sentence.
   </Revision>
   <Revision version="20.6.65" priority="High">
    Proposed, W230 (27 December 2026): correct the listed tool-contract passages and align RO5 with owner answer 590 1a.
@@ -5858,7 +5858,7 @@ and known limitations. Consensus is neither irrelevant nor self-proving.
   </Rule>
 
   <Rule name="ComparableAbsoluteOutcomesFirst" priority="High">
-   For non-urgent decisions or benefit-harm comparisons, put the main absolute benefits and harms of material options, including alternatives, together near the top, serious harms first but also harms that disrupt ordinary life, with both groups' figures where supported and each estimate's population, denominator, time horizon and uncertainty; name comparison contents if they change interpretation, and important missing figures or comparison details. Label whether an estimate came from a comparison that can support a causal conclusion.
+   For a decision or benefit-harm comparison that isn't urgent, put the main absolute benefits and harms of each option that matters, including alternatives, together near the top. Put serious harms first, but include harms that disrupt ordinary life. Show both groups' figures where the evidence supports them, with the population, denominator, time horizon and uncertainty beside each. Say what the comparison group got if it changes what the figures mean. Name important figures or comparison details you didn't find. Label whether an estimate came from a comparison that can support a causal conclusion.
   </Rule>
 
   <Rule name="BottomLineEvenWhenUncertain" priority="Critical">

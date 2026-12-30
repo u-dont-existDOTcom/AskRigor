@@ -6,7 +6,7 @@
     },
     "to": {
       "version": "20.6.67",
-      "sha256": "f010df605a7b131a681f9a0d8ab11557752b158ea812a7ad8943ec2062fd91a6"
+      "sha256": "f3744676b00313841bb59aead0187dda8c77347a10eaa4bb9a981646eae0dd12"
     },
     "edits": [
       [
@@ -15,11 +15,11 @@
       ],
       [
         " <RevisionHistory>\n",
-        " <RevisionHistory>\n  <Revision version=\"20.6.67\" priority=\"High\">\n   Proposed, W418 (30 December 2026): replace the first sentence of ComparableAbsoluteOutcomesFirst to include\n   material harms and alternatives, without changing the serious-harm priority, final check or tool list.\n   The new words await owner approval; the prior approved sentence remains in the historical fixture.\n  </Revision>\n"
+        " <RevisionHistory>\n  <Revision version=\"20.6.67\" priority=\"High\">\n   W418 (30 December 2026): expand ComparableAbsoluteOutcomesFirst to cover the main harms of options that matter,\n   including alternatives and disruptions of ordinary life, with meaningful comparison details and important missing\n   figures or comparison details. Preserve serious-harm priority and the causal-conclusion sentence.\n  </Revision>\n"
       ],
       [
         "Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each.",
-        "For non-urgent decisions or benefit-harm comparisons, put the main absolute benefits and harms of material options, including alternatives, together near the top, serious harms first but also harms that disrupt ordinary life, with both groups' figures where supported and each estimate's population, denominator, time horizon and uncertainty; name comparison contents if they change interpretation, and important missing figures or comparison details."
+        "For a decision or benefit-harm comparison that isn't urgent, put the main absolute benefits and harms of each option that matters, including alternatives, together near the top. Put serious harms first, but include harms that disrupt ordinary life. Show both groups' figures where the evidence supports them, with the population, denominator, time horizon and uncertainty beside each. Say what the comparison group got if it changes what the figures mean. Name important figures or comparison details you didn't find."
       ]
     ]
   }
