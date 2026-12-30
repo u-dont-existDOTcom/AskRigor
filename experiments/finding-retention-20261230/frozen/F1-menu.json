@@ -1,0 +1,54 @@
+{
+  "research_target": "Using only Baicker et al., The Oregon Experiment \u2014 Effects of Medicaid on Clinical Outcomes (2013, 10.1056/NEJMsa1212321), what did coverage change? Assess lottery and IV estimands, physical measurements versus detection/treatment, mental health and quality of life, financial hardship, utilization/spending, access/prevention, power and Framingham/subgroup evidence, and generalizability. Use effect sizes, denominators and uncertainty; assess what policymakers can and cannot infer.",
+  "provisional_answer": "The lottery study assesses Medicaid coverage across health, utilization and financial outcomes; its results require examination of the estimands and limitations.",
+  "tasks": [
+    {
+      "task": "Read Baicker 2013 (10.1056/NEJMsa1212321, PMC3701298) Methods and Table 1; extract lottery, sample, follow-up and IV estimand.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Read Tables 2\u20133 of Baicker 2013; quantify biomarker, diagnoses, treatment, depression and quality-of-life outcomes, and check footnotes.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Read Tables 4\u20135 of Baicker 2013; compare household hardship, utilization, expenditure estimates, access, prevention and behavior.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Audit Discussion and Table 2 of Baicker 2013; assess statistical power, precision, predicted cardiovascular risk and subgroups.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Check statistical methods, prespecification, sensitivity, causal scope and generalizability in Baicker 2013 10.1056/NEJMsa1212321.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [
+        1,
+        3
+      ]
+    }
+  ],
+  "person_reason": "Continue the article-specific source-to-answer finding experiment.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}
