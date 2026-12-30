@@ -44,11 +44,10 @@ export const COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE = "For new leads in reports re
   "answer_quote saying both sides (or agreement), difference_reason for a difference (or open); state and search_query " +
   "then describe a search testing why, reason if a difference was not searched further. Empty list if neither new leads nor a meaningful comparison.";
 
-export const COMMUNITY_LEADS_FIRST_CHECK_COMPACT = "New report leads later_inputs.community_leads {lead,from read thread URL/video:<id>,state " +
+// Keep this structured-only form within the real 49,000-character full-core first-menu budget.
+export const COMMUNITY_LEADS_FIRST_CHECK_COMPACT = "later_inputs.community_leads{lead,from URL/video:id,state " +
   COMMUNITY_LEAD_STATES.join("/") + ",search_query exact+receipt,studies " + COMMUNITY_LEAD_STUDIES.join("/") +
-  ",answer_quote exact,reason if not_searched}; contradicted only same option,people,outcome,time. " +
-  "One about:question entry: lead subject, studies comparison, answer_quote both sides or agreement, difference_reason if different or open; " +
-  "state/search_query for search testing why, reason if difference not searched further. [] if neither new leads nor meaningful comparison.";
+  ",answer_quote exact,reason};1 about:question(both/agree,why-search,difference_reason/open);[] if none;contradicted same option,people,outcome,time.";
 
 export const communityLeadSchema = z.object({
   // A lead names something, so it holds a letter or digit in some script; "..." names nothing (review of 5 Nov 2026).
