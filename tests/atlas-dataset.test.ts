@@ -21,6 +21,14 @@ const fixture = () => ({
       any_of: [{ mode: "category", code: "B23" }, { mode: "exact", code: "C456" }],
     }],
     records_in_scope: 1000, matching_records: 2,
+  }, {
+    residency: "us_residents", age_years: { minimum: 25, maximum: 60 },
+    all_of: [{ cause_field: "entity_axis", any_of: [{ mode: "exact", code: "A123" }] }],
+    records_in_scope: 1000, matching_records: 5,
+  }, {
+    residency: "us_residents", age_years: { minimum: 25, maximum: 60 },
+    all_of: [{ cause_field: "record_axis", any_of: [{ mode: "exact", code: "A123" }] }],
+    records_in_scope: 1000, matching_records: 4,
   }],
 });
 
@@ -28,6 +36,8 @@ describe("typed public mortality archive provenance", () => {
   it("admits only aggregate queries with caller-computed provenance and derives source links", () => {
     const result = atlasMortalityDatasetSchema.parse(fixture());
     expect(result.metrics[0]?.matching_records).toBe(2);
+    expect(result.metrics.slice(1).map(row => [row.all_of[0]?.cause_field, row.matching_records]))
+      .toEqual([["entity_axis", 5], ["record_axis", 4]]);
     expect(atlasMortalityDatasetLinks(result)).toEqual({
       archive: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/DVS/mortality/mort2020us.zip",
       layout: "https://www.cdc.gov/nchs/data/dvs/multiple-cause-record-layout-2020.pdf",
@@ -58,6 +68,7 @@ describe("typed public mortality archive provenance", () => {
       { ...row, age_years: { minimum: 60, maximum: 25 } },
       { ...row, all_of: [{ cause_field: "underlying", any_of: [{ mode: "category", code: "B234" }] }] },
       { ...row, all_of: [{ cause_field: "underlying", any_of: [{ mode: "exact", code: "secret-data" }] }] },
+      { ...row, all_of: [{ cause_field: "any_axis", any_of: [{ mode: "exact", code: "A123" }] }] },
       { ...row, person_id: "synthetic-id" },
     ]) expect(atlasMortalityDatasetSchema.safeParse({ ...input, metrics: [badRow] }).success).toBe(false);
     expect(atlasMortalityDatasetSchema.safeParse({ ...input, metrics: [row, { ...row, records_in_scope: 999 }] }).success).toBe(false);
@@ -110,6 +121,9 @@ describe("dataset finding carrier and admission boundary", () => {
     const changed = structuredClone(card);
     changed.findings[0]!.dataset_evidence!.metrics[0]!.matching_records = 3;
     expect(findingsCardDigest(changed)).not.toBe(findingsCardDigest(card));
+    const changedAxis = structuredClone(card);
+    changedAxis.findings[0]!.dataset_evidence!.metrics[1]!.all_of[0]!.cause_field = "record_axis";
+    expect(findingsCardDigest(changedAxis)).not.toBe(findingsCardDigest(card));
   });
 
   it("requires the declarations and refuses mixing study, forum, and dataset evidence", () => {
@@ -183,6 +197,7 @@ describe("dataset finding carrier and admission boundary", () => {
     const html = renderAtlasFinding(page!);
     for (const text of ["Caller-computed", "not independently verified", "2 of 1,000 certificates",
        "A123 (exact code)", "B23 (category)", "C456 (exact code)", "mort2020us.zip",
+       "Entity-axis fields only", "Record-axis fields only", "5 of 1,000 certificates", "4 of 1,000 certificates",
        "multiple-cause-record-layout-2020.pdf", fixture().archive_sha256]) expect(html).toContain(text);
     expect(html).toContain("noindex");
     expect(atlasPageProblems(html)).toEqual([]);
@@ -237,6 +252,8 @@ describe("dataset finding carrier and admission boundary", () => {
     const reviewedHtml = renderAtlasFinding(reviewed!);
     expect(reviewedHtml).toContain("not independently verified");
     expect(reviewedHtml).toContain("2 of 1,000 certificates");
+    expect(reviewedHtml).toContain("Entity-axis fields only");
+    expect(reviewedHtml).toContain("Record-axis fields only");
     expect(reviewedHtml).not.toContain('content="noindex');
 
   });

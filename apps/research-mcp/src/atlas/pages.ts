@@ -1088,6 +1088,12 @@ function mortalityDatasetSection(dataset: AtlasMortalityDataset | undefined): Sa
   if (dataset === undefined) return "";
   const links = atlasMortalityDatasetLinks(dataset);
   const integer = (n: number) => n.toLocaleString("en-US");
+  const causeFieldLabels: Record<AtlasMortalityDataset["metrics"][number]["all_of"][number]["cause_field"], string> = {
+    any_underlying_entity_record: "Any underlying, entity-axis or record-axis field",
+    underlying: "Underlying cause",
+    entity_axis: "Entity-axis fields only",
+    record_axis: "Record-axis fields only",
+  };
   return html`<section aria-labelledby="dataset">
 <h2 id="dataset">Public mortality archive and aggregate query</h2>
 <p role="note"><strong>${ATLAS_CALLER_DATASET_NOTICE}</strong></p>
@@ -1099,7 +1105,7 @@ ${dataset.analysis_script_sha256 === undefined ? "" : html`<p>Declared analysis 
 <p>For each row, count certificates matching every listed criterion; within a criterion, any listed code is sufficient. The denominator is certificates in the specified scope, not vaccinations.</p>
 <ul>${dataset.metrics.map((metric) => html`<li>
 <p><strong>${integer(metric.matching_records)} of ${integer(metric.records_in_scope)} certificates</strong> — ${metric.residency === "us_residents" ? "US residents" : "all occurrences"}; ${metric.age_years === null ? "all ages" : html`ages ${metric.age_years.minimum}–${metric.age_years.maximum}`}.</p>
-${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${criterion.cause_field === "underlying" ? "Underlying cause" : "Any underlying, entity-axis or record-axis field"}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
+${metric.all_of.length === 0 ? html`<p>No code restriction.</p>` : html`<ul>${metric.all_of.map((criterion) => html`<li>${causeFieldLabels[criterion.cause_field]}: ${criterion.any_of.map(({ mode, code }) => html`${code} (${mode === "category" ? "category" : "exact code"})`).map((value, index) => html`${index === 0 ? "" : " OR "}${value}`)}</li>`)}</ul>`}
 </li>`)}</ul></section>`;
 }
 

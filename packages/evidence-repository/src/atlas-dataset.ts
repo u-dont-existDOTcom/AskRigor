@@ -27,7 +27,7 @@ const categoryCode = z.object({
   code: z.string().regex(/^[A-Z][0-9]{2}$/u),
 }).strict();
 const criterionSchema = z.object({
-  cause_field: z.enum(["any_underlying_entity_record", "underlying"]),
+  cause_field: z.enum(["any_underlying_entity_record", "underlying", "entity_axis", "record_axis"]),
   any_of: z.array(z.discriminatedUnion("mode", [exactCode, categoryCode])).min(1).max(20),
 }).strict().superRefine((criterion, context) => {
   const keys = criterion.any_of.map(({ mode, code }) => mode + ":" + code);
