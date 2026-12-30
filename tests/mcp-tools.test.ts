@@ -268,7 +268,7 @@ describe("AskRigor MCP tools", () => {
     expect(criticalInstructions.startsWith("Urgent action first. Before research, call manage_research_access action inspect")).toBe(true);
     // The owner's call record of 11 Nov 2026: ChatGPT inspected in 9 of 9 runs and registered the plain answer in 8, but
     // called plan_research in none, so the opening names the step.
-    expect(criticalInstructions).toContain("register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results.");
+    expect(criticalInstructions).toContain("register the plain answer, read the supplied source or search unclear terms, then screen and call action plan_research; follow results.");
     expect(criticalInstructions).toContain("explicitly accept free contributor mode");
     expect(criticalInstructions).toContain("never infer consent");
     // Moved past the first 512 for that step (12 Nov 2026): the proposals' privacy list repeats

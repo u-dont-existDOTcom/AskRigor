@@ -1,3 +1,4 @@
+import { F, T } from "./helpers/w204-question-words.js";
 // Owner answer 195: these checks advise the model; only the five named integrity checks block.
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { heldFor } from "../apps/research-mcp/src/askrigor-holds.js";
@@ -707,12 +708,12 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or search unclear terms before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
       "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
       'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
       "For a file, give its public DOI as later_inputs.source_first_id if known; otherwise leave source_first_id out, never give a file name. For another supplied source, if known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
-      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for different plausible things without a source; otherwise omit source_first. ' +
       "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
       "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
       "Before research elsewhere, write the short answer you would give without " +
@@ -725,10 +726,9 @@ describe("manage_research_access and finalize_research through the connector (ow
       "those sentences first among the claims (Universal premise_integrity_and_truth_priority_gate, rule 2). " +
       "AskRigor signs it with the time. Then treat each claim as something to check, confirm or correct, and look " +
       "beyond the claims too. The final check then writes a short note comparing the checked answer with this plain " +
-      "answer, for the end of the answer. With it, give later_inputs.framing: likely_question, the question the " +
-      "person most likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
-      "redirecting_questions, up to three questions whose answers could change what to research (none when it is " +
-      "clear). The result says whether to ask the person before researching. " + FORM_PEOPLE_USE);
+      "answer, for the end of the answer. Give later_inputs.framing: likely_question, what they most likely mean; " +
+      "premise_doubts, what looks inverted, unclear or possibly false; redirecting_questions, up to three questions. " +
+      F + " " + T + " " + FORM_PEOPLE_USE);
     const inactive = await manage({ action: "inspect" }, "auth0|new");
     expect(inactive.structuredContent).not.toHaveProperty("plain_answer_request");
     expect(inactive.structuredContent).not.toHaveProperty("plainAnswer");

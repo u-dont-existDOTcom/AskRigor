@@ -1,3 +1,4 @@
+import { EARLY_QUESTION_TEST } from "./early-question-rule.js";
 import { LIBRARY_HOUSEKEEPING_GUIDANCE } from "./findings/card-reminder.js";
 import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
@@ -1138,7 +1139,7 @@ export function noticeAcceptanceSentence(acceptance: ResearchAccessView["accepta
  */
 export function plainAnswerRequest(note: boolean, accounting = false, planned = false): string {
   const { textCharacters, claims, claimCharacters } = PLAIN_ANSWER_LIMITS;
-  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action " +
+  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or search unclear terms before the screen if needed, a short screen, action " +
     "plan_research, the tasks chosen, then finalize_research; when a result says to ask the person and wait, your " +
     "reply is that question and the turn ends there. " + SOURCE_FIRST_REGISTER +
     "Before research elsewhere, write the short answer you would give without AskRigor's tools, and register it " +
@@ -1163,10 +1164,9 @@ export const CALL_RECORD_SENTENCE = "When the person asks whether AskRigor recei
   "lists the calls AskRigor received from this signed-in account in the last 7 days, without their content.";
 
 // Owner answer 279a (9 Nov 2026): the framing goes with the plain answer, before any research call.
-const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, the question the person most likely " +
-  "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
-  "up to three questions whose answers could change what to research (none when it is clear). The result says " +
-  "whether to ask the person before researching. " + FORM_PEOPLE_USE;
+const FRAMING_REQUEST = "Give later_inputs.framing: likely_question, what they most likely mean; premise_doubts, " +
+  "what looks inverted, unclear or possibly false; redirecting_questions, up to three questions. " +
+  EARLY_QUESTION_TEST + " " + FORM_PEOPLE_USE;
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -2653,9 +2653,8 @@ async function registerPlainAnswer(
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const markedScreen = (coverage: boolean) => before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
-    "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
-    "If their answer changes the target, register anew with the prior source_first_receipt. " +
+    sourceReading(before) + "After the check, honor their research style. Ask remaining qualifying facts together once; " +
+    "guided confirms if none. If their answer changes the target, register anew with prior source_first_receipt. " +
     screenFirst(accounting, plain, true, coverage) + " Give later_inputs.source_first beside researchMenu as " +
     SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
   const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);

@@ -1,3 +1,4 @@
+import { EARLY_QUESTION_TEST } from "./early-question-rule.js";
 import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
@@ -499,19 +500,18 @@ export function researchPlannerRubric(rules: PlannerRules): { text: string; vers
   if (!rules.sourceFirst) return ordinary;
   const text = ordinary.text
     .replace("Whatever it says, step 1 stays as it is: you\n  search the web first.",
-      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+      "Step 1 still reads the source or searches unclear terms first.")
     .replace("Whatever it says, step 1 stays as it is: you search the web first.",
-      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+      "Step 1 still reads the source or searches unclear terms first.")
     .replace(/1\. What the question is about\.[\s\S]*?(?=\n2\. The one question)/u,
-      "1. What the question is about. First inspect the supplied source or settle the ambiguous term with the person's answer. " +
-      "If access is unavailable or partial, disclose the gap; if still ambiguous, ask once and register anew after their answer, " +
-      "or keep meanings apart conditionally. Never choose the meaning by search when the source or the person's answer settles it. " +
-      "Then use up to two web searches only for what remains open; zero when nothing remains for the initial screen. " +
+      "1. What the question is about. Read a supplied source first; disclose access gaps. Use their clarification or search unclear terms briefly. " +
+      EARLY_QUESTION_TEST + " Ask qualifying facts together once; honor their research style. If asking, register anew after their answer. " +
+      "Up to two web searches for the term check and what remains open; zero if settled. " +
       "If a claim, figure or comparison remains unclear, use the search to find who makes it and what exactly it compares. " +
       "In about, state the meaning the research takes and the nearest one it leaves out (or conditional meanings), two sentences " +
       "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n")
     .replace("never replaces your own search in step 1", "never replaces your source or term check or any needed search in step 1");
-  return { text, version: ordinary.version + "+source-first.1" };
+  return { text, version: ordinary.version + "+source-first.2" };
 }
 /** The rubric with the claims' accounting alone (owner answer 413a). Any account without it plans with the rubric itself. */
 export const { text: RESEARCH_PLANNER_CLAIMS_RUBRIC, version: RESEARCH_PLANNER_CLAIMS_RUBRIC_VERSION } =

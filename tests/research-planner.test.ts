@@ -1,3 +1,4 @@
+import { CANDIDATES, F, T } from "./helpers/w204-question-words.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
 import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
@@ -66,7 +67,6 @@ import {
   ASIDE_OPENING,
   ASKED_LIMIT,
   ASKED_REQUEST,
-  DEFAULT_RESEARCH_STEERING,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
   LEARN_MODE_ON_OWN_AI,
@@ -1476,20 +1476,43 @@ describe("traditional accounts in registration's structured next step (owner ans
       expect(next_step, mcpSurface).toContain(TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       expect(next_step, mcpSurface).toContain(`${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN}`);
       if (style !== "autonomous" && redirecting_questions.length > 0) {
-        const stop = "Ask the person your framing's redirecting_questions now and end your turn: no research call " +
-          "until they answer.";
-        expect(next_step.startsWith(stop), mcpSurface).toBe(true);
-        expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(stop.length);
+        expect(next_step.startsWith(CANDIDATES), mcpSurface).toBe(true);
+        expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(CANDIDATES.length);
+        expect(next_step).toContain("Screen and plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       } else if (style === "guided") {
-        const stop = "Confirm the question you will research in one line, ask for the person's yes and end your " +
-          "turn; after their yes, ";
+        const stop = "Search unclear terms first. Guided: confirm the research question in one line and wait for their yes.";
         expect(next_step.startsWith(stop), mcpSurface).toBe(true);
         expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(stop.length);
+        expect(next_step).toContain("screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
+      } else {
+        expect(next_step).toContain((style === "autonomous" ? "its result says whether to ask the person first. " :
+          "and follow its result. ") + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       }
-      expect(next_step, mcpSurface).toContain((style === "guided" ||
-        (style === "balanced" && redirecting_questions.length > 0)
-        ? "screen and call action plan_research. "
-        : "its result says whether to ask the person first. ") + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN);
+    }
+  });
+  it("W204 treats two searchable questions and one private fact as candidates, not orders", async () => {
+    const candidates = ["What is invented Lumafern-7?", "What forms are sold?", "Which prescription do you take?"];
+    for (const mcpSurface of ["/mcp", "/mcp/claude"] as const) {
+      const { call, service } = await tool(undefined, [], { mcpSurface });
+      await service.setResearchSteering("auth0|person", { style: "balanced" });
+      const result = await call({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs: {
+        framing: { likely_question: "Whether invented Lumafern-7 interacts with the person's medication", redirecting_questions: candidates },
+      } }, "auth0|person");
+      expect(result.isError).not.toBe(true);
+      const first = (result.content[0] as { text: string }).text;
+      const next = String(result.structuredContent?.next_step);
+      for (const candidate of candidates) expect(first).toContain(candidate);
+      for (const text of [first, next]) {
+        expect(text).toContain(CANDIDATES);
+        expect(text).toContain(F);
+        expect(text).toContain(T);
+        expect(text).toContain("Ask qualifying questions together, once.");
+        expect(text).not.toContain("Ask the person these questions now");
+        expect(text).not.toContain("no research call until they answer");
+      }
+      expect(first).toContain("If none, continue.");
+      expect(next).toContain("If asking, stop and wait; else continue.");
+      expect(result.structuredContent?.research_receipt).toEqual(expect.any(String));
     }
   });
 });
@@ -1849,8 +1872,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       later_inputs: { asked: SOURCE.asked } }, "auth0|person");
     expect(registered.isError).not.toBe(true);
     expect(memory.seen).toHaveLength(0);
-    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
-    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
+    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(STORED_DEFAULT_STEERING, undefined, false, false, false) });
+    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(STORED_DEFAULT_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
     for (const field of ["research_plan", "planned_later_inputs", "research_plan_not_used"]) {
       expect(registered.structuredContent).not.toHaveProperty(field);
     }
@@ -1867,10 +1890,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       const sentence = plannerNotUsedSentence(reason);
       // The result is the one every account gets, with the sentence after its first text.
       expect(registered.content[0], reason).toEqual({ type: "text",
-        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
+        text: framingGuidance(STORED_DEFAULT_STEERING, undefined, false, false, false) });
       expect(registered.content[1], reason).toEqual({ type: "text", text: sentence });
       expect(registered.structuredContent, reason).toMatchObject({ ok: true, research_plan_not_used: reason,
-        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
+        next_step: `${framingNextStep(STORED_DEFAULT_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
@@ -3314,6 +3337,22 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W204: search-settled ambiguous term uses clarified on the original signed registration", async () => {
+    const { call, seen } = await fixture("off");
+    const registered = await call({ ...lookupRegistration, later_inputs: { source_first: "ambiguous_term" } }, "auth0|person");
+    expect(registered.isError).not.toBe(true);
+    expect(registered.structuredContent?.next_step).toContain(F);
+    expect(registered.structuredContent?.next_step).toContain(T);
+    const receipt = from(registered);
+    const result = await call({ action: "plan_research", later_inputs: { source_first: "clarified", researchMenu: {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: receipt,
+      provisional_answer: "The invented term means a fictional instrument here.",
+      steering_choice: "none", tasks: [{ task: "Check the instrument's use", kind: "study_search", could_change: "conclusion", sources: 1 }],
+    } } }, "auth0|person");
+    expect(result.isError, words(result)).not.toBe(true);
+    expect(seen).toHaveLength(0);
+  });
+
   it("W62a step 3: refuses absent or wrong outcomes, with a corrected call for each mark", async () => {
     const { call } = await fixture("off");
     for (const [declared, wrong, right] of [
@@ -3321,6 +3360,10 @@ describe("the development trial for planning in the caller", () => {
       ["ambiguous_term", "inspected", "ambiguity_disclosed"],
     ] as const) {
       const result = await call({ ...lookupRegistration, later_inputs: { source_first: declared } }, "auth0|person");
+      for (const wording of [(result.content[0] as { text: string }).text, String(result.structuredContent?.next_step)]) {
+        expect(wording, declared).toContain(F);
+        expect(wording, declared).toContain(T);
+      }
       const later = { researchMenu: {
         research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(result),
         steering_choice: "none", tasks: [{ task: "Check the stated meaning", kind: "study_search", could_change: "conclusion", sources: 1 }],
