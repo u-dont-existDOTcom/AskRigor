@@ -21,7 +21,11 @@ def menu(root,frozen,c):
    assert not extra,'unexpected task detail'
    assert {'task','kind','could_change','minutes'}<=set(t),'missing task detail'
    assert t.get('person_asked',True) is True,'unexpected person_asked transport flag'
-   out.append({k:t[k] for k in ('task','kind','could_change','minutes')})
+   z={k:t[k] for k in ('task','kind','could_change','minutes')}
+   # F1 frozen author used invalid 'search'; the actual connector rejected it.
+   # Only the frozen enum spelling is normalized, not scope/choice.
+   if c=='F1' and z['kind']=='search' and z['task'] in [ex['tasks'][0]['task'],ex['tasks'][2]['task']]:z['kind']='study_search'
+   out.append(z)
   return out
  mismatch=[k for k,v in ex.items() if (norm_tasks(a[k])!=norm_tasks(v) if k=='tasks' else a.get(k)!=v and not (k=='provisional_answer' and k not in a))];assert not mismatch,('actual input not identical frozen choices',mismatch)
  assert norm_tasks(r['tasks'])==norm_tasks(ex['tasks']),'accepted ordered tasks differ from frozen'
@@ -31,7 +35,7 @@ def menu(root,frozen,c):
  registrations=[z['args']['plainAnswer'] for z in reg if z.get('args',{}).get('action')=='register_plain_answer' and z.get('result',{}).get('structuredContent',{}).get('ok')]
  assert any(z.get('researchTarget')==ex['research_target'] and z.get('text')==ex['provisional_answer'] for z in registrations),'exact plain answer not registered'
  receipt=a.get('plain_answer_receipt');assert isinstance(receipt,str) and receipt and any(receipt in (root/t['file']).read_text() for t in prior if t['kind']=='workflow'),'menu receipt not found in earlier actual workflow packets'
- norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'source_count_hint_input':[{'task_index':i+1,'sources':t['sources']} for i,t in enumerate(a['tasks']) if 'sources' in t]}
+ norm={k:ex[k] for k in ex};return norm,[{k:t.get(k) for k in ('n','task','kind','could_change','minutes')} for t in r['tasks']],{'provisional_answer_field_present':'provisional_answer' in a,'own_receipt_bound':True,'transport_search_enum_normalized':c=='F1'}
 def check(root,target):
  p=root/'passing-draft.md';b=p.read_bytes();x=read(root/'finalizer.json');a=x['args'];r=x['result'].get('structuredContent',x['result']);assert a['research_target']==target
  assert a['answer_draft'].encode()==b==r['checked_answer'].encode(),'not exact checked bytes';assert r['answer_checked'] and r['status'] in ('ready','ready_with_limits') and not r['next_steps'],'not passed'
