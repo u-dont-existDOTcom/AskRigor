@@ -23,12 +23,20 @@ export function screenFindingsText(value: string, field = ""): FindingsTextPriva
   if (terminal !== undefined) return terminal;
   if (hasPersonalBirthDate(withAsciiDigits(value.normalize("NFKC")))) return "date_of_birth";
   const text = withoutStudyForms(withoutWrappingQuotes(value));
-  const phoneText = withoutStudyNumbers(withoutStudyForms(withoutWrappingQuotes(value), true));
+  const phoneInput = withoutStudyForms(withoutWrappingQuotes(value), true);
+  const phoneText = withoutStudyNumbers(phoneInput);
   // Only the phone check reads the numeric exceptions; record email and handle checks read the original text.
-  if (/(?:^|\.)record_citations\[/u.test(field) &&
-    (contactDetailKinds(value).some(kind => kind !== "phone_number") ||
-      contactDetailKinds(phoneText).includes("phone_number"))) return "direct_identifier";
-  return screenPrivateText(text, phoneText);
+  const record = /(?:^|\.)record_citations\[/u.test(field);
+  const read = (phone: string): FindingsTextPrivacyReason | undefined =>
+    record && (contactDetailKinds(value).some(kind => kind !== "phone_number") ||
+      contactDetailKinds(phone).includes("phone_number")) ? "direct_identifier" : screenPrivateText(text, phone);
+  const before = read(phoneText);
+  // W396: only retry a range-dash phone refusal. Preserve the live ordinary phone check and the
+  // original record contact check, even on an ordinary field. In particular, a national phone shape
+  // can pass the former but fail the latter. A previous W171 pass (date/count/registry) is unchanged.
+  if (before !== "direct_identifier" || !RANGE_DASH.test(value) || screenPrivateText(text) !== undefined ||
+      contactDetailKinds(value).includes("phone_number")) return before;
+  return read(withoutStudyNumbers(phoneInput, true));
 }
 
 /**
@@ -63,8 +71,25 @@ function numericPrefix(text: string, offset: number, allowVersion = false): bool
     !(allowVersion && /(?<![\p{L}\p{N}_+])\p{L}+\d{1,3}[ .()]*$/u.test(prefix));
 }
 
-function withoutStudyNumbers(text: string): string {
-  const normalized = withAsciiDigits(text.normalize("NFKC")).replace(/[‐-―−﹘﹣－]/gu, "-");
+// In the phone-only view, look-alike hyphens still fold to a hyphen. A range dash may divide
+// two numbers, but not a phone-shaped run or a date-shaped atom (even an invalid calendar date).
+// Normalize compatibility forms and digits before looking at the entire run.
+const RANGE_DASH = /[‒–—―−﹘]/u;
+const DATE_SHAPED_RUN = new RegExp(String.raw`(?<!\d)(${DATE_ATOM})(?!\d)`, "u");
+const NUMERIC_RUN = /(?:\+[ (]*|\()?\d[\d .()\-‒–—―−]*\d/gu;
+function rangeWords(raw: string): string {
+  return withAsciiDigits(raw.normalize("NFKC")).replace(/[‐‑﹣－]/gu, "-").replace(NUMERIC_RUN, run => {
+    if (!RANGE_DASH.test(run) || DATE_SHAPED_RUN.test(run.replace(/[‒–—―−]/gu, "-"))) return run;
+    const groups = run.match(/\d+/gu)!;
+    const national = groups.length === 4 && groups[0] === "1" ? groups.slice(1) : groups;
+    const phone = /^\+|^\(?0\d/u.test(run.trimStart()) ||
+      national.length === 3 && national.map(group => group.length).join("-") === "3-3-4";
+    return phone ? run : run.replace(/[‒–—―−]/gu, " to ");
+  });
+}
+
+function withoutStudyNumbers(text: string, separateRanges = false): string {
+  const normalized = (separateRanges ? rangeWords(text) : withAsciiDigits(text.normalize("NFKC"))).replace(/[‐-―−﹘﹣－]/gu, "-");
   return withoutResearchIdentifiers(normalized, "SOURCE")
     .replace(DATE, (whole, first: string, _firstClock, second: string | undefined, _secondClock, offset: number, source: string) => {
       if (numericPrefix(source, offset, true) ||

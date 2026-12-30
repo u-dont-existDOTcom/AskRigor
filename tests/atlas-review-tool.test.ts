@@ -696,7 +696,7 @@ async function ordinaryRecordFixture() {
 async function withdrawalFixture() {
   const passage = "An invented register records the first step in each case.";
   const { h, save, inspect, accept } = recordFixture({
-    question: WITHDRAWAL_QUESTION, wording: "An invented register records the first step.",
+    question: WITHDRAWAL_QUESTION, wording: WITHDRAWAL_CLAIM,
     readText: [WITHDRAWAL_IDENTIFIER, WITHDRAWAL_EDITION, passage].join("\n"),
   });
   const saved = await save({ identifier: WITHDRAWAL_IDENTIFIER, edition_or_version: WITHDRAWAL_EDITION,
@@ -708,12 +708,11 @@ async function withdrawalFixture() {
   expect((await h.promote()).result.status).toBe("promoted");
   const [row] = await h.publications!.inspect({});
   const source = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
-  const stored = (await loadAtlasFinding(source, row!.publicationNumber))!;
-  // The approved wording currently trips the unchanged pre-save privacy screen. This is a synthetic
-  // renderer seam, NOT an end-to-end acceptance of that wording or a change to any privacy gate.
-  const model = { ...stored, finding: { ...stored.finding, claim: WITHDRAWAL_CLAIM } };
+  // W396: the exact 598a body now passed save, owner review and promotion unchanged.
+  // The signed read and surrounding record are still invented; no live call is made.
+  const model = (await loadAtlasFinding(source, row!.publicationNumber))!;
   const record = model.finding.recordCitations![0]!;
-  expect(stored.finding).toMatchObject({ question: WITHDRAWAL_QUESTION, status: { kind: "checked" } });
+  expect(model.finding).toMatchObject({ question: WITHDRAWAL_QUESTION, claim: WITHDRAWAL_CLAIM, status: { kind: "checked" } });
   expect(record).toMatchObject({ identifier: WITHDRAWAL_IDENTIFIER, edition_or_version: WITHDRAWAL_EDITION,
     evidence: { passage: "found" } });
   return { h, source, model, record };
