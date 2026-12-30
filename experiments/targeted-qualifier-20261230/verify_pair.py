@@ -62,7 +62,8 @@ def verify_treatment(baseline,treatment,b,ts,s):
   assert len(v)==q['finalizer_calls']==1 and v[0]['kind']=='finalizer' and v[0]['phase']=='finish'
   assert repair['applied_ns']<=v[0]['start_ns']<=v[0]['end_ns']<=q['verifier_end_ns']
   p=treatment/v[0]['file'];assert sha(p.read_bytes())==v[0]['sha256'] and p.read_bytes()==(treatment/'finalizer.json').read_bytes()
-  a=read(baseline/'finalizer.json')['args'];t=read(treatment/'finalizer.json');a2=t['args'];assert {k:v for k,v in a.items() if k!='answer_draft'}=={k:v for k,v in a2.items() if k!='answer_draft'} and a2['answer_draft'].encode()==cand
+  f=read(baseline/'finalizer.json');a=f['args'];t=read(treatment/'finalizer.json');a2=t['args'];returned=(f['result'].get('structuredContent') or f['result']).get('round_token');assert a2.get('round_token')==(returned or a.get('round_token'))
+  assert {k:v for k,v in a.items() if k not in ('answer_draft','round_token')}=={k:v for k,v in a2.items() if k not in ('answer_draft','round_token')} and a2['answer_draft'].encode()==cand
   if q['status']=='rechecked':assert final_check(treatment)[0]==tb==cand
   elif q['status']=='recheck_failed_baseline_fallback':
    assert tb==b; r=t['result'].get('structuredContent') or t['result'];assert not (r.get('status') in ('ready','ready_with_limits') and r.get('answer_checked') and not r.get('next_steps') and r.get('checked_answer','').encode()==cand)

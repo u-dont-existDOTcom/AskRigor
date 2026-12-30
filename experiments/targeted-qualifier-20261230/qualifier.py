@@ -138,7 +138,9 @@ def finish(base,out,fallback=False):
    assert f2['args']['answer_draft'].encode()==c
   else:
    c2,f2=final_check(out);assert c==c2,'officially checked draft differs from exact local repair'
-  a=f['args'];a2=f2['args'];assert {k:v for k,v in a.items() if k!='answer_draft'}=={k:v for k,v in a2.items() if k!='answer_draft'},'research/finalizer arguments must be identical apart from draft'
+  a=f['args'];a2=f2['args'];returned=(f['result'].get('structuredContent') or f['result']).get('round_token')
+  assert a2.get('round_token')==(returned or a.get('round_token')),'official continuation token mismatch'
+  assert {k:v for k,v in a.items() if k not in ('answer_draft','round_token')}=={k:v for k,v in a2.items() if k not in ('answer_draft','round_token')},'research/finalizer arguments must be identical apart from draft and required continuation token'
   assert (out/'trace.jsonl').is_file()
   ts=trace(out);assert ts and all(t['kind']=='finalizer' for t in ts),'no fresh research'
   for t in ts:assert sha(resolve(out,t['file']).read_bytes())==t['sha256'] and t['start_ns']>=repair['applied_ns']
