@@ -1,0 +1,164 @@
+{
+  "F1": {
+    "research_target": "Using only Baicker et al., The Oregon Experiment \u2014 Effects of Medicaid on Clinical Outcomes (2013, 10.1056/NEJMsa1212321), what did coverage change? Assess lottery and IV estimands, physical measurements versus detection/treatment, mental health and quality of life, financial hardship, utilization/spending, access/prevention, power and Framingham/subgroup evidence, and generalizability. Use effect sizes, denominators and uncertainty; assess what policymakers can and cannot infer.",
+    "provisional_answer": "The lottery study assesses Medicaid coverage across health, utilization and financial outcomes; its results require examination of the estimands and limitations.",
+    "tasks": [
+      {
+        "task": "Read Baicker 2013 (10.1056/NEJMsa1212321, PMC3701298) Methods and Table 1; extract lottery, sample, follow-up and IV estimand.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Tables 2\u20133 of Baicker 2013; quantify biomarker, diagnoses, treatment, depression and quality-of-life outcomes, and check footnotes.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Tables 4\u20135 of Baicker 2013; compare household hardship, utilization, expenditure estimates, access, prevention and behavior.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit Discussion and Table 2 of Baicker 2013; assess statistical power, precision, predicted cardiovascular risk and subgroups.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Check statistical methods, prespecification, sensitivity, causal scope and generalizability in Baicker 2013 10.1056/NEJMsa1212321.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the article-specific source-to-answer finding experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  },
+  "F2": {
+    "research_target": "Using only Allcott et al., The Welfare Effects of Social Media (AER 2020, 10.1257/aer.20190658), what can four weeks of Facebook deactivation establish about its welfare effects? Examine recruitment, incentivized design, compliance and estimand; offline/online substitution, factual vs false news, polarization and participation, well-being, persistence and measurement sensitivity, heterogeneity and demand, and consumer surplus/valuation updating. Use quantified estimates and distinguish measured results from causal or welfare extrapolations.",
+    "provisional_answer": "The trial evaluates Facebook deactivation across behavior, politics, well-being and valuation outcomes; its welfare implications depend on the comparisons and methods.",
+    "tasks": [
+      {
+        "task": "Read Allcott 2020 (10.1257/aer.20190658) Sections I\u2013III and Tables 1\u20133; assess BDM, sampling, compliance, IV and analysis plan.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Figures 2\u20134 and Section IV A/B of Allcott 2020; quantify substitutes, news knowledge, political participation and polarization.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Figures 5\u20137 and Section IV C/D of Allcott 2020; quantify well-being and persistent use, compare self-report and verification.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Audit Section IV E/F, figures and notes in Allcott 2020 for heterogeneous effects, demand effects, multiple tests and limitations.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Section V and Table 6 of Allcott 2020; compare standard surplus and the valuation-update estimand, uncertainty and caveats.",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the article-specific source-to-answer finding experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  },
+  "F3": {
+    "research_target": "Using only Freeman et al. 2014 (10.1073/pnas.1319030111) and Theobald et al. 2020 (10.1073/pnas.1916903117), compare active learning with lecture in undergraduate STEM. Distinguish average student performance from achievement-gap changes, score and passing/failure measures, denominators and uncertainty, classroom/test type and intensity moderators, mixed study findings, study design/sensitivity and selection, and mechanistic or downstream claims. What can an educator conclude about adopting or intensifying active learning for achievement and equity?",
+    "provisional_answer": "The reviews address related questions about active learning and student outcomes; their estimands and limitations must be compared before making instructional recommendations.",
+    "tasks": [
+      {
+        "task": "Read Freeman 2014 (10.1073/pnas.1319030111, PMC4060654) Methods and Results; extract score and failure estimands and practical magnitudes.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect Figures 1\u20133 and Table 1 in Freeman 2014; compare moderators, design quality, sensitivity, clustering and implementation limits.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Read Theobald 2020 (10.1073/pnas.1916903117, PMC7104254), Fig 1 and Methods; extract subgroup definition, denominators, gaps and model.",
+        "kind": "full_text",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Inspect Figures 2\u20134 in Theobald 2020; compare course variability, low/high intensity, model uncertainty, other moderators and sensitivity.",
+        "kind": "method_audit",
+        "could_change": "conclusion",
+        "minutes": [
+          1,
+          3
+        ]
+      },
+      {
+        "task": "Compare the two named papers on selection, causal evidence, mechanism, practical implementation and downstream conclusions.",
+        "kind": "method_audit",
+        "could_change": "confidence",
+        "minutes": [
+          1,
+          3
+        ]
+      }
+    ],
+    "person_reason": "Continue the article-specific source-to-answer finding experiment.",
+    "steering_choice": "none",
+    "person_go_ahead": "all"
+  }
+}
