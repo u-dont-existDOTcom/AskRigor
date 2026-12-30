@@ -1,0 +1,54 @@
+{
+  "research_target": "Using only Allcott et al., The Welfare Effects of Social Media (AER 2020, 10.1257/aer.20190658), what can four weeks of Facebook deactivation establish about its welfare effects? Examine recruitment, incentivized design, compliance and estimand; offline/online substitution, factual vs false news, polarization and participation, well-being, persistence and measurement sensitivity, heterogeneity and demand, and consumer surplus/valuation updating. Use quantified estimates and distinguish measured results from causal or welfare extrapolations.",
+  "provisional_answer": "The trial evaluates Facebook deactivation across behavior, politics, well-being and valuation outcomes; its welfare implications depend on the comparisons and methods.",
+  "tasks": [
+    {
+      "task": "Read Allcott 2020 (10.1257/aer.20190658) Sections I\u2013III and Tables 1\u20133; assess BDM, sampling, compliance, IV and analysis plan.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Read Figures 2\u20134 and Section IV A/B of Allcott 2020; quantify substitutes, news knowledge, political participation and polarization.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Read Figures 5\u20137 and Section IV C/D of Allcott 2020; quantify well-being and persistent use, compare self-report and verification.",
+      "kind": "full_text",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Audit Section IV E/F, figures and notes in Allcott 2020 for heterogeneous effects, demand effects, multiple tests and limitations.",
+      "kind": "method_audit",
+      "could_change": "confidence",
+      "minutes": [
+        1,
+        3
+      ]
+    },
+    {
+      "task": "Read Section V and Table 6 of Allcott 2020; compare standard surplus and the valuation-update estimand, uncertainty and caveats.",
+      "kind": "method_audit",
+      "could_change": "conclusion",
+      "minutes": [
+        1,
+        3
+      ]
+    }
+  ],
+  "person_reason": "Continue the article-specific source-to-answer finding experiment.",
+  "steering_choice": "none",
+  "person_go_ahead": "all"
+}
