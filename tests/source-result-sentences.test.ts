@@ -28,7 +28,7 @@ const SECRET = "source-result-sentences-test-secret-0123456789";
 const DOI = "10.5555/invented.partial";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const FUNDING_POINTER = "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, " +
-  "answer_marker and funding (not_checked if unchecked); the first research menu lists every value.";
+  "answer_marker and funding (interested_party/lesser_tie/no_stake_found/funder_stake_unclear/paper_doesnt_say/not_checked; not_checked if unchecked). Top-level key_sources has no funding. See first menu for read_depth.";
 const entry = (reading: string) => ". First check: later_inputs.source_reading {source, reading, quote}: " +
   `key_sources id, ${reading}, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ${FUNDING_POINTER}`;
 

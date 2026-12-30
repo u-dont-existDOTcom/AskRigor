@@ -9,9 +9,11 @@ export const READ_DEPTH_VALUES = [
 ] as const;
 export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as const;
 
-// Repeat the required row fields beside the reading; the menu supplies their full allowed values.
+// Repeat the row's statuses and funding values beside the reading. The source_reading label
+// is not always a read_depth (found_in_search, search_copy_read, search_copy_audited).
 export const FUNDING_READING_POINTER = "Give later_inputs.key_sources rows with id, status (" + KEY_SOURCE_STATUSES.join("/") +
-  "), read_depth, answer_marker and funding (not_checked if unchecked); the first research menu lists every value.";
+  "), read_depth, answer_marker and funding (" + FUNDING_STATUSES.join("/") +
+  "; not_checked if unchecked). Top-level key_sources has no funding. See first menu for read_depth.";
 
 // The real gate accepts both required status values for a forum receipt; use lead_only
 // as a filling convention, not as a study lead. A last-page receipt need not prove the whole thread.
