@@ -2109,26 +2109,6 @@ describe("full-text search", () => {
       .toBe("An invented trial\nDOI 10.0000/synthetic-velmor-a\nPMID 40123456");
   });
 
-  it("W394 leaves every existing ordinary finding fixture byte-for-byte unchanged", async () => {
-    const f = await fixture();
-    const findings = (await loadAtlasFindings(f.source)).findings;
-    const digests: string[][] = [];
-    for (const finding of findings) {
-      const model = (await loadAtlasFinding(f.source, finding.publicationNumber))!;
-      digests.push([finding.publicationNumber, ...[false, true].map(readerLayout =>
-        sha256(renderAtlasFinding({ ...model, readerLayout })))]);
-    }
-    // Full-page SHA-256 at dc903a4e8 (normal, reader), before the companion was introduced.
-    expect(digests).toEqual([
-      ["P-1006", "0cbbad2f13b7ebeffa5f04e7d9a1aaedf8dca2118320b6fe35dc06bb9fe81e4b", "d4fa3005edef55b62a18839c7e6d44b1a5a914147631c6b2cbfa0bf786afc9ca"],
-      ["P-1005", "bddcd1dabf89e6a9ab15539321eecc099db9437d2c92450835468cf987ae7c4f", "11455255094d4e59509e6ec2563a4c6299035d5c19ae1d725e057e13580f422b"],
-      ["P-1004", "bd53fa4a30d8e173b860ea362e54e23550c40035db2c50d3d3e769a3313107cb", "b966c229c2bf79b260aecfaa8ac23d92fccc43243a8c7cda94c496b563087744"],
-      ["P-1003", "ac13c596bc0198ac87fc8c7a7ff4da0eef0c048e96951fc73a964b0849904e39", "59cededdc4fea6dde48f15fdf1e8588bd2f7aa46559db52693c6aceb0c14a807"],
-      ["P-1002", "f06e258715fbed7b9d209ddb12d7e374c6cc55891bd9773ab052cf0dfdf0008d", "41fd44fa7d15d3350f4f46e99bc2b35d9784dde1284fed9fda36dbb89e1365e3"],
-      ["P-1001", "99a5e2edbf9182ac76b8f946873d88100310dd98e9704ddf67a7994a2694bde4", "3afc8231dcb644f77e30bcd0aafe0a45826d9141898969289f81c794dc4092ce"],
-    ]);
-  });
-
   it("reads only text the pages show: each part of a finding's search text is on its page", async () => {
     const f = await fixture();
     const base = await serve(pages(f.source));

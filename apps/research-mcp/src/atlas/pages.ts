@@ -1297,11 +1297,6 @@ ${anchors.map((anchor, index) => html`<li>${one ? "" : `Video ${index + 1}: `}${
 `;
 }
 
-/**
- * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
- * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
- * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
- */
 // Owner answer 598a: this is AskRigor's own published fourth edition, not a caller's submitted/read address.
 // Only the exact accepted finding and one matched, unmarked citation can display this companion link.
 const WITHDRAWAL_REPORT = {
@@ -1353,6 +1348,11 @@ ${companion === index ? html`<p><a href="${WITHDRAWAL_REPORT.href}" rel="norefer
 </section>`;
 }
 
+/**
+ * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
+ * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
+ * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
+ */
 function researchSection(research: readonly ShownResearchSource[]): SafeHtml | "" {
   if (research.length === 0) return "";
   return html`<section aria-labelledby="research">

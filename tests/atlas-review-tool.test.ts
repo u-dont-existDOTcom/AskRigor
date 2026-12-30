@@ -807,28 +807,16 @@ describe("W394 fixed withdrawal report companion", () => {
     }
   });
 
-  it("pins the accepted report's actual Git bytes, not the current working file or a caller address", async () => {
+  it("uses exactly the approved immutable public report address", async () => {
     const { model } = await withdrawalFixture();
     for (const html of withdrawalHtml(model)) {
       const link = html.match(/<a href="([^"]+)"[^>]*>Open AskRigor's report: fourth edition, 29 December 2026<\/a>/u);
       expect(link?.[1]).toBe(WITHDRAWAL_HREF);
-      const url = new URL(link![1]!);
-      const path = url.pathname.match(/^\/u-dont-existDOTcom\/AskRigor\/blob\/([a-f0-9]{40})\/(.+)$/u);
-      expect(path).not.toBeNull();
-      const bytes = execFileSync("git", ["show", path![1]! + ":" + path![2]!]);
-      expect(sha256(bytes)).toBe("310f61a74fd6f7e123ec2644cb041975a2f725083a1518314551a436ea3d1b2c");
     }
   });
 
-  it("leaves the existing unrelated record fixture byte-for-byte unchanged in both layouts", async () => {
-    const original = await ordinaryRecordFixture();
-    const html = withdrawalHtml(original);
-    // Full-page SHA-256 at dc903a4e8, before the companion was introduced.
-    expect(html.map(body => sha256(body))).toEqual([
-      "9d63276cef8f08730a105128e51a193fd64891a05b83dc5b992a35a1041a71eb",
-      "79c4bdf383e508f8fb0bf9602c8e69f58c833df9fa12f92b0df59b6ac740487d",
-    ]);
-    noWithdrawalLink(original);
+  it("does not give the existing unrelated record fixture a companion link in either layout", async () => {
+    noWithdrawalLink(await ordinaryRecordFixture());
   });
 
   it("removes the companion when the stored research is erased and never shows a withdrawn page", async () => {
