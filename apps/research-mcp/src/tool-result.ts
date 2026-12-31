@@ -201,7 +201,7 @@ function matchingDeclarations(result: CallToolResult): string[] {
  * hrp_core.text is specifically the server's canonical instruction bytes, not a paper's text. */
 export const SERVER_DIRECTION_PATHS = [
   "next_step", "connection.next_step", "settings_guidance", "plain_answer_request", "selection_guide",
-  "full_text_guidance", "audit_limits_guidance", "decision_map_guidance",
+  "full_text_guidance", "audit_limits_guidance", "costly_choice_guidance", "decision_map_guidance",
   "recovery_guidance", "atlas_classification_guidance", "research_record_guidance",
   "repair_plan.guidance", "what_stops.text", "research_dossier_request.instruction",
   "research_dossier_request.guards", "research_dossier_request.shape",

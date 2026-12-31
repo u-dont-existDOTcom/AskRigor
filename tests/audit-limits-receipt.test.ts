@@ -52,7 +52,7 @@ afterAll(() => {
 });
 
 function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude",
-  service?: ResearchContributorAccessService, subject?: string) {
+  service?: ResearchContributorAccessService, subject?: string, chatGpt = false) {
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({
     registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
@@ -60,6 +60,9 @@ function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude",
         const result = await execute(input, extra);
         // Match the server's strict runtime check.
         // Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
+        if (result.structuredContent?.costly_choice_guidance !== undefined) {
+          expect(config.outputSchema?.parse(result.structuredContent)).toHaveProperty("costly_choice_guidance", result.structuredContent.costly_choice_guidance);
+        }
         if (result.structuredContent?.full_text_guidance !== undefined) {
           expect(config.outputSchema?.parse(result.structuredContent)).toHaveProperty("full_text_guidance", result.structuredContent.full_text_guidance);
         }
@@ -68,9 +71,10 @@ function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude",
     },
   } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface,
     ...(service === undefined ? {} : { researchContributorAccessService: service }) });
-  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, subject === undefined ? {} : {
-    authInfo: { token: "invented", clientId: "invented", scopes: ["research:use"],
-      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } }
+  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, {
+    ...(chatGpt ? { requestInfo: { headers: { "user-agent": "openai-mcp/invented" } } } : {}),
+    ...(subject === undefined ? {} : { authInfo: { token: "invented", clientId: "invented", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } })
   });
 }
 
@@ -404,5 +408,133 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     expect(validated.structuredContent).not.toHaveProperty("audit_limits_guidance");
     expect(textOf(validated)).toBe(`validate study method audit completed. ${receiptReadingNote(token, SECRET)} ` +
       STUDY_MAP_AT_AUDIT);
+  });
+});
+
+
+/** W436: these are the approved W434 suffixes, independent of the implementation. */
+const expectedCostlyNotes = {
+  n1: "Once, for the studies together: if people who tried both keep paying, risking or giving up more for what the studies found no better, or drop what they found better, say so in one sentence beside that finding. It may point to something the studies didn't measure, or dependence, hope, habit or sellers' claims: a clue, never proof. A choice made before trying shows only belief. Say more only if the question is whether the things differ or help.",
+  n2: "If you read people's reports: list what those who tried both say they keep paying or risking for, or why they dropped one. Set that list beside what this study measured. Anything on their list this study didn't measure, name in the answer as untested, not as shown; search for a study of it when it could matter. If they give no reason, one sentence that they still choose it is enough. A choice made before trying shows only belief.",
+};
+
+function inventedCostlyReview(index: AuditableDocumentIndex) {
+  const blockId = index.blocks[0]!.block_id;
+  return {
+    source_primary_identifier: index.source.primary_identifier, source_content_sha256: index.source.content_sha256,
+    review_type: "systematic_review", search_end_date: "2026-01-01", included_source_families: ["invented studies"],
+    program_fingerprints: [{ label: "invented", components: ["invented"], dose_or_intensity: "invented",
+      frequency: "invented", duration: "invented", supervision: "invented", co_interventions: [],
+      population_or_stage: "invented", outcome_and_horizon: "invented" }],
+    domain_findings: REVIEW_METHOD_AUDIT_DOMAINS.map((domain) => ({ domain, status: "limitation_identified",
+      plain_language_finding: "An invented limitation.", evidence_block_ids: [blockId], unresolved_fields: [] })),
+    claim_capabilities: [
+      { claim: "An invented narrow claim", capability: "can_support", reason: "Invented block", evidence_block_ids: [blockId] },
+      { claim: "An invented broad claim", capability: "cannot_support", reason: "Invented limit", evidence_block_ids: [] }],
+  };
+}
+
+describe("W436 costly-choice note on passed audits", () => {
+  beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("W436 offline fixture"); })); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  it.each(["study", "review"] as const)("uses exact words and preserves off bytes for %s", async kind => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    try {
+      const index = inventedIndex();
+      acquire.mockResolvedValue(acquisition(index));
+      const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
+        identitySecret: new TextEncoder().encode("invented-costly-choice-identity-secret") });
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|dev"));
+      vi.stubEnv("ASKRIGOR_COSTLY_CHOICE_NOTE", "off");
+      const acquired = await tools()("acquire_open_full_text", { doi: index.source.doi });
+      const audit = kind === "study" ? inventedAudit(index, {}) : inventedCostlyReview(index);
+      const name = kind === "study" ? "validate_study_method_audit" : "validate_review_method_audit";
+      const input = { document_handle: handleOf(acquired), audit, later_inputs: { findings_save: "off" } };
+      const call = tools("/mcp/claude", undefined, undefined, true);
+      const baseline = await call(name, input);
+      expect(baseline.isError).not.toBe(true);
+      expect(baseline.structuredContent?.status).toBe(`source_linked_${kind}_audit_validated`);
+      expect(baseline.structuredContent).not.toHaveProperty("costly_choice_guidance");
+      for (const note of Object.values(expectedCostlyNotes)) expect(JSON.stringify(baseline)).not.toContain(note);
+      for (const [mode, subject, surface, variant] of [
+        [undefined, undefined, "/mcp/claude", undefined],
+        ["unknown", undefined, "/mcp/claude", undefined],
+        ["n1", undefined, "/mcp/claude", "n1"],
+        ["n2", "auth0|person", "/mcp/claude", "n2"],
+        ["dev-n1", "auth0|dev", "/mcp/claude", "n1"],
+        ["dev-n2", "auth0|dev", "/mcp/claude", "n2"],
+        ["dev-n1", "auth0|person", "/mcp/claude", undefined],
+        ["dev-n2", undefined, "/mcp/claude", undefined],
+        ["n1", "auth0|dev", "/mcp/gemini", undefined],
+        ["dev-n2", "auth0|dev", "/mcp/gemini", undefined],
+      ] as const) {
+        vi.stubEnv("ASKRIGOR_COSTLY_CHOICE_NOTE", mode);
+        const invoke = tools(surface, service, subject, true);
+        const result = await invoke(name, input);
+        expect(result.isError).not.toBe(true);
+        if (variant === undefined) {
+          expect(result.structuredContent).not.toHaveProperty("costly_choice_guidance");
+          if (surface !== "/mcp/gemini") expect(JSON.stringify(result)).toBe(JSON.stringify(baseline));
+        } else {
+          const note = expectedCostlyNotes[variant];
+          expect(result.structuredContent?.costly_choice_guidance).toBe(note);
+          const textBlocks = result.content.filter(block => block.type === "text");
+          expect(textBlocks.filter(block => block.text === note)).toHaveLength(1);
+          const { costly_choice_guidance: _note, ...fields } = result.structuredContent!;
+          expect(JSON.stringify({ ...result, content: result.content.filter(block => block.type !== "text" || block.text !== note),
+            structuredContent: fields })).toBe(JSON.stringify(baseline));
+        }
+      }
+      // Text-only client gets the same direction in the text and its named JSON field,
+      // not an additional delivery-only guidance field.
+      vi.stubEnv("ASKRIGOR_COSTLY_CHOICE_NOTE", "n2");
+      const textResult = await tools()(name, input);
+      expect(textResult.structuredContent?.costly_choice_guidance).toBe(expectedCostlyNotes.n2);
+      expect(JSON.stringify(textResult.structuredContent?.ai_guidance ?? [])).not.toContain(expectedCostlyNotes.n2);
+      const blocks = textResult.content.filter(block => block.type === "text");
+      expect(blocks.filter(block => block.text === expectedCostlyNotes.n2)).toHaveLength(1);
+      expect(JSON.parse(blocks.at(-1)!.text).costly_choice_guidance).toBe(expectedCostlyNotes.n2);
+      // Repeated passed audits are deliberately eligible; no once-per-research guard.
+      vi.stubEnv("ASKRIGOR_COSTLY_CHOICE_NOTE", "n1");
+      expect((await call(name, input)).structuredContent?.costly_choice_guidance).toBe(expectedCostlyNotes.n1);
+      expect((await call(name, input)).structuredContent?.costly_choice_guidance).toBe(expectedCostlyNotes.n1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("does not send either note on read-only, incomplete or refused calls", async () => {
+    const index = inventedIndex({ text: "An invented long paragraph. ".repeat(3000) });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    for (const mode of ["n1", "n2"] as const) {
+      vi.stubEnv("ASKRIGOR_COSTLY_CHOICE_NOTE", mode);
+      const noNote = (result: CallToolResult) => {
+        expect(result.structuredContent?.costly_choice_guidance).toBeUndefined();
+        expect(JSON.stringify(result)).not.toContain(expectedCostlyNotes[mode]);
+      };
+      let page = await call("acquire_open_full_text", { doi: index.source.doi });
+      expect(page.structuredContent?.coverage_receipt).toMatchObject({ exhausted: false });
+      noNote(page);
+      const document_handle = handleOf(page);
+      const premature = await call("validate_study_method_audit", { document_handle, audit: inventedAudit(index, {}) });
+      expect(premature.structuredContent?.status).not.toBe("source_linked_study_audit_validated");
+      noNote(premature);
+      const prematureReview = await call("validate_review_method_audit", { document_handle, audit: inventedCostlyReview(index) });
+      expect(prematureReview.structuredContent?.status).not.toBe("source_linked_review_audit_validated");
+      noNote(prematureReview);
+      do {
+        page = await call("continue_open_full_text", { document_handle });
+        expect(page.isError).not.toBe(true);
+        noNote(page);
+      } while ((page.structuredContent?.coverage_receipt as { exhausted: boolean }).exhausted === false);
+      const refused = await call("validate_study_method_audit", { document_handle,
+        audit: { ...inventedAudit(index, {}), source_content_sha256: "0".repeat(64) } });
+      expect(refused.structuredContent?.status).not.toBe("source_linked_study_audit_validated");
+      noNote(refused);
+      const refusedReview = await call("validate_review_method_audit", { document_handle,
+        audit: { ...inventedCostlyReview(index), source_content_sha256: "0".repeat(64) } });
+      expect(refusedReview.structuredContent?.status).not.toBe("source_linked_review_audit_validated");
+      noNote(refusedReview);
+    }
   });
 });
