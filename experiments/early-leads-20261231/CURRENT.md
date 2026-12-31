@@ -14,3 +14,6 @@ Independent blinded per-case graders classify each key block full/partial/absent
 
 ## Stage
 Design frozen, two common investigators and independent key author launched. No scoring or treatment outcome yet. Next freeze keys and shared input, run equal budget arms, seal and blind grade.
+
+## Common evidence and independent keys frozen
+C1 packet 22,347 bytes SHA 5fc519b68dc71dc4a1c5252f12376136969fb624f3428f93e07a52770491c976; 6 single search calls, 168.507s, five leads. C2 packet 18,807 bytes SHA e173f093ba6495f6982746e19cddbc918650ae5213ccbf58ee2c4e9e78f05a7c; 6 single calls (5 search, 1 open CAPTCHA), 128.338s, four leads. Both exact shared copies and raw hashes verified; both key hashes fdf34f29d94e30ebfa1075e7727f33f7a5dcf06ea90191af563ea21a7c2a9ce2 and e506287ac11655033130c644a0ec80c9510291beb09516f4a6d926e06eccf5d6 independently frozen and preserved on owner's authorized private device, common source archives verified. Budget/seal tests passed (6). C1 matched-budget agents started; C1 blinded support grading underway before answer access. Queue read-only available: 107 open candidates, 5 needs review, 46 accepted not incorporated, 62 closed/incorporated, 5 deletion eligible, 0 unrecorded lane/pull. No new production change. Next: finish paired drafts and C2 continuation, then blinded grades and trace-based attribution.
