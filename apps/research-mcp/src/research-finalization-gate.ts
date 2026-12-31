@@ -5711,7 +5711,7 @@ export function finalizeResearch(
   // in the turn's last round, where it would stop the check or stand among what the check could not do.
   const lookRound = Math.max(1, (callRound.previous?.n ?? 0) +
     ((options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0 ? 1 : 0));
-  const askWarningSignLook = lookDue && !lookDeclared.fixedWord && lookRound < CHECK_ROUND_LIMIT;
+  const askWarningSignLook = lookDue && lookDeclared?.fixedWord !== true && lookRound < CHECK_ROUND_LIMIT;
   if (askWarningSignLook) {
     const look = joinRules(WARNING_SIGN_LOOK_STEP);
     checkSteps.push({ kind: "declaration", text: ruleText(look), rule: ruleParts(look), repair: "correct_call_inputs" });
@@ -5753,7 +5753,7 @@ export function finalizeResearch(
       ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {}),
-      ...(askWarningSignLook || (lookDue && lookDeclared.fixedWord) ? { lookSettled: true } : {})
+      ...(askWarningSignLook || (lookDue && lookDeclared?.fixedWord === true) ? { lookSettled: true } : {})
     }
   );
   if (checkRound?.status === "stopped") {
