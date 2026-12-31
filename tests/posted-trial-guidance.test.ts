@@ -4,7 +4,7 @@ import { okEnvelope } from "@askrigor/contracts";
 import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postedTrialPagePointer, postedTrialActionPage, withPostedTrialPointer, POSTED_TRIAL_SEARCH_POINTER } from "../apps/research-mcp/src/posted-trial-guidance.js";
-import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 
 const acquire = vi.hoisted(() => vi.fn());
@@ -46,7 +46,7 @@ describe("W432 optional trial pointers",()=>{
     const split={status:"full_text_available",blocks:[{text:"NCT1234"},{text:"5678"}]};
     expect(postedTrialPagePointer(split)).toBeUndefined();
   });
-  it("off returns identical whole result/wire; on never drops bytes or adds above a cap",()=>{
+  it("off returns identical whole result/wire; limits block only a new crossing, except strict Gemini",()=>{
     const p=makePage("NCT12345678");
     for(const chat of [true,false]){
       expect(JSON.stringify(resultForClient("acquire_open_full_text",withPostedTrialPointer("acquire_open_full_text",p,false),chat)))
@@ -58,10 +58,35 @@ describe("W432 optional trial pointers",()=>{
     expect(on.content.slice(0,-1)).toEqual(p.content);
     expect(textOf(on)).toContain("NCT12345678");
     const big=makePage("NCT12345678 "+"x".repeat(MCP_RESULT_MAX_BYTES));
-    expect(withPostedTrialPointer("acquire_open_full_text",big,true)).toBe(big);
+    expect(withPostedTrialPointer("acquire_open_full_text",big,true)).not.toBe(big);
+    expect(withPostedTrialPointer("acquire_open_full_text",big,true,{strictBytes:true})).toBe(big);
+    expect(withPostedTrialPointer("acquire_open_full_text",big,true,{extraBytes:()=>MCP_RESULT_MAX_BYTES+1})).toBe(big);
+    // Independently cross the byte boundary from below.
+    const n=MCP_RESULT_MAX_BYTES-clientResultBytes(makePage("NCT12345678 "),false)-10;
+    const near=makePage("NCT12345678 "+"x".repeat(n));
+    expect(clientResultBytes(near,false)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+    expect(withPostedTrialPointer("acquire_open_full_text",near,true)).toBe(near);
+    // The old reply exceeds bytes but not the inline-character boundary; a new
+    // crossing of that other threshold must still suppress the optional line.
+    const empty=makePage("NCT12345678 ");
+    const beforeChars=textOf(resultForClient("acquire_open_full_text",empty,false)).length-1;
+    const nearChars=makePage("NCT12345678 "+"x".repeat(50_000-beforeChars-10));
+    expect(clientResultBytes(nearChars,false)).toBeGreaterThan(MCP_RESULT_MAX_BYTES);
+    expect(withPostedTrialPointer("acquire_open_full_text",nearChars,true)).toBe(nearChars);
+    const beyondChars=makePage("NCT12345678 "+"x".repeat(51_000));
+    expect(withPostedTrialPointer("acquire_open_full_text",beyondChars,true)).not.toBe(beyondChars);
     expect(withPostedTrialPointer("continue_open_full_text",p,true,{extraBytes:()=>MCP_RESULT_MAX_BYTES+1})).toBe(p);
     expect(postedTrialActionPage(big.structuredContent!,false)).toBe(big.structuredContent);
-    expect(postedTrialActionPage(makePage("NCT12345678 "+"x".repeat(60_000)).structuredContent!,true)).not.toHaveProperty("trial_results_guidance");
+    const alreadyBigAction=makePage("NCT12345678 "+"x".repeat(60_000)).structuredContent!;
+    expect(postedTrialActionPage(alreadyBigAction,true)).toHaveProperty("trial_results_guidance");
+    const actionN=60_000-Buffer.byteLength(JSON.stringify(empty.structuredContent),"utf8")-10;
+    const nearAction=makePage("NCT12345678 "+"x".repeat(actionN)).structuredContent!;
+    expect(postedTrialActionPage(nearAction,true)).toBe(nearAction);
+    const searchNear:CallToolResult={content:[{type:"text",text:"search"}],structuredContent:{data:[{has_results:true,text:""}]}};
+    (searchNear.structuredContent!.data as {text:string}[])[0]!.text="x".repeat(60_000-Buffer.byteLength(JSON.stringify(searchNear.structuredContent),"utf8")-10);
+    expect(withPostedTrialPointer("search_clinical_trials",searchNear,true,{action:true})).toBe(searchNear);
+    (searchNear.structuredContent!.data as {text:string}[])[0]!.text+="x".repeat(100);
+    expect(withPostedTrialPointer("search_clinical_trials",searchNear,true,{action:true})).not.toBe(searchNear);
     expect(withPostedTrialPointer("acquire_open_full_text",{...p,isError:true},true).content).toEqual(p.content);
   });
   it("real search delivers once only for returned true, including action; unset and dev without account unchanged",async()=>{

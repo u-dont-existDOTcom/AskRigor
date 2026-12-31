@@ -7044,7 +7044,7 @@ function collectResearchOperations(
           const extraBytes = extra?.geminiResultBytes ?? (options.mcpSurface === "/mcp/gemini" && geminiFullProtocolApplies(extra, options)
             ? (candidate: CallToolResult) => clientResultBytes({ ...candidate, content: [...candidate.content, guidanceText(FULL_PROTOCOL_GEMINI)] }, false)
             : undefined);
-          return withPostedTrialPointer(name, result, true, { action: extra?.surface === "action", ...(extraBytes === undefined ? {} : { extraBytes }) });
+          return withPostedTrialPointer(name, result, true, { action: extra?.surface === "action", strictBytes: options.mcpSurface === "/mcp/gemini", ...(extraBytes === undefined ? {} : { extraBytes }) });
         } : finalExecute;
       const mcpConfig = Object.freeze({
         ...config,
