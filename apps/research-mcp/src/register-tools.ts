@@ -2015,8 +2015,8 @@ function defineResearchOperations(
       annotations: READ_ONLY_ANNOTATIONS
     },
     async (input, handlerExtra) => {
+      const { nct_id, outcomes, events, organ_system, term_contains, from } = input as { nct_id: string } & PostedTrialSelection;
       try {
-        const { nct_id, outcomes, events, organ_system, term_contains, from } = input as { nct_id: string } & PostedTrialSelection;
         const selection: PostedTrialSelection = { ...(outcomes === undefined ? {} : { outcomes }), ...(events === undefined ? {} : { events }),
           ...(organ_system === undefined ? {} : { organ_system }), ...(term_contains === undefined ? {} : { term_contains }), ...(from === undefined ? {} : { from }) };
         const extra = handlerExtra as ResearchOperationExtra | undefined;

@@ -21,7 +21,7 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
  const note=p.status==="none"?"No results section is posted in the record returned; this does not mean no harms.":p.status==="unavailable"?"Results flag set but no event table or outcome downloaded; their figures were not read.":"";
  const context=omit(p,"outcomes","adverse_events"),eventContext=omit(ae,"serious_events","other_events");
  const small={...omit(base,"registration","data","source_identity"),data:{nct_id:data.nct_id},source_identity:{}};
- const build=(b:Row,v:Row,r:Row,o:number,s:number,a:number,extra="")=>buildResult({...b,posted_results:{...v,counts,outcome_figures_not_shown:all.length-o,serious_event_rows_not_shown:serious.length-s,other_event_rows_not_shown:other.length-a,...r,caution:CAUTION,...(note?{status_note:note}:{})}},(p.status==="posted"?`part of the trial record read, ${o}/${all.length} posted outcomes with figures, ${s}/${serious.length} serious-event rows and ${a}/${other.length} other-event rows read, not audited${extra}`:"part of the trial record read, not its posted results, not audited")+(note?". "+note:""));
+ const build=(b:Row,v:Row,r:Row,o:number,s:number,a:number,extra="")=>buildResult({...b,posted_results:{...v,counts,outcome_figures_not_shown:all.length-o,serious_event_rows_not_shown:serious.length-s,other_event_rows_not_shown:other.length-a,...r,caution:CAUTION,...(note?{status_note:note}:{})}},(p.status==="posted"?`part of the trial record read, ${o}/${all.length} posted outcomes with figures, ${s}/${serious.length} serious-event rows and ${a}/${other.length} other-event rows read, not audited${extra}`:"part of the trial record read, not its posted results, not audited"));
  const fit=(r:CallToolResult)=>bytes(r)<=LIMIT;
  function prefix(max:number,page:(n:number)=>CallToolResult):CallToolResult{
   let lo=0,hi=Math.max(0,max),best=page(0);
@@ -29,14 +29,38 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   return best;
  }
  const start=Math.max(1,selection.from??1)-1;
- const readMore=canContinue?{read_more:{outcomes:{outcomes:"all"},serious_events:{events:"serious"},other_events:{events:"other"},note:"Repeat fetch_clinical_trial for the same NCT with one of these later_inputs. Select outcomes by number, or events with exact organ_system and case-sensitive literal term_contains; follow from as shown. Each call re-fetches the current record; compare dates, outcome numbers and titles."}}:{};
+ const readMore=(o=0,a=0)=>canContinue&&p.status==="posted"?{read_more:{...(o<all.length?{outcomes:{outcomes:"all"}}:{}),...(serious.length?{serious_events:{events:"serious"}}:{}),...(a<other.length?{other_events:{events:"other"}}:{}),note:"Repeat fetch_clinical_trial for the same NCT with one of these later_inputs. Select outcomes by number, or events with exact organ_system and case-sensitive literal term_contains; follow from as shown. Each call re-fetches the current record; compare dates, outcome numbers and titles."}}:{};
  if(selection.outcomes!==undefined||selection.events!==undefined){
   const isOutcome=selection.outcomes!==undefined;
   const selected=isOutcome?all.filter(o=>selection.outcomes==="all"||(Array.isArray(selection.outcomes)&&selection.outcomes.includes(Number(o.number)))):(selection.events==="serious"?serious:other).filter(e=>(selection.organ_system===undefined||e.organ_system===selection.organ_system)&&(selection.term_contains===undefined||(typeof e.term==="string"&&e.term.includes(selection.term_contains))));
-  const page=(n:number)=>{
-   const shown=selected.slice(start,start+n),more=start+shown.length<selected.length,noFit=shown.length===0&&start<selected.length;
-   return build(small,{...omit(context,"participant_flow"),...(isOutcome?{outcomes:shown}:{adverse_events:{...eventContext,[selection.events+"_events"]:shown}})},{selection:{...selection,from:start+1,matched:selected.length,shown:shown.length,...(more&&!noFit?next({...selection,from:start+shown.length+1}):{}),...(noFit?{limit:"A complete selected outcome or event row with its context cannot fit. No such row delivered; read the registry directly."}:{}),...(selected.length===0?{note:isOutcome?"No selected outcome number exists in the current record.":"No matching term in the sponsor's English coding words; this does not show the event did not happen."}:{}),...(start>=selected.length&&selected.length>0?{note:"This start is beyond the current matching list."}:{})},registration_not_shown:regCount,participant_flow_not_repeated:true,record_note:"Re-fetched current record; compare dates, outcome numbers and group labels before combining pages."},isOutcome?shown.length:0,selection.events==="serious"?shown.length:0,selection.events==="other"?shown.length:0,", selected page");
+  const page=(n:number,offset=start)=>{
+   const shown=selected.slice(offset,offset+n),more=offset+shown.length<selected.length,noFit=shown.length===0&&offset<selected.length;
+   return build(small,{...omit(context,"participant_flow"),...(isOutcome?{outcomes:shown}:{adverse_events:{...eventContext,[selection.events+"_events"]:shown}})},{selection:{...selection,from:offset+1,matched:selected.length,shown:shown.length,...(more&&!noFit?next({...selection,from:offset+shown.length+1}):{}),...(noFit&&isOutcome&&canContinue&&selected[offset]!==undefined?{read_oversized_outcome:{outcomes:[Number(selected[offset]!.number)]},...(offset+1<selected.length?{resume_selection:{...selection,from:offset+2}}:{})}:{}),...(noFit?{limit:isOutcome&&canContinue?"No complete selected outcome fit. Request its number separately to page complete group rows.":"A complete selected row with its context cannot fit. No such row delivered; read the registry directly."}:{}),...(selected.length===0?{note:isOutcome?"No selected outcome number exists in the current record.":"No matching term in the sponsor's English coding words; this does not show the event did not happen."}:{}),...(offset>=selected.length&&selected.length>0?{note:"This start is beyond the current matching list."}:{})},registration_not_shown:regCount,participant_flow_not_repeated:true,record_note:"Re-fetched current record; compare dates, outcome numbers and group labels before combining pages."},isOutcome?shown.length:0,selection.events==="serious"?shown.length:0,selection.events==="other"?shown.length:0,", selected page");
   };
+  // Some posted outcomes are larger than an entire tool reply. Explicitly page complete
+  // group rows (never partial cells, or by arm) only when the one requested outcome cannot fit.
+  // On this singleton request, from indexes its complete category/analysis rows.
+  if(isOutcome&&selected.length===1&&!fit(page(1,0))){
+   const outcome=selected[0]!, pieces:Row[]=[];
+   rows(outcome.classes).forEach((cls,ci)=>{
+    const categories=rows(cls.categories);
+    if(categories.length===0)pieces.push({class_number:ci+1,class_title:cls.title,denominators:cls.denominators,categories:[]});
+    categories.forEach((category,j)=>pieces.push({class_number:ci+1,class_title:cls.title,denominators:cls.denominators,category_number:j+1,category}));
+   });
+   rows(outcome.analyses).forEach((analysis,j)=>pieces.push({analysis_number:j+1,analysis}));
+   const fragment=(n:number)=>{
+    const shown=pieces.slice(start,start+n),more=start+shown.length<pieces.length;
+    return build(small,{...omit(context,"participant_flow"),outcome_fragment:{...omit(outcome,"classes","analyses"),parts:shown}},{
+     incomplete:"This one outcome is larger than a reply. Only the listed complete category/analysis rows were read, not the whole outcome. All groups in each row are together.",
+     outcome_fragment_coverage:{number:outcome.number,title:outcome.title,from:start+1,shown:shown.length,of:pieces.length,
+      ...(more&&shown.length>0?next({outcomes:[Number(outcome.number)],from:start+shown.length+1}):{}),
+      ...(more&&shown.length===0?{limit:"A complete group row and its context cannot fit; read the registry directly."}:{})},
+     registration_not_shown:regCount,participant_flow_not_repeated:true
+    },0,0,0,`, partial outcome ${outcome.number}: ${shown.length}/${pieces.length} rows`);
+   };
+   const r=prefix(pieces.length-start,fragment);
+   return fit(r)?r:build(small,{status:p.status},{incomplete:"Outcome metadata and group context alone exceed the reply limit; no outcome figures delivered."},0,0,0);
+  }
   const r=prefix(selected.length-start,page);
   return fit(r)?r:build(small,{status:p.status},{incomplete:"Selected page context alone cannot fit; no selected figures delivered. Read the registry directly."},0,0,0);
  }
@@ -57,7 +81,7 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
    ...context,adverse_events:p.adverse_events==null?p.adverse_events:{...eventContext,other_events:shownOther},outcome_list:listed,outcomes:figures
   },{identical_registered_outcomes_not_repeated:dedup,listed_sites_not_shown:sites,references_not_shown:refs,
    outcome_list_coverage:{from:offset+1,shown:listed.length,not_shown:all.length-listed.length,descriptions_not_shown:stage>=6?all.length:all.length-listed.length,
-   ...(offset+listed.length<all.length&&listed.length>0?next({from:offset+listed.length+1}):{})},...readMore},figures.length,0,shownOther.length);
+   ...(offset+listed.length<all.length&&listed.length>0?next({from:offset+listed.length+1}):{})},...readMore(figures.length,shownOther.length),event_group_totals_shown:rows(ae.groups).length,participant_flow_complete:p.participant_flow!=null},figures.length,0,shownOther.length,", group totals and participant flow where posted");
  };
  if(start===0)for(let stage=0;stage<=6;stage++){const r=first(stage,0);if(fit(r))return r;}
  // Test fixed context BEFORE using offset, so all bare-from continuations consistently refer to
@@ -95,7 +119,7 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   incomplete:"Mandatory trial context alone exceeds the reply limit. This is a page of context, not a complete comparison; read all applicable context before interpreting figures.",
   registration_not_shown:regCount,identical_registered_outcomes_not_repeated:regCount-keys.reduce((n,k)=>n+rows(reduced[k]).length,0),
   listed_sites_not_shown:rows(obj(reg.sites).listed).length,references_not_shown:Math.max(0,rows(data.references).length-5),
-  outcome_list_descriptions_not_shown:all.length,context_page:{from:start+1,shown:n,of:parts.length,...(start+n<parts.length&&n>0?next({from:start+n+1}):{})},...readMore},0,0,0,", mandatory context incomplete");
+  outcome_list_descriptions_not_shown:all.length,context_page:{from:start+1,shown:n,of:parts.length,...(start+n<parts.length&&n>0?next({from:start+n+1}):{})},...readMore()},0,0,0,", mandatory context incomplete");
  const r=prefix(parts.length-start,contextPage);
  return fit(r)?r:build(small,{status:p.status},{incomplete:"Mandatory context cannot fit; no comparison delivered. Read the registry directly."},0,0,0);
 }
