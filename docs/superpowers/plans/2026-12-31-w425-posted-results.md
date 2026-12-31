@@ -18,7 +18,7 @@ records, production setting changes, published tool-list changes, paper pointer,
 - [x] Steps 4–5: coverage-specific reading note; sponsor-reported counts and group/period caveats; unchanged
   `clinical_trial_record` receipt and final check. Allowlisted fields only; exclude contacts, including planted
   contact values. Audit privacy and final-check docs, register the new switch, record pending tool-list fields.
-- [ ] Proof: invented records, off-path byte equality, reply caps, missing/misordered group cells, crossover
+- [x] Proof: invented records, off-path byte equality, reply caps, missing/misordered group cells, crossover
   and differing observation periods, outcome sets, language/filter behavior and plant privacy checks.
   Demonstrate the four guards fail when broken.
 - [x] Real-record comparator: use local public record files outside the repository, report only cell comparisons
@@ -34,3 +34,5 @@ A summary is not an attestation of full results: explicit unposted/unavailable/o
 and the registry and paper describe one trial. No rate or significance calculations added.
 
 Local offline proof: 204,954 scalar comparisons and 41,599 structural checks; no differences in five public records. All requested data pages reconstructed with zero wire differences using the bounded fitter; both prescribed outcome lookups reached in one request. Oversized whole outcomes required explicit group-row continuation; all oversized mandatory context pages stayed under the cap.
+
+Focused and affected evidence: typecheck passed; 584 tests across 12 affected files passed; frozen-tool-list and waiting-list checks passed; the 39 runtime-later-input tests passed after updating the exact runtime field inventory, with the published fixtures unchanged. All four deliberate mutations produced assertion failures. The required broad private-map range reported the same inherited failures as the base; the W425-only range and ordinary push hooks passed, no bypass. Full verification remains hosted.
