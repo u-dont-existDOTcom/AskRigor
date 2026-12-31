@@ -91,6 +91,17 @@ or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told i
 - **One round later in one rare case:** when every other open step is one the check has stopped asking for, the look
   is still given, and the check stops a call later than it would have.
 
+## What has run
+
+- GitHub's full run (`npm ci`, `npm run verify`) on head `5057f65aa`, 31 Dec 2026, 12:27 to 12:38 UTC: all four
+  checks passed; 586 test files passed and 10 skipped, 12,131 tests passed and 26 skipped. The commit after it changes
+  documentation only. Nothing was compiled or run on the laptop (its memory was full).
+- One existing test failed on an earlier head and showed a rule for later edits: `check-report-vocabulary.ts` is
+  generated from every literal union, `z.enum`, `z.literal` and `*KINDS`-style array in these sources, and holds the
+  names a private debug report may keep. The look adds none; its form is read as yes-or-no fields for that reason.
+- The private-number check over all commits since the third release's head: nothing to refuse.
+- Not run: any model. Whether an AI given this step does the look is the dev trial's question.
+
 ## Order after this draft
 
 1. Review at tier 1: a second model on the exact head, and the step's own sentences (the opening and the closing, which

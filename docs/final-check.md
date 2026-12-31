@@ -122,8 +122,8 @@ for the ledger. It is not asked of an answer that is the emergency warning itsel
 research declared outside health and safety (`health_question`, where that switch holds), of a call without a draft,
 of a card-only retry, on Gemini's route or through the Custom GPT Action. It is asked while authorized research is
 still pending (`full_research_pending`) too, since that interim check lets the checked draft go out without another
-check if it still holds; a draft revised after that research is not looked at a second time. Research that is not about health and has no such declaration gets the step and answers
-`"none_named"`: one more call.
+check if it still holds; a draft revised after that research is not looked at a second time. Research that is not
+about health and has no such declaration gets the step and answers `"none_named"`: one more call.
 The check reads only the declaration's form: it does not read the answer for signs, open a page or compare what a
 page says, so it cannot tell a look that was made from one that was only declared; after the step, a declaration it
 cannot read gets one note and is not asked for again. `FINAL_CHECK_BLOCKING_RULES` is unchanged.
