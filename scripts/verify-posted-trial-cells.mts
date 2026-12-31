@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { projectPostedTrialResults } from "../packages/sources/src/clinical-trial-posted-results.js";
+import { fetchClinicalTrial, resetClinicalTrialsFreshnessCacheForTests } from "../packages/sources/src/clinical-trials.js";
 
 // Offline verifier. Independently match each cell by raw group ID within its
 // local section. Do not print source values, titles, contacts or records.
@@ -153,15 +154,49 @@ function verify(raw: Obj) {
   }
   return {compared,shapeChecks,differences};
 }
-const args=process.argv.slice(2);
-if (!args.length) throw Error("usage: tsx scripts/verify-posted-trial-cells.mts record.json [record.json or folder ...]");
+// Exercise the actual fetch adapter twice, with a hermetic source, rather than
+// using the new projection to define the expected old part. Only the retrieval
+// timestamp is time-dependent; the provider timestamp, source identity, all
+// registration fields, and the exact byte serialization of data must agree.
+async function verifyPreservedReply(raw: Obj): Promise<boolean> {
+  const nct = raw.protocolSection?.identificationModule?.nctId;
+  if (typeof nct !== "string") throw Error("Missing trial identifier in offline input");
+  const savedFetch = globalThis.fetch;
+  resetClinicalTrialsFreshnessCacheForTests();
+  globalThis.fetch = async (input: RequestInfo | URL): Promise<Response> => {
+    const url = new URL(String(input));
+    if (url.origin !== "https://clinicaltrials.gov") throw Error("Unexpected offline fetch");
+    if (url.pathname === "/api/v2/version") return Response.json({ dataTimestamp: "2000-01-01T00:00:00Z" });
+    if (url.pathname === "/api/v2/studies/" + nct) return Response.json(raw);
+    throw Error("Unexpected offline fetch");
+  };
+  try {
+    const off = await fetchClinicalTrial(nct, false);
+    const on = await fetchClinicalTrial(nct, true);
+    const { posted_results, ...oldData } = on.data;
+    const { retrieved_at: _offTime, ...offStable } = off;
+    const { retrieved_at: _onTime, ...onStable } = on;
+    return off.access_status === "api_visible_complete" && on.access_status === off.access_status &&
+      posted_results !== undefined && JSON.stringify({ ...onStable, data: oldData }) === JSON.stringify(offStable);
+  } finally {
+    globalThis.fetch = savedFetch;
+    resetClinicalTrialsFreshnessCacheForTests();
+  }
+}
+
+const oldReplyOnly = process.argv.includes("--old-reply-only");
+const args=process.argv.slice(2).filter(a=>a!=="--old-reply-only");
+if (!args.length) throw Error("usage: tsx scripts/verify-posted-trial-cells.mts [--old-reply-only] record.json [record.json or folder ...]");
 const files=args.flatMap(p=>statSync(p).isDirectory()?readdirSync(p).filter(f=>/^NCT[0-9]{8}\.json$/.test(f)).map(f=>join(p,f)):[p]);
-let cellsCompared=0, shapeChecks=0, differences=0;
+let cellsCompared=0, shapeChecks=0, differences=0, oldReplyChecks=0, oldReplyDifferences=0;
 for(const file of files){
   const raw=obj(JSON.parse(readFileSync(file,"utf8")));
-  const r=verify(raw);
+  const r=oldReplyOnly ? {compared:0,shapeChecks:0,differences:[] as string[]} : verify(raw);
+  const oldReplyPreserved=await verifyPreservedReply(raw);
+  oldReplyChecks++;
+  if(!oldReplyPreserved){oldReplyDifferences++;r.differences.push("old_reply");}
   cellsCompared+=r.compared; shapeChecks+=r.shapeChecks; differences+=r.differences.length;
-  console.log(JSON.stringify({record:basename(file),cellsCompared:r.compared,shapeChecks:r.shapeChecks,differences:r.differences.length,firstMismatchPaths:r.differences.slice(0,8)}));
+  console.log(JSON.stringify({record:basename(file),cellsCompared:r.compared,shapeChecks:r.shapeChecks,differences:r.differences.length,oldReplyPreserved,firstMismatchPaths:r.differences.slice(0,8)}));
 }
-console.log(JSON.stringify({records:files.length,cellsCompared,shapeChecks,differences}));
+console.log(JSON.stringify({records:files.length,cellsCompared,shapeChecks,differences,oldReplyChecks,oldReplyDifferences}));
 if(differences) process.exitCode=1;

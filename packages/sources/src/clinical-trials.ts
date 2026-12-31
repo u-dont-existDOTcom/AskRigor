@@ -7,7 +7,7 @@ import {
 import { z } from "zod";
 
 import { fetchJson } from "./http.js";
-import { projectPostedTrialResults, sanitizeClinicalTrialOutput, type PostedTrialResults } from "./clinical-trial-posted-results.js";
+import { projectPostedTrialResults, type PostedTrialResults } from "./clinical-trial-posted-results.js";
 
 const STUDIES_URL = "https://clinicaltrials.gov/api/v2/studies";
 const VERSION_URL = "https://clinicaltrials.gov/api/v2/version";
@@ -258,9 +258,9 @@ export const fetchClinicalTrial = async (
 
     const registration = registrationOf(parsedStudy.data.protocolSection);
     const trial = { ...normalizeStudy(parsedStudy.data), ...(registration === undefined ? {} : { registration }) };
-    const output = includePostedResults ? sanitizeClinicalTrialOutput({ ...trial,
+    const output = includePostedResults ? { ...trial,
       posted_results: projectPostedTrialResults(parsedStudy.data)
-    }, parsedStudy.data) : trial;
+    } : trial;
     const freshness = await providerFreshness();
     return okEnvelope({
       provider: "clinicaltrials_gov",

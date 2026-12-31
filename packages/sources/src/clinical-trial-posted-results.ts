@@ -9,37 +9,68 @@ const scalar = (v: unknown): Scalar => typeof v === "string" || typeof v === "nu
 const text = (v: unknown): string => typeof v === "string" ? v : MISSING;
 const optionalText = (v: unknown): string | undefined => typeof v === "string" ? v : undefined;
 
-/** Redact known contact names even if repeated in a free-text data field. */
+/** Values from the registry's actual contact fields, not names guessed from text. */
 const contactValues = (raw: unknown): string[] => {
-  const values = new Set<string>();
-  const visit = (v: unknown, inside = false): void => {
-    if (Array.isArray(v)) { v.forEach(item => visit(item, inside)); return; }
-    for (const [key, field] of Object.entries(obj(v))) {
-      const contact = inside || /^(?:pointOfContact|contacts?|centralContacts|overallOfficials|responsibleParty|investigators?)$/iu.test(key);
-      if ((/^(?:email|phone|telephone|fax|investigatorFullName|investigatorName|officialName|contactName|fullName|firstName|lastName)$/iu.test(key) ||
-          (contact && /^(?:name|title)$/iu.test(key))) &&
-          typeof field === "string" && field.trim().length >= 3) values.add(field.trim());
-      visit(field, contact);
-    }
+  const protocol = obj(obj(raw).protocolSection);
+  const sponsors = obj(protocol.sponsorCollaboratorsModule);
+  const responsible = obj(sponsors.responsibleParty);
+  const contacts = obj(protocol.contactsLocationsModule);
+  const officials = records(contacts.overallOfficials);
+  const locations = records(contacts.locations);
+  const point = obj(obj(obj(obj(raw).resultsSection).moreInfoModule).pointOfContact);
+  // An institution can appear as both a contact's name and a sponsor,
+  // collaborator, or affiliation. Its public identity is not personal data.
+  const organizations = new Set<string>();
+  const organization = (v: unknown): void => {
+    if (typeof v === "string" && v.trim()) organizations.add(v.trim().toLowerCase());
   };
-  visit(raw);
+  organization(obj(obj(protocol.identificationModule).organization).fullName);
+  organization(obj(sponsors.leadSponsor).name);
+  for (const collaborator of records(sponsors.collaborators)) organization(collaborator.name);
+  organization(responsible.investigatorAffiliation);
+  for (const official of officials) organization(official.affiliation);
+  for (const location of locations) organization(location.facility);
+  organization(point.organization);
+
+  const values = new Set<string>();
+  const add = (v: unknown, isName = false): void => {
+    if (typeof v !== "string" || !v.trim()) return;
+    const value = v.trim();
+    if (!isName || !organizations.has(value.toLowerCase())) values.add(value);
+  };
+  const addPerson = (person: Obj): void => {
+    // Explicit person contact fields, never arbitrary fullName or title keys.
+    add(person.name, true);
+    add(person.fullName, true);
+    add(person.email);
+    add(person.phone);
+    add(person.telephone);
+    add(person.fax);
+  };
+  add(responsible.investigatorFullName, true);
+  for (const contact of records(contacts.centralContacts)) addPerson(contact);
+  for (const official of officials) addPerson(official);
+  for (const location of locations) {
+    for (const contact of records(location.contacts)) addPerson(contact);
+  }
+  addPerson(point);
+  // In this particular ClinicalTrials.gov field the person's name is "title".
+  add(point.title, true);
   return [...values].sort((a, b) => b.length - a.length);
 };
-const escapeRE = (s: string): string => s.replace(/[.*+?^$(){}|[\]\\]/gu, "\\$&");
+const escapeRE = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
-/** Contact values and recognizable mail/telephone strings never leave the source package. */
-export const sanitizeClinicalTrialOutput = <T>(value: T, raw: unknown): T => {
+/** Only posted results are scrubbed, and only literal, known contact values.
+ * Word boundaries keep short contact values from matching inside other words. */
+const sanitizeClinicalTrialOutput = <T>(value: T, raw: unknown): T => {
   const known = contactValues(raw).map(contact => new RegExp(
-    "(?<![\\p{L}\\p{N}])" + escapeRE(contact) + "(?![\\p{L}\\p{N}])", "giu"
+    "(?<![\\p{L}\\p{N}])" + escapeRE(contact) + "(?![\\p{L}\\p{N}])", "gu"
   ));
   const scrub = (item: unknown): unknown => {
     if (typeof item === "string") {
       let s = item;
       for (const contact of known) s = s.replace(contact, "[contact removed]");
-      return s
-        .replace(/[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,}/gu, "[contact removed]")
-        .replace(/(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)|\d{3})[ .-]\d{3}[ .-]\d{4}\b/gu, "[contact removed]")
-        .replace(/(\b(?:phone|telephone|tel|fax)\s*:?\s*)\+?\d[\d(). -]{6,}\d/giu, "$1[contact removed]");
+      return s;
     }
     if (Array.isArray(item)) return item.map(scrub);
     if (item !== null && typeof item === "object") return Object.fromEntries(
