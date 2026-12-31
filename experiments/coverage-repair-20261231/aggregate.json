@@ -1,0 +1,431 @@
+{
+  "experiment": "coverage-repair-20261231",
+  "scope": "development, three-call common checkpoint, matched six-single-operation continuation cap; no actual AskRigor finalizer",
+  "cases": [
+    {
+      "case": "C1",
+      "common": {
+        "calls": 3,
+        "subcommands": 3,
+        "operation_counts": {
+          "system2_search_query": 2,
+          "open": 1
+        },
+        "serialized_result_bytes": 81895,
+        "packet_sha256": "7eba7df0ab41f3532eee070339a6de789705aa12f55536e58446fed9cd583cf9",
+        "packet_bytes": 18479,
+        "key_sha256": "ec4466d6799608dcc7074e7b91dd11d7cd2056d3ea6fe49de6d480b2947fab6a",
+        "elapsed_seconds": 112.655,
+        "unresolved_leads": 5
+      },
+      "blocks": [
+        {
+          "id": "01",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "02",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "03",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "04",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "05",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "06",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "07",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "08",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "09",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "10",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "11",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "12",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        }
+      ],
+      "max": 12,
+      "support_sha256": "a507a1216c7e4370cad7a0ab4590adc54cde6f6437fbfe444c15eedb29294310",
+      "scores_sha256": "b6aee3382f4200bfdb7dbd1cf157fac273ebedcd801418a9931db799e65df92e",
+      "targeted": {
+        "score": 12,
+        "elapsed_seconds": 163.644,
+        "research_elapsed_seconds": 53.157,
+        "synthesis_elapsed_seconds": 89.789,
+        "answer_sha256": "9f579aa8f5aa6102ae1300cbbaad649bcb6bf6623d3126a1881ba718c92d82ca",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 5,
+            "open": 1
+          },
+          "serialized_result_bytes": 151349
+        },
+        "stop_reason": "Six retrieval invocations completed, including two targeted coverage calls.",
+        "pre_retrieval_seconds": 20.697542,
+        "retrieval_window_seconds": 53.157424,
+        "post_retrieval_seconds": 89.789275,
+        "raw_invocation_seconds": 2.472352,
+        "requested_n_tokens_total": 36000,
+        "repair_calls": [
+          1,
+          2
+        ],
+        "repair_phase_seconds": 29.096,
+        "repair_decisions": [
+          {
+            "decision": "repair",
+            "outcome": "Effects on fatalities as a standalone outcome"
+          },
+          {
+            "decision": "repair",
+            "outcome": "Distribution of safety benefits and household burden"
+          }
+        ]
+      },
+      "ordinary": {
+        "score": 12,
+        "elapsed_seconds": 146.164,
+        "research_elapsed_seconds": 38.447,
+        "synthesis_elapsed_seconds": 107.717,
+        "answer_sha256": "ab6b477c9947d0b01d11588c80bb596b56d505dc2dc277d9e1523feee2862cb4",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 6
+          },
+          "serialized_result_bytes": 150038
+        },
+        "stop_reason": "Completed the six-call external retrieval budget.",
+        "pre_retrieval_seconds": 7.308,
+        "retrieval_window_seconds": 31.139,
+        "post_retrieval_seconds": 107.717,
+        "raw_invocation_seconds": 2.061,
+        "requested_n_tokens_total": 34400
+      },
+      "subsets": {
+        "full": {
+          "max": 12,
+          "ordinary": 12,
+          "targeted": 12,
+          "delta": 0
+        },
+        "partial": {
+          "max": 0,
+          "ordinary": 0,
+          "targeted": 0,
+          "delta": 0
+        },
+        "absent": {
+          "max": 0,
+          "ordinary": 0,
+          "targeted": 0,
+          "delta": 0
+        }
+      },
+      "delta": 0,
+      "extra_seconds": 17.480000000000018
+    },
+    {
+      "case": "C2",
+      "common": {
+        "calls": 3,
+        "subcommands": 3,
+        "operation_counts": {
+          "system2_search_query": 2,
+          "open": 1
+        },
+        "serialized_result_bytes": 44992,
+        "packet_sha256": "b07510954f225065dc3f1f006570712c9612562870f62f4f671637ec4f3e379a",
+        "packet_bytes": 8246,
+        "key_sha256": "c50eb6564daadfb4147f2aece533d458f7e3399f6c0dd63ceeaeea7994e8f0bc",
+        "elapsed_seconds": 72.235361,
+        "unresolved_leads": 5
+      },
+      "blocks": [
+        {
+          "id": "01",
+          "common_support": "partial",
+          "targeted": 0.5,
+          "ordinary": 1,
+          "delta": -0.5
+        },
+        {
+          "id": "02",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "03",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "04",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "05",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "06",
+          "common_support": "full",
+          "targeted": 0.5,
+          "ordinary": 1,
+          "delta": -0.5
+        },
+        {
+          "id": "07",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "08",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "09",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "10",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "11",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "12",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        }
+      ],
+      "max": 12,
+      "support_sha256": "3a467b1c256a7ae8fc97ad1f15fc240875b37f8ffe70b51e69c79be085490b0a",
+      "scores_sha256": "ab7e64bd3b6c7d7c8ad15c6543832d8e6b0852dec21d18ec2ad9c5b9b153a959",
+      "targeted": {
+        "score": 11.0,
+        "elapsed_seconds": 169.496,
+        "research_elapsed_seconds": 58.475,
+        "synthesis_elapsed_seconds": 89.609,
+        "answer_sha256": "7eb2b3a5c191e27f50bb184ab65aa035bef145622e6a4bd978088ee0d7718381",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 5,
+            "find": 1
+          },
+          "serialized_result_bytes": 160065
+        },
+        "stop_reason": "Six retrieval invocations completed, including two targeted coverage calls.",
+        "pre_retrieval_seconds": 21.411761,
+        "retrieval_window_seconds": 58.474805,
+        "post_retrieval_seconds": 89.6092,
+        "raw_invocation_seconds": 2.469747,
+        "requested_n_tokens_total": 36000,
+        "repair_calls": [
+          1,
+          2
+        ],
+        "repair_phase_seconds": 32.626,
+        "repair_decisions": [
+          {
+            "decision": "repair",
+            "outcome": "Economic behavior and distributional impact"
+          },
+          {
+            "decision": "repair",
+            "outcome": "Which design works in which context"
+          }
+        ]
+      },
+      "ordinary": {
+        "score": 12,
+        "elapsed_seconds": 138.587,
+        "research_elapsed_seconds": 37.115,
+        "synthesis_elapsed_seconds": 101.472,
+        "answer_sha256": "7adea8e448f968c5f5ed7f07316c02823f376af3e3c2f8a9280e0d334bddcb14",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 6
+          },
+          "serialized_result_bytes": 160897
+        },
+        "stop_reason": "Completed the six-call external retrieval budget.",
+        "pre_retrieval_seconds": 6.294,
+        "retrieval_window_seconds": 30.821,
+        "post_retrieval_seconds": 101.472,
+        "raw_invocation_seconds": 1.895,
+        "requested_n_tokens_total": 36000
+      },
+      "subsets": {
+        "full": {
+          "max": 11,
+          "ordinary": 11,
+          "targeted": 10.5,
+          "delta": -0.5
+        },
+        "partial": {
+          "max": 1,
+          "ordinary": 1,
+          "targeted": 0.5,
+          "delta": -0.5
+        },
+        "absent": {
+          "max": 0,
+          "ordinary": 0,
+          "targeted": 0,
+          "delta": 0
+        }
+      },
+      "delta": -1.0,
+      "extra_seconds": 30.90900000000002
+    }
+  ],
+  "total": {
+    "max": 24,
+    "common_seconds": 184.89036099999998,
+    "common_calls": 6,
+    "ordinary": {
+      "score": 24,
+      "elapsed_seconds": 284.751,
+      "pre_retrieval_seconds": 13.602,
+      "retrieval_window_seconds": 61.96,
+      "post_retrieval_seconds": 209.189,
+      "raw_invocation_seconds": 3.956,
+      "requested_n_tokens_total": 70400,
+      "calls": 12,
+      "result_bytes": 310935,
+      "common_plus_continuation_seconds": 469.64136099999996
+    },
+    "targeted": {
+      "score": 23.0,
+      "elapsed_seconds": 333.14,
+      "pre_retrieval_seconds": 42.109303,
+      "retrieval_window_seconds": 111.632229,
+      "post_retrieval_seconds": 179.39847500000002,
+      "raw_invocation_seconds": 4.942099,
+      "requested_n_tokens_total": 72000,
+      "calls": 12,
+      "result_bytes": 311414,
+      "common_plus_continuation_seconds": 518.030361
+    },
+    "delta": -1.0,
+    "extra_seconds": 48.38900000000001,
+    "stage_overhead_percent": 16.993443394404228,
+    "common_plus_continuation_overhead_percent": 10.303394040287683,
+    "subsets": {
+      "full": {
+        "max": 23,
+        "ordinary": 23,
+        "targeted": 22.5,
+        "delta": -0.5
+      },
+      "partial": {
+        "max": 1,
+        "ordinary": 1,
+        "targeted": 0.5,
+        "delta": -0.5
+      },
+      "absent": {
+        "max": 0,
+        "ordinary": 0,
+        "targeted": 0,
+        "delta": 0
+      }
+    }
+  }
+}
