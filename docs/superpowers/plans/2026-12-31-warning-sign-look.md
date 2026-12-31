@@ -82,9 +82,11 @@ list:
    tell the person what to do now, before any further tool call and whatever the result says about open steps; what
    was already said stands. Not taken from the list: "don't repeat it". The final answer still has to carry the urgent
    advice, and HRP's two rules say not to withhold, delay or soften, nothing about repeating.
-2. **A newly linked page made the next check refuse.** The rule has the AI link the page a correction rests on; that
-   link is a source AskRigor has no record of. The closing now asks for its reading note and `source_reading` entry,
-   with the field names and the readings to choose from, so one call is enough. A test makes both calls.
+2. **A newly linked page made the next check refuse.** The rule has the AI link the page a correction rests on; unless
+   AskRigor read that page for this answer, the link is a source AskRigor has no record of. The closing now asks for
+   its reading note and `source_reading` entry, with the field names and the readings to choose from, so one call is
+   enough. A test makes both calls. (The second reader's last look, after the round: the first wording said every
+   newly linked page is such a source; a page AskRigor did read keeps its usual note.)
 3. **The checked-draft panel counted the look-only call.** It is left out of that count too; the panel's count of
    passing checks is otherwise kept. A test runs the pair.
 4. **Off was not quite as before.** A caller that still sent the field got a note for two places and a changed-inputs
@@ -128,8 +130,9 @@ the uncorrected answer would have passed at nine.
 
 - GitHub's full run (`npm ci`, `npm run verify`) on heads `5057f65aa` and `459c3f65d`, 31 Dec 2026: all four checks
   passed on both; 586 test files passed and 10 skipped, 12,131 tests passed and 26 skipped. That is the build the two
-  reviews read. The changes made after the reviews are run by GitHub on their own head; the draft's description has
-  that result. Nothing was compiled or run on the laptop (its memory was full).
+  reviews read. On `f5a77be5e`, with the six changes: all four passed; 12,135 tests passed and 26 skipped. The one
+  phrase changed after that is run by GitHub on its own head; the draft's description has that result. Nothing was
+  compiled or run on the laptop (its memory was full).
 - One existing test failed on an earlier head and showed a rule for later edits: `check-report-vocabulary.ts` is
   generated from every literal union, `z.enum`, `z.literal` and `*KINDS`-style array in these sources, and holds the
   names a private debug report may keep. The look adds none; its form is read as yes-or-no fields for that reason.

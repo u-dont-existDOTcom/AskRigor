@@ -112,7 +112,10 @@ describe("the last look at the warning signs: its text", () => {
     expect(WARNING_SIGN_LOOK_STEP).toContain("the same four rules hold for the new wording; this step is not given again");
     // A page the correction newly links needs what any source AskRigor has no record of needs, or the next check
     // refuses the corrected answer (tested through the check below).
-    expect(WARNING_SIGN_LOOK_STEP).toContain("A page you newly link in the answer is a source AskRigor has no record of.");
+    // Only a page AskRigor didn't read: one it read for this answer keeps its usual note and is not "unseen".
+    expect(WARNING_SIGN_LOOK_STEP).toContain("If you newly link a page that AskRigor didn't read for this answer, say " +
+      "beside the link how you read it, in the answer's language, with \"unseen by AskRigor\"");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("A page it did read keeps its usual reading note.");
     expect(WARNING_SIGN_LOOK_STEP).toContain("add to later_inputs.source_reading, beside the entries your last call gave, an entry");
     expect(WARNING_SIGN_LOOK_STEP).toContain(`reading one of ${OWN_READING_LIST}, and quote those words, copied from the answer`);
     expect(WARNING_SIGN_LOOK_STEP).toContain("give that input the new words");

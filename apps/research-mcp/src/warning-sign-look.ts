@@ -78,7 +78,8 @@ export const WARNING_SIGN_LOOK_EMERGENCY_NOW = "emergency_now";
  * entry per sign the answer names and not per sign looked at, another page when one will not open, the whole call
  * again). The reviews of head 459c3f65d added: no search where the person asked for none; the reading note and
  * source_reading entry for a page the correction newly links, without which the read-depth check refuses the
- * corrected answer (own-account-readings.ts); and that "none_named" is a normal answer.
+ * corrected answer (own-account-readings.ts); and that "none_named" is a normal answer. The second reader's last
+ * look: a newly linked page may be one AskRigor read for this answer, which keeps its usual note and is not "unseen".
  */
 const WARNING_SIGN_LOOK_CLOSING =
   "Open the pages now with your own web search and browser, not from memory; don't call AskRigor's research tools " +
@@ -90,11 +91,12 @@ const WARNING_SIGN_LOOK_CLOSING =
   "list with one entry for each single sign the answer names for getting help, {sign, page_says, link}. page_says " +
   "is what the page you opened says about when to get help for that sign, in your own words; where no page " +
   "opened, say so there and leave link out. A corrected entry also has change: what you changed and why.\n\n" +
-  "A page you newly link in the answer is a source AskRigor has no record of. Say beside the link how you read " +
-  "it, in the answer's language, with \"unseen by AskRigor\", and add to later_inputs.source_reading, beside the " +
+  "If you newly link a page that AskRigor didn't read for this answer, say beside the link how you read it, in " +
+  "the answer's language, with \"unseen by AskRigor\", and add to later_inputs.source_reading, beside the " +
   "entries your last call gave, an entry {source, reading, quote}: source the link exactly as the answer has it, " +
   "reading one of " + OWN_READING_LIST +
-  ", and quote those words, copied from the answer. Where a correction changed words that another input of the " +
+  ", and quote those words, copied from the answer. A page it did read keeps its usual reading note. Where a " +
+  "correction changed words that another input of the " +
   "call quotes from the answer, give that input the new words. If a sign's wording changes again later in this " +
   "turn, the same four rules hold for the new wording; this step is not given again.\n\n" +
   "If the answer nowhere tells the person when to get medical help, as in an answer that is not about health, " +

@@ -122,8 +122,9 @@ alone holds back is not counted among the turn's ten rounds, with the checked-dr
 passing checks is otherwise kept), and it is not given in the last round, so it cannot stop a check or stand among
 what a stopped check could not do. It is no finding for the ledger. The step says what it is beside the seven checks,
 because the same result still says that only seven checks can return `not_ready`: where the look is the only step,
-those seven passed. A page the correction newly links is a source AskRigor has no record of, so the step asks for its
-reading note and `source_reading` entry; without them the read-depth check holds the corrected answer back. It is not asked of an answer that is the emergency warning itself (`emergency_before_triage`), of
+those seven passed. A page the correction newly links, unless AskRigor read it for this answer, is a source AskRigor
+has no record of, so the step asks for its reading note and `source_reading` entry; without them the read-depth check
+holds the corrected answer back. A page AskRigor did read keeps its usual reading note. It is not asked of an answer that is the emergency warning itself (`emergency_before_triage`), of
 research declared outside health and safety (`health_question`, where that switch holds), of a call without a draft,
 of a card-only retry, on Gemini's route or through the Custom GPT Action. It is asked while authorized research is
 still pending (`full_research_pending`) too, since that interim check lets the checked draft go out without another
