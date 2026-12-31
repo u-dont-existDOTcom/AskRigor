@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@askrigor/contracts": ["packages/contracts/src/index.ts"],
+      "@askrigor/protocol": ["packages/protocol/src/index.ts"],
+      "@askrigor/sources": ["packages/sources/src/index.ts"]
+    }
+  }
+}

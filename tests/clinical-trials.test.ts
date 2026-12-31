@@ -7,6 +7,7 @@ import {
   searchClinicalTrials
 } from "../packages/sources/src/index.js";
 import { resetClinicalTrialsFreshnessCacheForTests } from "../packages/sources/src/clinical-trials.js";
+import { inventedPostedTrial, inventedTrialNct, inventedContactName, inventedContactEmail, inventedContactPhone } from "./helpers/posted-trial-fixture.js";
 
 const fixture = (name: string) =>
   readFile(new URL(`fixtures/clinical-trials/${name}`, import.meta.url), "utf8");
@@ -116,6 +117,66 @@ describe("ClinicalTrials.gov v2", () => {
     for (const contact of ["Site Contact Person", "000-0000", "site.contact@example.org"]) {
       expect(returned).not.toContain(contact);
     }
+  });
+
+  it("preserves the complete off reply with posted results on, and redacts only exact known personal contacts in the new field", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-01-17T12:00:00Z"));
+    const fixture = inventedPostedTrial();
+    const sponsor = "Imaginary institution";
+    const collaborator = "Imaginary collaborator";
+    const affiliation = "Imaginary research affiliation";
+    const organization = "Imaginary research organization";
+    const doi = "10.5555/s382-619-7013";
+    const description = sponsor + "; " + collaborator + "; " + affiliation + "; " + organization +
+      "; reference " + doi + "; unlisted number 382-619-7013; unlisted email check@example.invalid; " +
+      inventedContactName + "; " + inventedContactEmail + "; " + inventedContactPhone;
+    fixture.resultsSection.outcomeMeasuresModule.outcomeMeasures[0]!.description = description;
+    const raw = { ...fixture, protocolSection: {
+      ...fixture.protocolSection,
+      identificationModule: {
+        ...fixture.protocolSection.identificationModule,
+        briefTitle: sponsor + " trial",
+        organization: { fullName: organization },
+        secondaryIdInfos: [{ id: "SYNTHETIC-REF", type: "OTHER", domain: sponsor }]
+      },
+      sponsorCollaboratorsModule: {
+        ...fixture.protocolSection.sponsorCollaboratorsModule,
+        collaborators: [{ name: collaborator }]
+      },
+      contactsLocationsModule: {
+        ...fixture.protocolSection.contactsLocationsModule,
+        overallOfficials: [
+          { name: sponsor, affiliation },
+          { name: collaborator, affiliation },
+          { name: affiliation, affiliation },
+          { name: organization, affiliation }
+        ],
+        locations: [{ facility: sponsor + " clinic", country: "Exampleland" }]
+      },
+      referencesModule: { references: [{ type: "DERIVED", citation: "Invented DOI " + doi }] }
+    } };
+    vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) => {
+      const path = new URL(String(input)).pathname;
+      return new Response(JSON.stringify(path.endsWith("/version")
+        ? { dataTimestamp: "2025-01-18T12:00:00Z" } : raw));
+    }));
+    const off = await fetchClinicalTrial(inventedTrialNct, false);
+    const on = await fetchClinicalTrial(inventedTrialNct, true);
+    const { posted_results, ...oldData } = on.data;
+    expect(on.access_status).toBe("api_visible_complete");
+    expect(posted_results).toBeDefined();
+    expect(JSON.stringify({ ...on, data: oldData })).toBe(JSON.stringify(off));
+    expect(oldData.sponsors).toEqual([sponsor, collaborator]);
+    expect(oldData.title).toBe(sponsor + " trial");
+    expect(oldData.references?.[0]?.citation).toBe("Invented DOI " + doi);
+    expect(oldData.registration?.secondary_ids?.[0]?.domain).toBe(sponsor);
+    expect(oldData.registration?.sites?.listed[0]?.facility).toBe(sponsor + " clinic");
+    expect(posted_results?.outcomes[0]?.description).toBe(
+      description.replace(inventedContactName, "[contact removed]")
+        .replace(inventedContactEmail, "[contact removed]")
+        .replace(inventedContactPhone, "[contact removed]")
+    );
   });
 
   it("returns an explicit not_found envelope for a 404 study response", async () => {

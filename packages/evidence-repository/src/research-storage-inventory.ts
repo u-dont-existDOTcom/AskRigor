@@ -388,7 +388,9 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "fetch_clinical_trial": {
     input: {
       keep: [
-        "later_inputs.{key}", "nct_id", "run",
+        "events", "from", "later_inputs.{key}", "later_inputs.events", "later_inputs.from",
+        "later_inputs.organ_system", "later_inputs.outcomes", "later_inputs.outcomes.*", "later_inputs.term_contains",
+        "nct_id", "organ_system", "outcomes", "outcomes.*", "run", "term_contains",
       ],
     },
     output: {
@@ -398,7 +400,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "data.references.*.citation", "data.references.*.pmid", "data.references.*.type", "data.sponsors.*", "data.start_date", "data.status",
         "data.study_type", "data.title", "error.code", "error.http_status", "error.message", "error.retryable",
         "limitations.*", "pagination.cursor", "pagination.exhausted", "pagination.next_cursor", "pagination.page_size", "pagination.returned",
-        "primary_identifier", "provider", "raw_metadata.data_timestamp", "record_type", "registration.first_posted", "registration.first_submitted",
+        "posted_results.{key}", "primary_identifier", "provider", "raw_metadata.data_timestamp", "record_type", "registration.first_posted", "registration.first_submitted",
         "registration.other_outcomes.*.description", "registration.other_outcomes.*.measure", "registration.other_outcomes.*.time_frame", "registration.primary_outcomes.*.description", "registration.primary_outcomes.*.measure", "registration.primary_outcomes.*.time_frame",
         "registration.secondary_ids.*.domain", "registration.secondary_ids.*.id", "registration.secondary_ids.*.type", "registration.secondary_outcomes.*.description", "registration.secondary_outcomes.*.measure", "registration.secondary_outcomes.*.time_frame",
         "registration.sites.count", "registration.sites.countries.*", "registration.sites.listed.*.city", "registration.sites.listed.*.country", "registration.sites.listed.*.facility", "registration.start_date_type",

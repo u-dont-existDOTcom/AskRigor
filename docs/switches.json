@@ -610,6 +610,28 @@
       ]
     },
     {
+      "id": "posted-results",
+      "setting": "ASKRIGOR_POSTED_RESULTS",
+      "modes": [
+        "off",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "Bounded posted trial outcomes, participant flow, and adverse event tables on fetch_clinical_trial, with runtime continuations.",
+      "owner_answer": "W425 build order, 31 Dec 2026; separate draft, not third release.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Owner's closed-copy comparison with setting off and on before release.",
+      "next_step_due": null,
+      "note": "Off by default; draft only, no final check or published tool-list change.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_POSTED_RESULTS",
+        "apps/research-mcp/src/register-tools.ts#postedResultsModeFromEnv"
+      ]
+    },
+    {
       "id": "plain-guidance",
       "setting": "ASKRIGOR_PLAIN_GUIDANCE",
       "modes": [

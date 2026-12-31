@@ -15,23 +15,23 @@ const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figur
 const ACCOUNT_EDIT_ACTIONS_OUTSIDE_REPORTS = new Set(["prepare_answer_preferences","confirm_answer_preferences"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts",
-  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts", "research-request-contract.ts", "finalization-repairs.ts", "practical-first.ts"]);
+  "posted-trial-results.ts", "study-checks.ts", "study-check-literal.ts", "study-check-math.ts", "research-request-contract.ts", "finalization-repairs.ts", "practical-first.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
   const codes = new Set<string>();
   const code = (value: unknown) => { if (typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]*$/u.test(value) && !ACCOUNT_EDIT_ACTIONS_OUTSIDE_REPORTS.has(value)) codes.add(value); };
-  const walk = (node: unknown): void => {
+  const walk = (node: unknown, excluded = RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS): void => {
     if (typeof node !== "object" || node === null) return;
-    if (Array.isArray(node)) { for (const child of node) walk(child); return; }
+    if (Array.isArray(node)) { for (const child of node) walk(child, excluded); return; }
     const object = node as Record<string, unknown>;
     if (Array.isArray(object.enum)) object.enum.forEach(code);
     if ("const" in object) code(object.const);
     for (const [key, value] of Object.entries(object)) {
       if (key === "properties" && typeof value === "object" && value !== null && !Array.isArray(value)) {
-        for (const [name, child] of Object.entries(value)) if (!RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS.has(name)) walk(child);
+        for (const [name, child] of Object.entries(value)) if (!excluded.has(name)) walk(child, excluded);
       } else {
-        walk(value);
+        walk(value, excluded);
       }
     }
   };
@@ -39,7 +39,10 @@ export async function checkReportVocabulary(): Promise<{ tools: string[]; codes:
   // Published values are open (189a); diagnostics still name exact runtime enum/literal values. Reading their
   // structural declarations preserves codes imported from other packages without scraping descriptive prose.
   for (const tool of RESEARCH_OPERATIONS) {
-    walk(z.toJSONSchema(tool.runtimeInputSchema, { target: "draft-7", io: "input" }));
+    // W425: public registry row selection is not a final-check diagnostic.
+    const excluded = tool.name === "fetch_clinical_trial"
+      ? new Set([...RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS, "events", "outcomes"]) : RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS;
+    walk(z.toJSONSchema(tool.runtimeInputSchema, { target: "draft-7", io: "input" }), excluded);
     walk(z.toJSONSchema(tool.runtimeOutputSchema, { target: "draft-7" }));
   }
   const files = async (directory: URL): Promise<URL[]> => {

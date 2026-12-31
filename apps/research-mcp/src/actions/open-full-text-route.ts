@@ -16,7 +16,8 @@ import {
 import type { ProtocolManifest } from "@askrigor/protocol";
 import { z } from "zod";
 
-import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
+import { RESEARCH_ACTION_RESPONSE_MAX_BYTES, postedResultsModeFromEnv } from "../config.js";
+import { postedTrialActionPage } from "../posted-trial-guidance.js";
 import { noteAdmittedDocument } from "../research-error-log-attempts.js";
 import {
   reviewMethodAuditReceiptSchema,
@@ -185,10 +186,10 @@ export const openFullTextActionOutputSchema = z.union([
 ]);
 // W48: what a call is checked against when it runs. The published schemas above stay as they are; only a handle
 // acquired with the table-facts switch holding carries the runtime-only table_facts field (table-facts-delivery.ts).
-export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE);
+export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend({ ...TABLE_FACTS_OUTPUT_SHAPE, trial_results_guidance: z.string().optional() });
 const leadRuntimeOutputSchema = openFullTextLeadActionOutputSchema.extend({table_figures: TABLE_FACTS_OUTPUT_SHAPE.table_figures});
 export const openFullTextRuntimeOutputSchema = z.union([
-  availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE }),
+  availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE, trial_results_guidance: z.string().optional() }),
   leadRuntimeOutputSchema
 ]);
 export const openFullTextMcpOutputSchema = z.object({
@@ -374,6 +375,8 @@ export const openFullTextActionErrorSchema = z.object({
 }).strict();
 
 export interface CreateOpenFullTextActionRoutesOptions {
+  /** Internal MCP route leaves the pointer to its final delivery wrapper. */
+  postedResultsPointer?: false;
   store?: OpenFullTextHandleStore;
   acquireRuntime?: AcquireOpenFullTextRuntime;
   acquire?: (
@@ -753,7 +756,7 @@ export function createOpenFullTextActionRoutes(
       outputSchema: openFullTextActionOutputSchema,
       runtimeOutputSchema: openFullTextRuntimeOutputSchema,
       async handle(input) {
-        return executor.acquire(input, options.acquireRuntime);
+        return postedTrialActionPage(await executor.acquire(input, options.acquireRuntime), options.postedResultsPointer !== false && postedResultsModeFromEnv() === "on");
       }
     });
   }
@@ -767,7 +770,7 @@ export function createOpenFullTextActionRoutes(
       outputSchema: availableOpenFullTextActionOutputSchema,
       runtimeOutputSchema: availableOpenFullTextRuntimeOutputSchema,
       async handle(input) {
-        return executor.continue(input);
+        return postedTrialActionPage(await executor.continue(input), options.postedResultsPointer !== false && postedResultsModeFromEnv() === "on");
       }
     });
   }

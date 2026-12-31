@@ -113,6 +113,7 @@ export {
   type ClinicalTrialSite,
   type SearchClinicalTrialsInput
 } from "./clinical-trials.js";
+export { projectPostedTrialResults, type PostedTrialResults, type PostedTrialOutcome, type PostedTrialEvent } from "./clinical-trial-posted-results.js";
 export {
   checkCrossrefPublicationIntegrity,
   checkCrossrefPublicationIntegrityBatch,

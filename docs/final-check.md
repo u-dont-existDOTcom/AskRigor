@@ -867,8 +867,13 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   reading whose quote is shown and adds a note. At the same reading depth, an examined entry takes precedence.
   Replace a ChatGPT marker with its source's link and declare that link. For another address of a recorded source use
   the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, pass the signed
-  `research_receipt` from that fetch. Its guidance says “part of the trial record read, not its posted results, not audited”:
-  the result contains selected registration fields, not the description, eligibility criteria or posted results.
+  `research_receipt` from that fetch. With W425's separate draft off, its guidance says “part of the trial record read,
+  not its posted results, not audited”: the result contains selected registration fields, not the description, eligibility
+  criteria or posted results. With the draft on, the result's guidance instead names what part of the posted results was
+  returned and what was omitted, using counts; if none was downloaded it retains the original reading sentence. Name
+  the actual part read, not every outcome or event in the record. The same receipt earns only the existing partial
+  trial-reading credit, not a posted-results completeness attestation or an audit. Neither the gate nor the published
+  tool list changes.
 - **Readings reported without a receipt.** Use `own_not_opened` for “not read for this answer”,
   `own_summary` for only a summary (say which) or `own_search_result` for only a search result, `own_read_in_part` for part of it (name the
   part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without

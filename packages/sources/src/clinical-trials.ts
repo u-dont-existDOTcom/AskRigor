@@ -7,6 +7,7 @@ import {
 import { z } from "zod";
 
 import { fetchJson } from "./http.js";
+import { projectPostedTrialResults, type PostedTrialResults } from "./clinical-trial-posted-results.js";
 
 const STUDIES_URL = "https://clinicaltrials.gov/api/v2/studies";
 const VERSION_URL = "https://clinicaltrials.gov/api/v2/version";
@@ -116,6 +117,8 @@ export interface ClinicalTrial {
   last_update?: string;
   /** fetchClinicalTrial only: what the record registered (ClinicalTrialRegistration). */
   registration?: ClinicalTrialRegistration;
+  /** Individually fetched results, opt-in only, not search output. */
+  posted_results?: PostedTrialResults;
 }
 
 export interface ClinicalTrialOutcome {
@@ -233,7 +236,8 @@ export const searchClinicalTrials = async (
 };
 
 export const fetchClinicalTrial = async (
-  nctId: string
+  nctId: string,
+  includePostedResults = false
 ): Promise<ProvenanceEnvelope<ClinicalTrial>> => {
   if (!nctIdSchema.safeParse(nctId).success) {
     throw new Error("Invalid ClinicalTrials.gov NCT ID");
@@ -254,12 +258,15 @@ export const fetchClinicalTrial = async (
 
     const registration = registrationOf(parsedStudy.data.protocolSection);
     const trial = { ...normalizeStudy(parsedStudy.data), ...(registration === undefined ? {} : { registration }) };
+    const output = includePostedResults ? { ...trial,
+      posted_results: projectPostedTrialResults(parsedStudy.data)
+    } : trial;
     const freshness = await providerFreshness();
     return okEnvelope({
       provider: "clinicaltrials_gov",
       recordType: "clinical_trial",
       primaryIdentifier: nctId,
-      sourceIdentity: trial.title === undefined ? {} : { title: trial.title },
+      sourceIdentity: output.title === undefined ? {} : { title: output.title },
       pagination: { exhausted: true },
       returned: 1,
       accessStatus: "api_visible_complete",
@@ -267,7 +274,7 @@ export const fetchClinicalTrial = async (
       ...(freshness.dataTimestamp === undefined
         ? {}
         : { rawMetadata: { data_timestamp: freshness.dataTimestamp } }),
-      data: trial
+      data: output
     });
   } catch (error) {
     if (httpStatus(error) === 404) {

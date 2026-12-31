@@ -74,6 +74,8 @@ describe("the final check's private debug report", () => {
     for (const token of ["automatic","bullets","concise","detailed","paragraphs","plain","practical","usual",
       "prepare_answer_preferences","confirm_answer_preferences"]) expect(allowed(token),token).toBe(false);
     // HTTP account kinds are not final-check diagnostic codes.
+    // Registry event selectors are not diagnostic codes either.
+    expect(allowed("serious")).toBe(false);
     expect(allowed("free")).toBe(false);
     expect(allowed("paid")).toBe(false);
     for (const token of ["correct_source_reading", "recover_harm_search_receipt", "keep_verified_and_add_new_matching"]) {

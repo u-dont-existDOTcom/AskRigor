@@ -172,8 +172,11 @@ When text follows a bare address with no space, AskRigor does not guess where th
 It accepts an exactly declared address and otherwise asks for angle brackets.
 Markdown's paired emphasis markers remain syntax; literal path characters stay intact. Round 3 restores main's Markdown escape and entity decoding in those addresses, using the parser's own rules for escaped characters.
 The coordinator's 18 Dec round-2 decision retains main's end-of-address behaviour; the proposed new rule and separate
-delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not credit
-for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate
+delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not an
+attestation that its posted results were read in full or audited. The separate W425 draft (not in the third release)
+can return posted results and describes the actual coverage by count; the AI names that part in the reading, while
+the existing NCT receipt and final check remain unchanged. With W425 off, only the registration is returned.
+The result instructs the AI to use its signed research receipt; an alternate
 official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
 not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
 tool-list change; the existing owner-approved reading rules are unchanged.
