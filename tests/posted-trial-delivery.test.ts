@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { researchOperationsFor } from "../apps/research-mcp/src/register-tools.js";
+import { compactPostedTrialResults } from "../apps/research-mcp/src/posted-trial-compact.js";
 import { fittedPostedTrialResult, type PostedTrialSelection } from "../apps/research-mcp/src/posted-trial-results.js";
 import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -38,12 +39,44 @@ describe("W425 posted trial delivery",()=>{
   }
  });
  it("one requested outcome is whole, even when not primary; no matching term is not zero",()=>{
-  const p=projection(fit(95,{outcomes:[1]},true));expect(p.outcomes).toEqual([projectPostedTrialResults(raw(95,true)).outcomes[0]]);
+  const p=projection(fit(95,{outcomes:[1]},true));expect(p.outcomes).toEqual((compactPostedTrialResults(projectPostedTrialResults(raw(95,true))).outcomes as unknown[]).slice(0,1));
   expect(p).toHaveProperty("selection.shown",1);expect(p).toHaveProperty("outcome_figures_not_shown",94);
   const no=projection(fit(3,{events:"serious",term_contains:"none-such-term"}));
   expect(no).toHaveProperty("selection.matched",0);expect(no).toHaveProperty("selection.note",expect.stringContaining("does not show"));
   expect(JSON.stringify(projection(fit(95,{},true,false)))).not.toContain("next_later_inputs");
   expect(JSON.stringify(projection(fit(95,{},true,false)))).not.toContain("read_more");
+ });
+ it("omits only wholly unposted ancillary columns and redundant IDs; ambiguous and orphan IDs survive",()=>{
+  const source=raw(3);
+  const first=source.resultsSection.outcomeMeasuresModule.outcomeMeasures[0]!;
+  for(const category of first.classes[0]!.categories) {
+    category.measurements=category.measurements.map(({groupId,value})=>({groupId,value}));
+  }
+  // A missing title, not an invented category name.
+  Object.assign(first.classes[0]!.categories[0]!,{title:undefined});
+  const second=source.resultsSection.outcomeMeasuresModule.outcomeMeasures[1]!;
+  second.groups[1]!.title=second.groups[0]!.title;
+  const third=source.resultsSection.outcomeMeasuresModule.outcomeMeasures[2]!;
+  third.classes[0]!.categories[0]!.measurements[0]!.groupId="unmatched-provider-id";
+  const p=projection(fittedPostedTrialResult({data:{nct_id:inventedTrialNct},posted_results:projectPostedTrialResults(source)},{},true,build,size));
+  const [a,b,c]=p.outcomes as Array<Record<string,unknown>>;
+  expect(a).toMatchObject({
+    measurement_columns:["group_title","value"],
+    measurement_columns_not_posted:["spread","lower_limit","upper_limit","comment"],
+    denominator_columns:["group_title","value"],
+    classes:[{categories:[{cells:[["Intervention — première période","not posted"],["Control","38.61"]]},
+      {cells:[["Intervention — première période","67.41"],["Control","42.19"]]}]}]
+  });
+  expect(a).not.toHaveProperty("groups.0.id");
+  expect(a).not.toHaveProperty("analyses.0.groups.0.id");
+  expect(a).not.toHaveProperty("classes.0.categories.0.title");
+  expect(b).toHaveProperty("measurement_columns",["group_title","value","spread","lower_limit","upper_limit","comment","group_id"]);
+  expect(b).toHaveProperty("groups.1.id","OG001");
+  expect(JSON.stringify(c)).toContain("unmatched-provider-id");
+  expect(c).toHaveProperty("measurement_columns",["group_title","value","spread","lower_limit","upper_limit","comment","group_id"]);
+  expect(p).toHaveProperty("participant_flow.cell_columns",["group_title","participants"]);
+  expect(p).toHaveProperty("participant_flow.cell_columns_not_posted",["units","comment"]);
+  expect(p).toHaveProperty("adverse_events.event_cell_columns",["group_title","affected","at_risk","events"]);
  });
  it("pages an indivisibly large outcome by complete comparison rows, never by arm",()=>{
   const source=raw(3);

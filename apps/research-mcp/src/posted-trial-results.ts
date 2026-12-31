@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
+import { compactPostedTrialResults } from "./posted-trial-compact.js";
 type Row = Record<string, unknown>;
 const obj=(v:unknown):Row=>v!==null&&typeof v==="object"&&!Array.isArray(v)?v as Row:{};
 const rows=(v:unknown):Row[]=>Array.isArray(v)?v.map(obj):[];
@@ -22,7 +23,7 @@ const equal=(r:Row,o:Row,k:string)=>r.measure===o.title&&r.time_frame===o.time_f
 
 /** Fit the rendered response; all or none outcome figures initially, complete selected rows on continuation. */
 export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelection,canContinue:boolean,buildResult:(body:Row,reading:string)=>CallToolResult,bytes:(result:CallToolResult)=>number):CallToolResult{
- const p=obj(content.posted_results),ae=obj(p.adverse_events), all=rows(p.outcomes), serious=rows(ae.serious_events), other=rows(ae.other_events);
+ const p=compactPostedTrialResults(obj(content.posted_results)),ae=obj(p.adverse_events), all=rows(p.outcomes), serious=rows(ae.serious_events), other=rows(ae.other_events);
  const base=omit(content,"posted_results"),reg=obj(base.registration),data=obj(base.data),keys=["primary_outcomes","secondary_outcomes","other_outcomes"];
  const regCount=keys.reduce((n,k)=>n+rows(reg[k]).length,0);
  const next=(request:PostedTrialSelection):Row=>canContinue?{next_later_inputs:request}:{};

@@ -1,87 +1,165 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { projectPostedTrialResults } from "../packages/sources/src/clinical-trial-posted-results.js";
-import { fittedPostedTrialResult, type PostedTrialSelection } from "../apps/research-mcp/src/posted-trial-results.js";
+import { researchOperationsFor } from "../apps/research-mcp/src/register-tools.js";
+import { type PostedTrialSelection } from "../apps/research-mcp/src/posted-trial-results.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { WireProof, arr, obj, rows, type Row } from "./posted-trial-wire-proof.mts";
 
-// The independent raw-cell verifier validates the full source projection. This second offline check
-// verifies that complete rows on packed pages equal that projection and that every page fits.
-// No real record, source value other than the specified target assertions, or contact is printed.
-type Row = Record<string, unknown>;
-const obj=(v:unknown):Row=>v!==null&&typeof v==="object"&&!Array.isArray(v)?v as Row:{};
-const arr=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
-const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
-const cost=(r:CallToolResult)=>clientResultBytes(r,true);
-let failed=0;
-for(const file of process.argv.slice(2)){
- const raw=JSON.parse(readFileSync(file,"utf8"));
- const source=projectPostedTrialResults(raw);
- const nct=String(raw.protocolSection.identificationModule.nctId);
- const base={provider:"clinicaltrials_gov",record_type:"clinical_trial",primary_identifier:nct,data:{nct_id:nct},source_identity:{},pagination:{returned:1,exhausted:true},posted_results:source};
- let maxBytes=0,rowsChecked=0,notFit=0,contextPages=0;
- const page=(selection:PostedTrialSelection)=>{
-  const r=fittedPostedTrialResult(base,selection,true,(b,reading)=>({structuredContent:{...b,research_receipt:"rr1~clinical_trial_record~nct="+nct+"~placeholder"},content:[{type:"text",text:reading}]}),cost);
-  maxBytes=Math.max(maxBytes,cost(r));
-  if(cost(r)>MCP_RESULT_MAX_BYTES)failed++;
-  return obj(r.structuredContent?.posted_results);
- };
- const first=page({});const initial=arr(first.outcomes);
- if(initial.length!==0&&initial.length!==source.outcomes.length)failed++;
- if(initial.length&&!same(initial,source.outcomes))failed++;
- for(let c=obj(first.context_page);typeof c.from==="number"&&typeof c.shown==="number"&&typeof c.of==="number";){
-  contextPages++;
-  if(c.shown===0){failed++;break;}
-  if(c.from+c.shown>c.of)break;
-  c=obj(page({from:c.from+c.shown}).context_page);
- }
- for(const outcome of source.outcomes){
-  const result=page({outcomes:[outcome.number]}),shown=arr(result.outcomes);
-  if(!shown.length){
-   const expected:Row[]=[];
-   outcome.classes.forEach((cls,i)=>{
-    if(!cls.categories.length)expected.push({class_number:i+1,class_title:cls.title,denominators:cls.denominators,categories:[]});
-    cls.categories.forEach((category,j)=>expected.push({class_number:i+1,class_title:cls.title,denominators:cls.denominators,category_number:j+1,category}));
-   });
-   outcome.analyses.forEach((analysis,j)=>expected.push({analysis_number:j+1,analysis}));
-   let from=1;
-   while(from<=expected.length){
-    const r=from===1?result:page({outcomes:[outcome.number],from});
-    const fragment=obj(r.outcome_fragment),parts=arr(fragment.parts);
-    if(!parts.length){notFit++;break;}
-    if(!same(parts,expected.slice(from-1,from-1+parts.length)))failed++;
-    rowsChecked+=parts.length;from+=parts.length;
-   }
-   continue;
+// Offline replay of the real runtime operation: the only fetch implementation here
+// returns this saved record or a fixed version response; no provider call is possible.
+// The full source projection has separately been checked cell-by-cell against the
+// registry. Decode the compact wire rows independently, before comparing to it.
+const args = process.argv.slice(2);
+if (!args.length) throw new Error("usage: tsx scripts/verify-posted-trial-wire.mts record.json [record.json ...]");
+let failed = 0;
+const savedFetch = globalThis.fetch;
+const savedMode = process.env.ASKRIGOR_POSTED_RESULTS;
+const operation = researchOperationsFor().find(op => op.name === "fetch_clinical_trial");
+if (!operation) throw new Error("fetch_clinical_trial registration absent");
+
+try {
+  for (const file of args) {
+    const rawText = readFileSync(file, "utf8"), raw = JSON.parse(rawText);
+    const source = projectPostedTrialResults(raw);
+    const nct = String(raw.protocolSection.identificationModule.nctId);
+    const proof = new WireProof();
+    let maxBytes = 0, rowsChecked = 0, notFit = 0, contextPages = 0;
+    let fetched = 0;
+    globalThis.fetch = async input => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url === "https://clinicaltrials.gov/api/v2/version") {
+        return new Response(JSON.stringify({ dataTimestamp: "2025-01-18T12:00:00Z" }), { status: 200 });
+      }
+      if (url !== "https://clinicaltrials.gov/api/v2/studies/" + nct) throw new Error("offline trial replay refused an unexpected request");
+      fetched++;
+      return new Response(rawText, { status: 200 });
+    };
+
+    process.env.ASKRIGOR_POSTED_RESULTS = "off";
+    const off = await operation.execute({ nct_id: nct });
+    proof.check("off.error", off.isError === true, false);
+    proof.check("off.record", off.structuredContent?.primary_identifier, nct);
+    proof.check("off.posted_results", off.structuredContent?.posted_results, undefined);
+    proof.check("off.data.nct_id", obj(off.structuredContent?.data).nct_id, nct);
+
+    process.env.ASKRIGOR_POSTED_RESULTS = "on";
+    const page = async (selection: PostedTrialSelection) => {
+      const before = fetched;
+      const r = await operation.execute({ nct_id: nct, ...(Object.keys(selection).length ? { later_inputs: selection } : {}) });
+      proof.check("page.refetch", fetched - before, 1);
+      proof.check("page.error", r.isError === true, false);
+      const bytes = Math.max(clientResultBytes(r, true), clientResultBytes(r, false), Buffer.byteLength(JSON.stringify(r), "utf8"));
+      maxBytes = Math.max(maxBytes, bytes);
+      proof.check("page.cap", bytes <= MCP_RESULT_MAX_BYTES, true);
+      return obj(r.structuredContent?.posted_results);
+    };
+
+    const first = await page({}), initial = arr(first.outcomes);
+    const firstOutcomes = initial.length;
+    proof.check("initial.outcomes.all-or-none", initial.length === 0 || initial.length === source.outcomes.length, true);
+    initial.forEach((outcome, i) => proof.outcome("initial.outcomes." + i, outcome, source.outcomes[i]));
+    if (first.participant_flow !== undefined) proof.flow("initial.flow", first.participant_flow, source.participant_flow);
+    if (first.adverse_events !== undefined) proof.eventTable("initial.events", first.adverse_events, source.adverse_events);
+    if (first.metadata !== undefined) proof.check("initial.metadata", first.metadata, source.metadata);
+    if (first.design !== undefined) proof.check("initial.design", first.design, source.design);
+    if (first.limitations_and_caveats !== undefined) proof.check("initial.limitations", first.limitations_and_caveats, source.limitations_and_caveats);
+    proof.check("initial.outcomes.coverage", first.outcome_figures_not_shown, source.outcomes.length - initial.length);
+    for (const kind of ["serious", "other"] as const) {
+      const k = kind + "_events";
+      const sourceCount = arr(obj(source.adverse_events)[k]).length;
+      const shown = arr(obj(first.adverse_events)[k]).length;
+      proof.check("initial." + kind + ".coverage", first[kind + "_event_rows_not_shown"], sourceCount - shown);
+    }
+
+    // Mandatory context may span replies in the old fallback. Validate complete
+    // table/metadata pieces whenever the fitter delivers them as a whole.
+    let context = first;
+    for (let c = obj(context.context_page); typeof c.from === "number" && typeof c.shown === "number" && typeof c.of === "number";) {
+      contextPages++;
+      if (c.shown === 0 || contextPages > c.of) { proof.check("context.makes-progress", false, true); break; }
+      for (const part of rows(context.context_parts)) {
+        if (part.path === "posted_results.participant_flow") proof.flow("context.flow", part.value, source.participant_flow);
+        if (part.path === "posted_results.adverse_events") proof.eventTable("context.events", part.value, source.adverse_events);
+        if (part.path === "posted_results.metadata") proof.check("context.metadata", part.value, source.metadata);
+        if (part.path === "posted_results.design") proof.check("context.design", part.value, source.design);
+      }
+      if (c.from + c.shown > c.of) break;
+      context = await page({ from: c.from + c.shown });
+      c = obj(context.context_page);
+    }
+
+    for (const outcome of source.outcomes) {
+      const result = await page({ outcomes: [outcome.number] }), shown = arr(result.outcomes);
+      if (!shown.length) {
+        const expected: Row[] = [];
+        outcome.classes.forEach((cls, i) => {
+          if (!cls.categories.length) expected.push({ class_number: i + 1, class_title: cls.title, denominators: cls.denominators, categories: [] });
+          cls.categories.forEach((category, j) => expected.push({ class_number: i + 1, class_title: cls.title,
+            denominators: cls.denominators, category_number: j + 1, category }));
+        });
+        outcome.analyses.forEach((analysis, j) => expected.push({ analysis_number: j + 1, analysis }));
+        let from = 1;
+        while (from <= expected.length) {
+          const r = from === 1 ? result : await page({ outcomes: [outcome.number], from });
+          const fragment = obj(r.outcome_fragment), parts = arr(fragment.parts);
+          if (!parts.length) { notFit++; break; }
+          proof.fragment("outcome." + outcome.number + ".fragment", fragment, outcome, expected, from);
+          proof.check("fragment.coverage.from", obj(r.outcome_fragment_coverage).from, from);
+          proof.check("fragment.coverage.shown", obj(r.outcome_fragment_coverage).shown, parts.length);
+          proof.check("fragment.coverage.of", obj(r.outcome_fragment_coverage).of, expected.length);
+          rowsChecked += parts.length;
+          from += parts.length;
+        }
+        continue;
+      }
+      proof.check("selected.outcome.length", shown.length, 1);
+      proof.outcome("selected.outcome." + outcome.number, shown[0], outcome);
+      rowsChecked++;
+    }
+
+    for (const kind of ["serious", "other"] as const) {
+      const expected = arr(obj(source.adverse_events)[kind + "_events"]);
+      let from = 1;
+      while (from <= expected.length) {
+        const result = await page({ events: kind, from });
+        const shown = arr(obj(result.adverse_events)[kind + "_events"]);
+        if (!shown.length) { notFit++; break; }
+        proof.eventTable("selected." + kind + ".events", result.adverse_events, source.adverse_events, kind, from);
+        proof.check("selected.event.coverage.from", obj(result.selection).from, from);
+        proof.check("selected.event.coverage.shown", obj(result.selection).shown, shown.length);
+        proof.check("selected.event.coverage.matched", obj(result.selection).matched, expected.length);
+        rowsChecked += shown.length;
+        from += shown.length;
+      }
+    }
+
+    // Required one-request targets: the exact outcome, class title, posted
+    // values and class denominator; read by named column, never row position.
+    const target = nct === "NCT01165177" ? { number: 15, title: "Grade 3 Fatigue, Overall", values: ["241", "46"], denoms: ["4372", "4376"] }
+      : nct === "NCT00562484" ? { number: 10, title: "Grade 3 malaise", values: ["67", "24"], denoms: ["10015", "5005"] } : undefined;
+    let reached: boolean | undefined;
+    if (target) {
+      const got = obj(arr((await page({ outcomes: [target.number] })).outcomes)[0]);
+      const c = rows(got.classes).find(c => c.title === target.title);
+      const valueIndex = arr(got.measurement_columns).indexOf("value"), denomIndex = arr(got.denominator_columns).indexOf("value");
+      const cells = arr(obj(arr(c?.categories)[0]).cells).map(v => String(arr(v)[valueIndex]));
+      const denomSource = arr(c?.denominators).length ? c?.denominators : got.denominators;
+      const denom = arr(obj(arr(denomSource)[0]).cells).map(v => String(arr(v)[denomIndex]));
+      reached = target.values.every(v => cells.includes(v)) && target.denoms.every(v => denom.includes(v));
+      proof.check("target.reached", reached, true);
+    }
+
+    failed += proof.differences.length + notFit;
+    console.log(JSON.stringify({ record: basename(file), rowsChecked, compared: proof.compared, firstOutcomes, notFit, maxBytes, contextPages,
+      differences: proof.differences.length, firstMismatchPaths: proof.differences.slice(0, 8),
+      ...(reached === undefined ? {} : { requiredTargetReached: reached }) }));
   }
-  if(shown.length!==1||!same(shown[0],outcome))failed++;
-  else rowsChecked++;
- }
- for(const kind of ["serious","other"] as const){
-  const expected=kind==="serious"?source.adverse_events?.serious_events??[]:source.adverse_events?.other_events??[];
-  let from=1;
-  while(from<=expected.length){
-   const result=page({events:kind,from});
-   const shown=arr(obj(result.adverse_events)[kind+"_events"]);
-   if(!shown.length){notFit++;break;}
-   if(!same(shown,expected.slice(from-1,from-1+shown.length)))failed++;
-   rowsChecked+=shown.length;from+=shown.length;
-  }
- }
- // Required one-request targets: exact outcome, class title, posted cells and class denominator.
- const target=nct==="NCT01165177"?{number:15,title:"Grade 3 Fatigue, Overall",values:["241","46"],denoms:["4372","4376"]}:nct==="NCT00562484"?{number:10,title:"Grade 3 malaise",values:["67","24"],denoms:["10015","5005"]}:undefined;
- let reached: boolean|undefined;
- if(target){
-  const got=arr(page({outcomes:[target.number]}).outcomes);
-  const c=arr(obj(got[0]).classes).map(obj).find(c=>c.title===target.title);
-  const cells=arr(obj(arr(c?.categories)[0]).cells).map(v=>Array.isArray(v)?String(v[1]):"");
-  const denomSource=arr(c?.denominators).length?c?.denominators:obj(got[0]).denominators;
-  const denom=arr(obj(arr(denomSource)[0]).cells).map(v=>Array.isArray(v)?String(v[1]):"");
-  reached=target.values.every(v=>cells.includes(v))&&target.denoms.every(v=>denom.includes(v));
-  if(!reached)failed++;
- }
- console.log(JSON.stringify({record:basename(file),rowsChecked,notFit,maxBytes,contextPages,...(reached===undefined?{}:{requiredTargetReached:reached})}));
+} finally {
+  globalThis.fetch = savedFetch;
+  if (savedMode === undefined) delete process.env.ASKRIGOR_POSTED_RESULTS;
+  else process.env.ASKRIGOR_POSTED_RESULTS = savedMode;
 }
-console.log(JSON.stringify({differences:failed}));
-if(failed)process.exitCode=1;
+console.log(JSON.stringify({ differences: failed }));
+if (failed) process.exitCode = 1;
