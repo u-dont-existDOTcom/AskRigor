@@ -1,3 +1,4 @@
+import { withPostedTrialPointer } from "./posted-trial-guidance.js";
 import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
 import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUIDANCE, userFileReadingWords } from "./user-file-reading.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
@@ -2020,10 +2021,7 @@ function defineResearchOperations(
         const selection: PostedTrialSelection = { ...(outcomes === undefined ? {} : { outcomes }), ...(events === undefined ? {} : { events }),
           ...(organ_system === undefined ? {} : { organ_system }), ...(term_contains === undefined ? {} : { term_contains }), ...(from === undefined ? {} : { from }) };
         const extra = handlerExtra as ResearchOperationExtra | undefined;
-        const mode = postedResultsModeFromEnv();
-        const accountKey = mode === "dev" ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
-        // switch: posted-results
-        const enabled = mode === "on" || (mode === "dev" && accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()));
+        const enabled = postedResultsForCall(options, extra);
         const result = enabled ? await fetchClinicalTrial(nct_id, true) : await fetchClinicalTrial(nct_id);
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
         const { registration, posted_results, ...trial } = result.data;
@@ -4798,6 +4796,14 @@ function callAccountKey(extra: ResearchOperationExtra | undefined, service: Rese
   return "error" in auth || service === undefined ? undefined : service.accountKeyForSubject(auth.subject);
 }
 
+/** W425/W432: one predicate for actual posted results and their optional discovery pointers. */
+function postedResultsForCall(options: RegisterToolsOptions, extra?: ResearchOperationExtra): boolean {
+  const mode = postedResultsModeFromEnv();
+  const accountKey = mode === "dev" ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
+  // switch: posted-results
+  return mode === "on" || (mode === "dev" && accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()));
+}
+
 /**
  * The planning call (owner answer 298b), or the dossier's readings alone while it is off: the tests' own, or the
  * process's, whose daily cap and the meaning judge's (when
@@ -6204,9 +6210,9 @@ async function stageValidatedAnalysis(
 function configuredOpenFullTextOptions(
   repository: PostgresEvidenceRepository | undefined
 ) {
-  if (repository === undefined) return { tableFactsSwitchOn };
+  if (repository === undefined) return { tableFactsSwitchOn, postedResultsPointer: false as const };
   return {
-    tableFactsSwitchOn,
+    tableFactsSwitchOn, postedResultsPointer: false as const,
     studyAuditReuse: {
       reader: repository,
       currentProtocolManifests: async () => Promise.all([
@@ -7030,6 +7036,16 @@ function collectResearchOperations(
                 content: [...candidate.content, guidanceText(FULL_PROTOCOL_GEMINI)]}, false)
             })
           : ordinaryExecute;
+      // Last optional hint, after ordinary output and publication notices fit. Never refit source pages.
+      const pointedExecute: ResearchOperationHandler = name === "search_clinical_trials" || name === "acquire_open_full_text" || name === "continue_open_full_text"
+        ? async (input, extra) => {
+          const result = await finalExecute(input, extra);
+          if (!postedResultsForCall(options, extra)) return result;
+          const extraBytes = extra?.geminiResultBytes ?? (options.mcpSurface === "/mcp/gemini" && geminiFullProtocolApplies(extra, options)
+            ? (candidate: CallToolResult) => clientResultBytes({ ...candidate, content: [...candidate.content, guidanceText(FULL_PROTOCOL_GEMINI)] }, false)
+            : undefined);
+          return withPostedTrialPointer(name, result, true, { action: extra?.surface === "action", ...(extraBytes === undefined ? {} : { extraBytes }) });
+        } : finalExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -7055,7 +7071,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: finalExecute,
+        execute: pointedExecute,
         mcpConfig
       }));
       return undefined;
