@@ -89,7 +89,7 @@ export const WARNING_SIGN_LOOK_DESCRIPTION =
   "answer nowhere tells the person when to get medical help; exactly \"emergency_now\" when the person may be in " +
   "an emergency now.";
 
-/** A declaration that came but cannot be read: a note, and nothing is asked again. */
+/** After the step was given, a declaration that cannot be read: a note, and nothing is asked again. */
 export const WARNING_SIGN_LOOK_NOT_READ = "later_inputs.warning_sign_look could not be read, so the last look at " +
   "the warning signs is not on record; this check does not ask for it again. Its shape: a list of entries {sign, " +
   `page_says, link, change}, or "${WARNING_SIGN_LOOK_NONE_NAMED}", or "${WARNING_SIGN_LOOK_EMERGENCY_NOW}".`;
@@ -101,23 +101,22 @@ export const WARNING_SIGN_LOOK_MAX = 60;
 // keys are ignored, so a look is never set aside for a detail of its form.
 const lookEntryShape = z.object({ sign: z.string().trim().min(1), page_says: z.string().trim().min(1) });
 
-export interface WarningSignLookReview {
-  /** Whether the call declares the look in any form; only a call that gives nothing is asked for it. */
-  given: boolean;
-  /** Present when what came cannot be read as the entries or one of the two declarations. */
-  note?: string;
-}
+/**
+ * What the call declares, by form alone: nothing, one of the two fixed words, the entries, or something that is
+ * neither.
+ */
+export type WarningSignLookForm = "absent" | "word" | "entries" | "unreadable";
 
 /**
- * What the final check does with the declaration while the switch holds: whether it came, and whether it can be read.
- * Nothing here reads the answer, a sign or a page.
+ * The form of the declaration, for the final check while the switch holds. Nothing here reads the answer, a sign or
+ * a page. The two fixed words say the look does not apply, so they settle it at any check. The entries settle it only
+ * after the step was given: a list that comes before it was written without the rule text in front of the AI
+ * (research-finalization-gate.ts decides that from the round token).
  */
-export function reviewWarningSignLook(declared: unknown): WarningSignLookReview {
-  if (declared === undefined || declared === null) return { given: false };
-  if (declared === WARNING_SIGN_LOOK_NONE_NAMED || declared === WARNING_SIGN_LOOK_EMERGENCY_NOW) return { given: true };
+export function warningSignLookForm(declared: unknown): WarningSignLookForm {
+  if (declared === undefined || declared === null) return "absent";
+  if (declared === WARNING_SIGN_LOOK_NONE_NAMED || declared === WARNING_SIGN_LOOK_EMERGENCY_NOW) return "word";
   if (Array.isArray(declared) && declared.length <= WARNING_SIGN_LOOK_MAX &&
-      declared.every((entry) => lookEntryShape.safeParse(entry).success)) {
-    return { given: true };
-  }
-  return { given: true, note: WARNING_SIGN_LOOK_NOT_READ };
+      declared.every((entry) => lookEntryShape.safeParse(entry).success)) return "entries";
+  return "unreadable";
 }

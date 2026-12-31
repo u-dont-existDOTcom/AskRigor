@@ -20,9 +20,10 @@ needless alarm, so by that rule the look failed. One AI model wrote, corrected a
 |---|---|---|
 | Setting | `ASKRIGOR_WARNING_SIGN_LOOK` (`warning-sign-look.ts`) | off (default, and any other value), dev (development accounts), on (every account). Off is the rollback; nothing is stored. |
 | Rule text | `WARNING_SIGN_LOOK_RULE` | The pages that count, rules 1 to 4 and the paragraph after them, word for word as tested. A test pins its SHA-256. |
-| Step | `WARNING_SIGN_LOOK_STEP`, pushed in `finalizeResearch` | One step, when the call does not declare the look. It says what the look covers, gives the rule, and says how to declare it. |
-| Declaration | `later_inputs.warning_sign_look` | One entry per sign `{sign, page_says, link, change}`, or `"none_named"`, or `"emergency_now"`. Any value parses; the check reads only whether it came. |
-| Asked once | `look` in the round token (`check-rounds.ts`) | Set when a check asks or a call declares. No later check of the turn asks. |
+| Step | `WARNING_SIGN_LOOK_STEP`, pushed in `finalizeResearch` | One step at a turn's first check that could pass an answer. It says that an emergency comes first, what the look covers, gives the rule, and says how to declare it. |
+| Declaration | `later_inputs.warning_sign_look` | One entry per sign `{sign, page_says, link, change}`, or `"none_named"`, or `"emergency_now"`. Any value parses; the check reads only its form. Only the two fixed words settle the look without the step. |
+| Asked once | `look` in the round token (`check-rounds.ts`) | Set when a check gives the step or a call sends a fixed word. No later check of the turn asks. |
+| Rounds | `finalizeResearch` | The step travels with the check's other steps. A call it alone holds back is not counted among the ten rounds, and it is not given in the last round. |
 | Wiring | `register-tools.ts` | Holds for a call by mode and development account; never on Gemini's route or through the Custom GPT Action. |
 
 No tool is added or removed and no published input changes, so no app needs a refresh. HRP's bytes are unchanged.
@@ -50,18 +51,42 @@ No tool is added or removed and no published input changes, so no app needs a re
 8. **Emergency.** An answer that is the emergency warning itself is not asked. Otherwise the step says that nothing
    urgent waits for the look and takes `"emergency_now"` in place of the entries.
 
+9. **Entries sent before the step do not settle the look** (the second reviewer, 31 Dec 2026). An AI can only send them
+   early from memory of an earlier turn, or by guessing the input's shape; either way the rule text is not in front of
+   it. That call gets the step once like any other. The two fixed words do settle it at once: they say the look does
+   not apply, and an emergency must never wait.
+10. **The look never uses up a round** (the second reviewer). With other open steps it shares their round. Alone, its
+   call is not counted. In the last round it is not given, so it cannot stop a check.
+
+## What a second model found in the step's own sentences
+
+Local Gemini (neon-high), 31 Dec 2026, attacked the opening and closing paragraphs; 14 points. Taken: the emergency
+sentence comes before the rule text; one entry for each sign the answer names, not for each sign "looked at"; another
+official page when one will not open; the whole call again, with the answer corrected or unchanged; exact words for the
+two fixed declarations; the step says it is asked of every answer and does not mean anything is wrong. Not taken: any
+change to the tested sentences ("add none and drop none. Only their wording and their time are open.") or to the rule
+text. Two of its points are about the rule text itself and stay open as known weak spots: a page that lists a sign
+only as a symptom could be read as a reason to make it milder, against the rule's own "never make a sign later, rarer
+or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told its answer is "not ready".
+
 ## What this draft has not shown
 
 - **Its place is untested.** The test measured a look after a passed check, in a second message. Whether a step inside
   the check works as well is what the dev trial is for.
 - **Whether the AI really opens the pages** is not checked by anything.
 - **The time.** 2.7 to 12 minutes in the test, 6.4 in the middle. To be measured on real questions.
+- **The cost for research that is not about health.** It gets the whole step and answers `"none_named"`: one more
+  call. No declared value says exactly "not about health" except `health_question`, whose switch is on only in a test
+  window. Count at `dev`, from the development accounts' own diagnostic log: how many checks gave the step, how many
+  answered `"none_named"`, how many `"emergency_now"`.
 - **Known weak spots of the rule itself:** unwanted thoughts of harming a baby became an emergency in one test answer;
   a correction can add a small new condition; signs the answer leaves out stay left out.
 - **A dropped round token.** A call without the turn's token starts a new turn; if it also declares nothing, the step
   comes again.
-- **No test yet for** the pending-research case and for the tool handler's wiring (setting to option, the two routes
-  left out). The check itself is tested at `finalizeResearch`.
+- **No test yet for** the pending-research case (the step waits for the first check after authorized research is
+  done). The check is tested at `finalizeResearch` and through the real tool handler.
+- **One round later in one rare case:** when every other open step is one the check has stopped asking for, the look
+  is still given, and the check stops a call later than it would have.
 
 ## Order after this draft
 

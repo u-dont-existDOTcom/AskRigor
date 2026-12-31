@@ -299,8 +299,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "AskRigor lists each as a limit, saying who reports it, and looks the sentence up in answer_draft; what it finds " +
         "are notes. Declare only what you observed or were told; never infer a limit, or its absence."),
     // The last look at the answer's own warning signs (warning-sign-look.ts; the owner, chat, 31 Dec 2026). Read in the
-    // final check only while ASKRIGOR_WARNING_SIGN_LOOK holds for the call, and only for whether it came, so any value
-    // parses here and a call with the switch off gets no note about it.
+    // final check only while ASKRIGOR_WARNING_SIGN_LOOK holds for the call, and only for its form, so any value parses
+    // here and a call with the switch off gets no note about it.
     warning_sign_look: z.unknown().optional().describe(WARNING_SIGN_LOOK_DESCRIPTION),
     // Owner answer 301a (13 Nov 2026): the person's words, for AskRigor's own review of the draft on a dev account. Read
     // from the raw call (finalCheckAsked), so any value parses here and none is ever a problem or a step; used in memory

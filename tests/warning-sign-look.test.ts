@@ -4,7 +4,9 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { advanceCheckRound, readCheckRound, roundBinding, warningSignLookSettledBefore } from "../apps/research-mcp/src/check-rounds.js";
+import {
+  CHECK_ROUND_LIMIT, advanceCheckRound, readCheckRound, roundBinding, warningSignLookSettledBefore,
+} from "../apps/research-mcp/src/check-rounds.js";
 import { GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
@@ -14,13 +16,14 @@ import {
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   WARNING_SIGN_LOOK_EMERGENCY_NOW, WARNING_SIGN_LOOK_MAX, WARNING_SIGN_LOOK_NONE_NAMED, WARNING_SIGN_LOOK_NOT_READ,
-  WARNING_SIGN_LOOK_RULE, WARNING_SIGN_LOOK_STEP, reviewWarningSignLook, warningSignLookHolds, warningSignLookModeFromEnv,
+  WARNING_SIGN_LOOK_RULE, WARNING_SIGN_LOOK_STEP, warningSignLookForm, warningSignLookHolds, warningSignLookModeFromEnv,
 } from "../apps/research-mcp/src/warning-sign-look.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The last look at an answer's own warning signs (the owner, chat, 31 Dec 2026: "yes send it and switch it on, seems it
-// would improve safety"). A turn's final check asks for it once when the call declares nothing, and never holds an
-// answer back for it twice; it reads only whether the declaration came. Off unless ASKRIGOR_WARNING_SIGN_LOOK holds.
+// would improve safety"). A turn's first check that could pass an answer gives its step once, unless the call says by
+// one of two fixed words that the look does not apply, and never holds an answer back for it twice; it reads only the
+// declaration's form. Off unless ASKRIGOR_WARNING_SIGN_LOOK holds.
 // Invented fixtures: no test question, no private data.
 
 const SECRET = "warning-sign-look-test-secret-0123456789abcdefgh";
@@ -111,19 +114,20 @@ describe("the last look at the warning signs: its switch and its declaration", (
     }
   });
 
-  it("reads only whether the look came, in any form, and notes one it cannot read", () => {
-    expect(reviewWarningSignLook(undefined)).toEqual({ given: false });
-    expect(reviewWarningSignLook(null)).toEqual({ given: false });
-    expect(reviewWarningSignLook([ENTRY])).toEqual({ given: true });
+  it("reads only the declaration's form: nothing, a fixed word, the entries, or something else", () => {
+    expect(warningSignLookForm(undefined)).toBe("absent");
+    expect(warningSignLookForm(null)).toBe("absent");
+    expect(warningSignLookForm(WARNING_SIGN_LOOK_NONE_NAMED)).toBe("word");
+    expect(warningSignLookForm(WARNING_SIGN_LOOK_EMERGENCY_NOW)).toBe("word");
+    expect(warningSignLookForm([ENTRY])).toBe("entries");
     // A page that could not be opened has no link; other keys are ignored; any language reads the same.
-    expect(reviewWarningSignLook([{ sign: "発疹が広がる", page_says: "ページを開けませんでした" }])).toEqual({ given: true });
-    expect(reviewWarningSignLook([{ ...ENTRY, change: "The page gives the sign alone.", extra: 1 }])).toEqual({ given: true });
-    expect(reviewWarningSignLook([])).toEqual({ given: true });
-    expect(reviewWarningSignLook(WARNING_SIGN_LOOK_NONE_NAMED)).toEqual({ given: true });
-    expect(reviewWarningSignLook(WARNING_SIGN_LOOK_EMERGENCY_NOW)).toEqual({ given: true });
-    for (const unreadable of [5, true, "done", {}, [{ sign: "only a sign" }], [{ sign: " ", page_says: "x" }],
-      Array.from({ length: WARNING_SIGN_LOOK_MAX + 1 }, () => ENTRY)]) {
-      expect(reviewWarningSignLook(unreadable)).toEqual({ given: true, note: WARNING_SIGN_LOOK_NOT_READ });
+    expect(warningSignLookForm([{ sign: "発疹が広がる", page_says: "ページを開けませんでした" }])).toBe("entries");
+    expect(warningSignLookForm([{ ...ENTRY, change: "The page gives the sign alone.", extra: 1 }])).toBe("entries");
+    expect(warningSignLookForm([])).toBe("entries");
+    // A fixed word is exact: inside a list, or in other letters, it is not that word.
+    for (const unreadable of [5, true, "done", "None_Named", [WARNING_SIGN_LOOK_NONE_NAMED], {}, [{ sign: "only a sign" }],
+      [{ sign: " ", page_says: "x" }], Array.from({ length: WARNING_SIGN_LOOK_MAX + 1 }, () => ENTRY)]) {
+      expect(warningSignLookForm(unreadable)).toBe("unreadable");
     }
   });
 });
@@ -170,26 +174,44 @@ describe("the last look at the warning signs: what the final check does", () => 
     expect((declared.notes ?? []).join("\n")).not.toContain("warning_sign_look");
   });
 
-  it("does not ask a call that declares the look, in any of its forms, and keeps that for the turn", () => {
+  it("is settled without the step only by one of the two fixed words, and keeps that for the turn", () => {
     const base = run({ on: false });
-    for (const look of [[ENTRY], [], WARNING_SIGN_LOOK_NONE_NAMED, WARNING_SIGN_LOOK_EMERGENCY_NOW]) {
-      const given = run({ later: { warning_sign_look: look } });
+    for (const word of [WARNING_SIGN_LOOK_NONE_NAMED, WARNING_SIGN_LOOK_EMERGENCY_NOW]) {
+      const given = run({ later: { warning_sign_look: word } });
       expect(given.next_steps).toEqual(base.next_steps);
       expect(given.status).toBe(base.status);
+      expect(given.round).toEqual(base.round);
       // A later call of the same turn that leaves the declaration out is not asked either.
       const after = run({ top: { round_token: given.round_token } });
       expect(after.next_steps).toEqual(base.next_steps);
     }
   });
 
-  it("notes a declaration it cannot read, once given, and does not ask for it again", () => {
+  it("gives the step once to entries that come before it was given, and to a value it cannot read", () => {
     const base = run({ on: false });
-    const unreadable = run({ later: { warning_sign_look: 5 } });
+    // Entries on a turn's first call were written without the rule text in front of the AI.
+    for (const early of [[ENTRY], [], 5, "done"]) {
+      const first = run({ later: { warning_sign_look: early } });
+      expect(first.status).toBe("not_ready");
+      expect(first.next_steps).toEqual([...base.next_steps, WARNING_SIGN_LOOK_STEP]);
+      expect((first.notes ?? []).join("\n")).not.toContain(WARNING_SIGN_LOOK_NOT_READ);
+      // With the step given, the same value sent again is not asked about a second time.
+      const second = run({ top: { round_token: first.round_token }, later: { warning_sign_look: early } });
+      expect(second.next_steps).toEqual(base.next_steps);
+      expect(second.status).toBe(base.status);
+    }
+  });
+
+  it("after the step, notes a declaration it cannot read and does not ask again", () => {
+    const base = run({ on: false });
+    const asked = run();
+    const unreadable = run({ top: { round_token: asked.round_token }, later: { warning_sign_look: 5 } });
     expect(unreadable.next_steps).toEqual(base.next_steps);
     expect(unreadable.status).toBe(base.status);
     expect(unreadable.notes ?? []).toContain(WARNING_SIGN_LOOK_NOT_READ);
-    const after = run({ top: { round_token: unreadable.round_token } });
-    expect(after.next_steps).toEqual(base.next_steps);
+    // Entries, read as they are, leave no such note.
+    const read = run({ top: { round_token: asked.round_token }, later: { warning_sign_look: [ENTRY] } });
+    expect((read.notes ?? []).join("\n")).not.toContain(WARNING_SIGN_LOOK_NOT_READ);
   });
 
   it("does not ask an answer that is the emergency warning itself", () => {
@@ -211,6 +233,70 @@ describe("the last look at the warning signs: what the final check does", () => 
   it("does not ask a call without a draft", () => {
     const noDraft = run({ top: { answer_draft: undefined } });
     expect(noDraft.next_steps).not.toContain(WARNING_SIGN_LOOK_STEP);
+  });
+});
+
+describe("the last look at the warning signs: the turn's ten rounds", () => {
+  // One of the seven checks stops this call: a source declared read and audited in full, with only a PubMed record to
+  // show for it.
+  const weak = { receipts: [issueResearchReceipt("pubmed_record", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET })] };
+  // A round token after that many counted rounds of this turn, each with its own open step so none is stuck.
+  const tokenAfter = (rounds: number): string => {
+    const options = { secret: SECRET, bind: roundBinding(TARGET), now: new Date() };
+    let token: string | undefined;
+    for (let round = 1; round <= rounds; round++) {
+      const outcome = advanceCheckRound([{ kind: "declaration" as const, text: `Invented open step ${round}.` }],
+        { ...options, call: readCheckRound(token, options) });
+      if (outcome.status !== "open") throw new Error(`expected round ${round} to stay open`);
+      token = outcome.token;
+    }
+    return token!;
+  };
+
+  it("travels with the check's other steps in one result and costs no round of its own", () => {
+    const base = run({ on: false, top: weak });
+    expect(base.status).toBe("not_ready");
+    expect(base.next_steps.length).toBeGreaterThan(0);
+    const asked = run({ top: weak });
+    expect(asked.next_steps).toEqual([...base.next_steps, WARNING_SIGN_LOOK_STEP]);
+    expect(asked.round).toEqual(base.round);
+    expect(asked.round?.number).toBe(1);
+    // The next call repairs the other step and declares the look: the round it would have been without the switch.
+    const baseNext = run({ on: false, top: { round_token: base.round_token } });
+    const next = run({ top: { round_token: asked.round_token }, later: { warning_sign_look: [ENTRY] } });
+    expect(next.status).toBe(baseNext.status);
+    expect(next.next_steps).toEqual(baseNext.next_steps);
+    expect(next.round).toEqual(baseNext.round);
+  });
+
+  it("does not count a call that the look alone holds back", () => {
+    // After three counted rounds, a call that would pass gets the step: still round three, as the pass would be.
+    const passing = run({ on: false, top: { round_token: tokenAfter(3) } });
+    expect(passing.next_steps).toEqual([]);
+    const asked = run({ top: { round_token: tokenAfter(3) } });
+    expect(asked.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+    expect(asked.round).toEqual(passing.round);
+    expect(asked.round?.number).toBe(3);
+    const declared = run({ top: { round_token: asked.round_token }, later: { warning_sign_look: [ENTRY] } });
+    expect(declared.next_steps).toEqual([]);
+    expect(declared.round?.number).toBe(3);
+  });
+
+  it("never brings the round limit nearer, stops no check and is not among what a stopped check could not do", () => {
+    const last = CHECK_ROUND_LIMIT - 1;
+    // Alone before the last round: given, not counted, and the check stays open.
+    const alone = run({ top: { round_token: tokenAfter(last) } });
+    expect(alone.status).toBe("not_ready");
+    expect(alone.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+    expect(alone.round?.number).toBe(last);
+    // With another open step the call is the turn's last round: the check stops exactly as without the switch, and
+    // the look is nowhere in its result.
+    const stoppedWithout = run({ on: false, top: { ...weak, round_token: tokenAfter(last) } });
+    const stoppedWith = run({ top: { ...weak, round_token: tokenAfter(last) } });
+    expect(stoppedWithout.status).toBe("stopped");
+    expect(stoppedWith.status).toBe("stopped");
+    expect(stoppedWith.round).toEqual(stoppedWithout.round);
+    expect(JSON.stringify(stoppedWith)).not.toContain("Last look at the warning signs");
   });
 });
 
