@@ -104,7 +104,7 @@ to run a check; an unusable call is reported as such.
 One step is neither a blocking check nor a note: the last look at the answer's own warning signs
 (`ASKRIGOR_WARNING_SIGN_LOOK`: off, the default and any other value; dev for the development accounts; on for every
 account; the owner, 31 December 2026, [decision](design-decisions/final-check.md#warning-sign-look); built, off, not
-released). Where it holds, the first check of a turn that could pass an answer gives one step: the AI opens the
+released). Where it holds, a turn's first check of a draft gives one step: the AI opens the
 official page for each sign its answer names for getting help and corrects two signs tied together that the page gives
 alone, a degree the page doesn't have, and a time later than the page's, adding no sign and dropping none; a fourth
 rule keeps a correction from sending an everyday, mild form of a sign to emergency care. The rule text is fixed in
@@ -118,10 +118,11 @@ records that the look is settled, by the step or by a fixed word, and no later c
 the next call brings; a call without that token starts a new turn. The step travels with the check's other steps and
 is never a round of its own: a call it alone holds back is not counted among the turn's ten rounds, and it is not
 given in the last round, so it cannot stop a check or stand among what a stopped check could not do. It is no finding
-for the ledger. It is not asked while authorized research is still pending (`full_research_pending`), of an answer
-that is the emergency warning itself (`emergency_before_triage`), of research declared outside health and safety
-(`health_question`, where that switch holds), of a call without a draft, of a card-only retry, on Gemini's route or
-through the Custom GPT Action. Research that is not about health and has no such declaration gets the step and answers
+for the ledger. It is not asked of an answer that is the emergency warning itself (`emergency_before_triage`), of
+research declared outside health and safety (`health_question`, where that switch holds), of a call without a draft,
+of a card-only retry, on Gemini's route or through the Custom GPT Action. It is asked while authorized research is
+still pending (`full_research_pending`) too, since that interim check lets the checked draft go out without another
+check if it still holds; a draft revised after that research is not looked at a second time. Research that is not about health and has no such declaration gets the step and answers
 `"none_named"`: one more call.
 The check reads only the declaration's form: it does not read the answer for signs, open a page or compare what a
 page says, so it cannot tell a look that was made from one that was only declared; after the step, a declaration it

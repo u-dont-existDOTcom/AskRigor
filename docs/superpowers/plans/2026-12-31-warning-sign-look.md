@@ -20,7 +20,7 @@ needless alarm, so by that rule the look failed. One AI model wrote, corrected a
 |---|---|---|
 | Setting | `ASKRIGOR_WARNING_SIGN_LOOK` (`warning-sign-look.ts`) | off (default, and any other value), dev (development accounts), on (every account). Off is the rollback; nothing is stored. |
 | Rule text | `WARNING_SIGN_LOOK_RULE` | The pages that count, rules 1 to 4 and the paragraph after them, word for word as tested. A test pins its SHA-256. |
-| Step | `WARNING_SIGN_LOOK_STEP`, pushed in `finalizeResearch` | One step at a turn's first check that could pass an answer. It says that an emergency comes first, what the look covers, gives the rule, and says how to declare it. |
+| Step | `WARNING_SIGN_LOOK_STEP`, pushed in `finalizeResearch` | One step at a turn's first check of a draft. It says that an emergency comes first, what the look covers, gives the rule, and says how to declare it. |
 | Declaration | `later_inputs.warning_sign_look` | One entry per sign `{sign, page_says, link, change}`, or `"none_named"`, or `"emergency_now"`. Any value parses; the check reads only its form. Only the two fixed words settle the look without the step. |
 | Asked once | `look` in the round token (`check-rounds.ts`) | Set when a check gives the step or a call sends a fixed word. No later check of the turn asks. |
 | Rounds | `finalizeResearch` | The step travels with the check's other steps. A call it alone holds back is not counted among the ten rounds, and it is not given in the last round. |
@@ -46,8 +46,11 @@ No tool is added or removed and no published input changes, so no app needs a re
    is not on for every account, research outside health pays one more call to say so.
 6. **The server reads only whether the declaration came.** It does not open pages or compare what they say. It cannot
    tell a look that was made from one that was only declared.
-7. **Not while authorized research is pending.** That draft is not the final answer; the look is asked for at the first
-   check after it.
+7. **Also while authorized research is pending.** First built the other way (the draft is not final yet, so wait).
+   Writing its test showed the hole: the interim check tells the AI to use the checked draft "without another check"
+   if it still holds after the research, so the later check, and the look with it, might never come. Now the look is
+   given at the turn's first check whatever is pending. Cost: a draft revised after that research is not looked at a
+   second time.
 8. **Emergency.** An answer that is the emergency warning itself is not asked. Otherwise the step says that nothing
    urgent waits for the look and takes `"emergency_now"` in place of the entries.
 
@@ -83,9 +86,8 @@ or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told i
   a correction can add a small new condition; signs the answer leaves out stay left out.
 - **A dropped round token.** A call without the turn's token starts a new turn; if it also declares nothing, the step
   comes again.
-- **Tested only in part:** that a check with authorized research pending gives no step and does not settle the look,
-  and that the same call without pending research gives it. Not tested: a whole turn from pending research through to
-  the step.
+- **A draft revised after authorized research** keeps the signs as the look left them, but signs it changes or adds
+  then are not looked at again.
 - **One round later in one rare case:** when every other open step is one the check has stopped asking for, the look
   is still given, and the check stops a call later than it would have.
 

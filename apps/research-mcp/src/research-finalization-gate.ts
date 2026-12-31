@@ -2206,9 +2206,9 @@ export interface FinalizeResearchOptions {
   safetyLimits?: boolean;
   /**
    * The last look at the answer's own warning signs (warning-sign-look.ts; the owner, chat, 31 Dec 2026;
-   * ASKRIGOR_WARNING_SIGN_LOOK holds for the call): the turn's first check that could pass an answer gives its step
-   * once, unless the call says by one of two fixed words that the look does not apply. Never a second time, and
-   * nothing in the answer is judged.
+   * ASKRIGOR_WARNING_SIGN_LOOK holds for the call): the turn's first check of a draft gives its step once, unless
+   * the call says by one of two fixed words that the look does not apply. Never a second time, and nothing in the
+   * answer is judged.
    */
   warningSignLook?: boolean;
   /**
@@ -5696,14 +5696,15 @@ export function finalizeResearch(
   // switch holds for the call. It is none of FINAL_CHECK_BLOCKING_RULES and judges nothing in the answer, so it does
   // not pass their admission point and is no finding for the ledger. Whether an answer names a warning sign is the
   // AI's to declare, never read here.
-  // The look is due at a turn's first check that could pass an answer: not while authorized research is still pending
-  // (the answer is not final yet), not of an answer that is the emergency warning itself, of research declared outside
-  // health and safety, of a call without a draft, or of a card-only retry; and not once the turn's round token says it
-  // is settled, so the look cannot hold an answer back twice.
+  // The look is due at a turn's first check of a draft: not of an answer that is the emergency warning itself, of
+  // research declared outside health and safety, of a call without a draft, or of a card-only retry; and not once
+  // the turn's round token says it is settled, so the look cannot hold an answer back twice. It is due while
+  // authorized research is still pending too: that interim check lets the checked draft go out "without another
+  // check" if it still holds (FULL_RESEARCH_CONTINUE), so a look kept for a later check might never come.
   const lookForm = options.warningSignLook === true ? warningSignLookForm(input.warning_sign_look) : undefined;
   const lookSettledBefore = warningSignLookSettledBefore(callRound);
-  const lookDue = lookForm !== undefined && !lookSettledBefore && Boolean(draft) && !fullResearchPending &&
-    !emergency && !outsideHealth && options.cardOnlyRetry !== true;
+  const lookDue = lookForm !== undefined && !lookSettledBefore && Boolean(draft) && !emergency && !outsideHealth &&
+    options.cardOnlyRetry !== true;
   // Where it is due, only one of the two fixed words settles it without the step: entries that come before the step
   // was given were written without the rule text, so that call gets the step too, once. The step travels with the
   // check's other steps and is never a round of its own: a call it alone holds back is not counted. It is not given

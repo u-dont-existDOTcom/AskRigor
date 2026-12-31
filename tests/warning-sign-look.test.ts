@@ -21,9 +21,10 @@ import {
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The last look at an answer's own warning signs (the owner, chat, 31 Dec 2026: "yes send it and switch it on, seems it
-// would improve safety"). A turn's first check that could pass an answer gives its step once, unless the call says by
-// one of two fixed words that the look does not apply, and never holds an answer back for it twice; it reads only the
-// declaration's form. Off unless ASKRIGOR_WARNING_SIGN_LOOK holds.
+// would improve safety"). A turn's first check of a draft gives its step once, unless the call says by one of two
+// fixed words that the look does not apply, and never holds an answer back for it twice; it reads only the
+// declaration's form. Off unless ASKRIGOR_WARNING_SIGN_LOOK holds. The turn with authorized research still pending is
+// tested in finalize-round-limit.test.ts, beside that flow's own tests.
 // Invented fixtures: no test question, no private data.
 
 const SECRET = "warning-sign-look-test-secret-0123456789abcdefgh";
