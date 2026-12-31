@@ -62,7 +62,9 @@ export function fittedPostedTrialResult(
     data = obj(base.data),
     keys = ["primary_outcomes", "secondary_outcomes", "other_outcomes"];
   const regCount = keys.reduce((n, k) => n + rows(reg[k]).length, 0);
-  const next = (request: PostedTrialSelection): Row => (canContinue ? { next_later_inputs: request } : {});
+  // Each continuation is a copyable argument fragment for the published shape.
+  const argument = (request: PostedTrialSelection) => ({ later_inputs: request });
+  const next = (request: PostedTrialSelection): Row => (canContinue ? { next_later_inputs: argument(request) } : {});
   const counts = { outcomes: all.length, serious_events: serious.length, other_events: other.length };
   const note =
     p.status === "none"
@@ -147,9 +149,9 @@ export function fittedPostedTrialResult(
           ...(more && !noFit ? next({ ...request, from: offset + shown.length + 1 }) : {}),
           ...(noFit && isOutcome && canContinue && selected[offset] !== undefined
             ? {
-                read_oversized_outcome: { outcomes: [Number(selected[offset]!.number)] },
+                read_oversized_outcome: argument({ outcomes: [Number(selected[offset]!.number)] }),
                 ...(offset + 1 < selected.length
-                  ? { resume_selection: { ...request, from: offset + 2 } }
+                  ? { resume_selection: argument({ ...request, from: offset + 2 }) }
                   : {})
               }
             : {}),
@@ -157,7 +159,7 @@ export function fittedPostedTrialResult(
             ? {
                 limit:
                   isOutcome && canContinue
-                    ? "No complete selected outcome fit. Request its number separately to page complete group rows."
+                    ? "No complete selected outcome fit. Use read_oversized_outcome with the same nct_id to page complete group rows."
                     : "A complete selected row with its context cannot fit. No such row delivered; read the registry directly."
               }
             : {}),
@@ -302,9 +304,9 @@ export function fittedPostedTrialResult(
       return {};
     return {
       read_more: {
-        ...(o < all.length ? { outcomes: { outcomes: "all" } } : {}),
-        ...(s < serious.length ? { serious_events: { events: "serious" } } : {}),
-        ...(a < other.length ? { other_events: { events: "other" } } : {}),
+        ...(o < all.length ? { outcomes: argument({ outcomes: "all" }) } : {}),
+        ...(s < serious.length ? { serious_events: argument({ events: "serious" }) } : {}),
+        ...(a < other.length ? { other_events: argument({ events: "other" }) } : {}),
         estimated_replies_for_all: {
           ...(o < all.length ? { outcomes: estimatedReplies("outcomes") } : {}),
           ...(s < serious.length ? { serious_events: estimatedReplies("serious") } : {}),
@@ -312,8 +314,9 @@ export function fittedPostedTrialResult(
         },
         note:
           "Approximate number of further replies for the whole listed selection, based on this record and reply limit. " +
-          "Large outcomes may need their own row pages. Repeat fetch_clinical_trial for the same NCT with one of the inputs above. " +
-          "Narrow to outcome numbers or events with exact organ_system or case-sensitive literal term_contains; follow from as shown. " +
+          "Large outcomes may need their own row pages. Repeat fetch_clinical_trial with the same nct_id alongside the offered later_inputs argument. " +
+          "Narrow inside later_inputs to outcome numbers or events with exact organ_system or case-sensitive literal term_contains. " +
+          "Copy next_later_inputs, read_oversized_outcome or resume_selection as an argument fragment with the same nct_id. " +
           "Each call re-fetches the current record; compare dates, outcome numbers and titles."
       }
     };

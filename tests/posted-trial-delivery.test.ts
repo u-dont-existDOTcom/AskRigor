@@ -50,7 +50,7 @@ describe("W425 posted trial delivery",()=>{
  });
  it("estimates further replies for all while leaving the actual selector copyable",()=>{
   const first=projection(fit(95));
-  expect(first).toHaveProperty("read_more.outcomes",{outcomes:"all"});
+  expect(first).toHaveProperty("read_more.outcomes",{later_inputs:{outcomes:"all"}});
   const estimate=(first.read_more as {estimated_replies_for_all:{outcomes:number}}).estimated_replies_for_all.outcomes;
   let from=1,pages=0;
   while(from<=95){
@@ -155,6 +155,77 @@ describe("W425 posted trial delivery",()=>{
   }
   expect(seen).toBe(145);
  });
+ it("executes every offered literal continuation through the published input shape unchanged",async()=>{
+  const trial=raw(40,true), first=trial.resultsSection.outcomeMeasuresModule.outcomeMeasures[0]!;
+  const cls=first.classes[0]!;
+  cls.categories=Array.from({length:48},(_,i)=>({...cls.categories[1]!,title:"Invented row "+i,
+    measurements:cls.categories[1]!.measurements.map(c=>({...c,comment:"Invented context ".repeat(45)}))}));
+  const adverse=trial.resultsSection.adverseEventsModule;
+  adverse.seriousEvents=Array.from({length:65},(_,i)=>({...adverse.seriousEvents[0]!,term:"Invented serious "+i+" "+ "S".repeat(850)}));
+  adverse.otherEvents=Array.from({length:65},(_,i)=>({...adverse.otherEvents[0]!,term:"Invented other "+i+" "+ "O".repeat(850)}));
+  vi.stubGlobal("fetch",vi.fn(async(input:URL|RequestInfo)=>new Response(JSON.stringify(
+    String(input).endsWith("/version")?{dataTimestamp:"2025-01-18T12:00:00Z"}:trial),{status:200})));
+  vi.stubEnv("ASKRIGOR_POSTED_RESULTS","on");
+  const op=researchOperationsFor().find(o=>o.name==="fetch_clinical_trial")!;
+  const firstReply=projection(await op.execute({nct_id:inventedTrialNct}));
+  const more=firstReply.read_more as Record<string,unknown>;
+  expect(more.note).toContain("later_inputs");
+  const allHints:Array<{kind:string;value:unknown}>=[];
+  const seen=new Set<string>(), kinds=new Set<string>();
+  const collect=(p:Record<string,unknown>)=>{
+    for(const name of ["outcomes","serious_events","other_events"]){
+      const hint=(p.read_more as Record<string,unknown>|undefined)?.[name];
+      if(hint!==undefined)allHints.push({kind:"read_more."+name,value:hint});
+    }
+    for(const name of ["selection","outcome_fragment_coverage","outcome_list_coverage","context_page"]){
+      const c=p[name] as Record<string,unknown>|undefined;
+      if(!c)continue;
+      for(const key of ["next_later_inputs","read_oversized_outcome","resume_selection"]){
+        if(c[key]!==undefined)allHints.push({kind:name+"."+key,value:c[key]});
+      }
+    }
+  };
+  collect(firstReply);
+  for(const name of ["outcomes","serious_events","other_events"])expect(more).toHaveProperty(name);
+  while(allHints.length){
+    const {kind,value}=allHints.shift()!;
+    expect(value).toEqual({later_inputs:expect.any(Object)});
+    const literal=value as {later_inputs:PostedTrialSelection};
+    const input={nct_id:inventedTrialNct,...literal};
+    expect(op.publishedInputSchema.safeParse(input).success).toBe(true);
+    kinds.add(kind);
+    const key=JSON.stringify(value);
+    if(seen.has(key))continue;
+    seen.add(key);expect(seen.size).toBeLessThan(150);
+    const result=await op.execute(input);
+    expect(result.isError).not.toBe(true);
+    const p=projection(result), request=literal.later_inputs;
+    if(request.events){
+      expect(p).toHaveProperty("selection.from",request.from??1);
+      expect(p).toHaveProperty("selection.shown",expect.any(Number));
+      const returned=(p.adverse_events as Record<string,unknown>)[request.events+"_events"] as Array<{term:string}>;
+      expect(returned.length).toBeGreaterThan(0);
+      expect(returned[0]!.term).toContain("Invented "+request.events+" "+((request.from??1)-1)+" ");
+    }else if(Array.isArray(request.outcomes)){
+      expect(p).toHaveProperty("outcome_fragment_coverage.number",request.outcomes[0]);
+      expect(p).toHaveProperty("outcome_fragment_coverage.from",request.from??1);
+      expect((p.outcome_fragment as {parts:unknown[]}).parts.length).toBeGreaterThan(0);
+    }else if(request.outcomes==="all"){
+      expect(p).toHaveProperty("selection.from",request.from??1);
+      const shown=(p.outcomes as Array<{number:number}>).length;
+      if(shown)expect((p.outcomes as Array<{number:number}>)[0]!.number).toBe(request.from??1);
+      else expect(p).toHaveProperty("selection.read_oversized_outcome.later_inputs.outcomes",[(request.from??1)]);
+    }else {
+      const coverage=(p.context_page??p.outcome_list_coverage) as {from:number;shown:number};
+      expect(coverage.from).toBe(request.from);expect(coverage.shown).toBeGreaterThan(0);
+    }
+    collect(p);
+  }
+  for(const kind of ["read_more.outcomes","read_more.serious_events","read_more.other_events",
+    "selection.next_later_inputs","selection.read_oversized_outcome","selection.resume_selection","outcome_fragment_coverage.next_later_inputs"])
+    expect(kinds.has(kind),kind).toBe(true);
+  expect(kinds.has("outcome_list_coverage.next_later_inputs")||kinds.has("context_page.next_later_inputs")).toBe(true);
+ },20000);
  it("actual runtime call has bounded output, preserves frozen off result and rejects top-level selectors",async()=>{
   vi.useFakeTimers({toFake:["Date"]});
   vi.setSystemTime(new Date("2026-01-17T12:00:00Z"));

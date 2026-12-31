@@ -75,7 +75,7 @@ try {
         outcomeAllPages++;
         const coverage = obj(selection.selection), shown = Number(coverage.shown ?? 0);
         if (shown > 0) { from += shown; continue; }
-        const request = obj(coverage.read_oversized_outcome), number = arr(request.outcomes)[0];
+        const request = obj(obj(coverage.read_oversized_outcome).later_inputs), number = arr(request.outcomes)[0];
         if (typeof number !== "number") { proof.check("large_estimate.outcomes_progress", false, true); break; }
         let part = 1;
         while (true) {
