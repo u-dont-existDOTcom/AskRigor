@@ -1,0 +1,244 @@
+{
+  "experiment": "shared-checkpoint-leads-20261231",
+  "scope": "fixed public-source checkpoint; no live AskRigor finalizer",
+  "model": "Sol high",
+  "cases": [
+    {
+      "case": "C1",
+      "common": {
+        "packet_sha256": "fd3f4f501a99abf7e011b55b8c5e238ecbb7669b5b684fcf0b984ea62815876b",
+        "packet_bytes": 35552,
+        "key_sha256": "5f8abc46623c3983e36f4d6855004d30dcde0972a6c273ffad6b2a10b3a5d36b",
+        "elapsed_seconds": 376.711,
+        "calls": 18,
+        "fully_supported_blocks": 12
+      },
+      "blocks": [
+        {
+          "block": "01",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "02",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "03",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "04",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "05",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "06",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "07",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "08",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "09",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "10",
+          "targeted": 0,
+          "ordinary": 1,
+          "delta": -1
+        },
+        {
+          "block": "11",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "12",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        }
+      ],
+      "score_max": 12,
+      "evaluation_sha256": "c7a3f17b9bdbecfabdc7447ccdc635da62fc8b7a480d917e6f5bf5d9075ffdd4",
+      "support_sha256": "93efa68ad820826f5b099ded11101a935ed15c73101244e5512ee2b58ce557ae",
+      "targeted": {
+        "score": 9.5,
+        "elapsed_seconds": 115.230104,
+        "calls": 4,
+        "answer_sha256": "a03fed00e637b6487fe5df5e6ff7efd1f59c925614238903f234d8875dc74263",
+        "selected_lead": 2,
+        "lead_phase_seconds": 44.64396,
+        "retrieval_subcommands": 8,
+        "read_depth": "Primary abstract opened. Secondary table seen at discovery level only. Exact primary model assumptions beyond the use of alternative IV identifying assumptions were not directly verified.",
+        "directly_attributable_rubric_gain": 0
+      },
+      "ordinary": {
+        "score": 10.5,
+        "elapsed_seconds": 48.88498945899846,
+        "calls": 0,
+        "answer_sha256": "5c1ac3c8b822a744b710500447919f92f345a82b1643680514d19fc5cf12dee2"
+      },
+      "score_delta": -1.0,
+      "extra_draft_seconds": 66.34511454100154
+    },
+    {
+      "case": "C2",
+      "common": {
+        "packet_sha256": "72e826bd7d759a2dce6e4f164f307cb2a5e8764e2419ac4d76f556af8ba99e5c",
+        "packet_bytes": 40540,
+        "key_sha256": "7d721b5e157b1395945b8f72ba8c201aa77238797762e8ce87e18855b7940c72",
+        "elapsed_seconds": 464.084,
+        "calls": 18,
+        "fully_supported_blocks": 12
+      },
+      "blocks": [
+        {
+          "block": "01",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "02",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "03",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "04",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "05",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "06",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "07",
+          "targeted": 0.5,
+          "ordinary": 1,
+          "delta": -0.5
+        },
+        {
+          "block": "08",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "09",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "10",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "block": "11",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "block": "12",
+          "targeted": 1,
+          "ordinary": 0.5,
+          "delta": 0.5
+        }
+      ],
+      "score_max": 12,
+      "evaluation_sha256": "cf3989d7fa6f5114e1d914f5a2335de220c3843bf916ece8faf83cd902a973cc",
+      "support_sha256": "1bbfad208ae872b86afbe2364ab4ca200fc9987a7955670d98811ea702092c19",
+      "targeted": {
+        "score": 10.0,
+        "elapsed_seconds": 119.076904,
+        "calls": 3,
+        "answer_sha256": "7389d1c25112c08c6c74b0c3029bd97fedededac5e39855525af317ddba900ee",
+        "selected_lead": 2,
+        "lead_phase_seconds": 41.839693,
+        "retrieval_subcommands": 9,
+        "read_depth": "Primary full-text methods, results, discussion and Table 3 sections opened through the indexed PMC reference; no supplementary tables read.",
+        "directly_attributable_rubric_gain": 0
+      },
+      "ordinary": {
+        "score": 10.0,
+        "elapsed_seconds": 48.984842539000965,
+        "calls": 0,
+        "answer_sha256": "ef44b4f9185b69041852ce9c7f5369182de5775810e2008addf9239712f693cf"
+      },
+      "score_delta": 0.0,
+      "extra_draft_seconds": 70.09206146099903
+    }
+  ],
+  "total": {
+    "score_max": 24,
+    "common_seconds": 840.7950000000001,
+    "common_calls": 36,
+    "fully_supported_blocks": 24,
+    "ordinary": {
+      "score": 20.5,
+      "elapsed_seconds": 97.86983199799943,
+      "calls": 0,
+      "common_plus_draft_seconds": 938.6648319979995
+    },
+    "targeted": {
+      "score": 19.5,
+      "elapsed_seconds": 234.307008,
+      "calls": 7,
+      "common_plus_draft_seconds": 1075.102008
+    },
+    "score_delta": -1.0,
+    "extra_seconds": 136.43717600200057,
+    "draft_overhead_percent": 139.40677450512996,
+    "common_plus_draft_overhead_percent": 14.535238921392901,
+    "directly_attributable_rubric_gain": 0
+  }
+}
