@@ -412,7 +412,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
 });
 
 
-/** W436: these are the approved W434 suffixes, independent of the implementation. */
+/** W436: these are the tested (W434; neither met its pass line) suffixes, independent of the implementation. */
 const expectedCostlyNotes = {
   n1: "Once, for the studies together: if people who tried both keep paying, risking or giving up more for what the studies found no better, or drop what they found better, say so in one sentence beside that finding. It may point to something the studies didn't measure, or dependence, hope, habit or sellers' claims: a clue, never proof. A choice made before trying shows only belief. Say more only if the question is whether the things differ or help.",
   n2: "If you read people's reports: list what those who tried both say they keep paying or risking for, or why they dropped one. Set that list beside what this study measured. Anything on their list this study didn't measure, name in the answer as untested, not as shown; search for a study of it when it could matter. If they give no reason, one sentence that they still choose it is enough. A choice made before trying shows only belief.",

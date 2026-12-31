@@ -615,7 +615,7 @@
       "modes": ["off", "dev-n1", "dev-n2", "n1", "n2"],
       "who": "everyone_by_setting",
       "gates": "A validated study or review audit gives the selected experimental note before the draft; not a mere read, incomplete audit, refusal or Gemini route.",
-      "owner_answer": "W436 plan review, 31 Dec 2026: build the note with every passed audit for the trial, not the first final check (docs/design-decisions/research.md#costly-choice-audit-note).",
+      "owner_answer": "The owner, 31 Dec 2026 (chat): the rule should be added. Which wording, and any release: not decided. Sent with every passed audit by the reviewer’s decision (docs/design-decisions/research.md#costly-choice-audit-note).",
       "since": null,
       "finished": "untested",
       "paid": "no",
