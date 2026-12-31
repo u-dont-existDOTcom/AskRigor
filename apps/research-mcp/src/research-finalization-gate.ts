@@ -103,9 +103,11 @@ import {
   skipFollowUpOnRetry,
   stoppedCheckBugReport,
   turnPassedBefore,
+  warningSignLookSettledBefore,
   type CheckStep
 } from "./check-rounds.js";
 import { repairPlan, repairPlanSchema, type AdvisoryAction, type RepairAction } from "./finalization-repairs.js";
+import { WARNING_SIGN_LOOK_STEP, reviewWarningSignLook } from "./warning-sign-look.js";
 import { NEXT_STEP_KINDS, type NextStepKind } from "./next-step-kinds.js";
 import {
   toolListNoticeRule, toolListVersionDescription, toolListVersionOrUndefined, toolListVersionSchema
@@ -2202,6 +2204,12 @@ export interface FinalizeResearchOptions {
    * look its sentence up in the draft. Notes and limits only.
    */
   safetyLimits?: boolean;
+  /**
+   * The last look at the answer's own warning signs (warning-sign-look.ts; the owner, chat, 31 Dec 2026;
+   * ASKRIGOR_WARNING_SIGN_LOOK holds for the call): the turn's first check asks for it once when the call does not
+   * declare later_inputs.warning_sign_look. Never a second time, and nothing in the answer is judged.
+   */
+  warningSignLook?: boolean;
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026; ASKRIGOR_FINDINGS_LEDGER=on): every problem this check reports
    * becomes a record with an id and a disposition in check_findings, and a signed findings_ledger carries them to the
@@ -5683,6 +5691,22 @@ export function finalizeResearch(
     kind === "youtube_video_unread" || claims.h === "format_changed" || claims.access === "rate_limited" ||
     Number(text(claims.rl)) > 0 || claims.state === "completed_with_access_boundary");
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
+  // The last look at the answer's own warning signs (warning-sign-look.ts; the owner, chat, 31 Dec 2026), while its
+  // switch holds for the call. A check asks for it once in a turn, when the call declares nothing and no earlier check
+  // of the turn asked or was given it (the round token keeps that), so the look cannot hold an answer back twice. It
+  // is none of FINAL_CHECK_BLOCKING_RULES and judges nothing in the answer, so it does not pass their admission point
+  // (as the panel trial's stop below does not) and is no finding for the ledger. Not asked while authorized research
+  // is still pending (the answer is not final yet), of an answer that is the emergency warning itself, of research
+  // declared outside health and safety, of a call without a draft, or of a card-only retry. Whether an answer names a
+  // warning sign is the AI's to declare, never read here.
+  const warningSignLook = options.warningSignLook === true ? reviewWarningSignLook(input.warning_sign_look) : undefined;
+  if (warningSignLook?.note !== undefined) notes.push(inputNote(checkedBy("call", warningSignLook.note)));
+  const askWarningSignLook = warningSignLook?.given === false && !warningSignLookSettledBefore(callRound) &&
+    Boolean(draft) && !fullResearchPending && !emergency && !outsideHealth && options.cardOnlyRetry !== true;
+  if (askWarningSignLook) {
+    const look = joinRules(WARNING_SIGN_LOOK_STEP);
+    checkSteps.push({ kind: "declaration", text: ruleText(look), rule: ruleParts(look), repair: "correct_call_inputs" });
+  }
   // The trial must not create unlimited passing rewrites. A subsequent check after round ten cannot present a new
   // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
   if (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
@@ -5714,7 +5738,8 @@ export function finalizeResearch(
       countRound: (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0,
       ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
-      ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
+      ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {}),
+      ...(askWarningSignLook || warningSignLook?.given === true ? { lookSettled: true } : {})
     }
   );
   if (checkRound?.status === "stopped") {

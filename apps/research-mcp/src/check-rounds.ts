@@ -68,7 +68,10 @@ const roundStateSchema = z.object({
   comparison: comparisonSchema.optional(),
   fullResearch: fullResearchStateSchema.optional(),
   // One offered findings-only correction, bound to the exact other inputs and returned carried state.
-  card_retry: digestSchema.optional()
+  card_retry: digestSchema.optional(),
+  // The last look at the answer's warning signs (warning-sign-look.ts) is settled for this turn: a check asked for it
+  // or a call declared it, so no later check of the turn asks. Kept through the turn, as passed is.
+  look: z.literal(true).optional()
 }).strict();
 type RoundState = z.output<typeof roundStateSchema>;
 // An invalid first request can lack even a usable research target. It may carry a refusal,
@@ -217,6 +220,11 @@ export interface CheckRound {
   skipFollowUp?: true;
 }
 
+/** Whether an earlier check of this call's turn asked for the last look at the warning signs, or a call declared it. */
+export function warningSignLookSettledBefore(call: CheckRound): boolean {
+  return call.previous?.look === true;
+}
+
 /** Whether a check of this call's turn passed before it, as the turn's round token carries it. */
 export function turnPassedBefore(call: CheckRound): boolean {
   return call.previous?.passed === true;
@@ -246,6 +254,8 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
   countRound?: boolean;
   skipFollowUp?: boolean;
   panelAnswer?: boolean;
+  /** This call settles the turn's last look at the warning signs: the check asks for it now, or the call declares it. */
+  lookSettled?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
 }): RoundOutcome<T> {
@@ -303,7 +313,8 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
     ...(previous?.panel_answer === true || (options.panelAnswer === true && steps.length === 0)
       ? { panel_answer: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
-    ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
+    ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch }),
+    ...(previous?.look === true || options.lookSettled === true ? { look: true as const } : {})
   };
   return {
     status: "open", round, open, stuck, token: issueRoundToken(state, options.secret)

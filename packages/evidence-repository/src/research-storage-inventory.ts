@@ -560,7 +560,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "later_inputs.study_map.links.*.kind", "later_inputs.study_map.links.*.to", "later_inputs.study_map.studies.*.group", "later_inputs.study_map.studies.*.id", "later_inputs.study_map.studies.*.people",
         "later_inputs.study_map.studies.*.recruited", "later_inputs.study_map.studies.*.registry.*", "later_inputs.study_map.studies.*.run_by", "later_inputs.study_map.studies.*.sites", "later_inputs.study_map.studies.*.source", "later_inputs.textual_absences.*.corpus",
         "later_inputs.textual_absences.*.coverage_limits", "later_inputs.textual_absences.*.documents.*.edition", "later_inputs.textual_absences.*.documents.*.identifier", "later_inputs.treatment_choice",
-        "later_inputs.user_observations.*.response", "later_inputs.user_observations.*.source", "later_inputs.{key}", "material_identity.*.assay", "material_identity.*.batch",
+        "later_inputs.user_observations.*.response", "later_inputs.user_observations.*.source", "later_inputs.warning_sign_look", "later_inputs.{key}", "material_identity.*.assay", "material_identity.*.batch",
         "material_identity.*.below_detection", "material_identity.*.detection_limit", "material_identity.*.numerical_comparison", "material_identity.*.sample", "material_identity.*.species_or_product",
         "material_identity.*.variety_or_isolate", "mechanism_claims.*.evidence_in", "mechanism_claims.*.evidence_route", "mechanism_claims.*.studies", "mechanism_claims.*.studies.*",
         "mechanism_claims.*.tissue", "mechanism_claims.*.tissue.claimed", "mechanism_claims.*.tissue.measured", "mechanism_claims.*.use_route", "name_forms.*.form",
@@ -586,7 +586,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "study_map.links.*.to", "study_map.studies.*.group", "study_map.studies.*.id", "study_map.studies.*.people", "study_map.studies.*.recruited",
         "study_map.studies.*.registry.*", "study_map.studies.*.run_by", "study_map.studies.*.sites", "study_map.studies.*.source", "textual_absences.*.corpus", "textual_absences.*.coverage_limits",
         "textual_absences.*.documents.*.edition", "textual_absences.*.documents.*.identifier", "tool_list_version", "treatment_choice",
-        "unwatched_videos.*.content_from", "user_observations.*.response", "user_observations.*.source", "withdrawn_named_communities.*.name",
+        "unwatched_videos.*.content_from", "user_observations.*.response", "user_observations.*.source", "warning_sign_look", "withdrawn_named_communities.*.name",
       ],
       authored: {
         "later_inputs.evidence_match.*.chance.quote": "Caller-supplied wording or quoted passage (quote).",

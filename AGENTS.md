@@ -130,6 +130,8 @@ figures, a named-harm screen when safety claims are declared, and retractions.
 Owner answer 217b (2 November 2026) adds a sixth: a plain answer registered
 before the research and passed in receipts is compared claim by claim.
 Owner answer 467b (3 December 2026) adds a seventh: each key source declares who paid for it.
+The owner's yes of 31 December 2026 adds one step that checks nothing in the answer: where
+`ASKRIGOR_WARNING_SIGN_LOOK` holds, a turn's check asks once for a last look at the answer's warning signs, never twice.
 Other diagnostics are notes and consume no rounds. Material limits stay in the
 result for the AI to include in its own words; the panel also lists every
 limit, folded, beneath a passing answer, with the checked answer's figures

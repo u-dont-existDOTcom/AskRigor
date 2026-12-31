@@ -543,6 +543,12 @@ other value), `dev` or `on`, then recreate `research-mcp`. Where it holds, AskRi
 whose rule or setting applies instead of giving the AI orders (`docs/research-contributor-access.md`); off is its
 rollback, since nothing is stored.
 
+The owner, 31 December 2026 (built, not released): `ASKRIGOR_WARNING_SIGN_LOOK` in `runtime.env`, `off` (the default,
+and any other value), `dev` or `on`, then recreate `research-mcp`. Where it holds, a turn's final check asks once for a
+last look at the answer's warning signs (`docs/final-check.md`); off is its rollback, since nothing is stored. A round
+token issued while it held carries one more field, which a build from before this change does not accept: after a
+rollback of the build itself, a turn in flight starts its check rounds again.
+
 Owner answers 413a, 412a and 416a, and promise P90 (24 and 27 November 2026; built, not released):
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT` and `ASKRIGOR_CLOSING_COMPARISON` in
 `runtime.env`, each `off` (the default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. The

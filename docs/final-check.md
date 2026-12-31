@@ -101,6 +101,26 @@ rounds. The round limit, stuck-step logic and
 stopped-check report apply only to the seven blocking checks. A usable draft and research target are still needed
 to run a check; an unusable call is reported as such.
 
+One step is neither a blocking check nor a note: the last look at the answer's own warning signs
+(`ASKRIGOR_WARNING_SIGN_LOOK`: off, the default and any other value; dev for the development accounts; on for every
+account; the owner, 31 December 2026, [decision](design-decisions/final-check.md#warning-sign-look); built, off, not
+released). Where it holds, a check gives one step when the call does not declare `later_inputs.warning_sign_look`: the
+AI opens the official page for each sign its answer names for getting help and corrects two signs tied together that
+the page gives alone, a degree the page doesn't have, and a time later than the page's, adding no sign and dropping
+none; a fourth rule keeps a correction from sending an everyday, mild form of a sign to emergency care. The rule text
+is fixed in `warning-sign-look.ts` (`WARNING_SIGN_LOOK_RULE`, word for word as tested; a test pins its bytes). The AI
+then calls again with one entry per sign, `{sign, page_says, link}` and for a correction `change`, or `"none_named"`
+when the answer names no sign for getting help, or `"emergency_now"` when the person may be in an emergency now and the
+urgent advice went out first. The check asks once in a turn: its signed round token records that the look is settled,
+as asked for or as declared, and no later check of the turn asks again, whatever the next call brings; a call without
+that token starts a new turn. The step takes the one round it is open and is no finding for the ledger. It is not
+asked while authorized research is still pending (`full_research_pending`), of an answer that is the emergency warning
+itself (`emergency_before_triage`), of research declared outside health and safety (`health_question`, where that
+switch holds), of a call without a draft, of a card-only retry, on Gemini's route or through the Custom GPT Action.
+The check reads only whether the declaration came: it does not read the answer for signs, open a page or compare what
+a page says, so it cannot tell a look that was made from one that was only declared; a declaration it cannot read gets
+one note and is not asked for again. `FINAL_CHECK_BLOCKING_RULES` is unchanged.
+
 Publication notices are a nonblocking advisory for the submitted sources whose exact identifiers can be
 verified. Crossref and PubMed use separate two-second lookup budgets and separate caps. Crossref's final batch
 takes at most 20 new DOI records (unchecked paper DOIs first, then linked notice DOIs needing confirmation).
