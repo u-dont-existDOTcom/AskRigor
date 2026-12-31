@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
+import { withCostlyChoiceNote } from "../apps/research-mcp/src/costly-choice-note.js";
 import { compactDecisionMapResult, decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { studyMethodAuditPublishedActionInputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
@@ -547,6 +548,13 @@ describe("optional analysis decision map", () => {
     expect(compact.structuredContent?.audit_receipt).not.toHaveProperty("analysis_decision_map");
     expect(receipt.analysis_decision_map).toBeDefined();
     expect(clientResultBytes(resultForClient("validate_study_method_audit", compact, false))).toBeLessThan(40_000);
+    expect(withCostlyChoiceNote(compact, undefined)).toBe(compact);
+    for (const version of ["n1", "n2"] as const) {
+      for (const chatGpt of [false, true]) {
+        const enabled = withCostlyChoiceNote(compact, version);
+        expect(clientResultBytes(resultForClient("validate_study_method_audit", enabled, chatGpt))).toBeLessThan(40_000);
+      }
+    }
   });
 
   it("accepts a complete study audit and map through the later input", async () => {

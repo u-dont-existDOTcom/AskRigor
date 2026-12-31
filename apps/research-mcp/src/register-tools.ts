@@ -37,6 +37,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
+import { withCostlyChoiceNote, type CostlyChoiceNoteVariant } from "./costly-choice-note.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupRuntimeOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
@@ -199,6 +200,7 @@ import {
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
   decisionMapModeFromEnv,
+  costlyChoiceNoteModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
@@ -5844,6 +5846,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   ...studyAuditRouteShape,
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
   audit_limits_guidance: z.string().optional(),
+  costly_choice_guidance: z.string().optional(),
   decision_map_guidance: z.string().optional(),
   decision_map_hint: z.string().optional(),
   decision_map_summary: decisionMapSummarySchema.optional(),
@@ -5874,7 +5877,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ai_guidance: _deliveryGuidance, ...route } = value as typeof value & { gemini_receipt?: string; ai_guidance?: string[] };
+    audit_limits_guidance: guidance, costly_choice_guidance: costlyChoiceGuidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ai_guidance: _deliveryGuidance, ...route } = value as typeof value & { gemini_receipt?: string; ai_guidance?: string[] };
   if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
   }
@@ -5886,6 +5889,9 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   }
   if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
+  if (costlyChoiceGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["costly_choice_guidance"], message: "only a validated study audit gives costly-choice guidance" });
   }
   if (readingGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["full_text_guidance"], message: "only a validated study audit gives reading guidance" });
@@ -6108,9 +6114,9 @@ function registerOpenFullTextMcpTools(
         return acquireStudyVisual(source,id,copies,undefined,allowed
           ? async () => (await library.fetchPdf(source.doi!)).bytes : undefined,panels);
       };
-      return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
+      return withCostlyChoiceNote(compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
         options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined), visual_audit, acquirePanel),
-        extra, options, findingsSaveOff({ findings_save: marker })));
+        extra, options, findingsSaveOff({ findings_save: marker }))), costlyChoiceNoteForCall(options, extra as ResearchOperationExtra | undefined));
     }
   );
   registrar.registerTool(
@@ -6123,9 +6129,9 @@ function registerOpenFullTextMcpTools(
     },
     async (input, extra) => {
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
-      return compactDecisionMapResult(await stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
+      return withCostlyChoiceNote(compactDecisionMapResult(await stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
         undefined, options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
-        extra, options, findingsSaveOff({ findings_save: marker })));
+        extra, options, findingsSaveOff({ findings_save: marker }))), costlyChoiceNoteForCall(options, extra as ResearchOperationExtra | undefined));
     }
   );
 }
@@ -6209,6 +6215,16 @@ function configuredLivingEvidenceRepository(): PostgresEvidenceRepository | unde
     queryTimeoutMillis: config.queryTimeoutMillis,
     statementTimeoutMillis: config.statementTimeoutMillis
   });
+}
+
+function costlyChoiceNoteForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): CostlyChoiceNoteVariant | undefined {
+  if (options.mcpSurface === "/mcp/gemini") return undefined;
+  const mode = costlyChoiceNoteModeFromEnv();
+  if (mode === "off") return undefined;
+  if (mode === "n1" || mode === "n2") return mode;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: costly-choice-note
+  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()) ? mode === "dev-n1" ? "n1" : "n2" : undefined;
 }
 
 function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
@@ -6925,7 +6941,7 @@ function collectResearchOperations(
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
-            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
+            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE, costly_choice_guidance: z.string().optional(), decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
           })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
           // W48 5.2: the table facts are runtime-only, like search_europe_pmc's fields above.

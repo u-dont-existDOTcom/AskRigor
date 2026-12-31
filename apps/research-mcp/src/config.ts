@@ -501,6 +501,10 @@ export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUID
 }
 // Not a literal type alias: scripts/generate-check-report-vocabulary.mts reads those as report codes.
 export type PlainGuidanceMode = ReturnType<typeof plainGuidanceModeFromEnv>;
+/** W436: experimental audit note, off for absent or unknown values. */
+export function costlyChoiceNoteModeFromEnv(value = process.env.ASKRIGOR_COSTLY_CHOICE_NOTE): "off" | "dev-n1" | "dev-n2" | "n1" | "n2" {
+  return value === "dev-n1" || value === "dev-n2" || value === "n1" || value === "n2" ? value : "off";
+}
 /** Whether ASKRIGOR_PLAIN_GUIDANCE holds for an account: on for every account, dev for the dev accounts. */
 export function plainGuidanceHolds(mode: PlainGuidanceMode, devAccount: boolean): boolean {
   // switch: plain-guidance

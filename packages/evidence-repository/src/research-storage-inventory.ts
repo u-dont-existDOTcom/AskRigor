@@ -2258,7 +2258,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "audit_receipt.review_label_is_not_authority_verdict", "audit_receipt.review_type", "audit_receipt.search_end_date", "audit_receipt.source_block_count", "audit_receipt.source_content_sha256", "audit_receipt.source_primary_identifier",
         "coverage_receipt.audit_validated", "coverage_receipt.document_handle", "coverage_receipt.full_text_read_to_exhaustion", "coverage_receipt.source_content_sha256", "coverage_receipt.synthesis_use", "decision_map_guidance",
         "decision_map_hint", "decision_map_summary.constraints", "decision_map_summary.decision_nodes", "decision_map_summary.map_version", "decision_map_summary.pipelines", "decision_map_summary.results_matrix",
-        "decision_map_summary.scope", "decision_map_summary.sha256", "decision_map_summary.targets", "full_text_guidance", "status",
+        "decision_map_summary.scope", "decision_map_summary.sha256", "decision_map_summary.targets", "costly_choice_guidance", "full_text_guidance", "status",
       ],
       authored: {
         "audit_receipt.claim_capabilities.*.claim": "Words from the submitted AI method-audit declaration (claim).",
@@ -2470,7 +2470,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       keep: [
-        "audit_limits_guidance", "audit_receipt.analysis_decision_map.constraints.*.constraint_id", "audit_receipt.analysis_decision_map.constraints.*.evidence_block_ids.*", "audit_receipt.analysis_decision_map.constraints.*.from_option_id", "audit_receipt.analysis_decision_map.constraints.*.relation",
+        "audit_limits_guidance", "costly_choice_guidance", "audit_receipt.analysis_decision_map.constraints.*.constraint_id", "audit_receipt.analysis_decision_map.constraints.*.evidence_block_ids.*", "audit_receipt.analysis_decision_map.constraints.*.from_option_id", "audit_receipt.analysis_decision_map.constraints.*.relation",
         "audit_receipt.analysis_decision_map.constraints.*.to_option_id", "audit_receipt.analysis_decision_map.decision_nodes.*.decision_basis", "audit_receipt.analysis_decision_map.decision_nodes.*.decision_id", "audit_receipt.analysis_decision_map.decision_nodes.*.decision_timing", "audit_receipt.analysis_decision_map.decision_nodes.*.evidence_block_ids.*",
         "audit_receipt.analysis_decision_map.decision_nodes.*.layer", "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.defensibility", "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.description", "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.disposition", "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.evidence_block_ids.*", "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.option_id",
         "audit_receipt.analysis_decision_map.decision_nodes.*.options.*.source_or_authority", "audit_receipt.analysis_decision_map.decision_nodes.*.protocol_status", "audit_receipt.analysis_decision_map.decision_nodes.*.selection_mode",
