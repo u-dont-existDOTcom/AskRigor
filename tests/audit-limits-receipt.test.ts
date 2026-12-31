@@ -434,6 +434,17 @@ function inventedCostlyReview(index: AuditableDocumentIndex) {
   };
 }
 
+// The signed millisecond sequence increases even when Date is frozen. Verify each
+// original token, then re-sign only that sequence at a fixed value for the byte comparison.
+function costlyAuditBytes(result: CallToolResult): string {
+  const { verified, token } = receiptOf(result);
+  expect(verified.claims.t).toMatch(/^\d+$/u);
+  const stable = issueResearchReceipt(verified.kind, { ...verified.claims, t: "1798718400000" }, {
+    secret: SECRET, now: () => new Date(verified.issued_at),
+  });
+  return JSON.stringify(result).replaceAll(token, stable);
+}
+
 describe("W436 costly-choice note on passed audits", () => {
   beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("W436 offline fixture"); })); });
   afterEach(() => { vi.unstubAllGlobals(); });
@@ -475,15 +486,15 @@ describe("W436 costly-choice note on passed audits", () => {
         expect(result.isError).not.toBe(true);
         if (variant === undefined) {
           expect(result.structuredContent).not.toHaveProperty("costly_choice_guidance");
-          if (surface !== "/mcp/gemini") expect(JSON.stringify(result)).toBe(JSON.stringify(baseline));
+          if (surface !== "/mcp/gemini") expect(costlyAuditBytes(result)).toBe(costlyAuditBytes(baseline));
         } else {
           const note = expectedCostlyNotes[variant];
           expect(result.structuredContent?.costly_choice_guidance).toBe(note);
           const textBlocks = result.content.filter(block => block.type === "text");
           expect(textBlocks.filter(block => block.text === note)).toHaveLength(1);
           const { costly_choice_guidance: _note, ...fields } = result.structuredContent!;
-          expect(JSON.stringify({ ...result, content: result.content.filter(block => block.type !== "text" || block.text !== note),
-            structuredContent: fields })).toBe(JSON.stringify(baseline));
+          expect(costlyAuditBytes({ ...result, content: result.content.filter(block => block.type !== "text" || block.text !== note),
+            structuredContent: fields })).toBe(costlyAuditBytes(baseline));
         }
       }
       // Text-only client gets the same direction in the text and its named JSON field,

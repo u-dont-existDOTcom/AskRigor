@@ -548,6 +548,7 @@ describe("optional analysis decision map", () => {
     expect(compact.structuredContent?.audit_receipt).not.toHaveProperty("analysis_decision_map");
     expect(receipt.analysis_decision_map).toBeDefined();
     expect(clientResultBytes(resultForClient("validate_study_method_audit", compact, false))).toBeLessThan(40_000);
+    expect(withCostlyChoiceNote(compact, undefined)).toBe(compact);
     for (const version of ["n1", "n2"] as const) {
       for (const chatGpt of [false, true]) {
         const enabled = withCostlyChoiceNote(compact, version);
