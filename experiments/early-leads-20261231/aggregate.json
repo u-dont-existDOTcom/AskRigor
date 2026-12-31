@@ -1,0 +1,382 @@
+{
+  "experiment": "early-leads-20261231",
+  "scope": "development, matched six-single-operation cap; no actual AskRigor finalizer",
+  "cases": [
+    {
+      "case": "C1",
+      "common": {
+        "calls": 6,
+        "subcommands": 6,
+        "operation_counts": {
+          "system2_search_query": 6
+        },
+        "serialized_result_bytes": 148889,
+        "packet_sha256": "5fc519b68dc71dc4a1c5252f12376136969fb624f3428f93e07a52770491c976",
+        "packet_bytes": 22347,
+        "key_sha256": "fdf34f29d94e30ebfa1075e7727f33f7a5dcf06ea90191af563ea21a7c2a9ce2",
+        "elapsed_seconds": 168.507,
+        "unresolved_leads": 5
+      },
+      "blocks": [
+        {
+          "id": "01",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "02",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "03",
+          "common_support": "partial",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "04",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 0.5,
+          "delta": 0.5
+        },
+        {
+          "id": "05",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "06",
+          "common_support": "full",
+          "targeted": 0.5,
+          "ordinary": 0.5,
+          "delta": 0.0
+        },
+        {
+          "id": "07",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "08",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "09",
+          "common_support": "full",
+          "targeted": 0.5,
+          "ordinary": 1,
+          "delta": -0.5
+        },
+        {
+          "id": "10",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "11",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        },
+        {
+          "id": "12",
+          "common_support": "full",
+          "targeted": 1,
+          "ordinary": 1,
+          "delta": 0
+        }
+      ],
+      "max": 12,
+      "support_sha256": "008ac4c6b8a6b86a0eb3c37956e4a5bce5818f60de0937f3cd7e48257d9f6865",
+      "scores_sha256": "96cef4bcb305f4d8d90759afcfd4ba2344c8ab809c9407c23f9ddf63d638d8b3",
+      "targeted": {
+        "score": 11.0,
+        "elapsed_seconds": 161.403,
+        "research_elapsed_seconds": 63.132,
+        "synthesis_elapsed_seconds": 98.271,
+        "answer_sha256": "8364d5cafd00f68d7e88d2a4ce7b8ef67efe7adac32a629581b3f8e0a088e868",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 6
+          },
+          "serialized_result_bytes": 169043
+        },
+        "stop_reason": "Completed exactly six public retrieval calls and froze the first draft.",
+        "decision": "follow_up",
+        "lead": "incidence-and-revenue",
+        "focused_calls": 3,
+        "lead_phase_seconds": 35.087
+      },
+      "ordinary": {
+        "score": 11.0,
+        "elapsed_seconds": 131.798,
+        "research_elapsed_seconds": 34.38,
+        "synthesis_elapsed_seconds": 97.418,
+        "answer_sha256": "87d1c89ce6de556d213eed505fd404fa0739eeac8112e811104e6fab2470faa5",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 6
+          },
+          "serialized_result_bytes": 149417
+        },
+        "stop_reason": "Completed the six-call retrieval budget."
+      },
+      "subsets": {
+        "full": {
+          "max": 11,
+          "ordinary": 10.0,
+          "targeted": 10.0,
+          "delta": 0.0
+        },
+        "partial": {
+          "max": 1,
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        "absent": {
+          "max": 0,
+          "ordinary": 0,
+          "targeted": 0,
+          "delta": 0
+        }
+      },
+      "delta": 0.0,
+      "extra_seconds": 29.60499999999999
+    },
+    {
+      "case": "C2",
+      "common": {
+        "calls": 6,
+        "subcommands": 6,
+        "operation_counts": {
+          "system2_search_query": 5,
+          "open": 1
+        },
+        "serialized_result_bytes": 113538,
+        "packet_sha256": "e173f093ba6495f6982746e19cddbc918650ae5213ccbf58ee2c4e9e78f05a7c",
+        "packet_bytes": 18807,
+        "key_sha256": "e506287ac11655033130c644a0ec80c9510291beb09516f4a6d926e06eccf5d6",
+        "elapsed_seconds": 128.338,
+        "unresolved_leads": 4
+      },
+      "blocks": [
+        {
+          "id": "01",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "02",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "03",
+          "common_support": "absent",
+          "ordinary": 1,
+          "targeted": 0,
+          "delta": -1
+        },
+        {
+          "id": "04",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "05",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "06",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "07",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "08",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "09",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "10",
+          "common_support": "full",
+          "ordinary": 0.5,
+          "targeted": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "11",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        },
+        {
+          "id": "12",
+          "common_support": "full",
+          "ordinary": 1,
+          "targeted": 1,
+          "delta": 0
+        }
+      ],
+      "max": 12,
+      "support_sha256": "f714d9d52bad891d9a2d8d3f5719c3f825c7261278c3aea00c0be3838eb1526e",
+      "scores_sha256": "b5a7ba749c1171777f901fe0f3b21db7dc8f1afc720f14c9f0c46fa863e4cbfe",
+      "ordinary": {
+        "score": 11.5,
+        "elapsed_seconds": 126.73,
+        "research_elapsed_seconds": 37.16,
+        "synthesis_elapsed_seconds": 89.57,
+        "answer_sha256": "bb8e18f8c53bb7b9f68f96008762ddf7556b88999ec1bc4aff35893f70eb4d89",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 6
+          },
+          "serialized_result_bytes": 124096
+        },
+        "stop_reason": "Completed the six-call retrieval budget."
+      },
+      "targeted": {
+        "score": 11,
+        "elapsed_seconds": 135.511,
+        "research_elapsed_seconds": 51.271,
+        "synthesis_elapsed_seconds": 84.24,
+        "answer_sha256": "b27f1c6dcb12552acf16595d91cd13559b6caa07d229efb7345e46738958021a",
+        "budget": {
+          "calls": 6,
+          "subcommands": 6,
+          "operation_counts": {
+            "system2_search_query": 4,
+            "find": 1,
+            "open": 1
+          },
+          "serialized_result_bytes": 142313
+        },
+        "stop_reason": "Completed exactly six public retrieval calls and froze the first draft.",
+        "decision": "follow_up",
+        "lead": "marcus-yewell-food-security",
+        "focused_calls": 3,
+        "lead_phase_seconds": 30.365
+      },
+      "subsets": {
+        "full": {
+          "max": 11,
+          "ordinary": 10.5,
+          "targeted": 11,
+          "delta": 0.5
+        },
+        "partial": {
+          "max": 0,
+          "ordinary": 0,
+          "targeted": 0,
+          "delta": 0
+        },
+        "absent": {
+          "max": 1,
+          "ordinary": 1,
+          "targeted": 0,
+          "delta": -1
+        }
+      },
+      "delta": -0.5,
+      "extra_seconds": 8.780999999999992
+    }
+  ],
+  "total": {
+    "max": 24,
+    "common_seconds": 296.845,
+    "common_calls": 12,
+    "ordinary": {
+      "score": 22.5,
+      "elapsed_seconds": 258.528,
+      "research_elapsed_seconds": 71.53999999999999,
+      "synthesis_elapsed_seconds": 186.988,
+      "calls": 12,
+      "result_bytes": 273513,
+      "common_plus_continuation_seconds": 555.373
+    },
+    "targeted": {
+      "score": 22.0,
+      "elapsed_seconds": 296.914,
+      "research_elapsed_seconds": 114.40299999999999,
+      "synthesis_elapsed_seconds": 182.511,
+      "calls": 12,
+      "result_bytes": 311356,
+      "common_plus_continuation_seconds": 593.759
+    },
+    "delta": -0.5,
+    "extra_seconds": 38.38599999999997,
+    "stage_overhead_percent": 14.847908156950096,
+    "common_plus_continuation_overhead_percent": 6.911751201444782,
+    "subsets": {
+      "full": {
+        "max": 22,
+        "ordinary": 20.5,
+        "targeted": 21.0,
+        "delta": 0.5
+      },
+      "partial": {
+        "max": 1,
+        "ordinary": 1,
+        "targeted": 1,
+        "delta": 0
+      },
+      "absent": {
+        "max": 1,
+        "ordinary": 1,
+        "targeted": 0,
+        "delta": -1
+      }
+    }
+  }
+}
