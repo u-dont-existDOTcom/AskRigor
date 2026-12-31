@@ -14,3 +14,6 @@ Independent blind graders pre-classify common support full/partial/absent for ea
 
 ## Stage
 Design frozen. Two common investigators and independent key author launched. Next freeze keys and identical packets, run paired continuations, blinded scoring and trace review.
+
+## Common evidence frozen
+C1 3 compliant single calls, 112.655s, packet 18479 bytes SHA 7eba7df0ab41f3532eee070339a6de789705aa12f55536e58446fed9cd583cf9. C2 3 calls, 72.235361s, 8246 bytes SHA b07510954f225065dc3f1f006570712c9612562870f62f4f671637ec4f3e379a; call 2 PDF unavailable, preserved. Both raw/metadata manifests and exact shared copies verified and archived privately on owner's authorized device. Six budget/seal tests passed. Independent key author underway, no readers exposed to keys. Read-only lesson queue: 107 open, 5 needs review, 46 accepted not incorporated, 62 closed/incorporated, 5 deletion eligible, 0 unrecorded lane/pull. Next launch each pair after key frozen, blind grade and attribute.
