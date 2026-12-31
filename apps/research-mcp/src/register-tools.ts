@@ -183,6 +183,7 @@ import {
   EUROPE_PMC_SECTIONS, EUROPE_PMC_FULL_TEXT_COVERAGE, europePmcOnlySyntax, europePmcSections
 } from "./europe-pmc-sections.js";
 
+import { fittedPostedTrialResult, type PostedTrialSelection } from "./posted-trial-results.js";
 import { infoAccessClientFromEnv, LIBRARY_CALL_DEADLINE_MS, type InfoAccessClient } from "./infoaccess-client.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import {
@@ -209,6 +210,7 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  postedResultsModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
   checkedDraftPanelAnswerModeFromEnv, ownAiPlannerModeFromEnv,
@@ -2012,16 +2014,33 @@ function defineResearchOperations(
       outputSchema: clinicalTrialEnvelopeSchema,
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ nct_id }) => {
+    async (input, handlerExtra) => {
       try {
-        const result = await fetchClinicalTrial(nct_id);
+        const { nct_id, outcomes, events, organ_system, term_contains, from } = input as { nct_id: string } & PostedTrialSelection;
+        const selection: PostedTrialSelection = { ...(outcomes === undefined ? {} : { outcomes }), ...(events === undefined ? {} : { events }),
+          ...(organ_system === undefined ? {} : { organ_system }), ...(term_contains === undefined ? {} : { term_contains }), ...(from === undefined ? {} : { from }) };
+        const extra = handlerExtra as ResearchOperationExtra | undefined;
+        const mode = postedResultsModeFromEnv();
+        const accountKey = mode === "dev" ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
+        // switch: posted-results
+        const enabled = mode === "on" || (mode === "dev" && accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()));
+        const result = enabled ? await fetchClinicalTrial(nct_id, true) : await fetchClinicalTrial(nct_id);
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
-        const { registration, ...trial } = result.data;
+        const { registration, posted_results, ...trial } = result.data;
         const content = { ...result, data: trial, ...(registration === undefined ? {} : { registration }) };
         // A returned registration is a record read here, not a paper or an audited trial.
         const receipt = result.access_status === "api_visible_complete" && result.error === undefined &&
           result.pagination.returned === 1 && result.primary_identifier === nct_id
           ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
+        if (enabled && posted_results !== undefined && result.error === undefined) {
+          const bytes = extra?.geminiResultBytes ?? ((candidate: CallToolResult) => Math.max(clientResultBytes(candidate),
+            extra?.surface === "action" ? Buffer.byteLength(JSON.stringify(candidate), "utf8") : 0));
+          return fittedPostedTrialResult({ ...content, posted_results }, selection,
+            options.mcpSurface !== "/mcp/gemini", (body, reading) => withResearchReceipt(clinicalTrialsToolResult(
+              `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
+              (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, reading)}`), body
+            ), receipt), bytes);
+        }
         return withResearchReceipt(clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
             (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
@@ -6921,7 +6940,7 @@ function collectResearchOperations(
           candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
         })
         : name === "fetch_clinical_trial" ? publishedOutputSchema.extend({
-            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE })
+            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE, posted_results: z.record(z.string(), z.unknown()).optional() })
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({

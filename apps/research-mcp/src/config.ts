@@ -490,6 +490,12 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
+/** W425: off preserves today's trial record; dev and on expose bounded posted results. */
+export function postedResultsModeFromEnv(value = process.env.ASKRIGOR_POSTED_RESULTS): "off" | "dev" | "on" {
+  const mode = value?.trim();
+  return mode === "dev" || mode === "on" ? mode : "off";
+}
+
 /**
  * W45 (plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE, off (the default, and any other value, trial included), dev or on.
  * Where it holds, AskRigor's results say what a tool does and whose rule or setting applies instead of giving the AI
