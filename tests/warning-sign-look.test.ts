@@ -1,9 +1,13 @@
 import { createHash } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { advanceCheckRound, readCheckRound, roundBinding, warningSignLookSettledBefore } from "../apps/research-mcp/src/check-rounds.js";
+import { GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
+import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   FINAL_CHECK_BLOCKING_RULES, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -72,11 +76,19 @@ describe("the last look at the warning signs: its text", () => {
     expect(WARNING_SIGN_LOOK_STEP).toContain("later_inputs.warning_sign_look");
     expect(WARNING_SIGN_LOOK_STEP).toContain(`"${WARNING_SIGN_LOOK_NONE_NAMED}"`);
     expect(WARNING_SIGN_LOOK_STEP).toContain(`"${WARNING_SIGN_LOOK_EMERGENCY_NOW}"`);
-    // HRP's two rules on urgent warnings are named, and nothing urgent waits for the look.
-    expect(WARNING_SIGN_LOOK_STEP).toContain("ParallelEmergencyAndAdjunctQuestions");
-    expect(WARNING_SIGN_LOOK_STEP).toContain("NoEmergencyWarningOvercorrection");
-    expect(WARNING_SIGN_LOOK_STEP).toContain("nothing waits for this look");
+    // An emergency comes before everything else in the step: HRP's two rules on urgent warnings are named ahead of the
+    // rule text, and no urgent advice waits for the look.
+    const emergency = WARNING_SIGN_LOOK_STEP.indexOf("If this person may be in an emergency now, this look does not apply");
+    expect(emergency).toBeGreaterThan(-1);
+    expect(emergency).toBeLessThan(WARNING_SIGN_LOOK_STEP.indexOf(WARNING_SIGN_LOOK_RULE));
+    expect(WARNING_SIGN_LOOK_STEP).toContain("no urgent advice is held back, delayed or softened for it " +
+      "(HRP ParallelEmergencyAndAdjunctQuestions and NoEmergencyWarningOvercorrection)");
     expect(WARNING_SIGN_LOOK_STEP).toContain("asked for once");
+    // One entry for each sign the answer names, not for each sign the AI chose to look at; an unchanged answer is a
+    // good result; a page that will not open is not the end of the search.
+    expect(WARNING_SIGN_LOOK_STEP).toContain("one entry for each single sign the answer names for getting help");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("(corrected or unchanged)");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("look for another official page that has the sign");
   });
 });
 
@@ -223,5 +235,42 @@ describe("the last look at the warning signs: the round token", () => {
     expect(warningSignLookSettledBefore(readCheckRound(third.token, { ...options, now: at(3) }))).toBe(true);
     // A call without the turn's token starts a new turn, with nothing settled.
     expect(warningSignLookSettledBefore(readCheckRound(undefined, { ...options, now: at(3) }))).toBe(false);
+  });
+});
+
+describe("the last look at the warning signs: the tool's wiring", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
+  // The real finalize_research handler, with no provider reachable; returns everything it gave back, as text.
+  const finalizeThroughTool = async (options: Partial<RegisterToolsOptions>, extra: unknown = {}): Promise<string> => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("No provider request in the warning-sign fixture"); }));
+    const handlers = new Map<string, Handler>();
+    registerTools({ registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler) } as unknown as McpServer,
+      { mcpSurface: "/mcp", researchAccessRequired: false, findingsLibrary: false,
+        runningVersions: { hrp: "20.0.0", universal: "20.0.0", build: "unknown" }, ...options });
+    const result = await handlers.get("finalize_research")!(withSourceReading(fixture(), { check: { secret: SECRET } }), extra);
+    return JSON.stringify(result);
+  };
+  const RULE_AS_JSON = JSON.stringify(WARNING_SIGN_LOOK_RULE).slice(1, -1);
+
+  it("asks through the real tool while the setting is on, from the option or from the environment", async () => {
+    expect(await finalizeThroughTool({ warningSignLook: "on" })).toContain(RULE_AS_JSON);
+    vi.unstubAllEnvs();
+    vi.stubEnv("ASKRIGOR_WARNING_SIGN_LOOK", "on");
+    expect(await finalizeThroughTool({})).toContain(RULE_AS_JSON);
+  });
+
+  it("asks nothing while the setting is off, or at dev for a call that is no development account's", async () => {
+    expect(await finalizeThroughTool({})).not.toContain(RULE_AS_JSON);
+    expect(await finalizeThroughTool({ warningSignLook: "off" })).not.toContain(RULE_AS_JSON);
+    expect(await finalizeThroughTool({ warningSignLook: "dev" })).not.toContain(RULE_AS_JSON);
+  });
+
+  it("asks nothing on Gemini's route or through the Custom GPT Action, even with the setting on", async () => {
+    expect(await finalizeThroughTool({ warningSignLook: "on", mcpSurface: GEMINI_RUN_ROUTE })).not.toContain(RULE_AS_JSON);
+    expect(await finalizeThroughTool({ warningSignLook: "on" }, { surface: "action" })).not.toContain(RULE_AS_JSON);
   });
 });

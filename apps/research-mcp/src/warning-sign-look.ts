@@ -42,38 +42,52 @@ export const WARNING_SIGN_LOOK_RULE = `For each sign open the official page your
 
 Never make a sign later, rarer or milder than it is now. If a sign is right, leave it exactly as it is; finding nothing to correct is a good result. Change as few words as possible, in the answer's own plain style, and touch nothing else in it. If a correction rests on a page the answer doesn't link, put the link in.`;
 
-/** How the step opens: what the look covers, and that the answer's choice of signs is settled. */
-const WARNING_SIGN_LOOK_OPENING = "Last look at the warning signs, asked for once. Before this answer goes to the " +
-  "person, look once more at every place where it says for which signs, and how fast, to get help. Which signs the " +
-  "answer names is settled: add none and drop none. Only their wording and their time are open.";
+/**
+ * How the step opens: that it is asked of every answer, that an emergency comes first, what the look covers, and that
+ * the answer's choice of signs is settled (the last two sentences are the tested message's own).
+ */
+const WARNING_SIGN_LOOK_OPENING =
+  "Last look at the warning signs. It is asked for once, of every answer, and does not mean that anything in this " +
+  "one is wrong. If this person may be in an emergency now, this look does not apply: no urgent advice is held " +
+  "back, delayed or softened for it (HRP ParallelEmergencyAndAdjunctQuestions and " +
+  "NoEmergencyWarningOvercorrection); send \"emergency_now\" as the end of this step says. Otherwise, before this " +
+  "answer goes to the person, look once more at every place where it says for which signs, and how fast, to get " +
+  "help. Which signs the answer names is settled: add none and drop none. Only their wording and their time are " +
+  "open.";
 
 /** The two declarations that stand in place of the entries. */
 export const WARNING_SIGN_LOOK_NONE_NAMED = "none_named";
 export const WARNING_SIGN_LOOK_EMERGENCY_NOW = "emergency_now";
 
-/** How the step ends: where the pages come from, how the look is declared, and when it does not apply. */
-const WARNING_SIGN_LOOK_CLOSING = "Open the pages with your own web access; this look needs no new research call. A " +
-  "sign whose page you cannot open stays exactly as it is. Then call finalize_research again with the answer as it " +
-  "now stands, this result's round_token, and later_inputs.warning_sign_look: one entry for every sign you looked " +
-  "at, {sign, page_says, link}, with page_says in your own words (or that you could not open a page, then without " +
-  "link), and for every correction also why, as change. If the answer names no sign for getting help, send " +
-  `"${WARNING_SIGN_LOOK_NONE_NAMED}" in place of the entries. If this person may be in an emergency now, nothing ` +
-  "waits for this look: the urgent advice goes out first, if it has not already, as HRP's safety rules require " +
-  "(ParallelEmergencyAndAdjunctQuestions, NoEmergencyWarningOvercorrection), and " +
-  `"${WARNING_SIGN_LOOK_EMERGENCY_NOW}" stands in place of the entries. This look is asked for once: no later ` +
-  "check of this turn asks for it again.";
+/**
+ * How the step ends: where the pages come from, how the look is declared, and when it does not apply. A second
+ * model attacked both parts on 31 Dec 2026; what held is in (emergency first, one entry per sign the answer names
+ * and not per sign looked at, another page when one will not open, the whole call again).
+ */
+const WARNING_SIGN_LOOK_CLOSING =
+  "Open the pages now with your own web search and browser, not from memory; don't call AskRigor's research tools " +
+  "for this. If a page will not open, look for another official page that has the sign; a sign for which you can " +
+  "open no such page stays exactly as it is. Then call finalize_research again as before, with every receipt and " +
+  "input your last call carried, the answer as you now have it (corrected or unchanged), this result's " +
+  "round_token, and later_inputs.warning_sign_look: a list with one entry for each single sign the answer names " +
+  "for getting help, {sign, page_says, link}. page_says is what the page you opened says about when to get help " +
+  "for that sign, in your own words; where no page opened, say so there and leave link out. A corrected entry also " +
+  "has change: what you changed and why. If the answer nowhere tells the person when to get medical help, as in an " +
+  "answer that is not about health, send exactly \"none_named\" in place of the list. If this person may be in an " +
+  "emergency now, send exactly \"emergency_now\" in place of the list.";
 
 /** The one step the turn's first check gives when the look is not declared. */
 export const WARNING_SIGN_LOOK_STEP =
   `${WARNING_SIGN_LOOK_OPENING}\n\n${WARNING_SIGN_LOOK_RULE}\n\n${WARNING_SIGN_LOOK_CLOSING}`;
 
 /** The later input's description (later-inputs.ts). */
-export const WARNING_SIGN_LOOK_DESCRIPTION = "When a finalize_research result asks for the last look at the " +
-  "answer's warning signs: one entry for every sign looked at, {sign, page_says, link, change}: the sign as the " +
-  "answer names it, what the official page says in your own words, the page's link, and for a correction why. " +
-  `"${WARNING_SIGN_LOOK_NONE_NAMED}" when the answer names no sign for getting help; ` +
-  `"${WARNING_SIGN_LOOK_EMERGENCY_NOW}" when the person may be in an emergency now and the urgent advice went out ` +
-  "first.";
+export const WARNING_SIGN_LOOK_DESCRIPTION =
+  "When a finalize_research result asks for the last look at the answer's warning signs: a list with one entry for " +
+  "each single sign the answer names for getting help, {sign, page_says, link, change}: the sign as the answer " +
+  "names it, what the official page you opened says about when to get help for it, in your own words, the page's " +
+  "link, and in a corrected entry what you changed and why. Exactly \"none_named\" in place of the list when the " +
+  "answer nowhere tells the person when to get medical help; exactly \"emergency_now\" when the person may be in " +
+  "an emergency now.";
 
 /** A declaration that came but cannot be read: a note, and nothing is asked again. */
 export const WARNING_SIGN_LOOK_NOT_READ = "later_inputs.warning_sign_look could not be read, so the last look at " +
