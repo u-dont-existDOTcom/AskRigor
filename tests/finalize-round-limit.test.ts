@@ -14,6 +14,7 @@ import {
   roundBinding,
   STOPPED_CHECK_REPORT_OFFER,
   stoppedCheckBugReport,
+  warningSignLookSettledBefore,
   type CheckStep
 } from "../apps/research-mcp/src/check-rounds.js";
 import {
@@ -25,6 +26,7 @@ import {
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { fullResearchAuthorized } from "../apps/research-mcp/src/full-research.js";
+import { WARNING_SIGN_LOOK_STEP } from "../apps/research-mcp/src/warning-sign-look.js";
 import { registerTools, uncheckedAnswerInstructions } from "../apps/research-mcp/src/register-tools.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -122,6 +124,24 @@ describe("approved full research after a limited passing check", () => {
 
   it("accepts a whole Chinese sentence in a message with no spaces", () => {
     expect(fullResearchAuthorized("先看这个问题。请做完整研究。", "请做完整研究。")).toBe(true);
+  });
+
+  it("keeps the last look at the warning signs for the first check after the authorized research", () => {
+    // The owner, chat, 31 Dec 2026 (warning-sign-look.ts): while authorized research is pending the answer is not
+    // final, so that check gives no step and does not settle the look.
+    const withLook = (call: unknown) => finalizeResearch(call, {
+      secret: SECRET, now: at(0), plainAnswer: { note: false, account }, warningSignLook: true
+    });
+    const provisional = withLook(input());
+    expect(provisional.full_research_next?.work).toEqual(work);
+    expect(provisional.next_steps).not.toContain(WARNING_SIGN_LOOK_STEP);
+    expect(provisional.round_token).toBeDefined();
+    expect(warningSignLookSettledBefore(readCheckRound(provisional.round_token, {
+      secret: SECRET, bind: roundBinding(target), now: at(0)()
+    }))).toBe(false);
+    // The same call with no research pending is a check that could pass the answer: it gives the step.
+    const { later_inputs: _pending, ...withoutPending } = input();
+    expect(withLook(withoutPending).next_steps).toContain(WARNING_SIGN_LOOK_STEP);
   });
 
   it("follows a signed Reddit cursor until the matching page is read", () => {

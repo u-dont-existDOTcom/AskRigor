@@ -83,8 +83,9 @@ or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told i
   a correction can add a small new condition; signs the answer leaves out stay left out.
 - **A dropped round token.** A call without the turn's token starts a new turn; if it also declares nothing, the step
   comes again.
-- **No test yet for** the pending-research case (the step waits for the first check after authorized research is
-  done). The check is tested at `finalizeResearch` and through the real tool handler.
+- **Tested only in part:** that a check with authorized research pending gives no step and does not settle the look,
+  and that the same call without pending research gives it. Not tested: a whole turn from pending research through to
+  the step.
 - **One round later in one rare case:** when every other open step is one the check has stopped asking for, the look
   is still given, and the check stops a call later than it would have.
 
