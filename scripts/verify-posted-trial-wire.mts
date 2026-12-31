@@ -69,6 +69,13 @@ try {
       // This class and all its posted figures are checked above against the full source.
       proof.check("flu.grade_3_malaise_first_reply", rows(obj(initial[9]).classes).some(c => c.title === "Grade 3 malaise"), true);
     }
+    if (nct === "NCT04368728") {
+      proof.check("large_flow.complete_first_reply", first.participant_flow_complete, true);
+      proof.check("large_flow.all_periods_first_reply", rows(obj(first.participant_flow).periods).length, source.participant_flow?.periods.length);
+      proof.check("large_flow.event_context_first_reply", obj(first.adverse_events).description, source.adverse_events?.description);
+      proof.check("large_flow.all_event_groups_first_reply", arr(obj(first.adverse_events).groups).length, source.adverse_events?.groups.length);
+      proof.check("large_flow.outcome_directory_begins_first_reply", arr(first.outcome_list).length > 0, true);
+    }
     if (first.participant_flow !== undefined) proof.flow("initial.flow", first.participant_flow, source.participant_flow);
     if (first.adverse_events !== undefined) proof.eventTable("initial.events", first.adverse_events, source.adverse_events);
     if (first.metadata !== undefined) proof.check("initial.metadata", first.metadata, source.metadata);

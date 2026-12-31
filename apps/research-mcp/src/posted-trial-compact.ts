@@ -63,21 +63,53 @@ function compactOutcome(outcome: Row): Row {
   };
 }
 
+const ZERO_GROUP_NOTE = "Within each period, zero_groups_in_every_row uses the same cell_columns. Each listed complete cell was explicitly posted, identically, in every milestone and withdrawal; it stands for that cell in every row of this period only. Missing cells are never zeros.";
+const zero = (value: unknown): boolean => value === 0 || value === "0";
+const sameCell = (a: unknown[], b: unknown[]): boolean =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
 function compactFlow(flow: Row): Row {
   const groups = rows(flow.groups), periods = rows(flow.periods);
   const all = periods.flatMap(period => [...rows(period.milestones), ...rows(period.withdrawals)]);
   const keepIds = !unambiguousGroups(groups, all);
   const table = compactColumns(list(flow.cell_columns), all, ["participants", "units", "comment"], keepIds);
+  const columns = table.columns;
+  const title = columns.indexOf("group_title"), id = columns.indexOf("group_id");
+  const participants = columns.indexOf("participants"), units = columns.indexOf("units"), comment = columns.indexOf("comment");
+  const compactPeriods = periods.map(period => {
+    const milestones = rows(period.milestones).map(table.row);
+    const withdrawals = rows(period.withdrawals).map(table.row);
+    const allRows = [...milestones, ...withdrawals].map(cells);
+    const zeroCells: unknown[][] = [];
+    if (participants >= 0 && allRows.length) {
+      for (const group of groups) {
+        const matches = allRows.map(row => row.filter(cell =>
+          cell[title] === group.title && (id < 0 || cell[id] === group.id)));
+        const first = matches[0]?.[0];
+        // A missing value, duplicate, annotation, nonzero unit, or varying cell
+        // must remain in the ordinary rows; there is no inferred zero.
+        if (first && matches.every(row => row.length === 1 && sameCell(row[0]!, first)) &&
+            zero(first[participants]) && (units < 0 || first[units] === MISSING || zero(first[units])) &&
+            (comment < 0 || first[comment] === MISSING)) zeroCells.push(first);
+      }
+    }
+    const withoutZeros = (row: Row): Row => ({
+      ...row, cells: cells(row).filter(cell => !zeroCells.some(z => sameCell(cell, z)))
+    });
+    return {
+      ...period,
+      ...(zeroCells.length ? { zero_groups_in_every_row: zeroCells } : {}),
+      milestones: milestones.map(withoutZeros),
+      withdrawals: withdrawals.map(withoutZeros)
+    };
+  });
   return {
     ...flow,
     groups: groups.map(g => keepIds ? g : omit(g, "id")),
     cell_columns: table.columns,
     ...(table.absent.length ? { cell_columns_not_posted: table.absent } : {}),
-    periods: periods.map(period => ({
-      ...period,
-      milestones: rows(period.milestones).map(table.row),
-      withdrawals: rows(period.withdrawals).map(table.row)
-    }))
+    ...(compactPeriods.some(p => "zero_groups_in_every_row" in p) ? { zero_groups_note: ZERO_GROUP_NOTE } : {}),
+    periods: compactPeriods
   };
 }
 

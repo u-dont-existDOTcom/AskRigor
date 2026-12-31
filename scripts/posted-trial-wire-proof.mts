@@ -190,21 +190,38 @@ export class WireProof {
       [...rows(period.milestones), ...rows(period.withdrawals)].flatMap(row => arr(row.cells)));
     const groupId = !this.canOmitId(groups, [{ cells: sourceCells, idIndex: arr(e.cell_columns).indexOf("group_id") }]);
     const layout = this.layout(path, a, e, "cell_columns", "cell_columns_not_posted", ["participants", "units", "comment"], sourceCells, groupId, groups);
-    const keys = ["groups", "periods", "cell_columns", "cell_columns_not_posted"];
+    const keys = ["groups", "periods", "cell_columns", "cell_columns_not_posted", "zero_groups_note"];
     this.check(path + ".fields", omit(a, ...keys), omit(e, ...keys));
     this.groups(path + ".groups", a.groups, e.groups, groupId);
     const periods = rows(a.periods), sourcePeriods = rows(e.periods);
     this.check(path + ".periods.length", periods.length, sourcePeriods.length);
     sourcePeriods.forEach((period, i) => {
       const got = periods[i] ?? {}, base = path + ".periods." + i;
-      this.check(base + ".fields", omit(got, "milestones", "withdrawals"), omit(period, "milestones", "withdrawals"));
+      this.check(base + ".fields", omit(got, "milestones", "withdrawals", "zero_groups_in_every_row"), omit(period, "milestones", "withdrawals"));
+      // Establish the allowed omissions from the uncompressed projection, not
+      // the wire compactor. A zero must be present on every source row and the
+      // whole cell identical, including units and comments.
+      const entries = [...rows(period.milestones), ...rows(period.withdrawals)];
+      const wantedZero = groups.flatMap(group => {
+        if (!entries.length) return [];
+        const matches = entries.map(row => arr(row.cells).map(arr).filter(cell =>
+          cell[layout.original.indexOf("group_title")] === group.title &&
+          cell[layout.original.indexOf("group_id")] === group.id));
+        const cell = matches[0]?.[0];
+        if (!cell || !matches.every(m => m.length === 1 && isDeepStrictEqual(m[0], cell))) return [];
+        const participants = cell[layout.original.indexOf("participants")], units = cell[layout.original.indexOf("units")];
+        return ((participants === "0" || participants === 0) && (units === "0" || units === 0 || units === MISSING) &&
+          cell[layout.original.indexOf("comment")] === MISSING) ? [cell] : [];
+      });
+      this.cells(base + ".zero_groups", got.zero_groups_in_every_row, wantedZero, layout);
+      if (wantedZero.length) this.check(base + ".zero_groups_note", typeof a.zero_groups_note === "string", true);
       for (const key of ["milestones", "withdrawals"]) {
         const given = rows(got[key]), wanted = rows(period[key]);
         this.check(base + "." + key + ".length", given.length, wanted.length);
         wanted.forEach((row, j) => {
           const cellRow = given[j] ?? {}, pp = base + "." + key + "." + j;
           this.check(pp + ".fields", omit(cellRow, "cells"), omit(row, "cells"));
-          this.cells(pp + ".cells", cellRow.cells, row.cells, layout);
+          this.cells(pp + ".cells", cellRow.cells, arr(row.cells).filter(cell => !wantedZero.some(z => isDeepStrictEqual(z, cell))), layout);
         });
       }
     });

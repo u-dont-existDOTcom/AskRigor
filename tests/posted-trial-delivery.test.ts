@@ -81,6 +81,26 @@ describe("W425 posted trial delivery",()=>{
   expect(p).toHaveProperty("participant_flow.cell_columns_not_posted",["units","comment"]);
   expect(p).toHaveProperty("adverse_events.event_cell_columns",["group_title","affected","at_risk","events"]);
  });
+ it("compresses only an identical explicitly posted zero cell in every row of its own period",()=>{
+  const source=raw(3), periods=source.resultsSection.participantFlowModule.periods;
+  const first=periods[0]!;
+  for(const row of [...first.milestones.map(m=>m.achievements),...first.dropWithdraws.map(w=>w.reasons)]) {
+    row.find(c=>c.groupId==="FG001")!.numSubjects="0";
+  }
+  // Second period: the first group is missing, not zero; the second has a
+  // real annotation on one of its zero rows, so neither is compressed.
+  const second=periods[1]!;
+  second.milestones[0]!.achievements[0]!.numSubjects="0";
+  second.dropWithdraws[0]!.reasons[0]!.numSubjects="0";
+  Object.assign(second.dropWithdraws[0]!.reasons[0]!,{comment:"Not a missing comment"});
+  const p=projection(fittedPostedTrialResult({data:{nct_id:inventedTrialNct},posted_results:projectPostedTrialResults(source)},{},true,build,size));
+  expect(p).toHaveProperty("participant_flow.zero_groups_note",expect.stringContaining("Missing cells are never zeros"));
+  expect(p).toHaveProperty("participant_flow.periods.0.zero_groups_in_every_row",[["Assigned first","0","not posted"]]);
+  expect(p).toHaveProperty("participant_flow.periods.0.milestones.0.cells",[["Assigned second","917","not posted"]]);
+  expect(p).not.toHaveProperty("participant_flow.periods.1.zero_groups_in_every_row");
+  expect(p).toHaveProperty("participant_flow.periods.1.milestones.0.cells.0",["Assigned first","not posted","not posted"]);
+  expect(p).toHaveProperty("participant_flow.periods.1.withdrawals.0.cells.1",["Assigned second","0","Not a missing comment"]);
+ });
  it("pages an indivisibly large outcome by complete comparison rows, never by arm",()=>{
   const source=raw(3);
   const cls=source.resultsSection.outcomeMeasuresModule.outcomeMeasures[0]!.classes[0]!;
