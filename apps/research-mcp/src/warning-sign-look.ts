@@ -102,21 +102,30 @@ export const WARNING_SIGN_LOOK_MAX = 60;
 const lookEntryShape = z.object({ sign: z.string().trim().min(1), page_says: z.string().trim().min(1) });
 
 /**
- * What the call declares, by form alone: nothing, one of the two fixed words, the entries, or something that is
- * neither.
+ * What the call declares, by form alone. Booleans, not named kinds: check-report-vocabulary.ts takes every literal
+ * union in these sources as a name a private report may keep, and this look adds none.
  */
-export type WarningSignLookForm = "absent" | "word" | "entries" | "unreadable";
+export interface WarningSignLookDeclared {
+  /** Something came. */
+  came: boolean;
+  /** One of the two fixed words, which say the look does not apply. */
+  fixedWord: boolean;
+  /** A fixed word, or entries in their shape. */
+  readable: boolean;
+}
 
 /**
  * The form of the declaration, for the final check while the switch holds. Nothing here reads the answer, a sign or
- * a page. The two fixed words say the look does not apply, so they settle it at any check. The entries settle it only
- * after the step was given: a list that comes before it was written without the rule text in front of the AI
- * (research-finalization-gate.ts decides that from the round token).
+ * a page. The two fixed words say the look does not apply, so they settle it at any check where it is due. The
+ * entries settle it only after the step was given: a list that comes before it was written without the rule text in
+ * front of the AI (research-finalization-gate.ts decides that from the round token).
  */
-export function warningSignLookForm(declared: unknown): WarningSignLookForm {
-  if (declared === undefined || declared === null) return "absent";
-  if (declared === WARNING_SIGN_LOOK_NONE_NAMED || declared === WARNING_SIGN_LOOK_EMERGENCY_NOW) return "word";
-  if (Array.isArray(declared) && declared.length <= WARNING_SIGN_LOOK_MAX &&
-      declared.every((entry) => lookEntryShape.safeParse(entry).success)) return "entries";
-  return "unreadable";
+export function readWarningSignLook(declared: unknown): WarningSignLookDeclared {
+  if (declared === undefined || declared === null) return { came: false, fixedWord: false, readable: false };
+  if (declared === WARNING_SIGN_LOOK_NONE_NAMED || declared === WARNING_SIGN_LOOK_EMERGENCY_NOW) {
+    return { came: true, fixedWord: true, readable: true };
+  }
+  const entries = Array.isArray(declared) && declared.length <= WARNING_SIGN_LOOK_MAX &&
+    declared.every((entry) => lookEntryShape.safeParse(entry).success);
+  return { came: true, fixedWord: false, readable: entries };
 }

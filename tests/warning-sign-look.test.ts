@@ -16,7 +16,7 @@ import {
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   WARNING_SIGN_LOOK_EMERGENCY_NOW, WARNING_SIGN_LOOK_MAX, WARNING_SIGN_LOOK_NONE_NAMED, WARNING_SIGN_LOOK_NOT_READ,
-  WARNING_SIGN_LOOK_RULE, WARNING_SIGN_LOOK_STEP, warningSignLookForm, warningSignLookHolds, warningSignLookModeFromEnv,
+  WARNING_SIGN_LOOK_RULE, WARNING_SIGN_LOOK_STEP, readWarningSignLook, warningSignLookHolds, warningSignLookModeFromEnv,
 } from "../apps/research-mcp/src/warning-sign-look.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -116,19 +116,23 @@ describe("the last look at the warning signs: its switch and its declaration", (
   });
 
   it("reads only the declaration's form: nothing, a fixed word, the entries, or something else", () => {
-    expect(warningSignLookForm(undefined)).toBe("absent");
-    expect(warningSignLookForm(null)).toBe("absent");
-    expect(warningSignLookForm(WARNING_SIGN_LOOK_NONE_NAMED)).toBe("word");
-    expect(warningSignLookForm(WARNING_SIGN_LOOK_EMERGENCY_NOW)).toBe("word");
-    expect(warningSignLookForm([ENTRY])).toBe("entries");
+    const nothing = { came: false, fixedWord: false, readable: false };
+    const fixedWord = { came: true, fixedWord: true, readable: true };
+    const entries = { came: true, fixedWord: false, readable: true };
+    const unreadable = { came: true, fixedWord: false, readable: false };
+    expect(readWarningSignLook(undefined)).toEqual(nothing);
+    expect(readWarningSignLook(null)).toEqual(nothing);
+    expect(readWarningSignLook(WARNING_SIGN_LOOK_NONE_NAMED)).toEqual(fixedWord);
+    expect(readWarningSignLook(WARNING_SIGN_LOOK_EMERGENCY_NOW)).toEqual(fixedWord);
+    expect(readWarningSignLook([ENTRY])).toEqual(entries);
     // A page that could not be opened has no link; other keys are ignored; any language reads the same.
-    expect(warningSignLookForm([{ sign: "発疹が広がる", page_says: "ページを開けませんでした" }])).toBe("entries");
-    expect(warningSignLookForm([{ ...ENTRY, change: "The page gives the sign alone.", extra: 1 }])).toBe("entries");
-    expect(warningSignLookForm([])).toBe("entries");
+    expect(readWarningSignLook([{ sign: "発疹が広がる", page_says: "ページを開けませんでした" }])).toEqual(entries);
+    expect(readWarningSignLook([{ ...ENTRY, change: "The page gives the sign alone.", extra: 1 }])).toEqual(entries);
+    expect(readWarningSignLook([])).toEqual(entries);
     // A fixed word is exact: inside a list, or in other letters, it is not that word.
-    for (const unreadable of [5, true, "done", "None_Named", [WARNING_SIGN_LOOK_NONE_NAMED], {}, [{ sign: "only a sign" }],
+    for (const other of [5, true, "done", "None_Named", [WARNING_SIGN_LOOK_NONE_NAMED], {}, [{ sign: "only a sign" }],
       [{ sign: " ", page_says: "x" }], Array.from({ length: WARNING_SIGN_LOOK_MAX + 1 }, () => ENTRY)]) {
-      expect(warningSignLookForm(unreadable)).toBe("unreadable");
+      expect(readWarningSignLook(other)).toEqual(unreadable);
     }
   });
 });
