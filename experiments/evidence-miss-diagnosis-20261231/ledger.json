@@ -1,0 +1,289 @@
+{
+  "phase": "development/discovery, purposive documented incident reconstruction",
+  "historical_original_chat_pairs_available": 0,
+  "incident_groups": 8,
+  "units": 14,
+  "limitations": "Historical documented issue summaries and selected current source checks, not independently replayed original logs/drafts; not a random sample, not scores, not causal effect estimates. Rows include later-turn defects/rechecks; do not count as first-answer omissions or independent incidents.",
+  "rows": [
+    {
+      "id": "D01",
+      "issue": 445,
+      "incident": "DMSO experimental dose-response",
+      "first": "Initial answer gave the low-exposure contrast but omitted the wider dose-response from an already supplied paper.",
+      "later": "Report documents the complete histology trend and the significance test; these increase information about mouse histology, not proof of human functional injury.",
+      "availability": "supplied_content",
+      "boundary": "extract_or_synthesize",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://doi.org/10.1016/j.nbd.2008.11.006"
+      ],
+      "verification": "Current primary article results excerpt independently confirms all groups, approximate counts and trend; no original visual figure inspection in this turn.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/445",
+      "issue_created_at": "2026-11-13T13:30:51Z",
+      "issue_updated_at": "2026-12-23T00:22:42Z"
+    },
+    {
+      "id": "D02",
+      "issue": 445,
+      "incident": "DMSO human comparator prioritization",
+      "first": "Initial synthesis foregrounded cultured-neuron/rodent evidence.",
+      "later": "Human controlled cryopreservation comparison, graft washing comparisons and pediatric exposure/denominator distinctions became central only later.",
+      "availability": "later_source",
+      "boundary": "search_selection_or_depth_unknown",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://pubmed.ncbi.nlm.nih.gov/29269805/",
+        "https://pubmed.ncbi.nlm.nih.gov/22404870/"
+      ],
+      "verification": "Primary publisher and PubMed confirm randomized concentration-comparison study identity; other claims remain tracker-reported, not independently re-audited.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/445",
+      "issue_created_at": "2026-11-13T13:30:51Z",
+      "issue_updated_at": "2026-12-23T00:22:42Z"
+    },
+    {
+      "id": "D03",
+      "issue": 445,
+      "incident": "DMSO contextual source role",
+      "first": "Generic graft-reaction cohort cited without identifying its inferential role.",
+      "later": "Initially rejected as irrelevant then recognized as contextual evidence for competing causes, not solvent-specific CNS effect.",
+      "availability": "claim_in_answer",
+      "boundary": "evidence_role_alignment",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://pubmed.ncbi.nlm.nih.gov/40263898/"
+      ],
+      "verification": "Tracker account only; no first-answer trace or independent source-body check.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/445",
+      "issue_created_at": "2026-11-13T13:30:51Z",
+      "issue_updated_at": "2026-12-23T00:22:42Z"
+    },
+    {
+      "id": "D04",
+      "issue": 438,
+      "incident": "Community corpus transport",
+      "first": "A relevance-blind sample omitted a specific functional-outcome caregiver report; direct retrieval found it.",
+      "later": "Owner-provided page copy and reproduction confirmed the omitted lead. 997 retrieved versus 104 displayed under historical transport constraints; 893 not shown.",
+      "availability": "retrieved_not_surfaced",
+      "boundary": "transport_sampling",
+      "localization": "reproduced_in_report",
+      "later_status": "documented_after_challenge",
+      "anchor": [],
+      "verification": "Issue reports exact call/receipt counts in follow-up reproduction; not an independent rerun of live comments. Anecdote unverified; do not claim efficacy.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/438",
+      "issue_created_at": "2026-11-11T02:31:41Z",
+      "issue_updated_at": "2026-12-23T00:22:40Z"
+    },
+    {
+      "id": "D05",
+      "issue": 438,
+      "incident": "Second community lead lost after handoff",
+      "first": "A distinct combination hypothesis was present in supplied text and partly exposed in a prior match but not surfaced.",
+      "later": "Addendum identifies the hypothesis as a discovery lead, with no verified causal result or response rate.",
+      "availability": "supplied_content",
+      "boundary": "extract_or_synthesize",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/438#issuecomment-6796021792"
+      ],
+      "verification": "Issue addendum; model-visible corpus reported, item-level reading and retention not shown.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/438",
+      "issue_created_at": "2026-11-11T02:31:41Z",
+      "issue_updated_at": "2026-12-23T00:22:40Z"
+    },
+    {
+      "id": "D06",
+      "issue": 360,
+      "incident": "Medical crowdsourcing cited study",
+      "first": "Cited Guahao study as participation evidence, stopped at absence of clinical recovery.",
+      "later": "User insisted on reading; report identifies actual service-content and award-selection observations.",
+      "availability": "identified_source_read_depth_unknown",
+      "boundary": "inspect_or_synthesize",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://doi.org/10.1186/s12911-023-02309-x"
+      ],
+      "verification": "Primary abstract/current full text index confirms associations with winning; no audited clinical outcomes.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/360",
+      "issue_created_at": "2026-10-22T12:50:08Z",
+      "issue_updated_at": "2026-12-23T00:22:15Z"
+    },
+    {
+      "id": "D07",
+      "issue": 360,
+      "incident": "Medical crowdsourcing related source",
+      "first": "Adjacent-platform independent physician-rating study not in first answer.",
+      "later": "Later research surfaced physician quality ratings and patient-selection calibration.",
+      "availability": "later_source",
+      "boundary": "search_selection_or_depth_unknown",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://doi.org/10.1287/isre.2022.1158"
+      ],
+      "verification": "Author-hosted published paper's abstract and introduction confirm sample and rating/selection distinction; not patient recovery.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/360",
+      "issue_created_at": "2026-10-22T12:50:08Z",
+      "issue_updated_at": "2026-12-23T00:22:15Z"
+    },
+    {
+      "id": "D08",
+      "issue": 360,
+      "incident": "Medical crowdsourcing later surrogate escalation",
+      "first": "Later answer described study's non-low-rated share as overwhelmingly good advice.",
+      "later": "Report corrects inference: peer-rated content quality, selection accuracy, and patient outcomes are distinct.",
+      "availability": "claim_in_answer",
+      "boundary": "evidence_role_alignment",
+      "localization": "bounded",
+      "later_status": "documented_correction_not_verified_delivery",
+      "anchor": [
+        "https://doi.org/10.1287/isre.2022.1158"
+      ],
+      "verification": "Author-hosted paper abstract supports metric distinction. This is a later-turn interpretation defect, NOT an additional first-answer gap.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/360",
+      "issue_created_at": "2026-10-22T12:50:08Z",
+      "issue_updated_at": "2026-12-23T00:22:15Z"
+    },
+    {
+      "id": "D09",
+      "issue": 420,
+      "incident": "Named studies without outcomes",
+      "first": "Studies on candidate formulations named/linked, but actual study outcomes and disease-model relevance were omitted.",
+      "later": "Report and follow-up distinguish animal models and outcomes from unestablished human indications.",
+      "availability": "identified_source_read_depth_unknown",
+      "boundary": "inspect_or_synthesize",
+      "localization": "bounded",
+      "later_status": "documented_recheck",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/420#issuecomment-6672154303"
+      ],
+      "verification": "Case record only; no independent clinical evaluation or administration guidance. Read-depth at original answer unknown.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/420",
+      "issue_created_at": "2026-11-05T22:43:09Z",
+      "issue_updated_at": "2026-12-23T00:22:33Z"
+    },
+    {
+      "id": "D10",
+      "issue": 328,
+      "incident": "Unexplained statistical measure",
+      "first": "A reported repeatability coefficient (0.64) was not interpreted; user asked what it meant.",
+      "later": "Report reconstructs model-adjusted between-person versus within-person variation, not a percentage of an individual's energy expenditure.",
+      "availability": "claim_in_answer",
+      "boundary": "evidence_role_alignment",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/328#issuecomment-6420779198",
+        "https://doi.org/10.1038/s41467-021-27246-z"
+      ],
+      "verification": "Primary results excerpt independently confirms adjusted adult ICC 0.64 and interval; full prior conversation unavailable.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/328",
+      "issue_created_at": "2026-10-12T15:03:40Z",
+      "issue_updated_at": "2026-12-23T00:21:56Z"
+    },
+    {
+      "id": "D11",
+      "issue": 471,
+      "incident": "Misaligned mechanistic rebuttal",
+      "first": "A different formulation comparison was used to weaken a minor-component hypothesis it did not test.",
+      "later": "Report separates evidence for biological activity in rodents from exposure and clinical/species-specific hypotheses.",
+      "availability": "claim_in_answer",
+      "boundary": "evidence_role_alignment",
+      "localization": "bounded",
+      "later_status": "documented_correction_not_verified_delivery",
+      "anchor": [
+        "https://doi.org/10.1111/bph.16466"
+      ],
+      "verification": "Current publisher excerpt and preprint abstract confirm animal behavioral study's scope; no independent inspection of the other formulation trial in this turn.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/471",
+      "issue_created_at": "2026-11-15T13:48:26Z",
+      "issue_updated_at": "2026-12-23T00:22:55Z"
+    },
+    {
+      "id": "D12",
+      "issue": 471,
+      "incident": "Other mechanistic evidence leads",
+      "first": "Other relevant animal and composition studies omitted.",
+      "later": "Follow-up literature sweep found additional independent and contrary-limited endpoints.",
+      "availability": "later_source",
+      "boundary": "search_selection_or_depth_unknown",
+      "localization": "bounded",
+      "later_status": "documented_recheck",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/471#issuecomment-6903073331"
+      ],
+      "verification": "Reported follow-up only; not independently re-audited; no human treatment inference.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/471",
+      "issue_created_at": "2026-11-15T13:48:26Z",
+      "issue_updated_at": "2026-12-23T00:22:55Z"
+    },
+    {
+      "id": "D13",
+      "issue": 434,
+      "incident": "Fruit-yield physiology lost behind cultural frame",
+      "first": "Initial plan covered ethnography and population harvest effects, not the same adult tree's subsequent yield.",
+      "later": "Later correction introduced ordinary crop systems and located a direct harvest-frequency experiment, among other leads.",
+      "availability": "omitted_target",
+      "boundary": "intent_planning",
+      "localization": "bounded",
+      "later_status": "documented_after_challenge",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/434#issuecomment-6895021352",
+        "https://scispace.com/pdf/the-impact-of-harvesting-coconuts-at-monthly-intervals-idvfuyipyn.pdf#page=4"
+      ],
+      "verification": "Published article PDF excerpt confirms 30-/60-day contrast and collected yields at one site; distinct from direct measurement of future flowering or cultural claims.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/434",
+      "issue_created_at": "2026-11-08T23:17:40Z",
+      "issue_updated_at": "2026-12-23T00:22:39Z"
+    },
+    {
+      "id": "D14",
+      "issue": 456,
+      "incident": "Claim-origin search: organoid headline",
+      "first": "Planner could not locate a claimed recent study; proposed survey and research-framework paper, asked user for origin.",
+      "later": "Independent public search found a contemporaneous interview reporting preliminary comparison, not an established peer-reviewed finding.",
+      "availability": "later_source",
+      "boundary": "search_selection_or_depth_unknown",
+      "localization": "bounded",
+      "later_status": "independent_reproduction_not_verified_delivery",
+      "anchor": [
+        "https://github.com/u-dont-existDOTcom/AskRigor/issues/456#issuecomment-6900240513",
+        "https://www.popularmechanics.com/science/a74414419/you-were-more-conscious-as-a-child/"
+      ],
+      "verification": "Current search independently found exact dated interview. No planner query logs and no proof of matching scientific publication.",
+      "issue_url": "https://github.com/u-dont-existDOTcom/AskRigor/issues/456",
+      "issue_created_at": "2026-11-13T23:35:42Z",
+      "issue_updated_at": "2026-12-23T00:22:44Z"
+    }
+  ],
+  "excluded_or_boundary_controls": [
+    {
+      "issue": 309,
+      "reason": "Historical admission/schema reproduction; later current-code checks not hosted repeat; no directly comparable corrected answer."
+    },
+    {
+      "issue": 431,
+      "reason": "Reported failed audit plus missing finalization, no verified later corrected draft."
+    },
+    {
+      "issue": 545,
+      "reason": "Premature termination, no later answer pair."
+    },
+    {
+      "issue": 527,
+      "reason": "Explicit synthetic reproduction; not natural original case pair; existing unseeded-discovery planner change."
+    },
+    {
+      "issue": 595,
+      "reason": "User correction of narrowed interpretation reported, but full corrected answer and later evidence not available; independent planning diagnostic only."
+    },
+    {
+      "issue": 356,
+      "reason": "Documented initial benefit-harm omission and evidence reconstruction; exact later delivery unavailable; not scored."
+    }
+  ]
+}
