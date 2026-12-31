@@ -13,7 +13,7 @@ def pick(r,*names):
     return next(r[n] for n in names if n in r)
 def span(receipt):
     start=dt(pick(receipt,"started_at","started_utc","start"))
-    end=dt(pick(receipt,"finished_at","frozen_utc","finished_utc","end","ended_at"))
+    end=dt(pick(receipt,"finished_at","frozen_utc","finished_utc","end","ended_at","finish"))
     duration=(end-start).total_seconds()
     assert duration>=0 and abs(duration-receipt["elapsed_seconds"])<0.04,"receipt elapsed mismatch"
     return start,end,duration
