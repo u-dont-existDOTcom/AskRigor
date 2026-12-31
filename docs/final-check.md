@@ -549,7 +549,7 @@ link that `read_forum_thread` read or a `community_searches` entry declares, or 
 in any form the video tool reads, for comments AskRigor read); and either `searched`, with the exact query of the study
 search that followed, what the studies showed (`corroborated`; `contradicted`, only when they measured it the way the
 reports did; `outcome_mismatch`; or `support_not_located`) and the answer's sentence on it, or `not_searched`, with why.
-An empty list means the reports raised nothing new. Each check is exact, and each finding is a note naming the entry by
+An empty list means no new leads or meaningful question comparison. Each check is exact, and each finding is a note naming the entry by
 its place as given: no list while threads or comments were read, with how many (threads AskRigor's reader read, by a
 verified `forum_thread_read`, apart from those `community_searches` declares from the AI's own web search outside review
 sites and pasted reports, as the forum note counts them; and the videos whose comments the model received, by
@@ -565,7 +565,27 @@ those declared `searched` with no literature search passed under their query, ar
 reports that this research did not search in studies: …" ("A lead …" for one), which is true from AskRigor's view. In it
 a semicolon inside a lead becomes a comma, so "; " stays the only separator, and a lead's closing `.`, `,`, `:` or `;`
 (with their full-width and CJK forms) is left out, never a `?` or `!`. Which reports raise a lead, and what the studies
-showed, stay the AI's judgment, in any language. The results of `read_forum_thread` (only when it read the page),
+showed, stay the AI's judgment, in any language.
+
+W414 (draft, not released): the same list may contain one entry marked `about: "question"`, naming the question's
+own subject rather than a new lead. The first menu (full and compact) asks for this before the first check; the line
+where reports are read asks for a comparison when studies or tests have also been read. The four `studies` values
+retain their meanings, and apply even without a further search. `answer_quote` copies the sentence saying both sides
+or their agreement, compared exactly to the draft. When `studies` is `contradicted` or `outcome_mismatch`,
+`difference_reason` may give a case-specific possible reason or "open" (at most 300 characters). For this entry
+`state` and `search_query` concern a further literature search testing why, with its receipt; `reason` explains
+why no such search was run when they differ. Zero hits on that search do not erase the original studies.
+A second question entry, an unread source link, missing declared fields, an unmatched search or quote get notes only.
+A missing question entry gets one note if verified receipts show a successful read of a classified discussion
+thread (Reddit's first read may be a post with no comments), nonempty direct comments or comments delivered by an audit,
+and any study full-text read, validated study/review audit or individual PubMed record with an abstract returned.
+Searches, mere declarations and metadata alone don't suffice. This is a prompt for a later answer under the existing
+passing-check guidance, not a requirement to send the entry again, invent a difference, or make an extra search.
+The exact tests do not check relevance or interpret what either source means, and the entry never adds an unsearched
+lead limit or process words to the answer. The list, tool descriptions and blocking-check set are unchanged at the
+published interface.
+
+The results of `read_forum_thread` (only when it read the page),
 `get_youtube_comments`, `search_youtube_comments` and the two comment audits ask for the loop where the reports are
 read. Limits: a study search made before the reports were read still counts, since the lead was searched; read and
 search receipts sign no research target, so a read or search made for another question within the receipts' 24 hours

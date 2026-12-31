@@ -731,7 +731,9 @@ describe("AskRigor MCP tools", () => {
       expect((result.structuredContent as { research_receipt?: string }).research_receipt).toEqual(expect.any(String));
       // Cut to fit, and filled close to the budget.
       const returned = (result.structuredContent as { records_returned_for_analysis: number }).records_returned_for_analysis;
-      expect(returned).toBeGreaterThan(100);
+      // W414 adds the comparison guidance inside the same byte cap. The synthetic long view with the reviewed wording fits 98 records;
+      // the near-full byte assertion below still ensures the sampler uses the available space.
+      expect(returned).toBeGreaterThanOrEqual(98);
       expect(returned).toBeLessThan(250);
       // AskRigor#438: the text says how many of the retrieved records this view shows, that an order blind to what they
       // say picked them, and which tool returns them all, beside the retrieval count.

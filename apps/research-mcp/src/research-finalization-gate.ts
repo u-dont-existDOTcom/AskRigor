@@ -3334,9 +3334,24 @@ export function finalizeResearch(
       "community_searches), or video:<id> for the comments read; searched gives the exact search_query of the ",
       "search_pubmed, search_europe_pmc or search_clinical_trials call that followed, studies (corroborated, ",
       "contradicted, outcome_mismatch or support_not_located) and the answer's sentence on what it found as ",
-      "answer_quote; not_searched gives reason. An empty list means the reports raised nothing new."));
+      "answer_quote; not_searched gives reason. An empty list means no new leads or meaningful question comparison."));
   }
-  // One lead, one entry, as one class has one (leadKey compares them); a repeat is left out of every other check.
+  // W414: a signed successful Reddit first read can contain a post even with zero comments. A generic page
+  // must be classified as discussion and have text; an audit needs comments actually delivered, not just selected.
+  const reportsRead = verified.some(({ kind, claims }) =>
+    (kind === "forum_thread_read" && readerThreads.has(text(claims.u)) &&
+      ((claims.v === "reddit" && (text(claims.m) === "" || Number(text(claims.n)) > 0)) ||
+        (claims.v !== "reddit" && Number(text(claims.n)) > 0))) ||
+    (kind === "youtube_comments_read" && text(claims.video) !== "" && Number(text(claims.records)) > 0) ||
+    (kind === "youtube_community_audit" && text(claims.target) === targetDigest && list(claims.read).length > 0)) ||
+    [...audited.values()].some(({ records }) => records > 0);
+  const studiesRead = verified.some(({ kind, claims }) =>
+    kind === "full_text_read" || kind === "study_audit" || kind === "review_audit" ||
+    (kind === "pubmed_record" && text(claims.abs) === "1"));
+  if (reportsRead && studiesRead && !communityLeads.some(({ about }) => about === "question")) {
+    addStep("declaration", rule`community_leads: no question comparison entry, though this call shows reports and studies read. For a later answer, declare about:question if they can be meaningfully compared; do not invent a difference.`);
+  }
+  // One entry per new lead, and at most one question comparison (independent of its label).
   const leadEntries = new Map<string, number>();
   const repeatedLeads = new Set<number>();
   // The leads AskRigor saw no study search for: those declared not_searched, and those declared searched with no
@@ -3345,13 +3360,16 @@ export function finalizeResearch(
   const leadsNotSearched: string[] = [];
   for (const [index, entry] of communityLeads.entries()) {
     const at = leadAt(index);
-    const first = leadEntries.get(leadKey(entry.lead));
+    const key = entry.about === "question" ? "question" : `lead:${leadKey(entry.lead)}`;
+    const first = leadEntries.get(key);
     if (first !== undefined) {
       repeatedLeads.add(index);
-      addStep("declaration", rule`${at} names the same lead as ${leadAt(first)}: give each lead one entry.`);
+      addStep("declaration", entry.about === "question"
+        ? rule`${at} repeats the question comparison in ${leadAt(first)}: give it one entry.`
+        : rule`${at} names the same lead as ${leadAt(first)}: give each lead one entry.`);
       continue;
     }
-    leadEntries.set(leadKey(entry.lead), index);
+    leadEntries.set(key, index);
     const lead = leadPhrase(entry.lead);
     const unread = entry.from.flatMap((source, place) => leadRead(source) ? [] : [`from[${place}]`]);
     if (unread.length > 0) {
@@ -3360,6 +3378,23 @@ export function finalizeResearch(
         "shows: give the link of a thread that read_forum_thread read (with its research_receipt in receipts) or that ",
         "community_searches declares in threads_read, or video:<id> for a video whose comments AskRigor read; or leave ",
         "it out of from."));
+    }
+    if (entry.about === "question") {
+      const differs = entry.studies === "contradicted" || entry.studies === "outcome_mismatch";
+      if (entry.studies === undefined) addStep("declaration", rule`${at}.studies is missing: compare the reports with the studies read on the question itself.`);
+      if (!entry.answer_quote) addStep("answer_draft", rule`${at}.answer_quote is missing: copy the answer's sentence comparing both sides or their agreement.`);
+      if (differs && entry.difference_reason === undefined) addStep("declaration", rule`${at}.difference_reason is missing: give a possible reason specific to this difference, or open.`);
+      if (entry.state === "searched") {
+        const query = entry.search_query === undefined ? undefined : discoveryQueryDigest([entry.search_query]);
+        if (query === undefined || !verified.some(({ kind, claims }) => kind === "literature_search" && text(claims.q) === query)) {
+          addStep("declaration", rule`${at}.search_query must match a literature search passed here testing the reason, or declare not_searched.`);
+        }
+      } else if (differs && entry.reason === undefined) {
+        addStep("declaration", rule`${at}.reason is missing: say why no further search tested the difference.`);
+      }
+      // The subject was already studied. A reason search is not a new lead search, and its zero hits do not erase
+      // the studies read. No question comparison ever enters the unsearched-leads limit.
+      continue;
     }
     // Each state's own field; another state's field, if given, is not used.
     let searchShown = false;
@@ -5619,8 +5654,8 @@ export function finalizeResearch(
         ...optionClasses.flatMap(({ state, answer_quote: quote }, index) => state === "researched" && quote !== undefined
           ? [{ at: `option_classes[${index}].answer_quote`, quote }] : []),
         // So is a lead from people's reports searched in studies, by its sentence on what the search found.
-        ...communityLeads.flatMap(({ state, answer_quote: quote }, index) =>
-          state === "searched" && quote !== undefined && !repeatedLeads.has(index)
+        ...communityLeads.flatMap(({ about, state, answer_quote: quote }, index) =>
+          (about === "question" || state === "searched") && quote !== undefined && !repeatedLeads.has(index)
             ? [{ at: `${leadAt(index)}.answer_quote`, quote }] : []),
         // A number needed to treat is shown with its harms, by the sentence the entry copies as harms_quote. Given without
         // one, harms_quote is still the answer's own sentence, so it is checked the same way (the owner regressions on

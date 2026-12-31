@@ -88,7 +88,7 @@ export const copiedLimitsNote = (count: number): string => `The draft repeats ${
 export function notesApartFromCommunityReminders(result: FinalizeResearchOutput): string[] {
   return advisoryNotes(result).filter((note) => !note.startsWith("Forum evidence rests on ") && !note.startsWith("No forum thread was read.") &&
     !note.startsWith("No study search came after the community research.") &&
-    !note.startsWith(COMMUNITY_LEADS_MISSING) && !COMMUNITY_WITHOUT_RECEIPT.test(note) &&
+    !note.startsWith(COMMUNITY_LEADS_MISSING) && !note.startsWith("community_leads: no question comparison") && !COMMUNITY_WITHOUT_RECEIPT.test(note) &&
     !note.startsWith("Research went past the emergency warning, so community evidence applies:"));
 }
 

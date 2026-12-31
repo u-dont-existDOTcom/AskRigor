@@ -253,6 +253,13 @@ it("keeps the old same-depth storage privacy decisions for both raw input forms"
     .toEqual({ balance: projectedBalance, later_inputs: { balance: projectedBalance } });
 });
 
+it("classifies W414 comparison under the existing record projection for either accepted input form", () => {
+  const fp = researchInputFingerprint(Buffer.alloc(32, 19), "b".repeat(64));
+  const question = { about: "question", difference_reason: "The device test and reports measured different times." };
+  const args = { community_leads: [question], later_inputs: { community_leads: [question] } };
+  expect(storedResearchArguments("finalize_research", args, undefined, fp)).toEqual(args);
+});
+
 it("projects cross-tool typed sources, finalization outputs and signed receipts while retaining exact authored text", () => {
   const fp = researchInputFingerprint(Buffer.alloc(32, 19), "b".repeat(64));
   const id = "FakeVid1234", other = "OtherVid123", paper = "PMC12345678";
