@@ -366,6 +366,13 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
   search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
+  fetch_clinical_trial: {
+    outcomes: z.union([z.literal("all"), z.array(z.number().int().positive()).min(1).max(500)]).optional(),
+    events: z.enum(["serious", "other"]).optional(),
+    organ_system: z.string().min(1).max(1000).optional(),
+    term_contains: z.string().min(1).max(1000).optional(),
+    from: z.number().int().positive().max(1000000).optional()
+  },
   extract_youtube_video_claims: {
     claim_domain: z.enum(["health", "other"]).optional(),
   },
@@ -848,6 +855,15 @@ export function withLaterInputs(
         ? withoutNewOfficialWarningsInCall(classification?.input ?? ordinary) : undefined;
       const raw = warnings?.input ?? classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
+      if (tool === "fetch_clinical_trial") {
+        for (const field of ["outcomes", "events", "organ_system", "term_contains", "from"])
+          if (Object.hasOwn(raw, field)) return inputError([field + ": give this input only in later_inputs."]);
+        const later = raw.later_inputs as Record<string, unknown> | undefined;
+        if (later?.outcomes !== undefined && later.events !== undefined)
+          return inputError(["Select either outcomes or events, not both."]);
+        if ((later?.organ_system !== undefined || later?.term_contains !== undefined) && later.events === undefined)
+          return inputError(["Select events with organ_system or term_contains."]);
+      }
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
       }
