@@ -6,6 +6,8 @@ describe("posted trial evidence", () => {
   it("keeps each outcome's own groups, denominators, missing cells and analysis", () => {
     const p = projectPostedTrialResults(inventedPostedTrial());
     expect(p.status).toBe("posted");
+    expect(p.metadata.results_first_posted).toBe("2023-09-18");
+    expect(p.metadata).not.toHaveProperty("first_posted");
     expect(p.outcomes.map(o => [o.number, o.type])).toEqual([[1, "SECONDARY"], [2, "PRIMARY"], [3, "PRIMARY"]]);
     const [a, b] = p.outcomes;
     expect(a!.groups.map(g => [g.id, g.title])).toEqual([["OG000", "Intervention — première période"], ["OG001", "Control"]]);

@@ -221,7 +221,7 @@ const projection = (raw: unknown) => {
   return {
     status: postedStatus,
     metadata: {
-      first_posted: text(obj(status.resultsFirstPostDateStruct).date),
+      results_first_posted: text(obj(status.resultsFirstPostDateStruct).date),
       last_updated: text(obj(status.lastUpdatePostDateStruct).date ?? status.lastUpdateSubmitDate),
       responsible_party_type: text(obj(obj(protocol.sponsorCollaboratorsModule).responsibleParty).type),
       audited: false

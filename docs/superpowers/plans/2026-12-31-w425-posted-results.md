@@ -36,3 +36,30 @@ and the registry and paper describe one trial. No rate or significance calculati
 Local offline proof: 204,954 scalar comparisons and 41,599 structural checks; no differences in five public records. All requested data pages reconstructed with zero wire differences using the bounded fitter; both prescribed outcome lookups reached in one request. Oversized whole outcomes required explicit group-row continuation; all oversized mandatory context pages stayed under the cap.
 
 Focused and affected evidence: typecheck passed; 584 tests across 12 affected files passed; frozen-tool-list and waiting-list checks passed; the 39 runtime-later-input tests passed after updating the exact runtime field inventory, with the published fixtures unchanged. All four deliberate mutations produced assertion failures. The required broad private-map range reported the same inherited failures as the base; the W425-only range and ordinary push hooks passed, no bypass. Full verification remains hosted.
+
+
+## Review round 2 — 31 December 2026
+
+The first green hosted head was not acceptance: the coordinator found the legacy reply was damaged by the contact filter.
+All old fields now remain untouched before fitting; the exact person's contact values only are removed from the new
+results field, preserving organizations. The independent off/on fetch comparison on 19 local public records passed
+with zero differences (excluding only the time of retrieval). The source-bound offline wire replay refuses a stale
+compiled package; run it with `tsx --tsconfig scripts/tsconfig.posted-trial-proof.json scripts/verify-posted-trial-wire.mts`
+and the local files. The full raw projection remains separately compared to registry cells.
+
+The compact wire declares universally absent columns, preserves ambiguous/unmatched group IDs, leaves out unposted
+category titles, and repeats neither unique IDs nor outcome directory when the complete outcome figures already
+supply it. Flow zero groups are identical explicitly posted cells such that every row in their own period contains
+one; missing, nonzero or annotated cells cannot be compressed. The first reply tries the whole sets in order:
+outcomes + serious + other; outcomes + serious; outcomes; serious + other; serious; other; none.
+The results date is distinguished from registration and read-more estimates replay the actual bounded local fitter
+without re-fetching the provider, capped at an explicit lower bound for extraordinary records. No final-check or
+published-list behavior changed. The full suite stays hosted; the shared laptop lock must not be bypassed.
+
+Round-2 offline results: 204,954 scalar + 41,599 structural raw checks, zero differences; 2,295 complete
+outcome/fragment/event rows and 86,964 independent wire checks, zero differences, no unpageable rows on the
+five requested records. Maximum measured delivered representation 38,059 bytes. Flu all 13 outcomes first reply;
+shingles all 12 other-event rows first reply; the large flow is 20,841 bytes instead of 78,860, all periods and
+event-group totals in first reply, and the directory starts there. Estimates for the large NCT: 35 outcome,
+45 serious-event and 7 other-event further replies (replayed exactly). Focused lock attempts timed out before
+running; final hosted checks are the verdict.

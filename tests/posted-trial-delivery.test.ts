@@ -48,6 +48,21 @@ describe("W425 posted trial delivery",()=>{
     if(expected.includes("S"))expect(p).not.toHaveProperty("read_more.serious_events");
   }
  });
+ it("estimates further replies for all while leaving the actual selector copyable",()=>{
+  const first=projection(fit(95));
+  expect(first).toHaveProperty("read_more.outcomes",{outcomes:"all"});
+  const estimate=(first.read_more as {estimated_replies_for_all:{outcomes:number}}).estimated_replies_for_all.outcomes;
+  let from=1,pages=0;
+  while(from<=95){
+    const p=projection(fit(95,{outcomes:"all",from}));
+    const shown=(p.outcomes as unknown[]).length;
+    expect(shown).toBeGreaterThan(0);
+    pages++;from+=shown;
+  }
+  expect(estimate).toBe(pages);
+  expect(first).toHaveProperty("metadata.results_first_posted","2023-09-18");
+  expect(first).not.toHaveProperty("metadata.first_posted");
+ });
  it("fits finished candidate for full, text-only, ChatGPT, Gemini and Action cost functions",()=>{
   for(const cost of [(r:CallToolResult)=>clientResultBytes(r,true),(r:CallToolResult)=>clientResultBytes(r,false),
    (r:CallToolResult)=>Buffer.byteLength(JSON.stringify(r),"utf8"),(r:CallToolResult)=>clientResultBytes(r,false)+1800]){

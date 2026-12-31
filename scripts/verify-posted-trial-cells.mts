@@ -53,7 +53,7 @@ function verify(raw: Obj) {
     }
   }
   const protocol=obj(raw.protocolSection), status=obj(protocol.statusModule), di=obj(obj(protocol.designModule).designInfo), masking=obj(di.maskingInfo);
-  check("metadata.first_posted",p.metadata.first_posted,obj(status.resultsFirstPostDateStruct).date);
+  check("metadata.results_first_posted",p.metadata.results_first_posted,obj(status.resultsFirstPostDateStruct).date);
   check("metadata.last_updated",p.metadata.last_updated,obj(status.lastUpdatePostDateStruct).date??status.lastUpdateSubmitDate);
   check("metadata.responsible_party_type",p.metadata.responsible_party_type,obj(obj(protocol.sponsorCollaboratorsModule).responsibleParty).type);
   check("metadata.audited",p.metadata.audited,false);

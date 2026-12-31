@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { projectPostedTrialResults } from "../packages/sources/src/clinical-trial-posted-results.js";
+import { projectPostedTrialResults as runtimeProjection } from "@askrigor/sources";
 import { researchOperationsFor } from "../apps/research-mcp/src/register-tools.js";
 import { type PostedTrialSelection } from "../apps/research-mcp/src/posted-trial-results.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
@@ -11,8 +12,11 @@ import { WireProof, arr, obj, rows, type Row } from "./posted-trial-wire-proof.m
 // returns this saved record or a fixed version response; no provider call is possible.
 // The full source projection has separately been checked cell-by-cell against the
 // registry. Decode the compact wire rows independently, before comparing to it.
+// The MCP operation imports the package name. Refuse any replay of stale dist
+// bytes (the source projection and operation must use the very same module).
+if (runtimeProjection !== projectPostedTrialResults) throw new Error("Use tsx --tsconfig scripts/tsconfig.posted-trial-proof.json for a source-bound replay.");
 const args = process.argv.slice(2);
-if (!args.length) throw new Error("usage: tsx scripts/verify-posted-trial-wire.mts record.json [record.json ...]");
+if (!args.length) throw new Error("usage: tsx --tsconfig scripts/tsconfig.posted-trial-proof.json scripts/verify-posted-trial-wire.mts record.json [record.json ...]");
 let failed = 0;
 const savedFetch = globalThis.fetch;
 const savedMode = process.env.ASKRIGOR_POSTED_RESULTS;
@@ -60,6 +64,33 @@ try {
     const firstOutcomes = initial.length;
     const firstSerious = arr(obj(first.adverse_events).serious_events).length;
     const firstOther = arr(obj(first.adverse_events).other_events).length;
+    const estimates = obj(obj(first.read_more).estimated_replies_for_all);
+    let outcomeAllPages = 0;
+    if (nct === "NCT04368728") {
+      proof.check("large_estimate.outcomes_positive", typeof estimates.outcomes === "number" && estimates.outcomes > 0, true);
+      proof.check("large_estimate.serious_positive", typeof estimates.serious_events === "number" && estimates.serious_events > 0, true);
+      let from = 1;
+      while (from <= source.outcomes.length) {
+        const selection = await page({ outcomes: "all", from });
+        outcomeAllPages++;
+        const coverage = obj(selection.selection), shown = Number(coverage.shown ?? 0);
+        if (shown > 0) { from += shown; continue; }
+        const request = obj(coverage.read_oversized_outcome), number = arr(request.outcomes)[0];
+        if (typeof number !== "number") { proof.check("large_estimate.outcomes_progress", false, true); break; }
+        let part = 1;
+        while (true) {
+          const fragment = await page({ outcomes: [number], from: part });
+          outcomeAllPages++;
+          const c = obj(fragment.outcome_fragment_coverage);
+          const shown = Number(c.shown ?? 0);
+          if (shown <= 0) { proof.check("large_estimate.fragment_progress", false, true); break; }
+          part += shown;
+          if (part > Number(c.of)) break;
+        }
+        from++;
+      }
+      proof.check("large_estimate.outcomes_replays", estimates.outcomes, outcomeAllPages);
+    }
     proof.check("initial.outcomes.all-or-none", initial.length === 0 || initial.length === source.outcomes.length, true);
     initial.forEach((outcome, i) => proof.outcome("initial.outcomes." + i, outcome, source.outcomes[i]));
     if (initial.length) {
@@ -140,9 +171,10 @@ try {
 
     for (const kind of ["serious", "other"] as const) {
       const expected = arr(obj(source.adverse_events)[kind + "_events"]);
-      let from = 1;
+      let from = 1, eventPages = 0;
       while (from <= expected.length) {
         const result = await page({ events: kind, from });
+        eventPages++;
         const shown = arr(obj(result.adverse_events)[kind + "_events"]);
         if (!shown.length) { notFit++; break; }
         proof.eventTable("selected." + kind + ".events", result.adverse_events, source.adverse_events, kind, from);
@@ -151,6 +183,9 @@ try {
         proof.check("selected.event.coverage.matched", obj(result.selection).matched, expected.length);
         rowsChecked += shown.length;
         from += shown.length;
+      }
+      if (nct === "NCT04368728" && estimates[kind + "_events"] !== undefined) {
+        proof.check("large_estimate." + kind + "_replays", estimates[kind + "_events"], eventPages);
       }
     }
 
@@ -171,7 +206,7 @@ try {
     }
 
     failed += proof.differences.length + notFit;
-    console.log(JSON.stringify({ record: basename(file), rowsChecked, compared: proof.compared, firstOutcomes, firstSerious, firstOther, notFit, maxBytes, contextPages,
+    console.log(JSON.stringify({ record: basename(file), rowsChecked, compared: proof.compared, firstOutcomes, firstSerious, firstOther, estimates, ...(outcomeAllPages ? { outcomeAllPages } : {}), notFit, maxBytes, contextPages,
       differences: proof.differences.length, firstMismatchPaths: proof.differences.slice(0, 8),
       ...(reached === undefined ? {} : { requiredTargetReached: reached }) }));
   }
