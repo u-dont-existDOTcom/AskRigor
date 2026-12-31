@@ -86,11 +86,12 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   if(stage>=2&&r.sites!==undefined){sites=rows(obj(r.sites).listed).length;r.sites={...obj(r.sites),listed:[]};}
   if(stage>=3&&Array.isArray(d.references)){refs=Math.max(0,d.references.length-5);d.references=d.references.slice(0,5);}
   const shownOther=stage<4?other:[],figures=stage<5?all:[];
-  const listed=all.slice(offset,offset+Math.max(0,entries)).map(o=>directory(o,stage<6));
+  const givenByFigures=figures.length===all.length && all.length>0;
+  const listed=givenByFigures?[]:all.slice(offset,offset+Math.max(0,entries)).map(o=>directory(o,stage<6));
   return build({...base,data:d,...(base.registration===undefined?{}:{registration:r})},{
-   ...context,adverse_events:p.adverse_events==null?p.adverse_events:{...eventContext,other_events:shownOther},outcome_list:listed,outcomes:figures
+   ...context,adverse_events:p.adverse_events==null?p.adverse_events:{...eventContext,other_events:shownOther},...(givenByFigures?{}:{outcome_list:listed}),outcomes:figures
   },{identical_registered_outcomes_not_repeated:dedup,listed_sites_not_shown:sites,references_not_shown:refs,
-   outcome_list_coverage:{from:offset+1,shown:listed.length,not_shown:all.length-listed.length,descriptions_not_shown:stage>=6?all.length:all.length-listed.length,
+   outcome_list_coverage:givenByFigures?{from:1,shown:all.length,not_shown:0,descriptions_not_shown:0,supplied_by:"outcomes"}:{from:offset+1,shown:listed.length,not_shown:all.length-listed.length,descriptions_not_shown:stage>=6?all.length:all.length-listed.length,
    ...(offset+listed.length<all.length&&listed.length>0?next({from:offset+listed.length+1}):{})},...readMore(figures.length,shownOther.length),event_group_totals_shown:rows(ae.groups).length,participant_flow_complete:p.participant_flow!=null},figures.length,0,shownOther.length,", group totals and participant flow where posted");
  };
  if(start===0)for(let stage=0;stage<=6;stage++){const r=first(stage,0);if(fit(r))return r;}

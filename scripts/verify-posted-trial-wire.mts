@@ -60,6 +60,15 @@ try {
     const firstOutcomes = initial.length;
     proof.check("initial.outcomes.all-or-none", initial.length === 0 || initial.length === source.outcomes.length, true);
     initial.forEach((outcome, i) => proof.outcome("initial.outcomes." + i, outcome, source.outcomes[i]));
+    if (initial.length) {
+      proof.check("initial.no_duplicate_directory", first.outcome_list, undefined);
+      proof.check("initial.directory_supplied_by_figures", obj(first.outcome_list_coverage).supplied_by, "outcomes");
+    }
+    if (nct === "NCT00562484") {
+      proof.check("flu.all_outcomes_first_reply", initial.length, source.outcomes.length);
+      // This class and all its posted figures are checked above against the full source.
+      proof.check("flu.grade_3_malaise_first_reply", rows(obj(initial[9]).classes).some(c => c.title === "Grade 3 malaise"), true);
+    }
     if (first.participant_flow !== undefined) proof.flow("initial.flow", first.participant_flow, source.participant_flow);
     if (first.adverse_events !== undefined) proof.eventTable("initial.events", first.adverse_events, source.adverse_events);
     if (first.metadata !== undefined) proof.check("initial.metadata", first.metadata, source.metadata);

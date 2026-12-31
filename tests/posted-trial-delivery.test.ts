@@ -21,6 +21,9 @@ describe("W425 posted trial delivery",()=>{
  it("initial figures are all or none regardless of type; lists all numbered outcomes when they fit",()=>{
   const short=projection(fit(3));expect(short.outcomes).toHaveLength(3);
   expect(short.outcome_figures_not_shown).toBe(0);
+  expect(short).not.toHaveProperty("outcome_list");
+  expect(short).toHaveProperty("outcome_list_coverage.supplied_by","outcomes");
+  expect(short).toHaveProperty("outcome_list_coverage.shown",3);
   expect(short.participant_flow).toBeTruthy();expect(short.adverse_events).toHaveProperty("description");
   const huge=projection(fit(95));expect(huge.outcomes).toHaveLength(0);
   expect(huge.outcome_figures_not_shown).toBe(95);expect(huge.outcome_list).toHaveLength(95);
