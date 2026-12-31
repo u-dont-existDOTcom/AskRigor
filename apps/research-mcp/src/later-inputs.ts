@@ -11,6 +11,7 @@ import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { postedTrialLaterInputs } from "./posted-trial-results.js";
 import { targetCommentWordsSchema } from "./youtube-targeted-comments.js";
 import { fullResearchWorkSchema } from "./full-research.js";
 import { communityReadingSchema } from "./community-reading.js";
@@ -366,13 +367,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
   search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
-  fetch_clinical_trial: {
-    outcomes: z.union([z.literal("all"), z.array(z.number().int().positive()).min(1).max(500)]).optional(),
-    events: z.enum(["serious", "other"]).optional(),
-    organ_system: z.string().min(1).max(1000).optional(),
-    term_contains: z.string().min(1).max(1000).optional(),
-    from: z.number().int().positive().max(1000000).optional()
-  },
+  fetch_clinical_trial: postedTrialLaterInputs,
   extract_youtube_video_claims: {
     claim_domain: z.enum(["health", "other"]).optional(),
   },

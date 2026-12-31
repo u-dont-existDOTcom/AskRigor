@@ -498,3 +498,13 @@ it("protects only whole values, preserves authored echoes and bare IDs, and cove
   expect(storedResearchQuestion(longReceipt.slice(0, 160), fp, { research_target: longReceipt })).toBe(fp("youtube_receipt", longReceipt));
   expect(storedResearchQuestion(url, fp)).toBe(url);
 });
+
+it("records selected public trial fields by the existing rules", () => {
+  const selection = { events: "serious", from: 3, term_contains: "invented" };
+  const posted_results = { outcomes: [{ number: 2, groups: [{ title: "Invented arm", value: 7 }] }] };
+  const body = { data: { nct_id: "NCT00000000" }, posted_results };
+  const result = { structuredContent: body, content: [{ type: "text", text: JSON.stringify(body) }] };
+  expect(storedResearchArguments("fetch_clinical_trial", selection)).toEqual(selection);
+  expect(storedResearchArguments("fetch_clinical_trial", { later_inputs: { outcomes: [2] } })).toEqual({ later_inputs: { outcomes: [2] } });
+  expect(storedResearchResult("fetch_clinical_trial", result)).toEqual(result);
+});

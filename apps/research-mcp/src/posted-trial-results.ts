@@ -1,9 +1,18 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
 type Row = Record<string, unknown>;
 const obj=(v:unknown):Row=>v!==null&&typeof v==="object"&&!Array.isArray(v)?v as Row:{};
 const rows=(v:unknown):Row[]=>Array.isArray(v)?v.map(obj):[];
 const omit=(r:Row,...keys:string[]):Row=>Object.fromEntries(Object.entries(r).filter(([k])=>!keys.includes(k)));
+/** Trial-only selectors; these are not final-check report codes. */
+export const postedTrialLaterInputs = {
+    outcomes: z.union([z.literal("all"), z.array(z.number().int().positive()).min(1).max(500)]).optional(),
+    events: z.enum(["serious", "other"]).optional(),
+    organ_system: z.string().min(1).max(1000).optional(),
+    term_contains: z.string().min(1).max(1000).optional(),
+    from: z.number().int().positive().max(1000000).optional()
+};
 export type PostedTrialSelection={outcomes?:"all"|number[];events?:"serious"|"other";organ_system?:string;term_contains?:string;from?:number};
 const CAUTION="Counts reported by the sponsor, not proven effects; AskRigor audited none of this. Groups can be periods or parts of a trial, one person can be in several, and follow-up can differ between groups. A missing row or cell is not zero. The paper and record are one trial; where they differ, say so.";
 // Reserve room for outer call-record and app delivery directions.
