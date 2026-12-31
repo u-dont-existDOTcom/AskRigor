@@ -39,7 +39,7 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   return best;
  }
  const start=Math.max(1,selection.from??1)-1;
- const readMore=(o=0,a=0)=>canContinue&&p.status==="posted"?{read_more:{...(o<all.length?{outcomes:{outcomes:"all"}}:{}),...(serious.length?{serious_events:{events:"serious"}}:{}),...(a<other.length?{other_events:{events:"other"}}:{}),note:"Repeat fetch_clinical_trial for the same NCT with one of these later_inputs. Select outcomes by number, or events with exact organ_system and case-sensitive literal term_contains; follow from as shown. Each call re-fetches the current record; compare dates, outcome numbers and titles."}}:{};
+ const readMore=(o=0,s=0,a=0)=>canContinue&&p.status==="posted"&&(o<all.length||s<serious.length||a<other.length)?{read_more:{...(o<all.length?{outcomes:{outcomes:"all"}}:{}),...(s<serious.length?{serious_events:{events:"serious"}}:{}),...(a<other.length?{other_events:{events:"other"}}:{}),note:"Repeat fetch_clinical_trial for the same NCT with one of these later_inputs. Select outcomes by number, or events with exact organ_system and case-sensitive literal term_contains; follow from as shown. Each call re-fetches the current record; compare dates, outcome numbers and titles."}}:{};
  if(selection.outcomes!==undefined||selection.events!==undefined){
   const isOutcome=selection.outcomes!==undefined;
   const selected=isOutcome?all.filter(o=>selection.outcomes==="all"||(Array.isArray(selection.outcomes)&&selection.outcomes.includes(Number(o.number)))):(selection.events==="serious"?serious:other).filter(e=>(selection.organ_system===undefined||e.organ_system===selection.organ_system)&&(selection.term_contains===undefined||(typeof e.term==="string"&&e.term.includes(selection.term_contains))));
@@ -74,8 +74,13 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   const r=prefix(selected.length-start,page);
   return fit(r)?r:build(small,{status:p.status},{incomplete:"Selected page context alone cannot fit; no selected figures delivered. Read the registry directly."},0,0,0);
  }
- // The cuts are applied in the specified order, with all outcome figures removed together.
- const first=(stage:number,offset:number,entries=all.length-offset)=>{
+ // Review point 5: each section is indivisible on the first reading. Try
+ // the prescribed priority order, never a prefix of one of the three sets.
+ type FigureSet = readonly [outcomes: boolean, serious: boolean, other: boolean];
+ const priorities: FigureSet[] = [[true,true,true],[true,true,false],[true,false,false],
+  [false,true,true],[false,true,false],[false,false,true],[false,false,false]];
+ const none: FigureSet=[false,false,false];
+ const first=(stage:number,offset:number,entries=all.length-offset,sets:FigureSet=none)=>{
   const r={...reg},d={...data};
   let dedup=0,sites=0,refs=0;
   if(stage>=1&&p.status==="posted")for(const k of keys){
@@ -85,16 +90,23 @@ export function fittedPostedTrialResult(content:Row,selection:PostedTrialSelecti
   }
   if(stage>=2&&r.sites!==undefined){sites=rows(obj(r.sites).listed).length;r.sites={...obj(r.sites),listed:[]};}
   if(stage>=3&&Array.isArray(d.references)){refs=Math.max(0,d.references.length-5);d.references=d.references.slice(0,5);}
-  const shownOther=stage<4?other:[],figures=stage<5?all:[];
+  const figures=sets[0]?all:[],shownSerious=sets[1]?serious:[],shownOther=sets[2]?other:[];
   const givenByFigures=figures.length===all.length && all.length>0;
   const listed=givenByFigures?[]:all.slice(offset,offset+Math.max(0,entries)).map(o=>directory(o,stage<6));
   return build({...base,data:d,...(base.registration===undefined?{}:{registration:r})},{
-   ...context,adverse_events:p.adverse_events==null?p.adverse_events:{...eventContext,other_events:shownOther},...(givenByFigures?{}:{outcome_list:listed}),outcomes:figures
+   ...context,adverse_events:p.adverse_events==null?p.adverse_events:{...eventContext,serious_events:shownSerious,other_events:shownOther},...(givenByFigures?{}:{outcome_list:listed}),outcomes:figures
   },{identical_registered_outcomes_not_repeated:dedup,listed_sites_not_shown:sites,references_not_shown:refs,
    outcome_list_coverage:givenByFigures?{from:1,shown:all.length,not_shown:0,descriptions_not_shown:0,supplied_by:"outcomes"}:{from:offset+1,shown:listed.length,not_shown:all.length-listed.length,descriptions_not_shown:stage>=6?all.length:all.length-listed.length,
-   ...(offset+listed.length<all.length&&listed.length>0?next({from:offset+listed.length+1}):{})},...readMore(figures.length,shownOther.length),event_group_totals_shown:rows(ae.groups).length,participant_flow_complete:p.participant_flow!=null},figures.length,0,shownOther.length,", group totals and participant flow where posted");
+   ...(offset+listed.length<all.length&&listed.length>0?next({from:offset+listed.length+1}):{})},...readMore(figures.length,shownSerious.length,shownOther.length),event_group_totals_shown:rows(ae.groups).length,participant_flow_complete:p.participant_flow!=null},figures.length,shownSerious.length,shownOther.length,", group totals and participant flow where posted");
  };
- if(start===0)for(let stage=0;stage<=6;stage++){const r=first(stage,0);if(fit(r))return r;}
+ if(start===0)for(const sets of priorities){
+  // Within a choice, keep existing registration reductions in their order;
+  // figures replace the directory, otherwise removing its descriptions is
+  // the last allowed reduction before considering a lower-priority choice.
+  for(const stage of [0,1,2,3,...(sets[0]?[]:[6])]){
+   const r=first(stage,0,all.length,sets);if(fit(r))return r;
+  }
+ }
  // Test fixed context BEFORE using offset, so all bare-from continuations consistently refer to
  // either the outcome directory or the oversized context sequence in the same record.
  const fixed=first(7,0,0);

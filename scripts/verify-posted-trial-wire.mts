@@ -58,6 +58,8 @@ try {
 
     const first = await page({}), initial = arr(first.outcomes);
     const firstOutcomes = initial.length;
+    const firstSerious = arr(obj(first.adverse_events).serious_events).length;
+    const firstOther = arr(obj(first.adverse_events).other_events).length;
     proof.check("initial.outcomes.all-or-none", initial.length === 0 || initial.length === source.outcomes.length, true);
     initial.forEach((outcome, i) => proof.outcome("initial.outcomes." + i, outcome, source.outcomes[i]));
     if (initial.length) {
@@ -86,6 +88,7 @@ try {
       const k = kind + "_events";
       const sourceCount = arr(obj(source.adverse_events)[k]).length;
       const shown = arr(obj(first.adverse_events)[k]).length;
+      proof.check("initial." + kind + ".all-or-none", shown === 0 || shown === sourceCount, true);
       proof.check("initial." + kind + ".coverage", first[kind + "_event_rows_not_shown"], sourceCount - shown);
     }
 
@@ -168,7 +171,7 @@ try {
     }
 
     failed += proof.differences.length + notFit;
-    console.log(JSON.stringify({ record: basename(file), rowsChecked, compared: proof.compared, firstOutcomes, notFit, maxBytes, contextPages,
+    console.log(JSON.stringify({ record: basename(file), rowsChecked, compared: proof.compared, firstOutcomes, firstSerious, firstOther, notFit, maxBytes, contextPages,
       differences: proof.differences.length, firstMismatchPaths: proof.differences.slice(0, 8),
       ...(reached === undefined ? {} : { requiredTargetReached: reached }) }));
   }

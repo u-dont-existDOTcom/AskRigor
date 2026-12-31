@@ -29,6 +29,25 @@ describe("W425 posted trial delivery",()=>{
   expect(huge.outcome_figures_not_shown).toBe(95);expect(huge.outcome_list).toHaveLength(95);
   expect(huge).toHaveProperty("counts.outcomes",95);
  });
+ it("chooses the first fitting complete outcome/serious/other set in the specified order",()=>{
+  const priority=["OSX","OS","O","SX","S","X",""];
+  const actualSet=(r:CallToolResult)=>{
+    const p=projection(r), e=p.adverse_events as Record<string,unknown>;
+    return ((p.outcomes as unknown[])?.length?"O":"")+
+      ((e?.serious_events as unknown[])?.length?"S":"")+
+      ((e?.other_events as unknown[])?.length?"X":"");
+  };
+  for(const [index,expected] of priority.entries()){
+    // Controlled fit criterion: only the selected priority and lower sets fit.
+    const r=fit(3,{},false,true,candidate=>priority.indexOf(actualSet(candidate))>=index?1000:MCP_RESULT_MAX_BYTES+1);
+    const p=projection(r);
+    expect(actualSet(r)).toBe(expected);
+    expect(p.outcome_figures_not_shown).toBe(expected.includes("O")?0:3);
+    expect(p.serious_event_rows_not_shown).toBe(expected.includes("S")?0:2);
+    expect(p.other_event_rows_not_shown).toBe(expected.includes("X")?0:1);
+    if(expected.includes("S"))expect(p).not.toHaveProperty("read_more.serious_events");
+  }
+ });
  it("fits finished candidate for full, text-only, ChatGPT, Gemini and Action cost functions",()=>{
   for(const cost of [(r:CallToolResult)=>clientResultBytes(r,true),(r:CallToolResult)=>clientResultBytes(r,false),
    (r:CallToolResult)=>Buffer.byteLength(JSON.stringify(r),"utf8"),(r:CallToolResult)=>clientResultBytes(r,false)+1800]){
