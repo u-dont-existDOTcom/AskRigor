@@ -18,12 +18,12 @@ needless alarm, so by that rule the look failed. One AI model wrote, corrected a
 
 | Part | Where | What it does |
 |---|---|---|
-| Setting | `ASKRIGOR_WARNING_SIGN_LOOK` (`warning-sign-look.ts`) | off (default, and any other value), dev (development accounts), on (every account). Off is the rollback; nothing is stored. |
+| Setting | `ASKRIGOR_WARNING_SIGN_LOOK` (`warning-sign-look.ts`) | off (default, and any other value), dev (development accounts), on (every account). Off is the rollback: the look keeps no state of its own, and where the switch does not hold the field is taken out of the call before anything reads it. (An account's own full-call log or saved research record can hold the declaration, as the privacy data map says.) |
 | Rule text | `WARNING_SIGN_LOOK_RULE` | The pages that count, rules 1 to 4 and the paragraph after them, word for word as tested. A test pins its SHA-256. |
 | Step | `WARNING_SIGN_LOOK_STEP`, pushed in `finalizeResearch` | One step at a turn's first check of a draft. It says that an emergency comes first, what the look covers, gives the rule, and says how to declare it. |
 | Declaration | `later_inputs.warning_sign_look` | One entry per sign `{sign, page_says, link, change}`, or `"none_named"`, or `"emergency_now"`. Any value parses; the check reads only its form. Only the two fixed words settle the look without the step. |
-| Asked once | `look` in the round token (`check-rounds.ts`) | Set when a check gives the step or a call sends a fixed word. No later check of the turn asks. |
-| Rounds | `finalizeResearch` | The step travels with the check's other steps. A call it alone holds back is not counted among the ten rounds, and it is not given in the last round. |
+| Asked once | `look` in the round token (`check-rounds.ts`) | Set when a check gives the step or a call sends a fixed word. No later check of the turn asks. It means "asked or said not to apply", not "done". |
+| Rounds | `finalizeResearch` | The step travels with the check's other steps. A call it alone holds back is not counted among the ten rounds, with the checked-draft panel on too, and it is not given in the last round. |
 | Wiring | `register-tools.ts` | Holds for a call by mode and development account; never on Gemini's route or through the Custom GPT Action. |
 
 No tool is added or removed and no published input changes, so no app needs a refresh. HRP's bytes are unchanged.
@@ -72,6 +72,39 @@ text. Two of its points are about the rule text itself and stay open as known we
 only as a symptom could be read as a reason to make it milder, against the rule's own "never make a sign later, rarer
 or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told its answer is "not ready".
 
+## What two reviews of the finished build found (head `459c3f65d`, 31 Dec 2026)
+
+The second reviewer (a Claude session, all 17 files) and a second reader (GPT-6.2 Sol, by reading); the second reviewer
+ran three of the reader's points against the code. Six changes, none to the tested rule text or the published tool
+list:
+
+1. **Emergency first, in so many words.** A question can hold an emergency and something else. The opening now says:
+   tell the person what to do now, before any further tool call and whatever the result says about open steps; what
+   was already said stands. Not taken from the list: "don't repeat it". The final answer still has to carry the urgent
+   advice, and HRP's two rules say not to withhold, delay or soften, nothing about repeating.
+2. **A newly linked page made the next check refuse.** The rule has the AI link the page a correction rests on; that
+   link is a source AskRigor has no record of. The closing now asks for its reading note and `source_reading` entry,
+   with the field names and the readings to choose from, so one call is enough. A test makes both calls.
+3. **The checked-draft panel counted the look-only call.** It is left out of that count too; the panel's count of
+   passing checks is otherwise kept. A test runs the pair.
+4. **Off was not quite as before.** A caller that still sent the field got a note for two places and a changed-inputs
+   line. The field is now taken out before anything reads the call, as `safety_limits` is.
+5. **The result contradicted itself.** It says only seven checks can return `not_ready`. The opening now says the look
+   is no eighth check and that, where it is the only step, the seven passed.
+6. **Three half-sentences in the closing:** no search where the person asked for none or no page can be opened; later
+   changes to a sign follow the same four rules without a second step; `"none_named"` is a normal answer.
+
+Documents only: the token flag means "asked or said not to apply", not "done"; "paid: no" holds while AskRigor's own
+review of drafts is off.
+
+Not taken, by the second reviewer's decision: telling the AI the two fixed words before its first check (a way round
+the look before the AI has read what it is for; the dev trial counts the spent calls); a second look after pending
+research, server-side memory for the turn, tests for replayed or parallel tokens (once per turn is the decision).
+
+One edge left as it is and written down: with nine rounds used and no other open step, the look is still given and
+not counted; if its correction then fails a blocking check, that retry is the tenth round and the check stops, where
+the uncorrected answer would have passed at nine.
+
 ## What this draft has not shown
 
 - **Its place is untested.** The test measured a look after a passed check, in a second message. Whether a step inside
@@ -93,9 +126,10 @@ or milder"; and rules 2 and 3 can pull against rule 4 once an AI has been told i
 
 ## What has run
 
-- GitHub's full run (`npm ci`, `npm run verify`) on head `5057f65aa`, 31 Dec 2026, 12:27 to 12:38 UTC: all four
-  checks passed; 586 test files passed and 10 skipped, 12,131 tests passed and 26 skipped. The commit after it changes
-  documentation only. Nothing was compiled or run on the laptop (its memory was full).
+- GitHub's full run (`npm ci`, `npm run verify`) on heads `5057f65aa` and `459c3f65d`, 31 Dec 2026: all four checks
+  passed on both; 586 test files passed and 10 skipped, 12,131 tests passed and 26 skipped. That is the build the two
+  reviews read. The changes made after the reviews are run by GitHub on their own head; the draft's description has
+  that result. Nothing was compiled or run on the laptop (its memory was full).
 - One existing test failed on an earlier head and showed a rule for later edits: `check-report-vocabulary.ts` is
   generated from every literal union, `z.enum`, `z.literal` and `*KINDS`-style array in these sources, and holds the
   names a private debug report may keep. The look adds none; its form is read as yes-or-no fields for that reason.

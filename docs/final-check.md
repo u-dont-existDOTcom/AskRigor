@@ -114,11 +114,16 @@ again with `later_inputs.warning_sign_look`: one entry per sign, `{sign, page_sa
 the person when to get medical help, and `"emergency_now"` when the person may be in an emergency now, where no urgent
 advice waits for the look. Entries sent before the step was given do not settle it, because they were written without
 the rule text; that call gets the step once like any other. The check asks once in a turn: its signed round token
-records that the look is settled, by the step or by a fixed word, and no later check of the turn asks again, whatever
-the next call brings; a call without that token starts a new turn. The step travels with the check's other steps and
-is never a round of its own: a call it alone holds back is not counted among the turn's ten rounds, and it is not
-given in the last round, so it cannot stop a check or stand among what a stopped check could not do. It is no finding
-for the ledger. It is not asked of an answer that is the emergency warning itself (`emergency_before_triage`), of
+records that the look was asked for or said not to apply, by the step or by a fixed word, and no later check of the
+turn asks again, whatever the next call brings; a call without that token starts a new turn. The flag does not mean
+the look was done: after the step, a call that declares nothing passes, and the comparison with the previous check
+counts the step as resolved. The step travels with the check's other steps and is never a round of its own: a call it
+alone holds back is not counted among the turn's ten rounds, with the checked-draft panel on too (whose count of
+passing checks is otherwise kept), and it is not given in the last round, so it cannot stop a check or stand among
+what a stopped check could not do. It is no finding for the ledger. The step says what it is beside the seven checks,
+because the same result still says that only seven checks can return `not_ready`: where the look is the only step,
+those seven passed. A page the correction newly links is a source AskRigor has no record of, so the step asks for its
+reading note and `source_reading` entry; without them the read-depth check holds the corrected answer back. It is not asked of an answer that is the emergency warning itself (`emergency_before_triage`), of
 research declared outside health and safety (`health_question`, where that switch holds), of a call without a draft,
 of a card-only retry, on Gemini's route or through the Custom GPT Action. It is asked while authorized research is
 still pending (`full_research_pending`) too, since that interim check lets the checked draft go out without another
@@ -126,7 +131,9 @@ check if it still holds; a draft revised after that research is not looked at a 
 about health and has no such declaration gets the step and answers `"none_named"`: one more call.
 The check reads only the declaration's form: it does not read the answer for signs, open a page or compare what a
 page says, so it cannot tell a look that was made from one that was only declared; after the step, a declaration it
-cannot read gets one note and is not asked for again. `FINAL_CHECK_BLOCKING_RULES` is unchanged.
+cannot read gets one note and is not asked for again. Where the switch does not hold for a call, the field is taken
+out before anything reads the call (`withoutWarningSignLook`, as for `safety_limits`), so a caller that still sends
+it gets no note and no changed-inputs line from it. `FINAL_CHECK_BLOCKING_RULES` is unchanged.
 
 Publication notices are a nonblocking advisory for the submitted sources whose exact identifiers can be
 verified. Crossref and PubMed use separate two-second lookup budgets and separate caps. Crossref's final batch

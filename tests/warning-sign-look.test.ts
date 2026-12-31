@@ -17,7 +17,9 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import {
   WARNING_SIGN_LOOK_EMERGENCY_NOW, WARNING_SIGN_LOOK_MAX, WARNING_SIGN_LOOK_NONE_NAMED, WARNING_SIGN_LOOK_NOT_READ,
   WARNING_SIGN_LOOK_RULE, WARNING_SIGN_LOOK_STEP, readWarningSignLook, warningSignLookHolds, warningSignLookModeFromEnv,
+  withoutWarningSignLook,
 } from "../apps/research-mcp/src/warning-sign-look.js";
+import { OWN_READING_LIST } from "../apps/research-mcp/src/source-reading.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The last look at an answer's own warning signs (the owner, chat, 31 Dec 2026: "yes send it and switch it on, seems it
@@ -80,19 +82,40 @@ describe("the last look at the warning signs: its text", () => {
     expect(WARNING_SIGN_LOOK_STEP).toContain("later_inputs.warning_sign_look");
     expect(WARNING_SIGN_LOOK_STEP).toContain(`"${WARNING_SIGN_LOOK_NONE_NAMED}"`);
     expect(WARNING_SIGN_LOOK_STEP).toContain(`"${WARNING_SIGN_LOOK_EMERGENCY_NOW}"`);
-    // An emergency comes before everything else in the step: HRP's two rules on urgent warnings are named ahead of the
-    // rule text, and no urgent advice waits for the look.
-    const emergency = WARNING_SIGN_LOOK_STEP.indexOf("If this person may be in an emergency now, this look does not apply");
+    // An emergency comes before everything else the step asks: the person is told what to do before any further tool
+    // call, whatever the result says about open steps, and HRP's two rules on urgent warnings are named ahead of the
+    // rule text (the reviews of 31 Dec 2026: a question can hold an emergency and something else).
+    const emergency = WARNING_SIGN_LOOK_STEP.indexOf("If this person may be in an emergency now, tell them what to do " +
+      "now: before any further tool call, and whatever this result says about open steps");
     expect(emergency).toBeGreaterThan(-1);
     expect(emergency).toBeLessThan(WARNING_SIGN_LOOK_STEP.indexOf(WARNING_SIGN_LOOK_RULE));
-    expect(WARNING_SIGN_LOOK_STEP).toContain("no urgent advice is held back, delayed or softened for it " +
+    expect(WARNING_SIGN_LOOK_STEP).toContain("If you have told them already, it stands: don't take it back or soften it.");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("No urgent advice is held back, delayed or softened for this look " +
       "(HRP ParallelEmergencyAndAdjunctQuestions and NoEmergencyWarningOvercorrection)");
-    expect(WARNING_SIGN_LOOK_STEP).toContain("asked for once");
+    expect(WARNING_SIGN_LOOK_STEP).toContain(`send exactly "${WARNING_SIGN_LOOK_EMERGENCY_NOW}" in place of the list, ` +
+      "after you have told them what to do");
+    // The same result still says that only seven checks can return not_ready: the step says what it is beside them.
+    expect(WARNING_SIGN_LOOK_STEP).toContain("This is not one of the seven checks that judge the answer: it is one " +
+      "further step, asked for once of every answer");
+    // "The seven passed" alone could be read as leave to send the answer: the sentence ends on what it still waits for.
+    expect(WARNING_SIGN_LOOK_STEP).toContain("Where it is the only step in this result, those seven checks passed, " +
+      "and the answer waits only for this look.");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("that is a normal answer to this step, and no fault of the check to report");
     // One entry for each sign the answer names, not for each sign the AI chose to look at; an unchanged answer is a
     // good result; a page that will not open is not the end of the search.
     expect(WARNING_SIGN_LOOK_STEP).toContain("one entry for each single sign the answer names for getting help");
     expect(WARNING_SIGN_LOOK_STEP).toContain("(corrected or unchanged)");
     expect(WARNING_SIGN_LOOK_STEP).toContain("look for another official page that has the sign");
+    // No search where the person asked for none; later changes follow the same rules without a second step.
+    expect(WARNING_SIGN_LOOK_STEP).toContain("Where this person asked for no searching, or you have no way to open a " +
+      "page, every sign stays as it is and its entry says so.");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("the same four rules hold for the new wording; this step is not given again");
+    // A page the correction newly links needs what any source AskRigor has no record of needs, or the next check
+    // refuses the corrected answer (tested through the check below).
+    expect(WARNING_SIGN_LOOK_STEP).toContain("A page you newly link in the answer is a source AskRigor has no record of.");
+    expect(WARNING_SIGN_LOOK_STEP).toContain("add to later_inputs.source_reading, beside the entries your last call gave, an entry");
+    expect(WARNING_SIGN_LOOK_STEP).toContain(`reading one of ${OWN_READING_LIST}, and quote those words, copied from the answer`);
+    expect(WARNING_SIGN_LOOK_STEP).toContain("give that input the new words");
   });
 });
 
@@ -146,6 +169,35 @@ describe("the last look at the warning signs: what the final check does", () => 
       expect(off.next_steps).toEqual(base.next_steps);
       expect(JSON.stringify([off.next_steps, off.notes ?? []])).not.toContain("warning_sign_look");
     }
+  });
+
+  it("takes the field out of a call where the switch does not hold, before anything reads the call", () => {
+    // Top level and later_inputs, as an object and as text; every other key stays as it was.
+    expect(withoutWarningSignLook({ a: 1, warning_sign_look: [ENTRY], later_inputs: { b: 2, warning_sign_look: "none_named" } }))
+      .toEqual({ a: 1, later_inputs: { b: 2 } });
+    expect(withoutWarningSignLook({ a: 1, later_inputs: JSON.stringify({ b: 2, warning_sign_look: 5 }) }))
+      .toEqual({ a: 1, later_inputs: JSON.stringify({ b: 2 }) });
+    const untouched = { a: 1, later_inputs: { b: 2 } };
+    expect(withoutWarningSignLook(untouched)).toBe(untouched);
+    expect(withoutWarningSignLook("not a call")).toBe("not a call");
+
+    // A caller that still sends it after the switch went off, in two places with two values: no note about that.
+    const base = run({ on: false });
+    const twice = run({ on: false, top: { warning_sign_look: [ENTRY] }, later: { warning_sign_look: "none_named" } });
+    expect(twice.status).toBe(base.status);
+    expect(twice.notes ?? []).toEqual(base.notes ?? []);
+    expect(JSON.stringify(twice)).not.toContain("warning_sign_look");
+    // With the switch holding, the same call is told about the two places, as for any later input.
+    const twiceOn = run({ top: { warning_sign_look: [ENTRY] }, later: { warning_sign_look: "none_named" } });
+    expect(JSON.stringify(twiceOn.notes ?? [])).toContain("warning_sign_look");
+
+    // New on a later call of the turn: the comparison with the previous check does not count it as a changed input.
+    const weak = { receipts: [issueResearchReceipt("pubmed_record", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET })] };
+    const first = run({ on: false, top: weak });
+    const again = run({ on: false, top: { ...weak, round_token: first.round_token } });
+    const withField = run({ on: false, top: { ...weak, round_token: first.round_token }, later: { warning_sign_look: [ENTRY] } });
+    expect(again.check_delta?.inputs_changed).toEqual([]);
+    expect(withField.check_delta).toEqual(again.check_delta);
   });
 
   it("asks once, by one step that is none of the blocking checks, when the call declares nothing", () => {
@@ -219,6 +271,51 @@ describe("the last look at the warning signs: what the final check does", () => 
     expect((read.notes ?? []).join("\n")).not.toContain(WARNING_SIGN_LOOK_NOT_READ);
   });
 
+  it("passes a corrected answer that newly links a page once the page has its reading note and its entry", () => {
+    // The rule has the AI link the page a correction rests on. That link is a source AskRigor has no record of, so
+    // the read-depth check wants its reading note and source_reading entry, as the step's closing says (the review of
+    // 31 Dec 2026 ran the call without them: not_ready for doing as told). Called without the fixtures' helper on the
+    // second call, which would add the entry by itself.
+    const options = { secret: SECRET, findings: "closed" as const, warningSignLook: true };
+    const firstCall = withSourceReading(fixture(), { check: options }) as unknown as Record<string, unknown>;
+    const asked = finalizeResearchUnwrapped(firstCall as never, options);
+    expect(asked.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+
+    const page = "https://health.example/invented-rash-when-to-get-help";
+    const note = "all of it, not audited, unseen by AskRigor";
+    const corrected = (firstCall.answer_draft as string).replace(SIGN_SENTENCE,
+      `${SIGN_SENTENCE} [Invented national page](${page}) (${note}).`);
+    expect(corrected).toContain(page);
+    const earlier = (firstCall.later_inputs ?? {}) as Record<string, unknown>;
+    const readings = (earlier.source_reading ?? []) as unknown[];
+    const second = (source_reading: unknown[]) => finalizeResearchUnwrapped({
+      ...firstCall, answer_draft: corrected, round_token: asked.round_token,
+      later_inputs: { ...earlier, source_reading,
+        warning_sign_look: [{ ...ENTRY, link: page, change: "The invented page gives the sign alone." }] },
+    } as never, options);
+
+    const refused = second(readings);
+    expect(refused.status).toBe("not_ready");
+    expect(refused.next_steps.join("\n")).toContain("AskRigor has no record of");
+    expect(refused.next_steps).not.toContain(WARNING_SIGN_LOOK_STEP);
+
+    const passed = second([...readings, { source: page, reading: "own_read_to_end", quote: note }]);
+    expect(passed.next_steps).toEqual([]);
+    expect(passed.status).toBe(run({ on: false }).status);
+  });
+
+  it("gives the step, with the emergency sentence first, in a question that holds an emergency and something else", () => {
+    // Only an answer that is the emergency warning itself is exempt by declaration. A mixed question, declared like
+    // any research, gets the step, whose first instruction is to tell the person what to do before any tool call; the
+    // fixed word then settles the look for the rest of the answer. Whether an AI does so is not shown by any test.
+    const mixed = run();
+    expect(mixed.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+    const afterAdvice = run({ top: { round_token: mixed.round_token }, later: { warning_sign_look: WARNING_SIGN_LOOK_EMERGENCY_NOW } });
+    expect(afterAdvice.next_steps).toEqual([]);
+    const atOnce = run({ later: { warning_sign_look: WARNING_SIGN_LOOK_EMERGENCY_NOW } });
+    expect(atOnce.next_steps).toEqual([]);
+  });
+
   it("does not ask an answer that is the emergency warning itself", () => {
     const emergency = run({ top: { not_relevant_basis: "emergency_before_triage" } });
     expect(emergency.next_steps).not.toContain(WARNING_SIGN_LOOK_STEP);
@@ -285,6 +382,37 @@ describe("the last look at the warning signs: the turn's ten rounds", () => {
     const declared = run({ top: { round_token: asked.round_token }, later: { warning_sign_look: [ENTRY] } });
     expect(declared.next_steps).toEqual([]);
     expect(declared.round?.number).toBe(3);
+  });
+
+  it("leaves a call the look alone holds back out of the count with the checked-draft panel on too", () => {
+    // The panel trial counts every check, passing ones too, so that passing rewrites have a limit. A look-only call
+    // is not one of them (the review of 31 Dec 2026: from round 8 it went 9, then 10).
+    const panel = { checkedDraftPanelAnswer: true };
+    const passing = run({ on: false, options: panel, top: { round_token: tokenAfter(8) } });
+    expect(passing.next_steps).toEqual([]);
+    expect(passing.round?.number).toBe(9);
+    const asked = run({ options: panel, top: { round_token: tokenAfter(8) } });
+    expect(asked.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+    expect(asked.round?.number).toBe(8);
+    // The passing check after it is counted as the panel counts any passing check: round 9, as without the switch.
+    const declared = run({ options: panel, top: { round_token: asked.round_token }, later: { warning_sign_look: [ENTRY] } });
+    expect(declared.next_steps).toEqual([]);
+    expect(declared.round?.number).toBe(9);
+    // Without the panel the same pair stays at round 8.
+    const askedPlain = run({ top: { round_token: tokenAfter(8) } });
+    expect(askedPlain.round?.number).toBe(8);
+    expect(run({ top: { round_token: askedPlain.round_token }, later: { warning_sign_look: [ENTRY] } }).round?.number).toBe(8);
+    // Beside another open step the call is counted, with the panel as without the switch.
+    const heldWithout = run({ on: false, options: panel, top: { ...weak, round_token: tokenAfter(7) } });
+    const held = run({ options: panel, top: { ...weak, round_token: tokenAfter(7) } });
+    expect(held.next_steps).toEqual([...heldWithout.next_steps, WARNING_SIGN_LOOK_STEP]);
+    expect(held.round).toEqual(heldWithout.round);
+    expect(held.round?.number).toBe(8);
+    // In the panel's last round the look is not given: the passing check is round ten, as without the switch.
+    const lastWithout = run({ on: false, options: panel, top: { round_token: tokenAfter(CHECK_ROUND_LIMIT - 1) } });
+    const last = run({ options: panel, top: { round_token: tokenAfter(CHECK_ROUND_LIMIT - 1) } });
+    expect(last.next_steps).toEqual(lastWithout.next_steps);
+    expect(last.round).toEqual(lastWithout.round);
   });
 
   it("never brings the round limit nearer, stops no check and is not among what a stopped check could not do", () => {

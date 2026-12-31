@@ -545,7 +545,8 @@ rollback, since nothing is stored.
 
 The owner, 31 December 2026 (built, not released): `ASKRIGOR_WARNING_SIGN_LOOK` in `runtime.env`, `off` (the default,
 and any other value), `dev` or `on`, then recreate `research-mcp`. Where it holds, a turn's final check asks once for a
-last look at the answer's warning signs (`docs/final-check.md`); off is its rollback, since nothing is stored. A round
+last look at the answer's warning signs (`docs/final-check.md`); off is its rollback: the look keeps no state of its
+own, and a field a caller still sends is taken out of the call. A round
 token issued while it held carries one more field, which a build from before this change does not accept: after a
 rollback of the build itself, a turn in flight starts its check rounds again.
 

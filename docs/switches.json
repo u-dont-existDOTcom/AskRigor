@@ -694,7 +694,7 @@
       "owner_answer": "The owner, chat, 31 Dec 2026: build it, release it and switch it on for everyone (docs/design-decisions/final-check.md#warning-sign-look)",
       "since": null,
       "finished": "untested",
-      "paid": "no: AskRigor makes no call for it; the person's own AI opens the pages",
+      "paid": "no: AskRigor makes no call for it; the person's own AI opens the pages. It adds one final-check call to a turn, so if AskRigor's own paid review of drafts were on (it is off), that would be one more such review",
       "next_step": "Release it at dev, real questions on the owner's development accounts for a few hours, then on for every account, and tell the owner the measured extra time (docs/design-decisions/final-check.md#warning-sign-look).",
       "next_step_due": null,
       "note": "Built behind the switch, off, not released (docs/design-decisions/final-check.md#warning-sign-look).",

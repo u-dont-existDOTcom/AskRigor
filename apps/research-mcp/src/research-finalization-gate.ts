@@ -107,7 +107,9 @@ import {
   type CheckStep
 } from "./check-rounds.js";
 import { repairPlan, repairPlanSchema, type AdvisoryAction, type RepairAction } from "./finalization-repairs.js";
-import { WARNING_SIGN_LOOK_NOT_READ, WARNING_SIGN_LOOK_STEP, readWarningSignLook } from "./warning-sign-look.js";
+import {
+  WARNING_SIGN_LOOK_NOT_READ, WARNING_SIGN_LOOK_STEP, readWarningSignLook, withoutWarningSignLook
+} from "./warning-sign-look.js";
 import { NEXT_STEP_KINDS, type NextStepKind } from "./next-step-kinds.js";
 import {
   toolListNoticeRule, toolListVersionDescription, toolListVersionOrUndefined, toolListVersionSchema
@@ -2282,7 +2284,10 @@ export function finalizeResearch(
   const rawInput = withoutRetiredBalance(request);
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
-  const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
+  // The same for warning_sign_look where its switch does not hold for the call (the review of 31 Dec 2026): a caller
+  // that still sends it after the switch went off gets no note and no "declared inputs changed" from it.
+  const readInput = options.warningSignLook === true ? rawInput : withoutWarningSignLook(rawInput);
+  const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? readInput : withoutSafetyLimits(readInput),
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true,
       evidenceMatch: options.evidenceMatch === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
@@ -5707,8 +5712,10 @@ export function finalizeResearch(
     !outsideHealth && options.cardOnlyRetry !== true;
   // Where it is due, only one of the two fixed words settles it without the step: entries that come before the step
   // was given were written without the rule text, so that call gets the step too, once. The step travels with the
-  // check's other steps and is never a round of its own: a call it alone holds back is not counted. It is not given
-  // in the turn's last round, where it would stop the check or stand among what the check could not do.
+  // check's other steps and is never a round of its own: a call it alone holds back is not counted, with the
+  // checked-draft panel on too, whose count of passing checks is otherwise kept (lookOnly below; the review of 31 Dec
+  // 2026). It is not given in the turn's last round, where it would stop the check or stand among what the check
+  // could not do.
   const lookRound = Math.max(1, (callRound.previous?.n ?? 0) +
     ((options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0 ? 1 : 0));
   const askWarningSignLook = lookDue && lookDeclared?.fixedWord !== true && lookRound < CHECK_ROUND_LIMIT;
@@ -5742,14 +5749,15 @@ export function finalizeResearch(
 
   // Owner answer 172a: at most ten rounds in a turn, and a step that comes back unchanged three rounds running is no
   // longer asked for. The steps left stay in next_steps; a stopped check has none, and says why in `stopped`.
+  const lookOnly = askWarningSignLook && checkSteps.length === 1;
   const checkRound = advanceCheckRound(
     checkSteps,
     {
       ...roundOptions,
       skipFollowUp: options.skipFollowUp,
       call: callRound,
-      countRound: (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) ||
-        checkSteps.length > (askWarningSignLook ? 1 : 0),
+      countRound: !lookOnly &&
+        ((options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0),
       ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {}),
