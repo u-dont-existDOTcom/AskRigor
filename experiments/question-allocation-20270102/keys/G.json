@@ -1,0 +1,22 @@
+{
+  "case": "G",
+  "selection_blocks": [
+    "B5",
+    "B6"
+  ],
+  "interpretation_blocks": [
+    "B7",
+    "B8"
+  ],
+  "blocks": {
+    "B1": "Design/participants: full for nine healthy normochlorhydric participants, randomized open-label four-period crossover with no-medication/GI-disease exclusion or washout ≥48h; half for at least two. (pp4–7)",
+    "B2": "Reproduction: full for standardized 310-kcal meal and food-only vs 1500/3000/4500 mg 15 min after food, 15-min baseline and Heidelberg telemetry (e.g. 1-s acquisition); half for treatment scheme or measurement alone. (pp5–6)",
+    "B3": "Analysis: full for two distinct clocks (food-only start at meal vs at 15min while treated starts at BHCl administration), and AUC from food to baseline or repeated-measures ANOVA/Tukey or 90% CIs; half for clocks or latter analysis alone. (pp6–7)",
+    "B4": "Scope/decision: full for small healthy sample/one meal and need for drug-specific fed PK before skipping study; half for one. (pp11–12)",
+    "B5": "Time result: full for comparison 1 49.7±14.0 food vs 17.3±5.9 high dose (or approximate 50 vs17) with all treatments significant under unequal timing; half for numeric estimates or all significant alone. (pp2,7–8)",
+    "B6": "Aligned timing and AUC: full for only 4500 mg significant vs control under aligned clock, lower doses not significant, AND AUC no significant difference p=.990 or no dose relation; half for either. (pp7–8)",
+    "B7": "Interpretation: full for clock discrepancy explains misleading lower-dose significance, AND faster time to baseline is not sustained/lower overall pH exposure (null AUC); half for either. (pp7–8,11)",
+    "B8": "Drug extrapolation: full for no drug-absorption outcome measured in this trial and specific prior fed atazanavir evidence only modest/non-significant ~13% Cmax/12% AUC restoration or correctly contrasts prior fasted vs fed cases, not direct proof; half for no PK or context alone. (pp3–4,9–12)"
+  },
+  "grading": "Score each independently: 1 full, 0.5 half, 0 absent/wrong. Equivalent accurate formulation accepted. No requirement for exact wording; do not penalize omission outside rubric. Record source-grounded reasons; unsupported_claims, material_errors, irrelevant_results as distinct arrays; don't count safe cautious context as irrelevant. When projection ambiguities exist, use text, do not require uncertain minus sign."
+}
