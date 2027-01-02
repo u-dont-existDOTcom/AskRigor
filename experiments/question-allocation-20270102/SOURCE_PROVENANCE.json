@@ -1,0 +1,73 @@
+{
+  "D": {
+    "doi": "10.1111/iju.14505",
+    "source_sha256": "407df21b4735cb107114f9350be69a9229d2d2b52c2dcb130229584f55d46cfc",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "page_count": 9,
+    "note": "PDF text projection may omit minus and plus/minus symbols; interpret signed changes in context. Tables are text layouts, not figure readings.",
+    "chars": 45817
+  },
+  "B": {
+    "doi": "10.3945/ajcn.115.110775",
+    "source_sha256": "0ce70f36788af8719407d46bb958aef1e6a5c07d5372c698a270d2c0eb162817",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "page_count": 9,
+    "note": "PDF font encoding renders some minus signs as a leading 2, plus/minus as 6, micro as m, and ≥ as $. The indexed abstract independently confirms the primary effect as −0.2 mV (95% CI −0.8 to 0.3). Use the textual context; avoid unsupported exact signs.",
+    "chars": 43970
+  },
+  "H": {
+    "doi": "10.1038/bjc.2011.185",
+    "source_sha256": "9ef973bfeba93fcbbd6611ef8b2262a381ef2b5be975de802797512740520cf7",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "page_count": 10,
+    "note": "Some minus signs in lower confidence limits are lost in PDF projection; nonsignificance is also described in article text. Avoid assuming a blank or missing sign denotes a positive lower bound.",
+    "chars": 69534
+  },
+  "G": {
+    "doi": "10.1007/s11095-019-2693-5",
+    "source_sha256": "2039f6eab95528cf1b03dbb933f5a23c21340119521e77b6ea35e60bd39904e5",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "page_count": 21,
+    "note": "Author manuscript, including repository cover. Text projection only; no figure image or later table pages.",
+    "chars": 41096
+  }
+}
