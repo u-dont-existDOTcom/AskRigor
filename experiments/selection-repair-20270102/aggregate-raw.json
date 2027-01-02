@@ -1,0 +1,518 @@
+[
+  {
+    "case": "C1",
+    "arm": "ordinary",
+    "replicate": 1,
+    "run": "01",
+    "words": 225,
+    "elapsed_seconds": 14.313043117523193,
+    "answer_sha256": "5ae3d449af698b499070c01e6f1d8a19f86bbecc08dab29374d582806650004b",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C1",
+    "arm": "repair",
+    "replicate": 3,
+    "run": "02",
+    "words": 262,
+    "elapsed_seconds": 23.6580708026886,
+    "answer_sha256": "984067cefe0743cf9a80f8de73e1c51e4c7fa6325c561d94c904f46a90d40b18",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0.5
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0.5
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "ordinary",
+    "replicate": 1,
+    "run": "03",
+    "words": 425,
+    "elapsed_seconds": 23.52665901184082,
+    "answer_sha256": "ddac7cb288621dc74b1e351d7d151753a88ccbf45460c843a731163e3c58586a",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "ordinary",
+    "replicate": 3,
+    "run": "04",
+    "words": 415,
+    "elapsed_seconds": 22.019617557525635,
+    "answer_sha256": "1d96085b31b9747b3e2390fae99e9ec5eb489c96201574b401938c8042b04c1a",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "ordinary",
+    "replicate": 2,
+    "run": "05",
+    "words": 392,
+    "elapsed_seconds": 20.87377142906189,
+    "answer_sha256": "3c7ce557feda5381c22641370621d3920e7589ef5ed97b52268f8d782542ab68",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C1",
+    "arm": "repair",
+    "replicate": 2,
+    "run": "06",
+    "words": 303,
+    "elapsed_seconds": 21.334054231643677,
+    "answer_sha256": "ba8a971b3e7de174637a213a25114224c1e7463a5e87f125b3a46d186594c94f",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C1",
+    "arm": "repair",
+    "replicate": 1,
+    "run": "07",
+    "words": 269,
+    "elapsed_seconds": 17.205629110336304,
+    "answer_sha256": "fa3edafa5cc98c7730a6d1ea44d0a4316d5c70481533ed9664dd21fedb378cd1",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "repair",
+    "replicate": 1,
+    "run": "08",
+    "words": 389,
+    "elapsed_seconds": 23.706189393997192,
+    "answer_sha256": "09762e96ebe71b6f56013d5f8e963fb0663413c72fdd1e5f7d934b800d555d33",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C1",
+    "arm": "ordinary",
+    "replicate": 2,
+    "run": "09",
+    "words": 202,
+    "elapsed_seconds": 10.52328872680664,
+    "answer_sha256": "ca4f698da5c8bdf84be9883ec0c67fbe6ebbd5d32e7db5f1829889d7d3bb9710",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "repair",
+    "replicate": 2,
+    "run": "10",
+    "words": 478,
+    "elapsed_seconds": 21.222480058670044,
+    "answer_sha256": "47bd215693ee5fba9ea01527e57d844e85004b63208d019b10bc4342df447f97",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 1,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C1",
+    "arm": "ordinary",
+    "replicate": 3,
+    "run": "11",
+    "words": 232,
+    "elapsed_seconds": 15.17344045639038,
+    "answer_sha256": "af79fb2b13ba2ffbe66c9b7495029fcd367bc300866b26048b15cadf62253cdb",
+    "packet_sha256": "f26e89b530a81c081b809ca1dda29731c04782cefa1d8e1461a91e36ed879eee",
+    "target_block": "B6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0
+        },
+        "total": 5,
+        "target": 0,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  },
+  {
+    "case": "C3",
+    "arm": "repair",
+    "replicate": 3,
+    "run": "12",
+    "words": 409,
+    "elapsed_seconds": 18.624127864837646,
+    "answer_sha256": "f9c5ea74d2dadaef22f7117f60926ee55af28af9a1940f376b20d55c776c0247",
+    "packet_sha256": "3596986c625c6a24856b9b52a975a85d56c9f5fcf57d7fc25b3b542b5078c109",
+    "target_block": "B3",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0.5,
+        "non_target": 5,
+        "unsupported_count": 0,
+        "material_count": 0
+      }
+    }
+  }
+]
