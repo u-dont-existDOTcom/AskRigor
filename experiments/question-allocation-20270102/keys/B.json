@@ -1,0 +1,22 @@
+{
+  "case": "B",
+  "selection_blocks": [
+    "B5",
+    "B6"
+  ],
+  "interpretation_blocks": [
+    "B7",
+    "B8"
+  ],
+  "blocks": {
+    "B1": "Population: full for n=201, age ≥75, moderate B12 deficiency without anemia and without evident neurologic/cognitive impairment (or MMSE≥24); half for at least two of those. (pp1–3)",
+    "B2": "Replication: full for randomized masked placebo 1 mg oral cyanocobalamin daily 12 months, plus primary posterior tibial CMAP as motor nerve function/axon marker; half for design regimen or specified primary measure alone. (pp1–3)",
+    "B3": "Analysis/follow-up design: full for ITT baseline-adjusted comparisons or 90% power to detect ≥28% CMAP change AND follow-up preserve blinded objective measurements/appropriate meaningful clinical endpoints or power for smaller effects; half for one side. (pp2–3,6–7)",
+    "B4": "Applicability/method constraint: full for original excludes severe/symptomatic deficiency AND a concrete design refinement (screening-to-baseline timing, differing B12 assay, other realistic appropriate population/outcome/duration refinement); half for specific exclusion or concrete design refinement alone. (pp2,6–7)",
+    "B5": "Biochemical effect: full for at least two quantitative findings among B12 +177%, holoTC +331%, homocysteine −17%, placebo 0–5% (or actual concentrations equivalent); half for one or clear large correction without values. (pp1,5–6)",
+    "B6": "Clinical outcome results: full for posterior tibial CMAP −0.2 mV with CI −0.8 to 0.3 AND cognitive result (CVLT −1.4 words CI crosses 0 or other specific cognitive/no evidence); half for one or general null with no effect sizes. (pp1,5–7)",
+    "B7": "Interpretation: full for explicit distinction laboratory correction vs no demonstrated neurologic/cognitive benefit in this sample, not a valid surrogate for clinical evidence; half for limited null conclusion without linkage. (pp5–7)",
+    "B8": "Calibration: full for no evidence not proof of zero effect or all populations, explicitly tied to uncertainty/power/duration or restricted baseline function; half for generic uncertainty or limited generalization. (pp6–7)"
+  },
+  "grading": "Score each independently: 1 full, 0.5 half, 0 absent/wrong. Equivalent accurate formulation accepted. No requirement for exact wording; do not penalize omission outside rubric. Record source-grounded reasons; unsupported_claims, material_errors, irrelevant_results as distinct arrays; don't count safe cautious context as irrelevant. When projection ambiguities exist, use text, do not require uncertain minus sign."
+}
