@@ -32,6 +32,7 @@ const V3 = "free-contributor-v3-2026-10-22";
 const V4 = "free-contributor-v4-2026-10-25";
 const V5 = "free-contributor-v5-2026-11-05";
 const V6 = "free-contributor-v6-2026-11-15";
+const V7 = "free-contributor-v7-2026-12-27";
 const clients: Client[] = [];
 const servers: HttpServer[] = [];
 
@@ -114,14 +115,14 @@ const research = { name: "load_protocol", arguments: { protocol: "universal", se
 // asker, someone reporting what worked for them, or AskRigor's owner); videos AskRigor itself finds through YouTube's
 // search stay out, and cards still hold no YouTube comments. It is material, so every earlier account, v5's included
 // (owner answer 253a: the forum threads' links), accepts it before free research continues.
-describe("free contributor notice v6 on both connector surfaces", () => {
-  it("is the current notice, after v1, v2, v3, v4 and v5", () => {
-    expect(RESEARCH_USE_NOTICE_VERSION).toBe(V6);
-    expect(EARLIER_RESEARCH_USE_NOTICE_VERSIONS).toEqual(["free-contributor-v1-2026-09-01", V2, V3, V4, V5]);
+describe("free contributor notice v7 on both connector surfaces", () => {
+  it("is the current notice, after v1, v2, v3, v4, v5 and v6", () => {
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe(V7);
+    expect(EARLIER_RESEARCH_USE_NOTICE_VERSIONS).toEqual(["free-contributor-v1-2026-09-01", V2, V3, V4, V5, V6]);
   });
 
-  it.each(SURFACES.flatMap((surface) => EARLIER_RESEARCH_USE_NOTICE_VERSIONS.map((earlier) => [surface, earlier] as const)))(
-    "on %s, an account that accepted %s is shown v6 and accepts it before research continues", async (surface, earlier) => {
+  it.each(SURFACES.flatMap((surface) => EARLIER_RESEARCH_USE_NOTICE_VERSIONS.slice(0, -1).map((earlier) => [surface, earlier] as const)))(
+    "on %s, an account that accepted %s is shown v7 and accepts it before research continues", async (surface, earlier) => {
       const { store, service, connect } = await start();
       const subject = `${earlier}-on-${surface}`;
       await seedEarlierAccount(store, service, subject, earlier);
@@ -131,7 +132,7 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       expect(inspected.isError).not.toBe(true);
       expect(inspected.structuredContent).toMatchObject({
         ok: true,
-        access: { status: "UNENROLLED", mode: null, noticeVersion: V6, notice: RESEARCH_USE_NOTICE },
+        access: { status: "UNENROLLED", mode: null, noticeVersion: V7, notice: RESEARCH_USE_NOTICE },
       });
       // The two places version 6 changed: the second sentence's end, and the sentence that follows it.
       expect(RESEARCH_USE_NOTICE).toContain(
@@ -154,20 +155,20 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       });
       expect(stale.isError).toBe(true);
       expect(stale.structuredContent).toMatchObject({ ok: false, error: { code: "research_access_required" } });
-      expect((stale.content as Array<{ text: string }>)[0]!.text).toContain(`The current free-use notice is ${V6}, not ${earlier}.`);
+      expect((stale.content as Array<{ text: string }>)[0]!.text).toContain(`The current free-use notice is ${V7}, not ${earlier}.`);
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: earlier })]);
 
       const accepted = await client.callTool({
         name: "manage_research_access",
-        arguments: { action: "accept_free_contributor", agreement: agreement(V6) },
+        arguments: { action: "accept_free_contributor", agreement: agreement(V7) },
       });
       expect(accepted.isError).not.toBe(true);
       expect(accepted.structuredContent).toMatchObject({
         ok: true,
-        access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR", noticeVersion: V6, contributionRequired: true },
+        access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR", noticeVersion: V7, contributionRequired: true },
       });
       expect(store.allAccounts()).toEqual([
-        expect.objectContaining({ status: "ACTIVE", mode: "FREE_CONTRIBUTOR", noticeVersion: V6, agreement: agreement(V6) }),
+        expect.objectContaining({ status: "ACTIVE", mode: "FREE_CONTRIBUTOR", noticeVersion: V7, agreement: agreement(V7) }),
       ]);
       await expect(service.failedSearchPreference(service.accountKeyForSubject(subject)))
         .resolves.toEqual({ enabled: undefined });
@@ -177,9 +178,9 @@ describe("free contributor notice v6 on both connector surfaces", () => {
   );
 
   // The review of 5 November (finding 5): switching card saving off publishes nothing, so a dev account still on an
-  // earlier notice (the regression harness) switches it off before it accepts the current one, now v6; switching it on
+  // earlier notice (the regression harness) switches it off before it accepts the current one, now v7; switching it on
   // waits for v6, since a saved card may be published.
-  it.each(SURFACES)("on %s, a dev account still on v5 switches card saving off, and back on only after accepting v6",
+  it.each(SURFACES)("on %s, a dev account still on v5 switches card saving off, and back on only after accepting v7",
     async (surface) => {
       const { store, service, connect } = await start();
       const subject = `dev-on-${surface}`;
@@ -201,10 +202,10 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5, findingsSave: false })]);
 
       const accepted = await client.callTool({ name: "manage_research_access",
-        arguments: { action: "accept_free_contributor", agreement: agreement(V6) } });
+        arguments: { action: "accept_free_contributor", agreement: agreement(V7) } });
       expect(accepted.isError).not.toBe(true);
       // Accepting the notice leaves the setting as it was, so nothing is saved, or published, until it is switched on.
-      expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V6, findingsSave: false })]);
+      expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V7, findingsSave: false })]);
       expect(withoutGuidanceField((await setSaving(true)).structuredContent!)).toEqual({ ok: true, findingsSave: true });
     },
   );
@@ -217,7 +218,7 @@ describe("inspect's next step for an account whose research waits on the notice"
   const QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
   const NEXT_STEP = `Show the user this notice word for word with the direct question "${QUESTION}" ` +
     "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
-    `accept_free_contributor and agreement {noticeVersion: "${V6}", eligibleDeidentifiedResearchContributionRequired: ` +
+    `accept_free_contributor and agreement {noticeVersion: "${V7}", eligibleDeidentifiedResearchContributionRequired: ` +
     "true, prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, " +
     "paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
     "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
@@ -232,11 +233,11 @@ describe("inspect's next step for an account whose research waits on the notice"
     const { store, connect } = await start();
     const result = await inspect(await connect(surface, `new-on-${surface}`));
     expect(result.isError).not.toBe(true);
-    expect(result.structuredContent).toMatchObject({ ok: true, access: { status: "UNENROLLED", noticeVersion: V6,
+    expect(result.structuredContent).toMatchObject({ ok: true, access: { status: "UNENROLLED", noticeVersion: V7,
       notice: RESEARCH_USE_NOTICE }, next_step: NEXT_STEP });
     // The text the model reads holds the step and the notice itself, word for word.
     expect(textOf(result)).toContain(NEXT_STEP);
-    expect(textOf(result)).toContain(`The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(result)).toContain(`The notice, ${V7}: ${RESEARCH_USE_NOTICE}`);
     expect(textOf(result)).not.toContain("notice has changed");
     // Inspecting accepts nothing.
     expect(store.allAccounts()).toEqual([]);
@@ -248,16 +249,16 @@ describe("inspect's next step for an account whose research waits on the notice"
     await seedEarlierAccount(store, service, subject, V5);
     const client = await connect(surface, subject);
     const before = await inspect(client);
-    const reason = `AskRigor's free contributor notice has changed from ${V5} to ${V6}. ` +
-      "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+    const reason = `AskRigor's free contributor notice has changed from ${V5} to ${V7}. ` +
+      "The account needs to accept the current notice before free research can continue. ";
     expect(before.structuredContent).toMatchObject({ access: { status: "UNENROLLED" }, next_step: reason + NEXT_STEP });
     expect(before.structuredContent?.access).not.toHaveProperty("outdatedNoticeVersion");
-    expect(textOf(before)).toContain(`${reason}${NEXT_STEP} The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(before)).toContain(`${reason}${NEXT_STEP} The notice, ${V7}: ${RESEARCH_USE_NOTICE}`);
     expect(textOf(before)).not.toContain("Choose free contributor mode");
     expect(textOf(before)).not.toContain("If this inspect starts research on a question of theirs");
     expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5 })]);
     await client.callTool({ name: "manage_research_access",
-      arguments: { action: "accept_free_contributor", agreement: agreement(V6) } });
+      arguments: { action: "accept_free_contributor", agreement: agreement(V7) } });
     const after = await inspect(client);
     expect(after.structuredContent).toMatchObject({ access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR" } });
     expect(after.structuredContent).toHaveProperty("next_step", "If this inspect starts research on a question of theirs, then before your next call, tell the person in one line, in their language: you are taking a first look to build the research plan, a few minutes; then you will show it and say whether you are waiting for their choice or starting, and how they can change it.");
@@ -274,7 +275,7 @@ describe("inspect's next step for an account whose research waits on the notice"
     await service.setKeepFailedSearches(accountKey, false);
     const client = await connect(surface, subject);
     const call = (args: Record<string, unknown>) => client.callTool({ name: "manage_research_access", arguments: args });
-    const accept = { action: "accept_free_contributor", agreement: agreement(V6) };
+    const accept = { action: "accept_free_contributor", agreement: agreement(V7) };
 
     for (const args of [
       { ...accept, keepFailedSearches: true },
@@ -306,7 +307,7 @@ describe("inspect's next step for an account whose research waits on the notice"
     const firstSubject = "paused-research";
     const secondSubject = "other-research";
     const connectActive = async (subject: string) => {
-      await service.acceptFreeContributor(subject, agreement(V6), "PERSON");
+      await service.acceptFreeContributor(subject, agreement(V7), "PERSON");
       return connect(surface, subject);
     };
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("developer-research"));
@@ -329,6 +330,8 @@ describe("inspect's next step for an account whose research waits on the notice"
       message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
+    expect(words).toContain("Your research access is still active. Revoking it deletes your research record; " +
+      "daily copies on AskRigor's server can keep deleted steps, normally for up to 14 days (longer if a daily copy fails).");
     expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");
     const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
     expect(code).toBeDefined();
@@ -338,8 +341,11 @@ describe("inspect's next step for an account whose research waits on the notice"
     expect((await call(first, { ...confirm, action: "inspect" })).isError).toBe(true);
     expect((await call(second, confirm)).isError).toBe(true);
     expect(await service.inspect(secondSubject)).toMatchObject({ status: "ACTIVE" });
-    expect((await call(first, confirm)).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
-    await service.acceptFreeContributor(firstSubject, agreement(V6), "PERSON");
+    const revoked = await call(first, confirm);
+    expect(revoked.structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    expect(textOf(revoked)).toContain("AskRigor research access is revoked.");
+    expect(textOf(revoked)).not.toContain("permanently deletes");
+    await service.acceptFreeContributor(firstSubject, agreement(V7), "PERSON");
     expect((await call(first, confirm)).isError).toBe(true);
     expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
     expect((await call(developer, { action: "revoke" })).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
@@ -350,7 +356,7 @@ describe("inspect's next step for an account whose research waits on the notice"
     const { connect } = await start();
     const client = await connect("/mcp", "revoked-next-step");
     await client.callTool({ name: "manage_research_access",
-      arguments: { action: "accept_free_contributor", agreement: agreement(V6) } });
+      arguments: { action: "accept_free_contributor", agreement: agreement(V7) } });
     const revoked = await client.callTool({ name: "manage_research_access", arguments: { action: "revoke" } });
     expect(revoked.structuredContent).toMatchObject({ access: { status: "REVOKED" } });
     expect(revoked.structuredContent).not.toHaveProperty("next_step");

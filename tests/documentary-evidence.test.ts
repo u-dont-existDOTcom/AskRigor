@@ -17,7 +17,7 @@ const notes = (entries: unknown, draft: string) =>
 describe("financial relationship declarations", () => {
   it("checks exact visible words and matching declared kind/scope without an English word list", () => {
     expect(notes([advisory], answer(advisory.answer_quote))).toEqual([
-      expect.stringContaining("not independently authenticated"),
+      "For relationships described in documents, this check covers only the words in the answer and the kind and scope the AI declares. It doesn't confirm that the AI read the sources correctly, and it doesn't show that a treatment works.",
     ]);
     const sponsored = {
       ...advisory, answer_quote: "Cette vidéo est sponsorisée.", answer_word: "sponsorisée",
@@ -46,7 +46,7 @@ describe("financial relationship declarations", () => {
     const paid = { ...advisory, source_relation: "outside_paid_placement", source_scope: "this_content",
       source_quote: "La marque paie cette vidéo.", answer_relation: "outside_paid_placement", answer_scope: "this_content",
       answer_quote: "Cette vidéo est sponsorisée.", answer_word: "sponsorisée" };
-    expect(notes([paid], answer(paid.answer_quote))).toEqual([expect.stringContaining("not independently authenticated")]);
+    expect(notes([paid], answer(paid.answer_quote))).toEqual(["For relationships described in documents, this check covers only the words in the answer and the kind and scope the AI declares. It doesn't confirm that the AI read the sources correctly, and it doesn't show that a treatment works."]);
   });
 
   it("does not count invisible quotes, partial link targets, or a word absent from the declared quote", () => {

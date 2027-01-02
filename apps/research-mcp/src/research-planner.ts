@@ -1,3 +1,4 @@
+import { EARLY_QUESTION_TEST } from "./early-question-rule.js";
 import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
@@ -460,7 +461,6 @@ the person's words confine the research.
  * combine; a plan of one combination is never a plan of another, so each has a version of its own.
  */
 export interface PlannerRules {
-  sameDepth?: boolean;
   /** W62a: own-AI planner only, after reading or term clarification. */
   sourceFirst?: boolean;
   accounting: boolean;
@@ -470,13 +470,11 @@ export interface PlannerRules {
   /** Owner answer 482c (health-declaration.ts): the rubric's opening for questions in any field. Left out, it is off. */
   anyField?: boolean;
 }
-export const SAME_DEPTH_RUBRIC = "When the person is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it: name the outcomes that matter to them, wanted and unwanted, from any cause, not only the studies' main endpoint. Give the unwanted outcomes a task of their own with the same budget and reading depth as the wanted ones: where harms are recorded, how they were measured, and what the evidence could not have detected. Give the main other options, doing nothing or waiting included, a task. Leave this out for lookups and mechanism questions and when the person limits the answer, though a serious known harm is still named in one line.";
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
   [false, true].flatMap((indirect) => [false, true].flatMap((firstLook) =>
-    [false, true].flatMap((sameDepth) => [false, true].map((anyField) =>
-      ({ accounting, indirect, firstLook, sameDepth, anyField }))))));
+    [false, true].map((anyField) => ({ accounting, indirect, firstLook, anyField })))));
 
-function rubricWith({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, anyField }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -484,16 +482,15 @@ function rubricWith({ accounting, indirect, firstLook, sameDepth, anyField }: Pl
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
-  if (sameDepth) text = text.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${SAME_DEPTH_RUBRIC}`);
   // Owner answer 482c (9 December 2026): the rubric's opening sentence, for questions in any field.
   if (anyField === true) for (const { from, to } of ANY_FIELD_RUBRIC_CHANGES) text = text.replace(from, () => to);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (sameDepth ? "+same-depth.1" : "") +
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") +
     (anyField === true ? ANY_FIELD_RUBRIC_VERSION : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${sameDepth ? ":same_depth" : ""}` +
+function rulesName({ accounting, indirect, firstLook, anyField }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}` +
     `${anyField === true ? ":any_field" : ""}`;
 }
 
@@ -503,19 +500,18 @@ export function researchPlannerRubric(rules: PlannerRules): { text: string; vers
   if (!rules.sourceFirst) return ordinary;
   const text = ordinary.text
     .replace("Whatever it says, step 1 stays as it is: you\n  search the web first.",
-      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+      "Step 1 still reads the source or searches unclear terms first.")
     .replace("Whatever it says, step 1 stays as it is: you search the web first.",
-      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+      "Step 1 still reads the source or searches unclear terms first.")
     .replace(/1\. What the question is about\.[\s\S]*?(?=\n2\. The one question)/u,
-      "1. What the question is about. First inspect the supplied source or settle the ambiguous term with the person's answer. " +
-      "If access is unavailable or partial, disclose the gap; if still ambiguous, ask once and register anew after their answer, " +
-      "or keep meanings apart conditionally. Never choose the meaning by search when the source or the person's answer settles it. " +
-      "Then use up to two web searches only for what remains open; zero when nothing remains for the initial screen. " +
+      "1. What the question is about. Read a supplied source first; disclose access gaps. Use their clarification or search unclear terms briefly. " +
+      EARLY_QUESTION_TEST + " Ask qualifying facts together once; honor their research style. If asking, register anew after their answer. " +
+      "Up to two web searches for the term check and what remains open; zero if settled. " +
       "If a claim, figure or comparison remains unclear, use the search to find who makes it and what exactly it compares. " +
       "In about, state the meaning the research takes and the nearest one it leaves out (or conditional meanings), two sentences " +
       "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n")
     .replace("never replaces your own search in step 1", "never replaces your source or term check or any needed search in step 1");
-  return { text, version: ordinary.version + "+source-first.1" };
+  return { text, version: ordinary.version + "+source-first.2" };
 }
 /** The rubric with the claims' accounting alone (owner answer 413a). Any account without it plans with the rubric itself. */
 export const { text: RESEARCH_PLANNER_CLAIMS_RUBRIC, version: RESEARCH_PLANNER_CLAIMS_RUBRIC_VERSION } =
@@ -564,7 +560,6 @@ export interface ResearchPlannerSource {
   /** Owner answer 413a: each claim gets a task or is left out (RESEARCH_PLANNER_CLAIMS_RUBRIC). */
   accounting?: boolean | undefined;
   /** Evidence one step away: INDIRECT_RUBRIC_CHANGES, where its switch holds for the account. */
-  sameDepth?: boolean | undefined;
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
@@ -573,8 +568,8 @@ export interface ResearchPlannerSource {
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook, sameDepth, anyField }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true, sameDepth: sameDepth === true,
+const rulesOf = ({ accounting, indirect, firstLook, anyField }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true,
     anyField: anyField === true });
 
 /** The JSON the planner reads. */
@@ -931,8 +926,10 @@ export function fallbackModelOf(message: Anthropic.Beta.BetaMessage): string | u
 
 /** A refusal's category as the API names it (bio, cyber, ...), when it is a class; never its explanation. */
 export function refusalCategoryOf(message: Anthropic.Beta.BetaMessage): string | undefined {
-  return typeof message.stop_details?.category === "string" && /^[a-z_]{1,40}$/u.test(message.stop_details.category)
-    ? message.stop_details.category : undefined;
+  const details = message.stop_details;
+  // Since SDK 1.25.0 stop_details is a union; only the refusal variant has category.
+  return details !== null && typeof details === "object" && "category" in details &&
+    typeof details.category === "string" && /^[a-z_]{1,40}$/u.test(details.category) ? details.category : undefined;
 }
 
 /** A structured reply's text: the last text block, since with searches earlier blocks hold their calls and results. */

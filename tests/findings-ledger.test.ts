@@ -1010,15 +1010,16 @@ class Element {
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
+  setAttribute(): void {}
 }
 function render(result: unknown) {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
-const OPENING = "Problems AskRigor's check found that this answer leaves open";
+const OPENING = "Problems AskRigor's check found that the checked draft leaves open";
 
 describe("the panel", () => {
   const findings = [
@@ -1039,6 +1040,7 @@ describe("the panel", () => {
     expect(folds).toHaveLength(1);
     expect(folds[0]!.children[0]!.textContent).toBe(`${OPENING} (2)`);
     expect(folds[0]!.children[1]!.textContent).toBe(FINAL_CHECK_PANEL_FINDINGS_LEAD);
+    expect(folds[0]!.children[1]!.textContent).toContain("the AI that wrote the checked draft. None of them stopped the checked draft from passing;");
     expect(folds[0]!.all("li").map(({ textContent }) => textContent)).toEqual([
       "Not fixed (F-0000000001). A second reading found an undeclared warning.",
       "Disputed by the AI: The paper gives none. (F-0000000002). Give the absolute numbers.",

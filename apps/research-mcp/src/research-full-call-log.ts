@@ -1,6 +1,6 @@
 import { withoutDeliveryGuidance } from "./tool-result.js";
 import {
-  capProjectedFullCallPayload, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
+  capProjectedFullCallPayload, isYoutubeResearchTool, sharedAnswerRecordEvent, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -46,7 +46,9 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 
 /** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
-  call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping; fingerprint?: ResearchInputFingerprint }): string {
+  call: { tool: string; outcome?: string; errorCode?: string; grouping?: ResearchRecordGrouping; fingerprint?: ResearchInputFingerprint }): string {
+  const share = sharedAnswerRecordEvent(call.tool, args, result, call.outcome);
+  if (share !== undefined) return JSON.stringify(share);
   result = withoutDeliveryGuidance(result);
   if (isOwnerReviewTool(call.tool)) {
     // Do not serialize private review inputs or results, even for a refused or failed call.
@@ -83,6 +85,12 @@ export async function recordFullResearchCall(service: ResearchContributorAccessS
   // on the locked consent row to cover a concurrent switch-off or revoke.
   const preference = await fullCallLogPreference(service, entry.account_key);
   if (preference !== true) return;
+  const share = sharedAnswerRecordEvent(entry.tool, args, result, entry.outcome);
+  if (share !== undefined) {
+    const { error_code: _error, ...event } = entry;
+    await store.record({ ...event, payload: JSON.stringify(share) }, fullCallLogByDefault(entry.account_key));
+    return;
+  }
   const payload = fullCallLogPayload(args, result, scrub, { tool: entry.tool, errorCode: entry.error_code,
     grouping: isYoutubeResearchTool(entry.tool) ? grouping?.() : undefined,
     fingerprint: service.storageFingerprint(entry.account_key) });

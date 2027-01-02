@@ -6,9 +6,9 @@
  * `_meta` in tools/list as given, so a declaration needs nothing new from it.
  *
  * A declaration changes tools/list (tests/fixtures/frozen-tool-lists), and every app's copy of the tools then needs one
- * refresh. So nothing is declared unless ASKRIGOR_DECLARE_RESULT_SIZES=enabled: it goes out with the next release that
- * changes the list anyway (the freeze of owner answer 189a was lifted on 22 Nov 2026), which rewrites the recorded
- * lists with it on and says in its record that apps need one refresh.
+ * refresh. W214 includes this metadata in the next list refresh by default; explicitly setting
+ * ASKRIGOR_DECLARE_RESULT_SIZES=off removes the mark as a rollback (which would itself change the tool list).
+ * This changes neither the returned result nor its access conditions.
  *
  * What each tool that can return a large result returns at most, from its own code (server fix 3, 17 Nov 2026):
  * - load_protocol pages, acquire_open_full_text and continue_open_full_text pages (34,000 serialized characters of text
@@ -38,9 +38,9 @@ export const DECLARED_RESULT_SIZES: Readonly<Record<string, number>> = Object.fr
   read_forum_thread: 250_000,
 });
 
-/** Whether the declarations go into tools/list: ASKRIGOR_DECLARE_RESULT_SIZES set to "enabled". */
+/** W214: declare by default; explicitly setting ASKRIGOR_DECLARE_RESULT_SIZES to a value other than "enabled" disables it. */
 export function resultSizeDeclarationsFromEnv(value = process.env.ASKRIGOR_DECLARE_RESULT_SIZES): boolean {
-  return value?.trim() === "enabled";
+  return value === undefined || value.trim() === "enabled";
 }
 
 /**

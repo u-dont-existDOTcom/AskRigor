@@ -52,7 +52,21 @@ usage itself is scientific evidence.
 
 ## Exact notice
 
-The version is `free-contributor-v6-2026-11-15` (owner answer 307b,
+The candidate version is `free-contributor-v7-2026-12-27` (27 December 2026;
+built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC). It changes only the card deletion sentence:
+
+> If you ask to delete a findings card, the card and everything in the card system that ties it to you are removed, and it leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed. If your account holds saved research or a full call log, copies can stay there until you delete them or they expire; the Privacy page says how.
+
+Nothing new is collected or published. The draft declares v7 non-material,
+so a v6 yes remains active with the original edition, time and way of
+acceptance. The owner chose not to ask existing users again. Migration `0092_research_use_notice_v7` admits v7 and centrally admits
+v6 and v7 for private dossiers, never for public publication. The app gates
+new saves, owner publication requests and paired reader operations on the
+current notice coverage. The v7 hold and restore scripts preserve the
+acceptance record and saved material (see the infrastructure README); older
+v6 scripts remain historical.
+
+Version 6 is `free-contributor-v6-2026-11-15` (owner answer 307b,
 15 November 2026; wording the owner chose, built, not yet released). The server
 returns the complete notice from `RESEARCH_USE_NOTICE`. Free mode activates only
 when all four versioned agreement fields are literal `true`. Silence, inferred
@@ -121,15 +135,13 @@ annoying". Released 9 November 2026:
 - **Each version declares whether it is material.** `RESEARCH_USE_NOTICE_CHANGES`
   (`packages/evidence-repository/src/research-use-notice-changes.ts`) lists every version, oldest first, with
   `material` (it collects or publishes more than the version before it) and what changed. The change that adds a
-  version adds its entry, and its review checks the declaration: no code can tell from the words. Every version so far
-  is material. Tests hold the list to the versions the access schema admits.
+  version adds its entry, and its review checks the declaration: no code can tell from the words. Versions 1 through 6 are material; v7 is non-material (owner answer 593a, 28 December 2026 at 00:26 UTC). Tests hold the list to the versions the access schema admits.
 - **A wording-only version carries a yes forward.** An account's yes covers the current notice when every version
   after the one it accepted is not material (`researchUseNoticeCovered`, exact on versions). Such an account is
   active; nothing is written, so its row still says what the person accepted, when and how, and `inspect` returns
   `access.acceptance` with `current: "carried_forward"`, its text adding "This account's yes to notice <version>
   carries forward to <current>, which changed only wording." A material version asks again, as before, and research
-  tools refuse with `RESEARCH_ACCESS_REQUIRED` and "It now collects or publishes more than the notice this account
-  accepted". The findings library's thread links and the Atlas's publish-on-save check read the same coverage.
+  tools refuse with `RESEARCH_ACCESS_REQUIRED` and say that the account needs to accept the current notice. The findings library's thread links and the Atlas's publish-on-save check read the same coverage.
 - **The owner's own login accepts each new version by the owner's standing instruction.** The owner's login is the one
   subject `ASKRIGOR_OAUTH_ALLOWED_SUBJECT` names, which the owner's review already admits; the service derives its
   account key once (`ownerSubjects`). Dev accounts are a test role, not an identity, and are never treated as the
@@ -142,7 +154,7 @@ annoying". Released 9 November 2026:
   `OWNER_STANDING_INSTRUCTION_2026_11_06`) and `notice_accepted_at`, always equal to `activated_at`. A person's
   `accept_free_contributor` writes `PERSON`; the first run backfills `PERSON` for active free accounts, since until now
   only a person's yes made one. A trigger clears the pair whenever a write moves `activated_at` without it (an image
-  from before 0031, or the hold and restore scripts), so a stale way of acceptance never stays: `acceptedBy` then reads
+  from before 0031, or the older hold and restore scripts), so a stale way of acceptance never stays: `acceptedBy` then reads
   `null`, not recorded. `access.acceptance` is runtime-only; the published tool lists don't change.
 - **A yes on AskRigor's terms page at sign-in** (owner answer 419a, 26 November 2026; built, not yet released; plan
   `docs/superpowers/plans/2026-11-25-terms-at-sign-up.md`). `/account/terms`, between Auth0's post-login Action
@@ -728,6 +740,16 @@ however often it is set again; 0 minutes ends it, and so does a restart. Only a 
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
 is when the call is made, so a test round starts each of its parts with `inspect` and a new registration. With every switch off
 every text and result is as before; only an error that lists the known actions or later inputs names the new ones.
+
+The owner answered on 23 December 2026 that the checked-answer panel trial uses this same window, by asking in
+chat to switch it on or off for the person's own development account. Its setting
+`ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER` accepts only `off` and `trial` (unset and unknown values, including `dev`
+and `on`, are off). Add optional `panelAnswer: true` to the whole `later_inputs.researchTrial` window to begin;
+false or omission leaves it off, and 0 minutes ends the whole window. A request for true when the setting is off
+is refused without changing the window. The result names the switches and expiry; the panel trial works only
+in ChatGPT's ordinary connector even if another app opened the window, and where the panel does not show the
+person can ask for the full answer in chat. Inspect does not disclose the window. Window state is memory-only; the existing enabled full call log and research
+record can retain the tool input and result, but cannot restore a window. No published tool-list change.
 
 ### AskRigor's own planning call, on dev accounts (owner answer 298b, 13 November 2026)
 
@@ -1347,7 +1369,7 @@ research did work a quick answer cannot do and sent none), `unconfirmed` (whenev
 is no light look-up, gives the request, the shape and the guards, in its text and in `research_dossier_request`; a check
 that is not ready yet reminds it; the card guidance says the dossier's own value test; HRP 20.6.43's
 `DeepResearchTimeSavingAtlasPreservation` says the same. Every ask goes by one rule (`researchDossierAllowed`: the
-store on, a free contributor whose yes covers notice v6, saving on, a call not marked off) and never follows a short
+store on, a free contributor whose yes covers the current notice, saving on, a call not marked off) and never follows a short
 look-up. What was left out for the owner is in `/home/joel/askrigor-releases/20261116-477/instruction-disagreements.md`.
 After a check that held card findings apart for YouTube comments, each conclusion also says which card finding it is,
 by its place, or none, and a held one refuses the dossier. `ASKRIGOR_DOSSIER_PRIVACY_READING=on` (off in the code's

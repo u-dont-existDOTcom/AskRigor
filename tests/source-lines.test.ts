@@ -89,7 +89,7 @@ describe("looking a source line's quotes up", () => {
   it("sets aside only spacing, case, typography and the marks around a quote", async () => {
     const given = line({
       sentence: `“${SENTENCE.toUpperCase().replace(/ /gu, "\n  ")}”`,
-      conclusion: CONCLUSION.replace("though", "though").replace(/\.$/u, ""),
+      conclusion: CONCLUSION.replace(/\.$/u, ""),
     });
     expect(await lookUp(given)).toMatchObject({ sentence: "found", conclusion: "found" });
   });
@@ -733,15 +733,18 @@ describe("the meaning judge reads the lines", () => {
 // The panel test's own page shim, with what this one reads.
 class Element {
   children: Element[] = [];
-  textContent = "";
+  private text = "";
   constructor(readonly tagName: string) {}
+  get textContent(): string { return this.text + this.children.map(child => child.textContent).join(""); }
+  set textContent(value: string) { this.text = value; this.children = []; }
   appendChild(child: Element) { this.children.push(child); return child; }
   replaceChildren() { this.children = []; }
+  setAttribute(): void {}
 }
 function panelText(result: unknown): string[] {
   const root = new Element("main");
   const document = { getElementById: () => root, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   const texts: string[] = [];
   const walk = (element: Element) => { if (element.textContent !== "") texts.push(element.textContent); element.children.forEach(walk); };
   walk(root);
@@ -780,7 +783,7 @@ describe("the panel", () => {
     ["text_unavailable", "AskRigor has no text of this paper to look in."],
     ["text_expired", "AskRigor no longer holds this paper's text."],
     ["too_short", "the quotes are too short to mean much."],
-    ["not_a_key_source", "this isn't one of the answer's key sources."],
+    ["not_a_key_source", "this isn't one of the checked draft's key sources."],
   ])("says why nothing was looked up: %s", (reason, wording) => {
     const { text: _text, sentence_section: _first, conclusion_section: _second, ...bare } = labelled;
     expect(panel({ ...bare, sentence: "not_checked", conclusion: "not_checked", reason }))
@@ -857,6 +860,31 @@ describe("the finalize_research tool", () => {
     expect(fullText).toHaveBeenCalledWith(HANDLE);
     expect(body.source_lines).toEqual([{ ...LOOKUP, label: "[Smith 2021]", shown: true }]);
     expect(text).toContain(`Both quotes were found for [Smith 2021]: beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}"`);
+  });
+
+  it("keeps the public paper's quotes and funding quote check in a mixed file and public-paper answer", async () => {
+    const file = "10.1000/fixture-uploaded-source-line";
+    const fileWords = "Full article read in this chat from your file; not checked by AskRigor";
+    const funding = "An independent synthetic foundation supported this study.";
+    const base = fixture();
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue({
+      ...PAPER, blocks: [...PAPER.blocks, { text: funding, section: "Funding" }]
+    });
+    const { body } = await call({ fullText, abstract: vi.fn() }, {
+      ...base,
+      receipts: [...base.receipts, issueResearchReceipt("doi_resolution", { doi: file,
+        published_title: "Invented uploaded report" }, { secret: SECRET }),
+        issueResearchReceipt("full_text_lead", { doi: file, state: "PAYWALL_OR_LOGIN_REQUIRED" }, { secret: SECRET })],
+      key_sources: [{ ...base.key_sources[0]!, funding_quote: funding },
+        { id: file, status: "lead_only", read_depth: "full_text_read", answer_marker: "Uploaded report", funding: "not_checked" }],
+      answer_draft: base.answer_draft + `\n\n[Uploaded report](https://doi.org/${file}) (${fileWords}).`,
+      later_inputs: { source_reading: [{ source: file, reading: "user_file", quote: fileWords }], source_lines: [line()] },
+    });
+    expect(body.status).toMatch(/^ready/u);
+    expect(body.source_lines).toEqual([{ ...LOOKUP, label: "[Smith 2021]", shown: true }]);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[] | undefined ?? []).join(" ")).not.toMatch(/funding quote.*(?:couldn't be checked|wasn't found)/u);
+    expect(body.user_file_readings).toMatchObject([{ source: file, shown: false }]);
   });
 
   // The owner regressions on #412's build (judged 6 Nov 2026): a call whose later_inputs repeated the findings card given

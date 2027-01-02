@@ -5,7 +5,7 @@ import {
   CORRECTION_REPORT_OFFER, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { COMPLETE_CHECKS_TIP, PASSING_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_OPEN_CHECKS_GUIDANCE, PASSING_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
@@ -21,7 +21,7 @@ const finalizeResearch = (...args: Parameters<typeof finalizeResearchUnwrapped>)
 const SECRET = "caveats-as-written-test-secret-0123456789";
 const DOI = "10.1000/caveats";
 const LINKS = `[Study](https://doi.org/${DOI}) describes the mechanism.`;
-const FIRST_PASS = "This was a first pass: some studies and communities were not reached yet.";
+const FIRST_PASS = "This was a first pass, not the full research.";
 const REASON = "The question asks only what the names mean chemically.";
 const SKIP = communitySkipCaveat(REASON);
 const INCLUDE = "Include as written, translated when the answer is not in English: ";
@@ -89,6 +89,63 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize caveats shown as writ
       expect(pending.text).not.toContain(PASSING_LIMITS_GUIDANCE);
       expect(pending.text).not.toContain(INCLUDE);
     }
+  });
+
+  it("delivers first-pass advice only after an eligible first pass, in both result halves", async () => {
+    if (surface !== "MCP endpoint") return;
+    const ordinary = base({ not_relevant_basis: "no_real_world_outcome", question_about: "other", not_relevant_reason: REASON });
+    const leads = [
+      { direction: "studies" as const, topic: "Long-term results", why: "Could alter confidence." },
+      { direction: "community" as const, topic: "Independent accounts", why: "Could alter the balance." }
+    ];
+    for (const input of [ordinary, { ...ordinary, open_leads: leads },
+      { ...ordinary, open_leads: leads, another_pass_estimate: "About a quarter of an hour." }]) {
+      const { result, text } = await call(input);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      expect(result.notes?.filter(note => note === FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toEqual([FIRST_PASS_OPEN_CHECKS_GUIDANCE]);
+      expect(text.split("\n")).toContain("- " + FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(result.limits).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(result.caveats).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      const again = await call({ ...input, round_token: result.round_token, carried_state: result.carry_forward });
+      expect(again.result.turn_already_passed).toBe(true);
+      expect(JSON.stringify(again.result)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(again.text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    }
+    for (const input of [base(), { ...ordinary, research_depth: "deep" as const }, { ...ordinary, receipts: [] }]) {
+      const { result, text } = await call(input);
+      expect(JSON.stringify(result)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    }
+  });
+
+  it("keeps an explanation-only omission outside the round and leaves checked claims under the existing rule", async () => {
+    if (surface !== "MCP endpoint") return;
+    const lead = { direction: "studies" as const, topic: "Longer trials", why: "Could change whether the effect lasts." };
+    const input = base({ not_relevant_basis: "no_real_world_outcome", question_about: "other", not_relevant_reason: REASON,
+      open_leads: [lead] });
+    const missing = await call(input);
+    const explained = await call({ ...input, answer_draft: input.answer_draft +
+      "\nLonger trials could change whether the effect lasts; I have not read those trials yet." });
+    for (const { result, text } of [missing, explained]) {
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      expect(result.next_step_kinds).toEqual([]);
+      expect(result.repair_plan).toBeUndefined();
+      expect(result.finalization_receipt).toBeDefined();
+      expect(result.notes).toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(text).toContain("The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.");
+      expect(result.limits).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    }
+    expect(missing.result.round).toEqual(explained.result.round);
+    expect(missing.result.limits).toEqual(explained.result.limits);
+    expect(missing.result.checked_answer).not.toContain("Longer trials could change");
+    expect(explained.result.checked_answer).toContain("Longer trials could change");
+    // Existing integrity checks still apply to a genuinely invalid change.
+    const changed = await call({ ...input, receipts: [] });
+    expect(changed.result.status).toBe("not_ready");
+    expect(changed.result.next_steps.length).toBeGreaterThan(0);
+    expect(changed.text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
   });
 
   it("keeps only as-written sentences when an unfinished check stops", async () => {

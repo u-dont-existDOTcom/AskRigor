@@ -164,7 +164,7 @@ describe("finalize_research product review requirement", () => {
     expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
     expect(result.must_report.join(" ")).not.toContain("12 review(s) of ");
     expect(result.must_report.join(" ")).toContain(`written-review count unconfirmed for ${target.product}`);
-    expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but the distinct number reached is unconfirmed.`);
+    expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but AskRigor cannot confirm how many different reviews it reached.`);
     expect(result.next_steps).toEqual([]);
   });
 
@@ -188,7 +188,7 @@ describe("finalize_research product review requirement", () => {
     expect(repeated.limits.filter((line) => line.includes("aimed to read 20 written reviews"))).toHaveLength(1);
     const conflict = checked(packageFor({ ...withReviews(), review_reading_targets: [target, { ...target, target: 10 }] }));
     expect(advisoryNotes(conflict)).toContain(`Give one written-review reading target and shortfall for ${target.product} in ${target.community}.`);
-    expect(conflict.limits).toContain(`The declared written-review reading targets or shortfall reasons for ${target.product} in ${target.community} disagree; intended coverage is unconfirmed.`);
+    expect(conflict.limits).toContain(`The AI gave conflicting information about how many written reviews of ${target.product} in ${target.community} it planned to read or why it read fewer. AskRigor cannot confirm how many it intended to cover.`);
     expect(conflict.must_report.join(" ")).not.toContain("aimed to read");
     expect(conflict.limits.join(" ")).not.toContain("aimed to read");
     expect(conflict.next_steps).toEqual([]);

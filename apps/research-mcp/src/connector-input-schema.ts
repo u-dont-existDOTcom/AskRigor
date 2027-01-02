@@ -66,7 +66,8 @@ export function openToolOutputSchema(schema: unknown, publishedSchema: unknown =
     if (Array.isArray(value)) return value.map(open);
     if (value === null || typeof value !== "object") return value;
     return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "enum" && key !== "const").map(([key, child]) =>
-      [key, key === "additionalProperties" && child === false ? true : open(child)]));
+      // Once literal discriminators and closed properties are removed, branches may overlap.
+      [key === "oneOf" ? "anyOf" : key, key === "additionalProperties" && child === false ? true : open(child)]));
   };
   return original.meta(open(z.toJSONSchema(published, { target: "draft-7" })) as Record<string, unknown>);
 }

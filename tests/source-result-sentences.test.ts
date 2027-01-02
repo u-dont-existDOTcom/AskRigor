@@ -27,11 +27,10 @@ const { createAskRigorServer } = await import("../apps/research-mcp/src/server.j
 const SECRET = "source-result-sentences-test-secret-0123456789";
 const DOI = "10.5555/invented.partial";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-const FUNDING_POINTER = "Declare who paid for key studies in later_inputs.key_sources (funding: not_checked if unchecked); finalize_research gives the other fields.";
-const entry = (reading: string) => ", and give finalize_research, from its first call, an entry in " +
-  "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
-  `${reading}, and quote those words as answer_draft has them. The final check holds back an answer that cites this ` +
-  `study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_POINTER}`;
+const FUNDING_POINTER = "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, " +
+  "answer_marker and funding (interested_party/lesser_tie/no_stake_found/funder_stake_unclear/paper_doesnt_say/not_checked; not_checked if unchecked). Top-level key_sources has no funding. See first menu for read_depth.";
+const entry = (reading: string) => ". First check: later_inputs.source_reading {source, reading, quote}: " +
+  `key_sources id, ${reading}, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ${FUNDING_POINTER}`;
 
 describe("each result about a source says how it was read, in its bracket's words", () => {
   it("R9: gives the complete funding declaration in the final check, including the recommendation and registry fields", () => {
@@ -190,7 +189,9 @@ describe("the results carry their sentence, and nothing else changes", () => {
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work({ primary: { URL: "https://journal.example.org/a/1" } }),
           { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
-          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}`);
+          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}` +
+            (surface === "/mcp/gemini" ? "\nMissing AskRigor tools in this app: finalize_research. " +
+              "Steps using them cannot be done here; say in the answer what was not checked." : ""));
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work(), { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
           .toBe("Crossref DOI resolution finished with access status metadata_only.");

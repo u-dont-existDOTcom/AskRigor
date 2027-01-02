@@ -228,6 +228,45 @@ describe("JATS study document index", () => {
     return indexJatsStudyDocument({ ...source, xml, content_sha256: createHash("sha256").update(xml).digest("hex"),
       content_bytes: Buffer.byteLength(xml) });
   };
+  it("shortens a 501-character body heading but keeps its full text before the section prose", async () => {
+    const heading = "A".repeat(501);
+    const label = `${heading.slice(0, 499)}…`;
+    const index = await withXml((xml) => xml.replace("</body>", `<sec><title>${heading}</title><p>Body prose.</p></sec></body>`)
+      .replace("</article>", `<back><sec><title>${heading}</title><p>Auxiliary prose.</p></sec></back></article>`));
+    expect(index.section_paths).toContainEqual([label]);
+    expect(index.blocks.slice(-2)).toEqual([
+      expect.objectContaining({ kind: "paragraph", section_path: [label], text: heading }),
+      expect.objectContaining({ kind: "paragraph", section_path: [label], text: "Body prose." })
+    ]);
+    expect(index.oversized_auxiliary_block_omitted).toBe(true);
+    expect(index.blocks.some(({ text }) => text === "Auxiliary prose.")).toBe(false);
+  });
+
+  it("keeps an exactly 500-character body heading without adding a paragraph", async () => {
+    const heading = "B".repeat(500);
+    const index = await withXml((xml) => xml.replace("</body>", `<sec><title>${heading}</title><p>Body prose.</p></sec></body>`));
+    expect(index.section_paths).toContainEqual([heading]);
+    expect(index.blocks.filter(({ section_path }) => section_path[0] === heading)).toEqual([
+      expect.objectContaining({ kind: "paragraph", section_path: [heading], text: "Body prose." })
+    ]);
+  });
+
+  it("preserves both distinct long headings and their prose in order when labels collide", async () => {
+    const prefix = "C".repeat(499);
+    const first = `${prefix} A`;
+    const second = `${prefix} B`;
+    const label = `${prefix}…`;
+    const index = await withXml((xml) => xml.replace("</body>", `<sec><title>${first}</title><p>First prose.</p></sec>`
+      + `<sec><title>${second}</title><p>Second prose.</p></sec></body>`));
+    const blocks = index.blocks.filter(({ section_path }) => section_path[0] === label);
+    expect(index.section_paths).toContainEqual([label]);
+    expect(blocks.map(({ kind, text }) => ({ kind, text }))).toEqual([
+      { kind: "paragraph", text: first }, { kind: "paragraph", text: "First prose." },
+      { kind: "paragraph", text: second }, { kind: "paragraph", text: "Second prose." }
+    ]);
+    expect(new Set(blocks.map(({ block_id }) => block_id)).size).toBe(4);
+  });
+
   const parts = (count: number, first = 0) => Array.from({ length: count }, (_, n) =>
     `<sec><title>${n === 0 && first === 1 ? "Back matter" : `Part ${n}`}</title><p>x</p></sec>`).join("");
   it("indexes back matter that fits when its region's path is already there", async () => {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Metadata-only reconstruction of the recorded reciprocal relationship, not a verbatim PubMed response. -->
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>39466236</PMID>
+      <Article><ArticleTitle>Example trial (metadata only)</ArticleTitle>
+        <PublicationTypeList><PublicationType>Journal Article</PublicationType></PublicationTypeList>
+      </Article>
+      <CommentsCorrectionsList><CommentsCorrections RefType="RetractedandRepublishedFrom">
+        <RefSource>JAMA Intern Med. doi: 10.1001/jamainternmed.2025.2160.</RefSource><PMID>40314950</PMID>
+      </CommentsCorrections></CommentsCorrectionsList>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="doi">10.1001/jamainternmed.2024.5726</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>40314950</PMID>
+      <Article><ArticleTitle>Notice (metadata only)</ArticleTitle>
+        <PublicationTypeList><PublicationType>Journal Article</PublicationType></PublicationTypeList>
+      </Article>
+      <CommentsCorrectionsList><CommentsCorrections RefType="RetractedandRepublishedIn">
+        <RefSource>JAMA Intern Med. doi: 10.1001/jamainternmed.2024.5726.</RefSource><PMID>39466236</PMID>
+      </CommentsCorrections></CommentsCorrectionsList>
+    </MedlineCitation>
+    <PubmedData><ArticleIdList><ArticleId IdType="doi">10.1001/jamainternmed.2025.2160</ArticleId></ArticleIdList></PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

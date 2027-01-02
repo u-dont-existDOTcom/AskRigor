@@ -5,7 +5,7 @@ import type { ProvenanceEnvelope } from "@askrigor/contracts";
 import {
   doiUrl,
   publicBasisSchema,
-  acquisitionStateSchema, fullTextCandidateSchema, canSignFullTextLead, publicCopySearchResultSchema,
+  acquisitionStateSchema, fullTextCandidateSchema, canSignFullTextLead, isTerminalPmcAbstract, publicCopySearchResultSchema,
   fetchPubmedRecord,
   normalizeDoiIdentifier,
   searchEuropePmc,
@@ -190,12 +190,18 @@ const discoveryAttemptSchema = z.object({
 }).strict();
 
 // Keep encrypted session checkpoints readable by the rollback build. Remove this
-// projection once the build we can roll back to accepts both ncbi_pmc and cancelled.
-function checkpointDiscoveryAttempts(attempts: z.output<typeof discoveryAttemptSchema>[]) {
-  return attempts.filter(({ route, result }) => route !== "ncbi_pmc" && result !== "cancelled");
+// projection once the rollback build accepts ncbi_pmc, cancelled and failure_kind.
+// The live reply and receipt keep their complete diagnostics; the checkpoint has its access boundary.
+function checkpointDiscoveryAttempts(attempts: Array<z.output<typeof discoveryAttemptSchema> & { failure_kind?: "timeout" | "network" }>) {
+  return attempts.filter(({ route, result }) => route !== "ncbi_pmc" && result !== "cancelled")
+    .map(({ failure_kind: _failure, ...attempt }) => attempt);
 }
 
 const FULL_TEXT_ACCESS_BOUNDARY_MAX = 2_000;
+function checkpointAccessBoundary(note: string | undefined): string | undefined {
+  return note === undefined || note.length <= FULL_TEXT_ACCESS_BOUNDARY_MAX
+    ? note : `${note.slice(0, FULL_TEXT_ACCESS_BOUNDARY_MAX - 1).trimEnd()}…`;
+}
 const fullTextStateSchema = z.object({
   status: z.enum([
     "NOT_STARTED",
@@ -1018,7 +1024,7 @@ export function ingestOpenFullTextOutput(
     if (source.full_text.status === "IN_PROGRESS" || source.full_text.status === "EXHAUSTED") {
       throw new Error("An established full-text chain cannot be replaced by an unseen lead");
     }
-    const incomplete = !canSignFullTextLead(output);
+    const incomplete = !isTerminalPmcAbstract(output) && !canSignFullTextLead(output);
     return replaceSource(state, sourceId, {
       ...source,
       full_text: fullTextStateSchema.parse({
@@ -1030,7 +1036,7 @@ export function ingestOpenFullTextOutput(
         candidates: output.candidates,
         source_segments_retrieved_cumulative: 0,
         synthesis_lock: "fail",
-        access_boundary: output.access_boundary,
+        access_boundary: checkpointAccessBoundary(output.access_boundary),
         unseen_content_used_as_evidence: false
       }),
       method_audit: incomplete ? initialMethodAudit(source.source_kind) : boundaryMethodAudit(source.source_kind),
@@ -1100,8 +1106,7 @@ export function ingestOpenFullTextOutput(
       source_segment_count: receipt.source_segment_count,
       source_segments_retrieved_cumulative: receipt.source_segments_retrieved_cumulative,
       synthesis_lock: receipt.synthesis_lock,
-      access_boundary: accessNote === undefined || accessNote.length <= FULL_TEXT_ACCESS_BOUNDARY_MAX
-        ? accessNote : `${accessNote.slice(0, FULL_TEXT_ACCESS_BOUNDARY_MAX - 1).trimEnd()}…`,
+      access_boundary: checkpointAccessBoundary(accessNote),
       unseen_content_used_as_evidence: false
     }),
     method_audit: exhausted && !preserveCompletedAudit

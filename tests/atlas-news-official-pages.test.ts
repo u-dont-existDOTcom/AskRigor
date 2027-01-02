@@ -529,20 +529,22 @@ describe("finalize_research looks an official notice's quotes up in the page its
     });
     const instruction = textOfLastCall();
     expect(instruction).toContain("record_citations[0].passage");
-    expect(instruction).toContain("exact excerpt");
+    expect(instruction).toContain("leave that detail out, or leave out the field if it isn't required");
     expect(instruction).toContain("whole card");
     expect(instruction).toContain("For a later answer, use these fields when preparing a findings card.");
-    expect(instruction).toContain("If the answer passed, wait until a later answer to resubmit.");
+    expect(instruction).toContain("No further findings-card retry in this turn");
     expect(instruction).not.toContain("A findings card from this call is saved");
     expect(instruction).not.toContain("SampleIdQ42");
     expect(instruction).not.toContain("rewrite it in general");
+    expect(instruction).toContain("Never reword an exact quotation");
     expect(claims(blocked).findings).toBeUndefined();
     citation.passage = ACTION + " Contact archivist@example.test.";
     expect((await check()).findings_card.status).toBe("rejected");
-    expect(textOfLastCall()).toContain("exact excerpt");
+    expect(textOfLastCall()).toContain("leave that detail out, or leave out the field if it isn't required");
     expect(textOfLastCall()).not.toContain("rewrite it in general");
+    expect(textOfLastCall()).toContain("Never reword an exact quotation");
     expect(textOfLastCall()).not.toContain("archivist@example.test");
-    expect(textOfLastCall()).toContain("If the answer passed, wait until a later answer to resubmit.");
+    expect(textOfLastCall()).toContain("No further findings-card retry in this turn");
     citation.passage = ACTION;
     const checked = await check();
     expect(checked, JSON.stringify(checked)).toMatchObject({

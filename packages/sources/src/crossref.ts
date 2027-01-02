@@ -16,6 +16,8 @@ import { z } from "zod";
 import { fetchJson, type UpstreamFetchOptions } from "./http.js";
 import { ssrnRecordFromDoi, ssrnRecordFromUrl, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { doiUrl, normalizeDoiIdentifier } from "./doi.js";
+import type { PrintArticleLookup, PrintArticleRecord } from "./print-article.js";
+import { nberRecordFromDoi, nberRecordFromUrl, type NberLookup } from "./nber-working-paper.js";
 
 const WORKS_URL = "https://api.crossref.org/works";
 const CITATION_ROWS = 5;
@@ -99,6 +101,9 @@ const relationDirections: Record<string, Direction> = {
   "is-expression-of-concern-by": "inbound",
   "is-corrected-by": "inbound",
   "is-updated-by": "inbound",
+  "is-replaced-by": "inbound",
+  "is-replacement-of": "outbound",
+  "replaces": "outbound",
   "is-reinstated-by": "inbound",
   "is-retraction-of": "outbound",
   "is-withdrawal-of": "outbound",
@@ -179,7 +184,11 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
 }
 
 export async function checkRetractionStatus(identifier: string, config: CrossrefConfig): Promise<ProvenanceEnvelope<RetractionStatusData>> {
-  const integrity = await checkCrossrefPublicationIntegrity(identifier, config);
+  return retractionStatusFromIntegrity(await checkCrossrefPublicationIntegrity(identifier, config));
+}
+
+/** Keep the explicit status tool and Atlas's legacy envelope on the same event parser. */
+export function retractionStatusFromIntegrity(integrity: ProvenanceEnvelope<CrossrefPublicationIntegrityData>): ProvenanceEnvelope<RetractionStatusData> {
   const evidence = legacyEvidenceFromEvents(integrity.data.events);
   const status = legacyStatusFromIntegrity(
     integrity.data.record_state,
@@ -199,14 +208,23 @@ export async function checkRetractionStatus(identifier: string, config: Crossref
 
 export async function checkCrossrefPublicationIntegrity(
   identifier: string,
-  config: CrossrefConfig
+  config: CrossrefConfig,
+  options?: CrossrefRequestOptions
 ): Promise<ProvenanceEnvelope<CrossrefPublicationIntegrityData>> {
   const normalized = normalizeDoi(identifier);
   if (normalized === undefined) return integrityErrorEnvelope("crossref_identifier_invalid");
   const parsedConfig = configSchema.safeParse(config);
   if (!parsedConfig.success) return integrityErrorEnvelope("crossref_configuration_invalid", normalized);
   try {
-    const { work, doi } = await fetchWork(normalized, parsedConfig.data);
+    const { work, doi } = await fetchWork(normalized, parsedConfig.data, options);
+    return publicationIntegrityOf(work, doi);
+  } catch (error) {
+    return integrityErrorEnvelope(crossrefFailure(error), normalized);
+  }
+}
+
+function publicationIntegrityOf(work: Message, normalized: string): ProvenanceEnvelope<CrossrefPublicationIntegrityData> {
+    const doi = normalized;
     const events = collectPublicationIntegrityEvents(work, normalized);
     const recordState = derivePublicationRecordState(events, normalized);
     const hasOutboundOnlyMarkers =
@@ -223,9 +241,42 @@ export async function checkCrossrefPublicationIntegrity(
       pagination: { exhausted: true }, returned: 1,
       data: { doi, record_state: recordState, events, sources_checked: ["crossref"] }
     });
-  } catch (error) {
-    return integrityErrorEnvelope(crossrefFailure(error), normalized);
-  }
+}
+
+/** Exact Crossref records in one request, not a citation search. Missing/duplicate/bad rows stay unknown. */
+export async function checkCrossrefPublicationIntegrityBatch(
+  identifiers: readonly string[], config: CrossrefConfig, timeoutMs: number
+): Promise<ReadonlyMap<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>> {
+  const records = new Map<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>();
+  const parsedConfig = configSchema.safeParse(config);
+  // The filter uses comma as a separator; a comma within one DOI must not spoil the other records.
+  const dois = [...new Set(identifiers.map(normalizeDoi).filter((id): id is string => id !== undefined && !id.includes(",")))];
+  if (!parsedConfig.success || dois.length === 0 || dois.length > 20 || timeoutMs <= 0) return records;
+  const url = new URL(WORKS_URL);
+  url.searchParams.set("filter", dois.map(doi => "doi:" + doi).join(","));
+  url.searchParams.set("rows", String(dois.length));
+  url.searchParams.set("mailto", parsedConfig.data.mailto);
+  try {
+    const schema = z.object({status: z.literal("ok"), "message-type": z.literal("work-list"),
+      message: z.object({items: z.array(z.unknown()).max(20)})});
+    const parsed = schema.safeParse(await crossrefFetchJson(url.toString(), parsedConfig.data, {timeoutMs, maxRetries: 0}));
+    if (!parsed.success) return records;
+    const seen = new Set<string>();
+    for (const row of parsed.data.message.items) {
+      if (row === null || typeof row !== "object") continue;
+      const id = normalizeDoiIdentifier((row as Record<string, unknown>).DOI);
+      if (id === undefined || !dois.includes(id)) continue;
+      if (seen.has(id)) { records.delete(id); continue; }
+      seen.add(id);
+      const work = crossrefMessageSchema.safeParse(row);
+      if (!work.success) continue;
+      try {
+        validateMarkerContainers(work.data);
+        records.set(id, publicationIntegrityOf(work.data, id));
+      } catch { /* No result for this DOI. */ }
+    }
+  } catch { /* Refusal/timeout: no result, never a negative. */ }
+  return records;
 }
 
 /** Check only the public DOI. The supplied PDF and research question stay local. */
@@ -236,6 +287,7 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
     const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
     const title = work.title?.find((value) => value.trim().length > 0)?.trim();
     const authors = work.author?.map(({ family }) => family?.trim() ?? "") ?? [];
+    const givenNames = work.author?.map((author) => z.string().safeParse(author.given).data);
     const posted = datePartsSchema.safeParse(work.posted);
     const parts = [posted.data, work["published-online"], work.issued]
       .map((value) => value?.["date-parts"][0] ?? []).find((value) => value.length === 3);
@@ -250,10 +302,69 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
         !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
       return { limitation: "Crossref did not confirm a title, author list and full version date for this SSRN record." };
     }
-    return { paper: { doi, record, title, authors, date } };
+    const abstract = z.string().safeParse(work.abstract).data;
+    return { paper: { doi, record, title, authors, date,
+      ...(givenNames === undefined ? {} : { givenNames }), ...(abstract === undefined ? {} : { abstract }) } };
   } catch {
     return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
   }
+}
+
+/** Only a numbered working paper reaching the partial-body path needs this request. */
+export function nberWorkingPaperLookup(doi: string): NberLookup | undefined {
+  const record = nberRecordFromDoi(doi);
+  if (record === undefined) return undefined;
+  let pending: ReturnType<NberLookup> | undefined;
+  return () => pending ??= (async () => {
+    try {
+      const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+      const title = work.title?.[0]?.trim();
+      const author = work.author?.[0];
+      const parts = [datePartsSchema.safeParse(work.posted).data, work["published-online"], work.issued]
+        .map((entry) => entry?.["date-parts"][0] ?? []).find((entry) => entry.length === 2 || entry.length === 3);
+      const date = parts?.map((value, i) => String(value).padStart(i === 0 ? 4 : 2, "0")).join("-") ?? "";
+      const parsed = new Date(date + (date.length === 7 ? "-01" : "") + "T00:00:00Z");
+      const registeredUrl = landingUrlFromResource(work.resource) ?? z.string().safeParse(work.URL).data;
+      if (!title || !author?.family || registeredUrl === undefined || nberRecordFromUrl(registeredUrl) !== record ||
+          !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, date.length) !== date) {
+        return { limitation: "Crossref did not confirm the exact NBER record, title, first author and version date." };
+      }
+      const given = z.string().safeParse(author.given).data;
+      return { paper: { doi, record, title, author: { family: author.family, ...(given === undefined ? {} : { given }) }, date, registeredUrl } };
+    } catch {
+      return { limitation: "Crossref did not confirm the exact NBER DOI record." };
+    }
+  })();
+}
+
+/** Only called on a failed candidate with a structurally recognizable print header. */
+export function printArticleLookup(doi: string): PrintArticleLookup {
+  let lookup: ReturnType<PrintArticleLookup> | undefined;
+  return () => lookup ??= (async () => {
+    try {
+      const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+      const title = work.title?.[0]?.trim();
+      const author = work.author?.[0];
+      const journal = z.array(z.string()).safeParse(work["container-title"]).data?.[0]?.trim();
+      const volume = z.string().safeParse(work.volume).data?.trim();
+      const pages = /^(\d+)\s*[-–—]\s*(\d+)$/u.exec(z.string().safeParse(work.page).data ?? "");
+      const printYear = work["published-print"]?.["date-parts"][0]?.[0];
+      const onlineYear = work["published-online"]?.["date-parts"][0]?.[0];
+      if (work.type !== "journal-article" || !title || !author?.family?.trim() || !journal || !volume || pages === null || onlineYear === undefined) {
+        return { limitation: "Crossref did not confirm the required journal, authorship, title, volume, pages and online publication year." };
+      }
+      const given = z.string().safeParse(author.given).data;
+      const issue = z.string().safeParse(work.issue).data;
+      const issns = z.array(z.string()).safeParse(work.ISSN).data?.map((issn) => issn.toUpperCase());
+      const article: PrintArticleRecord = { doi, title, author: { family: author.family, ...(given === undefined ? {} : { given }) },
+        journal, volume, first: pages[1]!, last: pages[2]!, onlineYear: String(onlineYear),
+        ...(issue === undefined ? {} : { issue }), ...(issns === undefined ? {} : { issns }),
+        ...(printYear === undefined ? {} : { printYear: String(printYear) }) };
+      return { article };
+    } catch {
+      return { limitation: "Crossref did not confirm the exact requested DOI record; a failed registry request is not evidence of a wrong paper." };
+    }
+  })();
 }
 
 type CrossrefRequestOptions = Pick<UpstreamFetchOptions, "timeoutMs" | "maxRetries">;

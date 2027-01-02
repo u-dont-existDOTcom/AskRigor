@@ -1,3 +1,4 @@
+import { F, T } from "./helpers/w204-question-words.js";
 // Owner answer 195: these checks advise the model; only the five named integrity checks block.
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { heldFor } from "../apps/research-mcp/src/askrigor-holds.js";
@@ -27,12 +28,14 @@ import {
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
   FINALIZE_REMINDER, FINALIZE_RESEARCH_SHAPES_DESCRIPTION, TOOL_LIST_REFRESH_HINT, finalizeResearch, meaningJudgeSourceOf,
-  comparisonClosingGuidanceOf,
+  comparisonClosingGuidanceOf, HARM_SCREEN_SOURCES, HARM_SCREEN_STATES, PLAIN_ANSWER_OUTCOMES, parseFinalizeResearchInput,
   finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
+import { KEY_SOURCE_STATUSES, READ_DEPTH_VALUES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -356,8 +359,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toEqual([
       "Give plain_answer_comparison: for each of the 2 claims of the plain answer registered before this research, " +
-        "copied exactly as manage_research_access listed it, whether the research confirmed, corrected or qualified " +
-        "it, or did not check it (outcome); a confirmation, correction or qualification also gives the answer's sentence stating " +
+        `copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. ` +
+        "A confirmation, correction or qualification also gives the answer's sentence stating " +
         "it (answer_quote) and what backs it (sources). The answer then ends with the note comparing the two, which " +
         "the panel also shows."
     ]);
@@ -367,8 +370,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(off.status).toBe("ready_with_limits");
     expect(advisoryNotes(off)).toEqual([
       "Give plain_answer_comparison: for each of the 2 claims of the plain answer registered before this research, " +
-        "copied exactly as manage_research_access listed it, whether the research confirmed, corrected or qualified " +
-        "it, or did not check it (outcome); a confirmation, correction or qualification also gives the answer's sentence stating " +
+        `copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. ` +
+        "A confirmation, correction or qualification also gives the answer's sentence stating " +
         "it (answer_quote) and what backs it (sources). Without that field, leave the plain answer's research_receipt " +
         "out of receipts: the answer then ends without the note.",
       TOOL_LIST_REFRESH_HINT
@@ -412,8 +415,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(left.status).toBe("not_ready");
     expect(left.next_steps).toEqual([
       "plain_answer_comparison leaves out claim 1 of the plain answer registered before this research, as " +
-        "manage_research_access numbered them: give each, copied exactly, with whether the research confirmed, " +
-        "corrected or qualified it, or did not check it."
+        `manage_research_access numbered them: give each, copied exactly, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`
     ]);
     expect(steps({ plain_answer_comparison: [
       ...COMPARISON, { claim: CLAIMS[0]!, outcome: "confirmed" }, { claim: "Vitamin D cures colds.", outcome: "not_checked" }
@@ -491,7 +493,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(later.carried!.first_turn).toBe(false);
     // An unverifiable state remains a later turn, and gets no replacement, as before.
     const invalid = check({ ...correction, carried_state: "invalid", round_token: result.round_token });
-    expect(invalid.carry_forward_note).toContain("The supplied state did not verify.");
+    expect(invalid.carry_forward_note).toContain("AskRigor could not verify the information supplied to carry the conversation forward.");
     expect(advisoryNotes(invalid)).not.toContain(problem);
     expect(invalid.carry_forward).toBeUndefined();
   });
@@ -667,6 +669,58 @@ describe("manage_research_access and finalize_research through the connector (ow
   const request = (receipts: string[], overrides: Record<string, unknown> = {}) => ({ ...base({ receipts }), ...overrides });
   const laterAudit = () => audit(Date.now() + 60_000);
 
+  // The explicitly inventoried requests for fixed-valued declarations that can cost a check or lose a field.
+  // Check their actual rendered messages, not merely a separate glossary of possible inputs.
+  it("names exact schema values at each costly declaration request, before another guess", async () => {
+    const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
+    const outcomeChoices = `outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`;
+    const messages = (result: ReturnType<typeof check>) => [...result.next_steps, ...advisoryNotes(result)];
+    const one = (result: ReturnType<typeof check>, prefix: string) => {
+      const matched = messages(result).filter(message => message.startsWith(prefix));
+      expect(matched, prefix).toHaveLength(1);
+      return matched[0]!;
+    };
+    for (const harm_screen of [undefined, []]) {
+      const first = one(check({ safety_question: true, harm_screen }), "harm_screen ");
+      for (const state of HARM_SCREEN_STATES) expect(first).toContain(state);
+      expect(first).toContain(sourceChoices);
+    }
+    const safety_claims: FinalizeResearchInput["safety_claims"] = [{
+      quote: CORRECTED, direction: "harm", exposure: "invented exposure", basis: "not_quantified",
+      measured_exposure: "invented exposure", studies: [DOI]
+    }];
+    const unchecked = { harm: "invented harm", state: "not_checked" } as const;
+    const retry = one(check({ safety_claims, harm_screen: [unchecked] }), "harm_screen names no harm searched:");
+    expect(retry).toContain(`state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}.`);
+    expect(retry).toContain(sourceChoices);
+    expect(messages(check({ safety_question: true, harm_screen: [unchecked] })).join("\n")).not.toContain("without sources_searched");
+    for (const state of HARM_SCREEN_STATES.filter(state => state !== "not_checked")) {
+      const result = check({ safety_question: true, harm_screen: [{ harm: "invented harm", state }] });
+      expect(one(result, `harm_screen[0] is ${state} without sources_searched:`)).toContain(sourceChoices);
+      expect(result.limits.join(" ")).toContain("invented harm (sources not recorded)");
+    }
+    const key = base().key_sources[0]!;
+    const incomplete = parseFinalizeResearchInput({ ...base(), later_inputs: { key_sources: [{ id: key.id, funding: key.funding }] } });
+    expect(incomplete.success).toBe(false);
+    if (incomplete.success) throw new Error("Expected an incomplete replacement to be refused");
+    const replacement = incomplete.error.issues.find(issue => issue.message.startsWith("Give the complete later_inputs.key_sources list"))?.message;
+    expect(replacement).toContain(`status (${KEY_SOURCE_STATUSES.join(", ")})`);
+    expect(replacement).toContain(`read_depth (${READ_DEPTH_VALUES.join(", ")})`);
+    expect(replacement).toContain(`study funding (${FUNDING_STATUSES.join(", ")}; not_checked if unchecked)`);
+    const funding = one(check({ key_sources: [{ ...key, funding: undefined }] }), "Give key_sources.funding");
+    expect(funding).toContain(FUNDING_STATUSES.join(", "));
+    expect(funding).toContain(`status (${KEY_SOURCE_STATUSES.join(", ")})`);
+    for (const note of [true, false]) {
+      expect(one(check({ plain_answer_comparison: undefined }, note), "Give plain_answer_comparison:")).toContain(outcomeChoices);
+      expect(one(check({ plain_answer_comparison: [COMPARISON[0]!] }, note), "plain_answer_comparison leaves out")).toContain(outcomeChoices);
+    }
+    const { service } = await accounts();
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const registered = await manage(register(), "auth0|paid");
+    expect(text(registered)).toContain(outcomeChoices);
+    expect(JSON.stringify(registered.structuredContent?.ai_guidance)).toContain(outcomeChoices);
+  });
+
   it("reads the dev accounts from the server's settings, ignoring entries that are not references or keys", () => {
     // A whole key counts as its reference; an entry of another length is ignored.
     expect([...devAccountKeysFromEnv(` ${"A".repeat(64)},${"b".repeat(12)} , ${"c".repeat(63)},${"d".repeat(13)},`)])
@@ -707,12 +761,12 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or search unclear terms before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
       "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
       'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
-      "If known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
-      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      "For a file, give its public DOI as later_inputs.source_first_id if known; otherwise leave source_first_id out, never give a file name. For another supplied source, if known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for different plausible things without a source; otherwise omit source_first. ' +
       "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
       "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
       "Before research elsewhere, write the short answer you would give without " +
@@ -725,10 +779,9 @@ describe("manage_research_access and finalize_research through the connector (ow
       "those sentences first among the claims (Universal premise_integrity_and_truth_priority_gate, rule 2). " +
       "AskRigor signs it with the time. Then treat each claim as something to check, confirm or correct, and look " +
       "beyond the claims too. The final check then writes a short note comparing the checked answer with this plain " +
-      "answer, for the end of the answer. With it, give later_inputs.framing: likely_question, the question the " +
-      "person most likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
-      "redirecting_questions, up to three questions whose answers could change what to research (none when it is " +
-      "clear). The result says whether to ask the person before researching. " + FORM_PEOPLE_USE);
+      "answer, for the end of the answer. Give later_inputs.framing: likely_question, what they most likely mean; " +
+      "premise_doubts, what looks inverted, unclear or possibly false; redirecting_questions, up to three questions. " +
+      F + " " + T + " " + FORM_PEOPLE_USE);
     const inactive = await manage({ action: "inspect" }, "auth0|new");
     expect(inactive.structuredContent).not.toHaveProperty("plain_answer_request");
     expect(inactive.structuredContent).not.toHaveProperty("plainAnswer");
@@ -1291,7 +1344,7 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   it("still withholds the note when a registered claim is left out, naming that claim, and blocks while the note is on", () => {
     const leftOut = "plain_answer_comparison leaves out claim 1 of the plain answer " +
       "registered before this research, as manage_research_access numbered them: give each, copied exactly, " +
-      "with whether the research confirmed, corrected or qualified it, or did not check it.";
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`;
     const result = check({ plain_answer_comparison: [COMPARISON[0]!] });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toEqual([leftOut]);

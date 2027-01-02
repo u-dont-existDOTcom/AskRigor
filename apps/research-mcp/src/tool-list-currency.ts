@@ -32,6 +32,11 @@ export function toolListVersionDescription(version: string | undefined): string 
       "of AskRigor's tools is out of date.";
 }
 
+/** Gemini can only carry a short description. Insert the computed version first, after catalog compaction. */
+export function geminiToolListVersionDescription(version: string): string {
+  return `${version} (send this tool-list version).`;
+}
+
 /** tool_list_version as a surface publishes it (toolListVersionDescription). */
 export function toolListVersionField(version: string | undefined) {
   return toolListVersionSchema.optional().describe(toolListVersionDescription(version));

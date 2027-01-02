@@ -1,5 +1,7 @@
+import { FUNDING_READING_POINTER, KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT, KEY_SOURCE_STATUSES, laterKeySourcesSchema, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withFixtureFunding } from "./helpers/source-reading.js";
-import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { runInNewContext } from "node:vm";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -805,11 +807,65 @@ describe("the tools that read a paper name its words before the first final chec
   const readingOf = (label: string) =>
     (Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)!;
   const say = (when: string, label: string) => `${when}, say "${bracketWords(readingOf(label))}" beside it in the ` +
-    "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-    "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
-    `${readingOf(label)}, ` +
-    "and quote those words as answer_draft has them. The final check holds back an answer that cites this study as a " +
-    `key source without saying how it was read. ${BRACKET_FORM} ${when === READING_RESULT_WHEN.record ? FUNDING_READING_POINTER : FUNDING_INPUT_GUIDANCE}`;
+    "answer, in the answer's language. First check: later_inputs.source_reading " +
+    `{source, reading, quote}: key_sources id, ${readingOf(label)}, exact answer_draft words; required for cited key studies. ` +
+    `${BRACKET_FORM} ${FUNDING_READING_POINTER}` + (when === READING_RESULT_WHEN.record ? "" :
+      FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length));
+
+  it("W374: first menu gives the complete key-source declaration before the first check", () => {
+    const malformed = [{ id: DOI, read_depth: "full_text_audited", funding: "no_stake_found" }];
+    const corrected = [{ ...malformed[0], status: "validated", answer_marker: "Trial" }];
+    expect(laterKeySourcesSchema.safeParse(malformed).success).toBe(false);
+    expect(laterKeySourcesSchema.safeParse(corrected).success).toBe(true);
+    const accepted = check({ later_inputs: { key_sources: corrected, source_reading: [entry(DOI, "full_text_audited", AUDITED)] } });
+    expect(accepted.status).not.toBe("not_ready");
+    expect(accepted.sources.validated).toContain(DOI);
+    expect(laterKeySourcesSchema.safeParse([{ ...corrected[0], funding: "not funded" }]).success).toBe(false);
+    for (const field of ["later_inputs.key_sources", "id", "status", "validated", "lead_only", "read_depth",
+      "answer_marker", "reason", "other_route", "target_components", "target_dose_or_intensity",
+      "target_frequency_and_duration", "target_population", "target_outcome", "target_time_horizon",
+      "funding", "funding_quote", ...READ_DEPTH_VALUES, ...OTHER_ROUTE_VALUES, ...TARGET_MATCHES, ...FUNDING_STATUSES]) {
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE, field).toContain(field);
+    }
+    expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("complete list");
+    expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain("only with");
+    for (const menu of [KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT]) {
+      expect(menu).toContain("Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.");
+    }
+  });
+
+  it("W374 part 2: every required key-source row field is named in both directions", () => {
+    // The row schema is the authority, including optional-in-the-wire fields explicitly required by the check.
+    const required = Object.entries(laterKeySourcesSchema.element.shape)
+      .filter(([, field]) => !field.safeParse(undefined).success || /\brequired\b/i.test(field.description ?? ""));
+    expect(required.length).toBeGreaterThan(0);
+    for (const status of KEY_SOURCE_STATUSES) {
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE).toContain(status);
+      expect(FUNDING_READING_POINTER).toContain(status);
+    }
+    for (const [name] of required) {
+      const word = new RegExp(`\\b${name}\\b`, "u");
+      expect(KEY_SOURCE_FIRST_CHECK_GUIDANCE, name).toMatch(word);
+      expect(FUNDING_READING_POINTER, name).toMatch(word);
+    }
+  });
+
+  it("W408: the reading alone supplies the values accepted by the first funding check", () => {
+    const resultWords = readingResultNote(READING_RESULT_WHEN.audit, "full_text_audited");
+    const statuses = /status \(([^)]+)\)/u.exec(resultWords)![1]!.split("/");
+    const values = /funding \(([^)]+)\)/u.exec(resultWords)![1]!.split(";")[0]!.split("/");
+    // Copy the first value from the actual result, not from the first menu or the schema.
+    const row = { id: DOI, status: statuses[0], read_depth: "full_text_audited",
+      answer_marker: "Trial", funding: values[0] };
+    const first = check({ key_sources: [], later_inputs: {
+      key_sources: [row], source_reading: [entry(DOI, "full_text_audited", AUDITED)]
+    } });
+    expect(first.status).not.toBe("not_ready");
+    expect(first.study_funding_count).toBe("Study funding as declared: 1 of 1 key studies by parties with a stake in the result; 0 of 1 with a weaker tie to such a party.");
+    expect(values).toEqual(laterKeySourcesSchema.element.shape.funding.unwrap().options);
+    expect(statuses).toEqual(laterKeySourcesSchema.element.shape.status.options);
+    expect(resultWords).toContain("Top-level key_sources has no funding");
+  });
 
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +
@@ -1179,12 +1235,13 @@ class Element {
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 function render(result: unknown): Element {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
 function fold(root: Element, opening: string): Element {

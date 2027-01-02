@@ -16,7 +16,7 @@ import type { RegisterToolsOptions } from "../apps/research-mcp/src/register-too
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 // Server fix 3 (17 Nov 2026): Claude Code saves a result over 50,000 characters to a file unless the tool declares a
-// larger size in tools/list. The list is frozen (owner answer 189a), so the declarations stay off unless turned on.
+// larger size in tools/list. W214 includes only the existing measured mark in the next refresh.
 
 const account = vi.hoisted(() => vi.fn());
 vi.mock("../apps/research-mcp/src/research-contributor-access-tool.js", async (original) => ({
@@ -43,10 +43,17 @@ async function connected(options: RegisterToolsOptions) {
 }
 
 describe("declared result sizes for Claude Code", () => {
-  it("declares nothing unless ASKRIGOR_DECLARE_RESULT_SIZES=enabled, so the frozen lists stand", async () => {
+  it("declares the measured mark by default in this refresh, with an explicit rollback", async () => {
+    vi.stubEnv("ASKRIGOR_DECLARE_RESULT_SIZES", undefined);
+    expect(resultSizeDeclarationsFromEnv()).toBe(true);
     expect(resultSizeDeclarationsFromEnv("enabled")).toBe(true);
     expect(resultSizeDeclarationsFromEnv(" enabled ")).toBe(true);
-    for (const value of [undefined, "", "true", "ENABLED", "on"]) expect(resultSizeDeclarationsFromEnv(value)).toBe(false);
+    for (const value of ["off", "", "true", "ENABLED", "on"]) expect(resultSizeDeclarationsFromEnv(value)).toBe(false);
+    for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+      expect(declared(await servedToolList(frozenSurfaceServer(surface))), surface).toEqual(
+        surface === "gemini" ? {} : { read_forum_thread: 250000 });
+    }
+    vi.stubEnv("ASKRIGOR_DECLARE_RESULT_SIZES", "off");
     for (const surface of FROZEN_TOOL_LIST_SURFACES) {
       expect(declared(await servedToolList(frozenSurfaceServer(surface))), surface).toEqual({});
     }
@@ -61,7 +68,7 @@ describe("declared result sizes for Claude Code", () => {
       const tools = await servedToolList(createAskRigorServer("standard", { mcpSurface, declareResultSizes: true }));
       expect(declared(tools), mcpSurface).toEqual({ read_forum_thread: 250_000 });
       // The tool's other metadata stays as it was.
-      const plain = (await servedToolList(createAskRigorServer("standard", { mcpSurface })))
+      const plain = (await servedToolList(createAskRigorServer("standard", { mcpSurface, declareResultSizes: false })))
         .find(({ name }) => name === "read_forum_thread")!;
       const { [MAX_RESULT_SIZE_META_KEY]: _size, ...rest } = tools.find(({ name }) => name === "read_forum_thread")!._meta!;
       expect(rest).toEqual(plain._meta);

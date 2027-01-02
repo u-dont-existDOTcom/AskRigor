@@ -21,8 +21,14 @@ const call = (i: string) => `md5('speed:' || (${i})::text)::uuid`;
 const groupId = (i: number) => digest("call:" + createHash("md5").update("speed:" + i).digest("hex").replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5"));
 const tableNames = ["research_record_steps", "research_record_results", "research_full_call_log", "research_full_call_log_erasures"];
 
-async function seed(c: PoolClient, s: string, account: string, from: number, to: number, n: number, readShape = false) {
-  const args = [account, from, to, n];
+// Keep the same 400 rows per day, but put the 720-hour cutoff between
+// batches, not inside the 400-second batch just after midnight. A single
+// per-fixture moment also covers both inserts in the nearly-empty state.
+const seedReceivedAt = (moment: string) =>
+  `${moment}::timestamptz - ((i-1)/400+1)*interval '24 hours' - interval '12 hours' + (i%400)*interval '1 second'`;
+
+async function seed(c: PoolClient, s: string, account: string, from: number, to: number, n: number, moment: string, readShape = false) {
+  const args = [account, from, to, n, moment];
   await c.query(`INSERT INTO ${s}.research_record_results(account_key,result_hash,result_text)
     SELECT $1,sha256(convert_to(result,'UTF8')),result FROM (
       SELECT ${payload} AS result FROM generate_series($2::int,$3::int) i
@@ -36,7 +42,7 @@ async function seed(c: PoolClient, s: string, account: string, from: number, to:
     INSERT INTO ${s}.research_record_steps(id,account_key,call_id,received_at,route,app,tool,outcome,
       arguments_text,result_hash,conversation_digest,registration,target_registration_id,receipts,verified_receipts,finalized,findings_saved,run_start)
     OVERRIDING SYSTEM VALUE
-    SELECT i,$1,${call("i")}::text,date_trunc('day',now())-((i-1)/400+1)*interval '1 day'+(i%400)*interval '1 second',
+    SELECT i,$1,${call("i")}::text,${seedReceivedAt('$5')},
       '/mcp','chatgpt','acquire_open_full_text','answered',jsonb_build_object('paper',i)::text,
       sha256(convert_to(result,'UTF8')),
       ${readShape ? `CASE WHEN i <= $4::int/2 THEN ${receipt("start_id")} END` : receipt("start_id")},
@@ -82,7 +88,7 @@ async function measure(c: PoolClient, label: string, sql: string, args: unknown[
 // A new schema for each state avoids ANALYZE/catalog residue from earlier fixtures.
 // The caller must pass the disposable acceptance database, never a runtime database.
 export async function withSpeedFixture(adminUrl: string, state: Statistics, n: number,
-    fn: (c: PoolClient, s: string) => Promise<void>, readShape = false) {
+    fn: (c: PoolClient, s: string, moment: string) => Promise<void>, readShape = false) {
   assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(new URL(adminUrl).hostname), "Disposable loopback PostgreSQL only");
   const s = `speed_${state.replace("-", "_")}_${n}`;
   const pool = new Pool({ connectionString: adminUrl });
@@ -98,11 +104,12 @@ export async function withSpeedFixture(adminUrl: string, state: Statistics, n: n
     await c.query(`INSERT INTO ${s}.research_use_accounts
       (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record,keep_full_call_log)
       SELECT k,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true,true FROM unnest($1::text[]) k`, [[key, other]]);
+    const moment: string = (await c.query("SELECT clock_timestamp()::text AS moment")).rows[0].moment;
     if (state === "nearly-empty") {
-      await seed(c, s, key, 1, 1, n, readShape);
+      await seed(c, s, key, 1, 1, n, moment, readShape);
       for (const table of tableNames) await c.query(`ANALYZE ${s}.${table}`);
     }
-    await seed(c, s, key, state === "nearly-empty" ? 2 : 1, n, n, readShape);
+    await seed(c, s, key, state === "nearly-empty" ? 2 : 1, n, n, moment, readShape);
     if (state === "full") for (const table of tableNames) await c.query(`ANALYZE ${s}.${table}`);
     const stats = (await c.query(`SELECT relname,reltuples,relpages FROM pg_class
       WHERE relnamespace=$1::regnamespace AND relname=ANY($2::text[]) ORDER BY relname`, [s, tableNames])).rows;
@@ -116,7 +123,7 @@ export async function withSpeedFixture(adminUrl: string, state: Statistics, n: n
     const stepStats = stats.find(row=>row.relname==="research_record_steps");
     assert.equal(Number(stepStats.reltuples), state==="never" ? -1 : state==="nearly-empty" ? 1 : n);
     console.log(JSON.stringify({ statistics:state, n, stats, metadata, ...(readShape ? {readShape:true} : {}) }));
-    await fn(c, s);
+    await fn(c, s, moment);
   } finally {
     await repository.close();
     if (created) await c.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
@@ -337,11 +344,39 @@ export async function compareResearchRecordFunctions(adminUrl: string, checks: s
 // Test both sizes and all three catalog states without timing data generation,
 // rollback or assertions. Compare matched operations within this run, not
 // against an absolute elapsed-time target.
+// The same seeding expression and strict 720-hour comparison used by the
+// scaling assertion, evaluated at four UTC starts. Check both sides of the
+// cutoff, for both sizes and all deletion modes, including time elapsed after
+// seeding. The real trigger still uses clock_timestamp(); the half-day gap
+// leaves its cutoff safely between the same batches during the benchmark.
+async function verifySpeedFixtureClock(c: PoolClient) {
+  for (const time of ["00:00:01", "00:03:00", "00:06:39", "12:00:00"]) {
+    const moment = `2026-12-27T${time}Z`;
+    for (const n of [20_000, 40_000]) {
+      const { rows } = await c.query(`WITH seeded AS (
+        SELECT i,${seedReceivedAt("$1")} AS received_at FROM generate_series(1,$2::int) i
+      )
+      SELECT elapsed,
+        count(*) FILTER (WHERE received_at>$1::timestamptz+elapsed*interval '1 second'-interval '720 hours')::int AS all,
+        count(*) FILTER (WHERE i<=$2::int/2 AND received_at>$1::timestamptz+elapsed*interval '1 second'-interval '720 hours')::int AS grouped,
+        count(*) FILTER (WHERE i>$2::int/2 AND received_at>$1::timestamptz+elapsed*interval '1 second'-interval '720 hours')::int AS ungrouped
+      FROM seeded CROSS JOIN (VALUES (0),(400),(7200)) t(elapsed) GROUP BY elapsed ORDER BY elapsed`,[moment,n]);
+      const expected = { all: 11600, grouped: Math.min(n/2,11600), ungrouped: Math.max(0,11600-n/2) };
+      assert.deepEqual(rows,[0,400,7200].map(elapsed=>({elapsed,...expected})),`UTC fixture ${time}/${n}`);
+      console.log(JSON.stringify({speedFixtureClock:{time,n,rows}}));
+    }
+  }
+}
+
 export async function verifyResearchRecordScaling(adminUrl: string, checks: string[]) {
   const reports: { state:Statistics; n:number; measurements:Awaited<ReturnType<typeof measure>>[] }[] = [];
   for(const state of states){
     for(const n of [20_000,40_000]){
-      await withSpeedFixture(adminUrl,state,n,async(c,s)=>{
+      await withSpeedFixture(adminUrl,state,n,async(c,s,moment)=>{
+        if (state === "never" && n === 20_000) {
+          await verifySpeedFixtureClock(c);
+          checks.push("research_record_speed_fixture_same_cutoff_at_four_utc_starts");
+        }
         const expected=[{id:groupId(1),stepCount:n/2},{id:groupId(n/2+1),stepCount:n/2}];
         const conditions={
           all:"true",group:"id<="+(n/2),ungrouped:"id>"+(n/2)
@@ -360,7 +395,7 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
           // Dates reflect the existing acceptance fixture; older steps must not
           // leave a diagnostic erasure marker after the 720-hour window.
           const expectedMarkers=(await c.query(`SELECT count(*)::int AS count FROM ${s}.research_record_steps
-            WHERE account_key=$1 AND (${conditions[mode]}) AND received_at>clock_timestamp()-interval '720 hours'`,[key])).rows[0].count;
+            WHERE account_key=$1 AND (${conditions[mode]}) AND received_at>$2::timestamptz-interval '720 hours'`,[key,moment])).rows[0].count;
           for(const confirmed of [false,true]){
             const label=mode+(confirmed?"-confirmed":"");
             const m=await measure(c,label,`SELECT ${s}.delete_research_record($1,$2,$3::jsonb) AS deleted`,

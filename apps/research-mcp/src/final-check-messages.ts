@@ -7,9 +7,9 @@ export const COMPLETE_CHECKS_TIP = "To give AskRigor's checks more room to finis
 // comparison with the quick answer is.
 export const FINAL_CHECK_PANEL_SCOPE = "AskRigor's final check confirms that the sources are real and the ones named (not that they support the claim), " +
   "that each study is described the way it was read, that the AI declared the funding status of each key study (even if only to say that it didn't " +
-  "check who paid), that the figures shown match the counts declared from the " +
+  "check who paid), that the figures shown in the checked draft match the counts declared from the " +
   "studies, that safety statements rest on a search for named harms, that nothing taken back earlier comes back, and " +
-  "that a quick answer written down before the research is compared with this one. It does not independently verify funding or judge the reasoning " +
+  "that a quick answer written down before the research is compared with the checked draft. It does not independently verify funding or judge the reasoning " +
   "or whether the conclusions are right.";
 export const FINAL_CHECK_PANEL_DIFFERENCE_LEAD = "Before researching, the AI wrote down the quick answer it would have " +
   "given. What the research confirmed, corrected or qualified in it, and what backs each:";
@@ -57,7 +57,7 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
   "before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the " +
   "account turned its note off); and key-study funding. " + FUNDING_INPUT_GUIDANCE +
   " All other diagnostics are notes " +
-  "for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing " +
+  "for the AI to act on and do not consume rounds or stop the answer. In apps that show AskRigor's panel, it shows every limit beneath a passing " +
   "checked answer, so that answer states in the model's own words only the limits that change what the person should " +
   "believe or do; an answer whose check has not passed states every material limit. " +
   "The round limit and stuck-step report apply only to the seven blocking checks. A usable answer_draft and " +
@@ -96,7 +96,8 @@ export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the 
   `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
   "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
   "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
-  "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
+  "note here says is wrong in it, a limit listed here that changes what this person should believe or do " +
+  "(one added sentence on study funding needs no check), limits it " +
   "repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to " +
   "add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research " +
   "once more with the changed draft, the turn's last check.";
@@ -107,6 +108,33 @@ export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before
   "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
   "further check, any fix its notes and limits call for, and add no closing questions the checked draft doesn't " +
   `have. ${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
+// C trial only: the panel contains the fingerprinted answer, not a second answer written in chat.
+export const PANEL_ANSWER_GUIDANCE = `This check passed (${PASS_SCOPE}): the full checked answer is in the panel. ` +
+  "All instructions here to change or add to the answer apply to the draft, not the chat. Any change to the answer's " +
+  "text, however small, including after a repeat pass, must go through finalize_research again with the new draft " +
+  "and the same round_token. If another check does not pass, do not use the earlier panel as the checked answer. " +
+  "If the round limit stops you, give the honest unchecked/partial-answer result; never present edited text as checked. " +
+  "Only when the latest draft passes unchanged, write at most three sentences in chat: give its conclusion, any urgent " +
+  "action from the checked answer, and say the full checked answer is in the panel. These sentences must not add a " +
+  "finding, number, caution or source that the panel lacks. The conclusion and every urgent action are mandatory " +
+  "in those sentences even if the panel is collapsed. If an urgent action is needed but absent from the draft, add " +
+  "it to the draft and check again; if a check cannot pass, use the ordinary honest unchecked/partial answer path " +
+  "and do not withhold urgent action. Do not rewrite the full answer in chat, except if the person says they cannot " +
+  "see or open the panel: then give the latest passing checked_answer in chat word for word, with fixed disclosures " +
+  "separate from that exact text. Never use an earlier panel superseded by a later failed check. " +
+  "A note asking to add or resend a research input is for a later answer, not a reason to recheck this unchanged draft. " +
+  "The fixed disclosures and check closing lines are visible directly below the fingerprinted answer in the panel. " +
+  "Consent questions are exceptions: ask each returned findings save offer and correction-report question as written, " +
+  "translated when the answer is not in English, at the end of chat after the three sentences, outside their count (or after the word-for-word fallback). " +
+  "Show the proposed correction report and its preventing or missing rule in chat before its question, also outside that count. " +
+  "Whenever a share_offer is present, ALWAYS end the chat with its line as written (in the answer's language when " +
+  "the answer is not in English) after any other consent questions. " +
+  "This placement replaces the ordinary instruction to place it after a chat check_line; follow the existing consent steps.";
+export const PANEL_ANSWER_NOTES_HEADING = "Notes about the call (an input request is for a later answer; " +
+  "any correction to the answer's text must be made in the draft and checked again, including after a repeat pass):";
+export const PANEL_ANSWER_LIMITS_GUIDANCE = "The panel lists every limit except consent questions, which belong in chat. Ensure the checked draft itself states any " +
+  "limit that changes what the person should believe or do. If the answer text changes in any way, recheck the new draft. " +
+  "The panel's limits, for reference only and not to copy:";
 // The notes' heading under a passing check: a note asking for an input is for a later answer, and one saying the answer
 // is wrong is fixed now, checked once more after a first pass, and with no further check after a repeat pass.
 export const PASSING_NOTES_HEADING = "Notes about the call (the check passed: a note asking you to add or resend an " +
@@ -198,15 +226,27 @@ export function callerReadingsDevNote(repeatPass: boolean): string {
     'check and send later_inputs.ai_readings set to "caller". ' + DEV_AI_READINGS_FIRST_CHECK;
 }
 export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
+export const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
+// Answer-synthesis advice, not a panel limit, finding or blocking check.
+const FIRST_PASS_OPEN_CHECKS =
+  "If the answer leaves an important gap unexplained, add one or two sentences in your own words and the answer's " +
+  "language: up to three useful open checks, what each could change, and roughly how long they would take if you " +
+  "can estimate it. Use existing community, source and repair limits; explain each gap only once. Don't invent " +
+  "checks or estimates or include personal details or people's names. " +
+  "If a check could overturn a claim, word that claim as provisional. ";
+export const FIRST_PASS_OPEN_CHECKS_GUIDANCE = FIRST_PASS_OPEN_CHECKS +
+  "The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
+export const FIRST_PASS_OPEN_CHECKS_PANEL_GUIDANCE = FIRST_PASS_OPEN_CHECKS +
+  "Put those sentences in the draft and check it again.";
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
-export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
-  "need not repeat them. The answer " +
+export const PASSING_LIMITS_GUIDANCE = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
+  "Don't copy this list into the answer. The answer " +
   "states, in its own words, only those that change what this person should believe or do; if the checked draft " +
   "leaves out one that does, add it and call finalize_research again with the changed draft. The panel's limits, " +
   "for reference only and not to copy:";
 // The same after a pass that followed a pass in this turn, the turn's last check (11 Nov 2026): no further call.
-export const REPEAT_PASS_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the " +
-  "answer need not repeat them. The answer states, in its own words, only those that change what this person should " +
+export const REPEAT_PASS_LIMITS_GUIDANCE = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
+  "Don't copy this list into the answer. The answer states, in its own words, only those that change what this person should " +
   "believe or do; if the checked draft leaves out one that does, add it, with no further check in this turn. The " +
   "panel's limits, for reference only and not to copy:";
 // The owner's comparison of 6 November 2026 (a lesson): free ChatGPT without AskRigor ended its tirzepatide answer with

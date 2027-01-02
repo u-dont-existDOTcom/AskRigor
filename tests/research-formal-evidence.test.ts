@@ -31,6 +31,7 @@ import {
   searchPubmed
 } from "@askrigor/sources";
 import { describe, expect, it, vi } from "vitest";
+import { W221_CASES, W221_CONFIG, w221Input, w221Runtime } from "./helpers/w221-pmc-clock.js";
 
 import {
   FORMAL_SOURCE_SCREENING_BATCH_MAXIMUM,
@@ -913,6 +914,30 @@ describe("controller-owned formal evidence frontier", () => {
         unprojected.formal_evidence.sources.find(s => s.source_id === source.source_id)!.full_text.discovery_attempts = attempts;
         expect(researchFormalEvidenceStateSchema.safeParse(unprojected.formal_evidence).success).toBe(true);
         expect(oldController.researchSessionStateSchema.safeParse(unprojected).success).toBe(false);
+        saved.push({ id: store.issue(session), session });
+      }
+
+      // W221: the exact old reader must open every success, timeout, resolved front-only,
+      // retryable lead and publisher-labelled terminal abstract produced by the joined clock.
+      const title = source.identity.title!;
+      for (const scenario of W221_CASES) {
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+        let acquired: Awaited<ReturnType<typeof acquireOpenFullText>>;
+        try {
+          const pending = acquireOpenFullText(w221Input(scenario, doi, pmcid, title), W221_CONFIG,
+            w221Runtime(scenario, doi, pmcid, title));
+          await vi.advanceTimersByTimeAsync(50_000);
+          acquired = await pending;
+        } finally { vi.useRealTimers(); }
+        const executor = createOpenFullTextExecutor({ acquire: async () => acquired });
+        const session = await executeResearchSessionSourceFullTextChain(ready, source.source_id, executor);
+        const state = session.formal_evidence.sources.find(s => s.source_id === source.source_id)!.full_text;
+        const delivered = ["europe_body", "ncbi_body", "pmc_timeout_up_body", "abstract_body"].includes(scenario);
+        const completed = ["europe_500_front", "europe_timeout_front", "all_misses", "abstract_europe", "abstract_ncbi"].includes(scenario);
+        expect(state.status, scenario).toBe(delivered ? "EXHAUSTED" : completed ? "LEAD_BOUNDARY" : "BLOCKED_RETRYABLE");
+        expect(state.discovery_attempts).toEqual(acquired.data.discovery_attempts.filter(a => a.route !== "ncbi_pmc" && a.result !== "cancelled").map(({ failure_kind: _failure, ...attempt }) => attempt));
+        expect(state.access_boundary?.length ?? 0).toBeLessThanOrEqual(2000);
+        expect(state.unseen_content_used_as_evidence).toBe(false);
         saved.push({ id: store.issue(session), session });
       }
 

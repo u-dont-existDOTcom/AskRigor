@@ -308,13 +308,15 @@ describe("later_inputs (owner answer 189a)", () => {
         "candidate_list"]
         // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
         : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
+        : operation.name === "audit_youtube_video_community" ? ["comment_search_words"]
         : operation.name === "extract_youtube_video_claims" ? ["claim_domain"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
         // AskRigor#527 (owner answer 424a): the open discovery search's mark, and its order.
         : operation.name === "search_pubmed" || operation.name === "search_clinical_trials" ? ["discovery", "sort"]
         // The owner regressions on #412's build: doi's newer form, with the "<" and ">" of older SICI-form DOIs.
-        : operation.name === "acquire_open_full_text" ? ["doi", "table_figures"]
+        : operation.name === "acquire_open_full_text" ? ["user_file", "doi", "table_figures"]
+        : operation.name === "resolve_doi" ? ["user_file"]
         : operation.name === "continue_open_full_text" ? ["table_figures", "study_checks"]
         // Owner answer 219b: the findings card's newer form, with each finding's YouTube-comments declaration.
         // Owner answer 237a: the source lines. Owner answer 249a: the study map. 5 Nov 2026: user_observations' newer form,
@@ -323,7 +325,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["effect_review", "balance", "key_sources", "funding_recommendations", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["effect_review", "key_sources", "funding_recommendations", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
@@ -346,7 +348,7 @@ describe("later_inputs (owner answer 189a)", () => {
           "health_question"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
-          : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
+          : operation.name === "validate_study_method_audit" ? ["visual_audit", "audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
             : operation.name === "manage_research_access" ? ["source_first", "source_first_id", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
@@ -358,7 +360,7 @@ describe("later_inputs (owner answer 189a)", () => {
               "researchTrial", "hrpCoreHeld",
               // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
               "health_question"]
-              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
+              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "official_warnings", "rating", "ratingDecidedByOwner", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
                 // Atlas news, stage 1: the day's payload, an item (or all) and a day, for the owner's news actions.
@@ -376,7 +378,9 @@ describe("later_inputs (owner answer 189a)", () => {
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);
-      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${expected.join(", ") || "none"}.`;
+      // The static catalog declares the held field, but an unidentified caller sees the old allowed-name list.
+      const allowed = operation.name === "validate_study_method_audit" ? expected.filter(key => key !== "visual_audit") : expected;
+      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${allowed.join(", ") || "none"}.`;
       if (operation.name === "finalize_research") {
         // The final check names input problems in its own not_ready result, which ChatGPT shows the model.
         expect(result.isError, operation.name).not.toBe(true);
@@ -388,6 +392,24 @@ describe("later_inputs (owner answer 189a)", () => {
       expect(result.isError, operation.name).toBe(true);
       expect(text(result)).toContain(message);
     }
+  });
+
+  it.each([
+    ["audit_youtube_video_community", { video_id_or_url: "abcdefghijk" }, { video_id_or_url: 123 }, "video_id_or_url"],
+    ["read_forum_thread", { url: "https://example.test/thread" }, { url: "not a url" }, "url"],
+  ] as const)("W194: refuses discovery on %s with one retry instruction and all other input problems", async (name, good, bad, field) => {
+    const operation = RESEARCH_OPERATIONS.find(tool => tool.name === name)!;
+    const only = await operation.execute({ ...good, later_inputs: { discovery: true } }, {} as never);
+    expect(only.isError).toBe(true);
+    expect(text(only)).toContain("Leave discovery out and call again; it marks searches, not thread reads or video audits.");
+    expect(text(only)).toContain("No other input shape problem was found.");
+    const mixed = await operation.execute({ ...bad, later_inputs: { discovery: true, synthetic_typo: true } }, {} as never);
+    expect(mixed.isError).toBe(true);
+    expect(text(mixed)).toContain("Correct the other input problems below too.");
+    expect(text(mixed)).toContain("later_inputs.synthetic_typo");
+    expect(text(mixed)).toContain(field + ":");
+    expect(text(mixed)).not.toContain("No other input shape problem was found.");
+    expect(text(mixed)).not.toContain("not a url");
   });
 
   it.each(["mcp", "claude", "gemini"] as const)("declares the envelope before SDK parsing on %s", async (surface) => {
@@ -672,28 +694,15 @@ describe("later_inputs (owner answer 189a)", () => {
   });
 });
 
-describe("the call-local balance declaration", () => {
-  const outcome = { outcome: "Inférence", kind: "wanted", state: "none_found" };
-  const data = { applies: true, outcomes: [outcome], sources: [{ id: "work", side: "both" }],
-    nonaction: "not_searched", same_group: "given" };
-  it("accepts the two alternatives and enforces the bounds", () => {
-    const valid = (value: unknown) => laterInputs.balanceSchema.safeParse(value).success;
-    expect(valid(data)).toBe(true);
-    expect(valid({ ...data, outcomes: Array(20).fill({ ...outcome, outcome: "x".repeat(120) }) })).toBe(true);
-    expect(valid({ applies: false, reason: "x".repeat(200) })).toBe(true);
-    for (const bad of [{ applies: false }, { applies: false, reason: "x".repeat(201) },
-      { applies: false, reason: "a\nb" }, { ...data, outcomes: [] }, { ...data, outcomes: Array(21).fill(outcome) },
-      { ...data, outcomes: [{ ...outcome, outcome: "x".repeat(121) }] }, { ...data, sources: [{ id: "q", side: "none" }] },
-      { ...data, nonaction: "yes" }, { ...data, same_group: false }]) expect(valid(bad)).toBe(false);
-  });
-
-  it("keeps the raw declaration out of every ordinary input, good or bad", () => {
+describe("W185 discards a retired declaration before ordinary input validation", () => {
+  it("leaves the ordinary input alone, including malformed old inputs", () => {
+    const data = { applies: true, outcomes: [{ outcome: "Synthetic", kind: "wanted", state: "none_found" }],
+      sources: [{ id: "work", side: "both" }], nonaction: "not_searched", same_group: "given" };
     for (const balance of [data, null, false, "x"]) {
-      const raw = { balance, later_inputs: { balance, findings_save: "off" }, answer_draft: "D", research_target: "Q" };
-      expect(laterInputs.splitBalance(raw)).toEqual({ declaration: balance, ordinary: {
-        later_inputs: { findings_save: "off" }, answer_draft: "D", research_target: "Q",
-      } });
-      expect(parseFinalizeResearchInput(raw)).toEqual(parseFinalizeResearchInput(laterInputs.splitBalance(raw).ordinary));
+      const ordinary = { later_inputs: { findings_save: "off" }, answer_draft: "D", research_target: "Q" };
+      const raw = { ...ordinary, balance, later_inputs: { ...ordinary.later_inputs, balance } };
+      expect(laterInputs.withoutRetiredBalance(raw)).toEqual(ordinary);
+      expect(parseFinalizeResearchInput(raw)).toEqual(parseFinalizeResearchInput(ordinary));
     }
   });
 });

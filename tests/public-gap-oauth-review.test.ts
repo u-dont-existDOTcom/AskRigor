@@ -264,6 +264,8 @@ describe("public plugin with OAuth-scoped evidence-gap review", () => {
     )) {
       expect(_meta, name).toEqual({
         securitySchemes: [{ type: "oauth2", scopes: [RESEARCH_USE_SCOPE] }],
+        // W214 changes only the measured forum-result metadata, not its OAuth scope.
+        ...(name === "read_forum_thread" ? { "anthropic/maxResultSizeChars": 250000 } : {}),
         // The final check alone declares its panel (owner question 100).
         ...(name === "finalize_research" ? {
           ui: { resourceUri: FINAL_CHECK_PANEL_URI },

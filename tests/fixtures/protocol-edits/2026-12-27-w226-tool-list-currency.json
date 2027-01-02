@@ -1,0 +1,26 @@
+{
+  "universal": {
+    "from": {
+      "version": "20.5.53",
+      "sha256": "6cffc6bb78332789bf6170f38027a122d9b67fb9823cd0f91f67d6d3c84ce1c2"
+    },
+    "to": {
+      "version": "20.5.54",
+      "sha256": "49bc37e8997cd2e284a787c5203ed3d862044289d590856c2207996107e5faa8"
+    },
+    "edits": [
+      [
+        "At the start of research, compare the versions named at the top of the AskRigor tool list with the protocol versions\njust loaded. If the tool list is older, tell the user before researching: this chat's AskRigor tools are out of date,\nnewer checks cannot run in it, and a new chat or a refreshed connector fixes that. Continue in this chat only if the\nuser chooses to, and then say which checks could not run.",
+        "At the start of research, send get_protocol_manifest the tool_list_version its field description gives. If the result\nshows that this app's copy of AskRigor's tools is out of date, tell the user before researching, in the words the result\ngives, and add that newer checks cannot run in this chat. Continue in it only if the user chooses to, and then say which\nchecks could not run. Otherwise don't mention the tool list."
+      ],
+      [
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.53\" revisionDate=\"2026-12-27\"",
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.54\" revisionDate=\"2026-12-27\""
+      ],
+      [
+        "<revision_history>\n",
+        "<revision_history>\n<revision version=\"20.5.54\" priority=\"Critical\">\nProposed, lesson 131 (27 December 2026): ToolListCurrency uses the tool-list version from the field description\nand the result's notice, not a comparison with protocol versions. The rule's priority and scope stay unchanged.\n</revision>\n"
+      ]
+    ]
+  }
+}

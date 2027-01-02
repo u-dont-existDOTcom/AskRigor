@@ -1,3 +1,7 @@
+import { laterKeySourcesSchema, KEY_SOURCE_STATUSES, READ_DEPTH_VALUES, OTHER_ROUTE_VALUES, TARGET_MATCHES } from "../apps/research-mcp/src/key-source.js";
+import { communityLeadsSchema, COMMUNITY_LEAD_STATES, COMMUNITY_LEAD_STUDIES } from "../apps/research-mcp/src/community-leads.js";
+import { OWN_READINGS } from "../apps/research-mcp/src/source-reading.js";
+import { FUNDING_STATUSES } from "../apps/research-mcp/src/study-funding.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a (24 November 2026): registering the plain answer hands over HRP's core, the bytes load_protocol serves
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
@@ -158,7 +162,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(core.text.split("\n").filter((line) => line.includes(approved))).toEqual([approved]);
     expect(core.text).not.toContain(previous);
     expect(core.text).toContain("Say who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake).");
-    expect(Buffer.byteLength(core.text)).toBe(39_134);
+    expect(Buffer.byteLength(core.text)).toBe(39_243);
   });
 
   // The review of draft #631 (8 December 2026): the always-loaded sections carry no indentation, because their bytes
@@ -293,34 +297,6 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
 });
 
 describe("the registration that hands it over (owner answer 412a)", () => {
-  it("keeps the trial rule intact beside the real core in both client formats, and only on development accounts", async () => {
-    const instruction = "With finalize_research, declare later_inputs.balance";
-    const researchPlanner = planner({ lane: "research" });
-    const plan = vi.spyOn(researchPlanner, "plan");
-    const { register } = await server("on", { researchPlanner });
-    for (const chatGpt of [true, false]) {
-      const dev = { subject: "auth0|dev", chatGpt };
-      vi.stubEnv("ASKRIGOR_SAME_DEPTH", "off");
-      expect(JSON.stringify(await register(dev))).not.toContain(instruction);
-      vi.stubEnv("ASKRIGOR_SAME_DEPTH", "on");
-      expect(JSON.stringify(await register({ chatGpt }))).not.toContain(instruction);
-      const result = await register(dev);
-      expect(plan.mock.lastCall?.[0].sameDepth).toBe(true);
-      const message = texts(result).find((line) => line.includes(instruction))!;
-      for (const field of ["reason:", "outcome:", "kind: wanted|unwanted", "state: found|none_found|not_searched",
-        "sources:", "side: benefit|harm|both", "nonaction: searched|not_searched|not_applicable",
-        "same_group: given|not_available|not_applicable"]) expect.soft(message).toContain(field);
-      expect(message).not.toContain("Example only");
-      expect(sha256(message.split("\n\n")[0]!)).toEqual("0a22a70cd2523d699eb7c05596c4ad87434d778d412899c03474364bdf43fb20");
-      expect(data(result).next_step).toContain(message);
-      expect(data(result).hrp_core_status).toBe("here");
-      expect(data(result).hrp_core).toBeDefined();
-      const bytes = Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }));
-      console.log("registration with same-depth", { chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
-      expect(bytes).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.wholeBytes);
-      if (!chatGpt) expect(sizeOf(result, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
-    }
-  });
 
   it("carries it once, in the structured content, for ChatGPT, whose text says where it is", async () => {
     const core = (await currentHrpCore(true))!;
@@ -722,6 +698,18 @@ describe("the core with plan_research, when the registration has no room for it"
       expect(directions).toContain("Write significant only with its sense and number.");
       expect(directions).toContain("Declare each lead in finalize_research's later_inputs.community_leads.");
       expect(directions).toContain("check for missing obvious shared causes");
+      // W374: the compact structured-only result retains the whole row shapes and allowed values,
+      // rather than exchanging the full core for a first-menu declaration or crossing the client ceiling.
+      for (const value of [...Object.keys(laterKeySourcesSchema.element.shape), ...KEY_SOURCE_STATUSES,
+        ...READ_DEPTH_VALUES, ...OTHER_ROUTE_VALUES, ...TARGET_MATCHES, ...FUNDING_STATUSES,
+        ...Object.keys(communityLeadsSchema.element.shape), ...COMMUNITY_LEAD_STATES, ...COMMUNITY_LEAD_STUDIES,
+        ...OWN_READINGS, "later_inputs.key_sources", "later_inputs.community_leads", "later_inputs.source_reading"]) {
+        expect(directions, value).toContain(value);
+      }
+      expect(directions).toContain("unseen by AskRigor");
+      expect(directions).toContain("abstract/conference abstract");
+      expect(directions).toContain("ForumSignalDefaultTrigger");
+      expect(directions).toContain("Forum link: lead_only; full_text_read if receipts show whole thread, else partial_text; omit funding.");
       expect(sizeOf(without, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     }
 
@@ -749,6 +737,7 @@ describe("the core with plan_research, when the registration has no room for it"
     expect(result.isError).not.toBe(true);
     expect(planData(result).hrp_core_status).toBe("here");
     expect(planData(result).hrp_core).toEqual(hrpCoreStructured(core));
+    console.info("W150 CORE PLAN", JSON.stringify({ relevantInstructions, chatGpt, structured: sizeOf(result, false), wire: whole(result), status: planData(result).hrp_core_status }));
     expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
       HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
     if (!chatGpt) expect(whole(result)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);

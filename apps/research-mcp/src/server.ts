@@ -68,7 +68,7 @@ import {
   ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
-  SERVER_INSTRUCTIONS,
+  SERVER_INSTRUCTIONS, geminiServerInstructions,
   SERVICE_NAME,
   SERVICE_VERSION,
   validatePrivateResearchOrchestrationApiKey
@@ -103,14 +103,15 @@ import {
 } from "./rate-limit.js";
 import { createAccountKindCache, createAccountRequestLimiter, requestLimitMessage, type AccountRequestLimiter,
   type AccountKind, type LimitRefusal } from "./account-request-limit.js";
-import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
+import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools, researchOperationsFor } from "./register-tools.js";
 import {
   type RunningVersions,
   VERSION_PATH,
   runningVersionsOf,
   versionPayload,
 } from "./version.js";
-import { installGeminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { geminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { appToolAvailability, registerWithAppToolAvailability } from "./app-tool-availability.js";
 import {
   createPrivateResearchOrchestrationHandler,
   type PrivateResearchOrchestrationHandler
@@ -151,7 +152,7 @@ import type { InfoAccessClient } from "./infoaccess-client.js";
 import type { LessonSubmissionResult } from "./lessons/contracts.js";
 import type { FindingsSaveResult } from "./findings/contracts.js";
 import type { FindingsSaveContext } from "./findings/service.js";
-import type { McpSurface } from "./register-tools.js";
+import type { McpSurface, RegisterToolsOptions } from "./register-tools.js";
 import { toolListFromServer, toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
@@ -171,7 +172,7 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
-export interface AskRigorMcpServerOptions {
+export interface AskRigorMcpServerOptions extends Pick<RegisterToolsOptions, "youtubeAuditAddressBucket" | "youtubeAuditHandleStore" | "publicationNotices"> {
   /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
   relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
@@ -226,6 +227,12 @@ export function createAskRigorServer(
   options: AskRigorMcpServerOptions = {},
 ): McpServer {
   const running = options.runningVersions;
+  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
+  const registrationOptions = profile === "gemini"
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } as const : options;
+  const operations = researchOperationsFor(registrationOptions);
+  const geminiCatalog = profile === "gemini" ? geminiCompatibleToolCatalog(geminiFinalCheckEnabled, options.toolListVersion) : undefined;
+  const availability = appToolAvailability(operations, geminiCatalog ?? operations, profile === "gemini" && geminiFinalCheckEnabled);
   const server = new McpServer(
     {
       name: profile === "gemini" ? GEMINI_COMPATIBLE_SERVICE_NAME : SERVICE_NAME,
@@ -233,11 +240,9 @@ export function createAskRigorServer(
       version: running === undefined ? SERVICE_VERSION : `${SERVICE_VERSION}+${semverBuildMetadata(running)}`,
       ...(running === undefined ? {} : { title: "AskRigor" })
     },
-    { instructions: SERVER_INSTRUCTIONS }
+    { instructions: availability.opening(profile === "gemini" ? geminiServerInstructions(geminiFinalCheckEnabled) : SERVER_INSTRUCTIONS) }
   );
-  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
-  registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+  registerWithAppToolAvailability(server, availability, () => registerTools(server, registrationOptions, operations));
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -259,8 +264,8 @@ export function createAskRigorServer(
       }],
     }));
   }
-  if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
+  if (geminiCatalog !== undefined) {
+    server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: geminiCatalog }));
   }
   if (options.plainReferenceCatalog === true) {
     const surface = profile === "gemini" ? "gemini" : options.leanCatalog ? "lean"
@@ -1194,7 +1199,8 @@ export function createAskRigorHttpServer(
               ? "on" : "off";
           }
           const toolListVersion = await toolListVersionFor(profile, serverOptions);
-          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion,
+            youtubeAuditAddressBucket: addressLimitKey(resolveClientIp(request, trustedClientIpHeader)) });
         }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined

@@ -166,7 +166,7 @@ describe("fixture I, the real tool chain", () => {
     const { pages, results } = await readAll(await connect(DEV), false);
     expect(pages[0]!.table_facts!.tables.map(t => t.anchor_block_id)).toEqual([expect.stringMatching(/^jats_/u),expect.stringMatching(/^jats_/u)]);
     expect(pages.flatMap(p => p.table_facts?.tables.flatMap(t => t.warnings ?? []) ?? [])).toEqual([]);
-    expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true });
+    expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true, budget: expect.anything() });
     expect(parser).toHaveBeenCalledTimes(1);
     for (const result of results) expect(jsonCopy(result)).toEqual(withoutGuidanceField(result.structuredContent!));
   });
@@ -176,9 +176,10 @@ describe("fixture I, the real tool chain", () => {
     serve(article);
     const off = await readAll(await connect(DEV));
     expect(parser).not.toHaveBeenCalled();
-    expect(acquire.mock.calls[0]![2]).toBeUndefined();
+    expect(acquire.mock.calls[0]![2]).toEqual({ budget: expect.anything() });
+    expect(JSON.stringify(off.results)).not.toContain("Route times:");
     expect(JSON.stringify(off.results)).not.toContain("table_facts");
-    // The same call with no account at all: today's result, byte for byte, apart from the handle.
+    // The same call with no account at all: identical except the handle and receipt.
     serve(article);
     const anonymous = await readAll(await connect(undefined));
     const scrub = (results: CallToolResult[]) => JSON.stringify(results)

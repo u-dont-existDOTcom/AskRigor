@@ -17,7 +17,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
-import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { findingsCardDigest, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
@@ -129,6 +129,7 @@ async function stubProviders(): Promise<void> {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 interface Reply {
@@ -204,7 +205,7 @@ function harness() {
     /** One save by a research thread; the clock moves on so no two saves share a receipt. */
     async save(card: object, by: Thread, bases: string[]) {
       later(1);
-      const parsed = findingsCardSchema.parse(card);
+      const parsed = laterFindingsCardSchema.parse(card);
       return library.save({
         findings_card: card,
         contributor: by.contributor,
@@ -256,9 +257,13 @@ describe("forget_card (decision 7)", () => {
    * on another question, which leaves ARF-0043 alone (owner answer 240a). The owner accepts ARF-0043's finding as F-1001
    * and ARF-0044's as F-1002.
    */
-  async function threeThreads(h: Harness) {
+  async function threeThreads(h: Harness, legacyWarning = false) {
     expect((await h.save(VELMOR_CARD, ALICE, ["full_text_audit", "none"])).card_id).toBe("ARF-0042");
-    expect((await h.save(VELMOR_CARD, BOB, ["full_text_audit", "none"])).card_id).toBe("ARF-0042");
+    if (legacyWarning) vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "enabled");
+    const bobsCard = legacyWarning ? {...VELMOR_CARD, findings: VELMOR_CARD.findings.map((finding, i) =>
+      i === 0 ? {...finding, official_warnings:{entries:[{status:"not_looked_for"}]}} : finding)} : VELMOR_CARD;
+    expect((await h.save(bobsCard, BOB, ["full_text_audit", "none"])).card_id).toBe("ARF-0042");
+    if (legacyWarning) vi.stubEnv("ASKRIGOR_OFFICIAL_WARNINGS", "off");
     expect((await h.save(DOI_CARD, ALICE, ["full_text_audit"])).card_id).toBe("ARF-0043");
     expect((await h.save(DAILY_CARD, CAROL, ["full_text_audit"])).card_id).toBe("ARF-0044");
     expect((await h.save(DAILY_CARD, ALICE, ["full_text_audit"])).card_id).toBe("ARF-0044");
@@ -272,7 +277,7 @@ describe("forget_card (decision 7)", () => {
   it("finds the person's saves by thread, re-files another person's, strips each card, and reports it forgotten once GitHub answers 410", async () => {
     await stubProviders();
     const h = harness();
-    await threeThreads(h);
+    await threeThreads(h, true);
     const canonicalBefore = h.canonical.snapshot();
     const intentsBefore = await h.review.inspectIntents(["F-1001", "F-1002"]);
     const bobsSave = storedRecordOf(h.github.comments.get(42)!.find(({ body }) => body.includes("askrigor-findings-occurrence"))!.body);
@@ -329,6 +334,8 @@ describe("forget_card (decision 7)", () => {
     expect(refiled.labels.map(({ name }) => name)).toEqual(["findings-card", "pending-review", "beyond-quick-answer"]);
     expect(refiled.body).toContain("Re-filed from ARF-0042, whose contributor asked for it to be forgotten.");
     expect(storedRecordOf(refiled.body)).toEqual(bobsSave);
+    expect(bobsSave).toMatchObject({card:{findings:[
+      expect.objectContaining({official_warnings:{entries:[{status:"not_looked_for"}]}}), expect.anything()]}});
     expect((await h.call({ action: "inspect_finding", card: "ARF-0045" })).structured.card).toMatchObject({
       card: "ARF-0045", state: "open", saves: 1 });
     // The named card was stripped last: its thread marker was there until then.

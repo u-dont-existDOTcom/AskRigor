@@ -8,6 +8,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { candidateFullReferenceText } from "../apps/research-mcp/src/tool-reference-catalog.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
@@ -38,14 +39,112 @@ type CatalogReceipt = {
   jsonBytes: { current: number; old: number; new: number };
 };
 async function w134Words() {
-  return JSON.parse(await readFile(new URL(
-    "../docs/superpowers/plans/2026-12-26-w134-old-new-words.json", import.meta.url), "utf8")) as {
+  const original = JSON.parse(await readFile(new URL(
+    "../docs/superpowers/plans/2026-12-26-w134-old-new-words.json", import.meta.url), "utf8"));
+  const current = JSON.parse(await readFile(new URL(
+    "../docs/superpowers/plans/2026-12-26-w146-catalog-receipts.json", import.meta.url), "utf8"));
+  return { ...original, catalogs: current.catalogs } as {
     oldPassage: string; newPassage: string;
     changes: Record<Exclude<FrozenSurface, "gemini">, { description: WordPair; later_inputs: WordPair }>;
     catalogs: Record<FrozenSurface | "gemini-off", CatalogReceipt>;
   };
 }
 const W134_PASSAGE = "For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides.";
+
+// W214 is a new authorized refresh, not a rewrite of W116/W134/W146's accepted receipts.
+const W214_NOTE = "plain_answer_note is the full comparison of the two, for AskRigor's panel; the result says what the answer's end gives from it.";
+const W214_OLD_NOTE = "plain_answer_note is the note comparing the two, for the end of the answer.";
+const W214_SCHEMA_OLD = "From it the final check writes plain_answer_note, for the end of the answer.";
+const W214_PUBLICATION_OLD = "a card saved in free contributor mode is published in the Atlas as soon as it is saved, one publication (P-1001) per finding, marked not checked by supervisors yet until accept_finding, edit_finding or reject_finding moves it; a finding whose text holds contact details is held.";
+const W214_PUBLICATION_NEW = "Eligible findings on an ordinary free contributor's card receive publication numbers at save. Visibility depends on the Atlas display and safety checks. Findings wait for the quick-answer test unless the display setting and safety checks allow showing them immediately; safety-linked or incomplete safety declarations wait. Developer findings stay private even in free contributor mode. Only a supervisor's accept_finding or edit_finding on the inspected card publishes the corresponding finding as checked. Rejection publishes nothing. A finding whose text holds contact details is held.";
+const W214_PUBLISH_OLD = "up to 20) publishes cards you choose, such as your own research saved before publishing began, never a paid private card;";
+const W214_PUBLISH_NEW = "up to 20) accepts eligible cards, including earlier research, and refuses both paid-private cards and cards marked for supervisor review;";
+const W214_COPY_OLD = "Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures.";
+const W214_COPY_NEW = "Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error).";
+const W214_DEPTH = " full_text_read can also be the caller's own declaration of an outside full reading for lead_only with other_route: read and an accepted lead. It earns no AskRigor full-text or audit credit.";
+
+// W219B's authorized refresh must not rewrite the frozen W116/W134/W146 receipts.
+const W219_PMC_OLD = "Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs";
+const W219_PMC_NEW = "Without a DOI, uses Europe PMC and NCBI PMC by PMCID, resolving a PMID through Europe PMC; no Unpaywall or owner library. With a DOI, tries Europe PMC and NCBI PMC, Unpaywall PDFs";
+const W219_CARRY_OLD = "observations, retractions, outcomes";
+const W219_CARRY_NEW = "observations, statements taken back earlier in this conversation, outcomes";
+
+// W299 is a words-only refresh; retain W116/W134/W146's historical catalog receipts.
+const W299_REVERSE: readonly (readonly [string, string])[] = [
+  [
+    "the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found",
+    "the serious harms plausible for this exposure, apart from its common side effects, each searched by name, with what the search found"
+  ],
+  [
+    "One serious harm plausible or reported more often with this exposure,",
+    "One serious harm plausible for this exposure,"
+  ],
+  [
+    "post-marketing reports, serious events in clinical studies or reviews, case reports or community reports describe it,",
+    "post-marketing reports, trials' serious adverse events, case reports or community reports describe it,"
+  ],
+  [
+    "The kinds of source read or searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (serious events and withdrawals in clinical trials, observational studies or their reviews), case_reports and community (firsthand reports); needed for every state except not_checked.",
+    "The kinds of source searched for it: label, regulator_warning (a regulator's safety warnings), post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (trials' serious adverse events and withdrawals), case_reports and community (firsthand reports); needed for every state except not_checked."
+  ],
+  [
+    "With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft. For an excess reported in a study, give the comparison, population and uncertainty.",
+    "With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft."
+  ],
+  [
+    "the serious harms plausible for the exposure, apart from its common side effects, each searched by name, and serious outcomes including deaths from any cause reported more often with it in studies or reviews read (including studies within reviews); qualify indirect or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, population and uncertainty for a study's excess,",
+    "the serious harms plausible for the exposure, apart from its common side effects, each screened by name (harm_screen: label_warning or reported_signal with the answer's sentence reporting it,"
+  ]
+];
+function undoW299(node: unknown): void {
+  if (node === null || typeof node !== "object") return;
+  const value = node as Record<string, unknown>;
+  if (typeof value.description === "string") {
+    let text = value.description;
+    for (const [current, previous] of W299_REVERSE) text = text.replace(current, previous);
+    value.description = text;
+  }
+  for (const child of Object.values(value)) undoW299(child);
+}
+
+function undoW214(tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) {
+  const copy = structuredClone(tools);
+  undoW299(copy.find(t => t.name === "finalize_research"));
+  const replaceOnce = (text: string, current: string, previous: string) => {
+    expect(text.split(current)).toHaveLength(2);
+    return text.replace(current, previous);
+  };
+  const find = (name: string) => copy.find(t => t.name === name)!;
+  if (surface === "mcp" || surface === "claude") {
+    const acquire = find("acquire_open_full_text");
+    acquire.description = replaceOnce(acquire.description!, W219_PMC_NEW, W219_PMC_OLD);
+  }
+  if (candidate && surface !== "gemini") {
+    const carry = find("finalize_research").inputSchema.properties!.carried_state as { description: string };
+    carry.description = replaceOnce(carry.description, W219_CARRY_NEW, W219_CARRY_OLD);
+  }
+  if (surface === "mcp" || surface === "claude") {
+    const final = find("finalize_research");
+    final.description = replaceOnce(final.description!, W214_NOTE, W214_OLD_NOTE);
+    const comparison = final.inputSchema.properties!.plain_answer_comparison as { description: string };
+    comparison.description = replaceOnce(comparison.description, W214_NOTE, W214_SCHEMA_OLD);
+    if (!candidate) {
+      const review = find("review_research_contribution");
+      review.description = replaceOnce(review.description!, W214_PUBLICATION_NEW, W214_PUBLICATION_OLD);
+      review.description = replaceOnce(review.description, W214_PUBLISH_NEW, W214_PUBLISH_OLD);
+      const acquire = find("acquire_open_full_text");
+      acquire.description = replaceOnce(acquire.description!, W214_COPY_NEW, W214_COPY_OLD);
+      const keys = final.inputSchema.properties!.key_sources as { items: { properties: { read_depth: { description: string } } } };
+      keys.items.properties.read_depth.description = replaceOnce(keys.items.properties.read_depth.description, W214_DEPTH, "");
+    }
+  }
+  if (!candidate && surface !== "gemini") {
+    const meta = find("read_forum_thread")._meta!;
+    expect(meta["anthropic/maxResultSizeChars"]).toBe(250000);
+    delete meta["anthropic/maxResultSizeChars"];
+  }
+  return copy;
+}
 
 describe("W116 reference catalog, not a new runtime contract", () => {
   it.each(FROZEN_FIXTURE_SURFACES)("keeps the original %s bytes and compares only metadata", async surface => {
@@ -57,17 +156,31 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     expect(await toolListVersionOf(profile(surface))).toBe(version(proposed));
     const words = await w134Words();
     const digest = words.catalogs[surface];
-    expect(digestCanonicalJson(current)).toBe(digest.todaySha256);
-    expect(digestCanonicalJson(proposed)).toBe(digest.newCandidateSha256);
-    expect(version(current)).toBe(digest.todayVersion);
-    expect(version(proposed)).toBe(digest.newCandidateVersion);
-    expect(Buffer.byteLength(JSON.stringify({ tools: current }))).toBe(digest.jsonBytes.current);
-    expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBe(digest.jsonBytes.new);
+    // W151 changes only one word in the full audit description. Restore it
+    // before comparing with W146's immutable accepted catalog receipts.
+    const restoreW146 = (tools: typeof current, candidate: boolean) => {
+      const copy = undoW214(tools, surface, candidate);
+      const audit = copy.find(t => t.name === "audit_youtube_video_community")!;
+      if (surface === "mcp" || surface === "claude") {
+        expect(audit.description).toContain("authenticated continuation");
+        expect(audit.description).not.toContain("authenticated stateless continuation");
+        audit.description = audit.description!.replace("authenticated continuation", "authenticated stateless continuation");
+      }
+      return copy;
+    };
+    const beforeCurrent = restoreW146(current, false), beforeProposed = restoreW146(proposed, true);
+    expect(digestCanonicalJson(beforeCurrent)).toBe(digest.todaySha256);
+    expect(digestCanonicalJson(beforeProposed)).toBe(digest.newCandidateSha256);
+    expect(version(beforeCurrent)).toBe(digest.todayVersion);
+    expect(version(beforeProposed)).toBe(digest.newCandidateVersion);
+    expect(Buffer.byteLength(JSON.stringify({ tools: beforeCurrent }))).toBe(digest.jsonBytes.current);
+    expect(Buffer.byteLength(JSON.stringify({ tools: beforeProposed }))).toBe(digest.jsonBytes.new);
     expect(words.newPassage).toBe(W134_PASSAGE);
     // Explicitly pin the human comparison to the actual catalog's tool descriptions, including every unchanged tool.
     const table = await readFile(new URL(`../docs/superpowers/plans/w116-tool-reference/${surface}.md`, import.meta.url), "utf8");
     const escape = (text: string) => text.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replaceAll("\n", "<br>");
-    for (const tool of proposed) {
+    const tableCurrent = undoW214(current, surface, false), tableProposed = undoW214(proposed, surface, true);
+    for (const tool of tableProposed) {
       const row = table.split("\n").find(line => line.startsWith("| `" + tool.name + "` |"));
       expect(row, tool.name).toBeDefined();
       expect(row!.endsWith("| " + escape(tool.description!) + " |"), tool.name).toBe(true);
@@ -85,8 +198,8 @@ describe("W116 reference catalog, not a new runtime contract", () => {
         checkSchema(name + "[]", now.items, before?.items);
       }
     }
-    for (let i = 0; i < proposed.length; i++) {
-      const next = proposed[i]!, prior = current[i]!;
+    for (let i = 0; i < tableProposed.length; i++) {
+      const next = tableProposed[i]!, prior = tableCurrent[i]!;
       checkSchema(next.name + ".input", next.inputSchema, prior.inputSchema);
       checkSchema(next.name + ".output", next.outputSchema, prior.outputSchema);
     }
@@ -110,7 +223,7 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       expect(later.description).toBe(delta.later_inputs.old.replace(words.oldPassage, W134_PASSAGE));
       expect(later.description).toContain(W134_PASSAGE);
       // Reinsert only the old two strings. The full canonical hash must recover the accepted W116 list.
-      const prior = structuredClone(proposed);
+      const prior = restoreW146(proposed, true);
       const priorAccess = prior.find(tool => tool.name === "manage_research_access")!;
       priorAccess.description = delta.description.old;
       (priorAccess.inputSchema.properties?.later_inputs as { description?: string }).description = delta.later_inputs.old;
@@ -126,6 +239,35 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     console.info(`W116 catalog ${surface}: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
     console.info(`W134 digest ${surface}: ${digestCanonicalJson(current)} -> ${digestCanonicalJson(proposed)}`);
   }, 30000);
+
+  it.each(["mcp", "claude"] as const)("W214 published comparison and outside-read words on %s", async surface => {
+    const ordinary = await servedToolList(frozenSurfaceServer(surface));
+    const candidate = await servedToolList(profile(surface));
+    for (const tools of [ordinary, candidate]) {
+      const final = tools.find(tool => tool.name === "finalize_research")!;
+      expect(final.description).toContain(W214_NOTE);
+      expect(final.description).not.toContain(W214_OLD_NOTE);
+      expect(final.inputSchema.properties!.plain_answer_comparison).toMatchObject({ description: expect.stringContaining(W214_NOTE) });
+      expect(final.inputSchema.properties!.plain_answer_comparison).not.toMatchObject({ description: expect.stringContaining(W214_SCHEMA_OLD) });
+      expect(final.inputSchema.properties!.key_sources).toMatchObject({ items: { properties: { read_depth: {
+        description: expect.stringContaining("outside full reading for lead_only with other_route: read and an accepted lead."),
+      } } } });
+    }
+    expect(ordinary.find(tool => tool.name === "acquire_open_full_text")!.description).toContain(W214_COPY_NEW);
+    expect(ordinary.find(tool => tool.name === "review_research_contribution")!.description).toContain(W214_PUBLICATION_NEW);
+  });
+
+  it("W219B names the conversation's withdrawn statements in the draft and both reference catalogs", async () => {
+    const draft = finalizeResearchRuntimeInputSchema().shape.answer_draft.description;
+    expect(draft).toContain("whether a statement taken back earlier in this conversation is still in the answer");
+    expect(draft).not.toContain("named-harm screen, retractions,");
+    for (const surface of ["mcp", "claude", "lean"] as const) {
+      const published = await servedToolList(profile(surface));
+      const final = published.find(tool => tool.name === "finalize_research")!;
+      expect(final.inputSchema.properties!.carried_state).toMatchObject({ description: expect.stringContaining(W219_CARRY_NEW) });
+      expect(final.inputSchema.properties!.carried_state).not.toMatchObject({ description: expect.stringContaining(W219_CARRY_OLD) });
+    }
+  });
 
   it("preserves the Gemini catalog without the final check too, and its existing smaller budget", async () => {
     const current = await servedToolList(profile("gemini", false, "off"));
@@ -205,14 +347,14 @@ describe("W116 reference catalog, not a new runtime contract", () => {
         ? wire.match(/^data: (.+)$/mu)![1]! : wire);
       return { response, json };
     };
-    const withVersion = (tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) => {
+    const withVersion = (tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, _candidate: boolean) => {
       const result = structuredClone(tools);
       const v = version(result);
       for (const t of result) {
         const field: any = t.inputSchema.properties?.tool_list_version;
         if (!field) continue;
         if (surface !== "gemini") field.description = toolListVersionDescription(v);
-        else if (candidate) field.description = `Tool-list version: "${v}".`;
+        else field.description = `${v} (send this tool-list version).`;
       }
       return result;
     };

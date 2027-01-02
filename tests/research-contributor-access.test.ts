@@ -413,14 +413,15 @@ describe("research contributor access", () => {
   // the asker, someone reporting what worked for them, or AskRigor's owner named; videos AskRigor itself finds through
   // YouTube's search stay out, and cards still hold no YouTube comments). All other sentences stay as in v5 (owner
   // answer 253a), and every earlier account accepts v6 before free research.
-  it("pins the sixth free contributor notice, word for word, after the five earlier versions", () => {
-    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v6-2026-11-15");
+  it("pins the seventh free contributor notice, word for word, after the six earlier versions", () => {
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v7-2026-12-27");
     expect(EARLIER_RESEARCH_USE_NOTICE_VERSIONS).toEqual([
       "free-contributor-v1-2026-09-01",
       "free-contributor-v2-2026-09-30",
       "free-contributor-v3-2026-10-22",
       "free-contributor-v4-2026-10-25",
       "free-contributor-v5-2026-11-05",
+      "free-contributor-v6-2026-11-15",
     ]);
     expect(RESEARCH_USE_NOTICE).toBe([
       "Free AskRigor use is reciprocal: what AskRigor learns from your research is saved for its research library.",
@@ -435,7 +436,7 @@ describe("research contributor access", () => {
       "Saved research is reviewed and does not become evidence, conclusions, or scientific authority merely because " +
         "it was saved or repeated.",
       "Your findings cards are published in AskRigor's public Atlas as soon as they are saved, written without you and marked \"Not checked by supervisors yet\" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them.",
-      "If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed.",
+      "If you ask to delete a findings card, the card and everything in the card system that ties it to you are removed, and it leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed. If your account holds saved research or a full call log, copies can stay there until you delete them or they expire; the Privacy page says how.",
       "An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, " +
         "and rewritten or removed if it could identify anyone.",
       "Paid private access saves research findings or lesson feedback only when you accept saving them for that " +
@@ -443,7 +444,7 @@ describe("research contributor access", () => {
     ].join(" "));
   });
 
-  it.each(EARLIER_RESEARCH_USE_NOTICE_VERSIONS)("asks a free account that accepted %s to accept the current notice", async (earlier) => {
+  it.each(EARLIER_RESEARCH_USE_NOTICE_VERSIONS.slice(0, -1))("asks a free account that accepted %s to accept the current notice", async (earlier) => {
     const { store, service } = fixture();
     await service.acceptFreeContributor(SUBJECT, agreement());
     const [account] = store.allAccounts();
@@ -888,6 +889,19 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
       if (chat) expect(words(result)).not.toContain("show the menu as what you are doing");
     }
   });
+  it("W194: strips the registration's later_inputs.research_id from the recorded plan_research input shape", async () => {
+    const { call } = await accessTool();
+    const researchMenu = { research_target: plain.researchTarget, steering_choice: "none",
+      tasks: [{ task: "Read the original study", kind: "full_text", could_change: "conclusion" }] };
+    // Same location and form as call 7 of the acceptance run; the private signed value must not be copied.
+    const research_id = "ar-r1." + "a".repeat(64) + "." + "b".repeat(43);
+    const response = await call({ action: "plan_research", later_inputs: { researchMenu, research_id } });
+    expect(response.isError).not.toBe(true);
+    expect(response.structuredContent).toMatchObject({ ok: true, researchMenu: { tasks: [{ task: "Read the original study" }] } });
+    expect(words(response)).not.toContain("ignored later_inputs.research_id");
+    expect(JSON.stringify(response)).not.toContain(research_id);
+  });
+
   it.each(["balanced", "autonomous", "guided"] as const)("takes a steer through runtime parsing on %s without learning a menu choice", async style => {
     const { call, service } = await accessTool("planned");
     await service.setResearchSteering(SUBJECT, { style, learnMenuChoices: true });

@@ -290,7 +290,7 @@ describe("strict runner gate and bounded fixes", () => {
 
   // Owner answer 200a: the offer to share a de-identified copy ends the answer, after the check line.
   it("accepts the share offer as the last closing line, and only there", () => {
-    const share = "Send this de-identified question & answer to AskRigor for improvements? If yes, optionally specify what should be improved.";
+    const share = "Send a de-identified copy of this question & answer to AskRigor for improvements? If yes, optionally specify what should be improved. You'll see the copy before it's sent.";
     const passing = gate(parseEventLog(log(check("ready", { shareLine: share }), final(`${answer}\n\nChecked.\n\n${share}`))));
     expect(passing).toMatchObject({ kind: "passed", closingLines: 2 });
     expect(gate(parseEventLog(log(check("ready", { shareLine: share }), final(`${answer}\n\n${share}\n\nChecked.`)))))

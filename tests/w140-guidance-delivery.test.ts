@@ -34,9 +34,11 @@ const chatGpt = { _meta: { "openai/locale": "en-US" } };
 const uncovered = new Map<string, Set<string>>();
 async function inventoried(label: string, call: () => Promise<CallToolResult>): Promise<CallToolResult> {
   let observed = false;
+  let observedTool: string | undefined;
   const result = await withGuidanceInventory((tool, raw, declared) => {
     observed = true;
-    expect(unlistedDirectionPaths(raw, declared), label + "/" + tool + " unlisted direction fields").toEqual([]);
+    observedTool = tool;
+    expect(unlistedDirectionPaths(raw, declared, tool), label + "/" + tool + " unlisted direction fields").toEqual([]);
     for (const line of uncoveredLines(raw, declared)) {
       if (!uncovered.has(line)) uncovered.set(line, new Set());
       uncovered.get(line)!.add(label + "/" + tool);
@@ -44,7 +46,7 @@ async function inventoried(label: string, call: () => Promise<CallToolResult>): 
   }, call);
   // SDK input validation may refuse before entering a result producer, but not a successful call.
   if (!result.isError) expect(observed, `No inventory observation for ${label}`).toBe(true);
-  checkDelivery(result);
+  checkDelivery(result, observedTool);
   return result;
 }
 afterAll(async () => {
@@ -130,6 +132,15 @@ describe("W140 delivery invariants", () => {
     const newField = { ...raw, structuredContent: { new_direction: direction } };
     expect(unlistedDirectionPaths(newField, [direction])).toEqual(["new_direction"]);
     expect(unlistedDirectionPaths(signIn, [direction])).toEqual([]);
+    const note = { ...raw, structuredContent: { notes: [direction] } };
+    expect(unlistedDirectionPaths(note, [direction], "finalize_research")).toEqual([]);
+    expect(unlistedDirectionPaths(note, [direction], "fetch_pubmed_record")).toEqual(["notes.*"]);
+    expect(added(resultForClient("finalize_research", note, false))).toBeUndefined();
+    expect(added(resultForClient("fetch_pubmed_record", note, false))).toEqual([direction]);
+    const buried = { ...raw, structuredContent: { notes: [{ passage: direction }] } };
+    expect(unlistedDirectionPaths(buried, [direction], "finalize_research")).toEqual(["notes.*.passage"]);
+    expect(added(resultForClient("finalize_research", buried, false))).toEqual([direction]);
+
   });
 
   it("names an existing value and delivers a complete direction without changing its source text", async () => {

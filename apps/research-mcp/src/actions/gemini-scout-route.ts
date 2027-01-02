@@ -985,7 +985,7 @@ function deidentificationFailure(
   }
   if (match("first_person", /\b(?:i|i'm|i've|my|me|mine|we|we're|our|ours)\b/iu,
     options.quotedFirstPerson === true ? withoutQuotedPhrases(value) : value)) return "first_person";
-  if (match("contact_details", /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu)) return "contact_details";
+  if (match("contact_details", /(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu)) return "contact_details";
   if (match("contact_details", /(?:\+?\d[\d .()-]{6,}\d)/u)) return "contact_details";
   if (match("secret", /\bAIza[A-Za-z0-9_-]{16,}\b|\bsk-[A-Za-z0-9_-]{16,}\b|-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----/u)) {
     return "secret";

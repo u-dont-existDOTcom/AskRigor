@@ -395,6 +395,12 @@ export function findingsLibraryEnabledFromEnv(
   return value?.trim() === "enabled";
 }
 
+/** W353: only new declarations are switched off; existing stored warnings remain readable. */
+export function officialWarningsEnabledFromEnv(value = process.env.ASKRIGOR_OFFICIAL_WARNINGS): boolean {
+  // switch: official-warnings
+  return value?.trim() === "enabled";
+}
+
 /**
  * AskRigor#477 stage 1 (owner answer 329a, 16 November 2026): free contributors' research dossiers are saved privately
  * only while ASKRIGOR_RESEARCH_DOSSIERS=enabled, on the research-access database, after migration 0037 and the role
@@ -410,7 +416,7 @@ export function researchDossiersEnabledFromEnv(
  * AskRigor#477 stage 2 (owner answers 331a, 332a and 333a, 16 November 2026), off by default: research dossiers on the
  * public Atlas only while ASKRIGOR_PUBLIC_DOSSIERS=enabled, after migration 0040 and the role scripts' grants. With it
  * on, a saved dossier gets a public copy, shown or held for AskRigor's check, only for an account whose accepted notice
- * covers public dossiers (none until notice v7 is released on the owner's yes); the Atlas pages show the shown copies;
+ * covers public dossiers (none until notice v8 is released on the owner's yes); the Atlas pages show the shown copies;
  * the owner's review lists and decides them.
  */
 export function publicDossiersEnabledFromEnv(
@@ -542,6 +548,10 @@ export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_M
  * Continuation uses the acquired index while the switch is enabled (docs/table-facts.md). "on" acts as off.
  * The cell index expires with the document handle.
  */
+export function materialVisualEvidenceModeFromEnv(value = process.env.ASKRIGOR_MATERIAL_VISUAL_EVIDENCE): "off" | "dev" {
+  return value?.trim() === "dev" ? "dev" : "off";
+}
+
 export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {
   const mode = researchSwitchMode(value);
   return mode === "on" ? "off" : mode;
@@ -579,6 +589,11 @@ export function healthDeclarationModeFromEnv(value = process.env.ASKRIGOR_HEALTH
 /** Owner answer 443 3a: the explorer preview is only for development accounts. */
 export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
+/** C trial: unset, unknown and all values other than trial are off. Only a development account window can activate it. */
+export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "trial" {
+  return value === "trial" ? "trial" : "off";
 }
 
 /**
@@ -697,7 +712,14 @@ export function parseTrustedClientIpHeader(
 // first pass back, and since owner answers 193a and 195a only six checks can hold an answer back, none about discovery.
 // At most 2,048 bytes, ASCII: Claude clients cut server instructions near 2,048 characters.
 export const SERVER_INSTRUCTIONS =
-  "Urgent action first. Before research, call manage_research_access action inspect, register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results. If told to ask the person and wait, send only its message (after any urgent action) and end your turn. End research turns with answers, never a progress report. If inactive, show the exact notice, never infer consent: let them explicitly accept free contributor mode or use paid access; never claim checkout exists. Proposals: never raw chat, identity, private health narratives, uploads, raw provider bodies or YouTube/community data; only eligible deidentified formal research. After free research, submit its frontier via submit_research_contribution. Paid-private mode submits nothing unasked. Before answering, call finalize_research with every research_receipt, your draft and a findings_card of its best findings; on not_ready do its next steps. If it offers a save, call save_research_findings only after the user's yes. If firsthand community evidence could plausibly matter, search the dominant community and an independent one: forums by web search, YouTube by scout_gemini_youtube_candidates (else survey_youtube_community) and audit_youtube_video_community. An excellent RCT does not remove this requirement. Read unfiltered YouTube comments and replies, paging while continuation_recommended; search_youtube_comments is query-bounded discovery only. Per decision-important full-text chain, call acquire_open_full_text once with exactly one doi and an optional pmcid; bind coverage_receipt.document_handle and coverage_receipt.source_content_sha256; call continue_open_full_text only while exhausted is false; then the method-audit validator with the same bound document_handle. Its returned coverage_receipt.document_handle and coverage_receipt.source_content_sha256 must match the acquisition byte-for-byte; any mismatch blocks synthesis. If expired, discard that chain and reacquire; never combine chains.";
+  "Urgent action first. Before research, call manage_research_access action inspect, register the plain answer, read the supplied source or search unclear terms, then screen and call action plan_research; follow results. If told to ask the person and wait, send only its message (after any urgent action) and end your turn. End research turns with answers, never a progress report. If inactive, show the exact notice, never infer consent: let them explicitly accept free contributor mode or use paid access; never claim checkout exists. Proposals: never raw chat, identity, private health narratives, uploads, raw provider bodies or YouTube/community data; only eligible deidentified formal research. After free research, submit its frontier via submit_research_contribution. Paid-private mode submits nothing unasked. Before answering, call finalize_research with every research_receipt, your draft and a findings_card of its best findings; on not_ready do its next steps. If it offers a save, call save_research_findings only after the user's yes. If firsthand community evidence could plausibly matter, search the dominant community and an independent one: forums by web search, YouTube by scout_gemini_youtube_candidates (else survey_youtube_community) and audit_youtube_video_community. An excellent RCT does not remove this requirement. Read unfiltered YouTube comments and replies, paging while continuation_recommended; search_youtube_comments is query-bounded discovery only. Per decision-important full-text chain, call acquire_open_full_text once with exactly one doi and an optional pmcid; bind coverage_receipt.document_handle and coverage_receipt.source_content_sha256; call continue_open_full_text only while exhausted is false; then the method-audit validator with the same bound document_handle. Its returned coverage_receipt.document_handle and coverage_receipt.source_content_sha256 must match the acquisition byte-for-byte; any mismatch blocks synthesis. If expired, discard that chain and reacquire; never combine chains.";
+
+// The Gemini list does not expose the account/plan, contribution, save or scout tools.
+export function geminiServerInstructions(finalCheck: boolean): string {
+  return "Urgent action first. Read the supplied source or clarify ambiguity if needed; follow results. If told to ask the person and wait, send only its message (after any urgent action) and end your turn. End research turns with answers, never a progress report. If inactive, follow the result's directions to the notice; never infer consent: let them explicitly accept free contributor mode or use paid access; never claim checkout exists. Proposals: never raw chat, identity, private health narratives, uploads, raw provider bodies or YouTube/community data; only eligible deidentified formal research. Paid-private mode submits nothing unasked. " +
+    (finalCheck ? "Before sending an answer, call finalize_research with the exact draft, run, receipts, key sources with exact reading disclosures, and required protocol sections. Relay its line. If unavailable or skipped, say so. " : "") +
+    "If firsthand community evidence could plausibly matter, search the dominant community and an independent one: forums by web search, YouTube by survey_youtube_community and audit_youtube_video_community. An excellent RCT does not remove this requirement. Read unfiltered YouTube comments and replies, paging while continuation_recommended; search_youtube_comments is query-bounded discovery only. Per decision-important full-text chain, call acquire_open_full_text once with exactly one doi and an optional pmcid; bind coverage_receipt.document_handle and coverage_receipt.source_content_sha256; call continue_open_full_text only while exhausted is false; then the method-audit validator with the same bound document_handle. Its returned coverage_receipt.document_handle and coverage_receipt.source_content_sha256 must match the acquisition byte-for-byte; any mismatch blocks synthesis. If expired, discard that chain and reacquire; never combine chains.";
+}
 
 export const HEALTH_PAYLOAD = {
   status: "ok",
@@ -705,7 +727,3 @@ export const HEALTH_PAYLOAD = {
   version: SERVICE_VERSION
 } as const;
 
-/** Owner answer 525.6a. Even "on" is limited to development accounts by switchHoldsFor. */
-export function sameDepthModeFromEnv(value = process.env.ASKRIGOR_SAME_DEPTH): ResearchSwitchMode {
-  return researchSwitchMode(value);
-}

@@ -43,6 +43,10 @@ export const REACH_HOME_SENTENCES = [
     "test shows them, or they show automatically once they have passed AskRigor’s checks. Not every finding records " +
     "which of these it was, older ones in particular, and a finding’s page says what that test found only when the " +
     "test is recorded for it. A finding is marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed it.",
+  "Findings reach these pages in three ways: AskRigor’s owner publishes or shows them, a separate AI’s quick-answer " +
+    "test shows them, or they show automatically once they have passed AskRigor’s checks. Not every finding records " +
+    "which of these it was, older ones in particular, and a finding’s page says what that test found only when the " +
+    "test is recorded for it. A finding is marked “Not checked by supervisors yet” until it has been reviewed.",
 ] as const;
 
 export const REACH_CLAIMS = {
@@ -71,10 +75,19 @@ const SAVED_AT = Date.parse("2026-11-19T09:00:00.000Z");
 const FREE = { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION } as const;
 
 const count = (text: string, part: string) => text.split(part).length - 1;
-const digestOf = (text: string) => {
+const digestOf = (text: string, readerHome = false) => {
   // The test's sentence goes with the space after it, as a finding's status gives it (atlas/pages.ts, quickAnswerWords).
   let reduced = beforeW122AtlasWording(text).replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
   for (const sentence of REACH_HOME_SENTENCES) reduced = reduced.replaceAll(sentence, "[routes]");
+  // W291: reader home copy only. Keep the historical fixture, normalizing exactly the proposed new sentences;
+  // the original layout, all other paths and lookup keep the prior exact comparison.
+  if (readerHome) {
+    reduced = reduced.replaceAll(
+      "A reviewed finding shows its accepted wording, its Atlas number and the day it was reviewed;",
+      "A reviewed finding shows the wording the owner accepted, its Atlas number and the day it was checked;")
+      .replaceAll("Only checked findings are listed here;", "Only findings checked by supervisors are listed here;")
+      .replaceAll("No finding has been checked yet.", "No finding has been checked by supervisors yet.");
+  }
   // The footer's support link now reads "Support AskRigor", where main's read "Support".
   reduced = reduced.replaceAll(">Support AskRigor</a>", ">Support</a>");
   // Owner answer 576a adds exactly these two lines to the shared layout, not to the findings.
@@ -176,7 +189,7 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
       }
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
-        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };
+        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody, readerTree && path === "/atlas") };
     }
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error)));

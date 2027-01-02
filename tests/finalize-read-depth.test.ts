@@ -1,3 +1,8 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -156,4 +161,110 @@ it("bounds the published marker to 3–80 characters and rejects undeclared dept
     expect(finalizeResearchRuntimeInputSchema().safeParse(base({ key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, answer_marker }] })).success).toBe(false);
   }
   expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: "invented" }] }).success).toBe(false);
+});
+
+// The two accepted rules meet in one first-pass sequence: advice is forbidden
+// while the combined correction blocks, then due on the first passing retry.
+it.each([true,false])("W150 B1 depth/funding correction then first-pass advice, ChatGPT=%s", async chatGpt => {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+  const fetch = vi.fn(async () => { throw new Error("No provider request in the W150 join fixture"); });
+  vi.stubGlobal("fetch", fetch);
+  try {
+    type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
+    const handlers = new Map<string, Handler>();
+    registerTools({registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler)} as unknown as McpServer,
+      {mcpSurface:"/mcp", researchAccessRequired:false, findingsLibrary:false,
+        runningVersions:{hrp:"20.0.0",universal:"20.0.0",build:"unknown"}});
+    const source = {...base().key_sources[0]!, status:"lead_only" as const, read_depth:"full_text_read" as const, funding:"no_stake_found" as const};
+    const input = base({receipts:[sign("pubmed_record")], research_depth:"first_pass", key_sources:[source],
+      open_leads:[{direction:"studies",topic:"An earlier study not yet read",why:"Could change the interpretation."}],
+      another_pass_estimate:"About fifteen minutes if accessible."});
+    const extra = chatGpt ? {_meta:{"openai/locale":"en-US"}} : {};
+    const correct = "set its funding to not_checked; keep both only by supplying the matching receipt.";
+    const call = (value: FinalizeResearchInput) => handlers.get("finalize_research")!(
+      withSourceReading(withCommunitySkip(value), {check:{secret:SECRET}}),extra);
+    const first = await joinedInventory("W150 B1 blocked depth/funding", () => call(input),
+      raw => [(raw.structuredContent?.next_steps as string[]).find(step => step.includes(correct))!]);
+    const blocked = first.structuredContent as FinalizeResearchOutput;
+    const summary = (result: CallToolResult) => result.content.flatMap(block=>block.type==="text" ? [block.text] : [])[0]!;
+    const times = (value: string, part: string) => value.split(part).length-1;
+    expect(blocked.status).toBe("not_ready");
+    expect(blocked.next_steps.filter(step=>step.includes(correct))).toHaveLength(1);
+    expect(blocked.next_steps.filter(step=>step.includes("cannot support read_depth"))).toHaveLength(1);
+    expect(times(summary(first),correct)).toBe(1);
+    expect(times(JSON.stringify(blocked),correct)).toBe(1);
+    expect(JSON.stringify(blocked)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    expect(summary(first)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    const repaired = await joinedInventory("W150 B1 passing retry with open check", () => call({...input,
+      key_sources:[{...source, read_depth:"metadata_only", funding:"not_checked"}],
+      round_token:blocked.round_token}), raw => [(raw.structuredContent?.notes as string[]).find(note=>note===FIRST_PASS_OPEN_CHECKS_GUIDANCE)!]);
+    const passing = repaired.structuredContent as FinalizeResearchOutput;
+    expect(passing.status).toBe("ready_with_limits");
+    expect(passing.next_steps).toEqual([]);
+    expect(passing.notes?.filter(note=>note===FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+    expect(times(summary(repaired),FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toBe(1);
+    expect(times(JSON.stringify(passing),FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toBe(1);
+    expect(JSON.stringify(passing)).not.toContain(correct);
+    expect(summary(repaired)).not.toContain(correct);
+    expect(fetch).not.toHaveBeenCalled();
+    console.log("W150_B1_COMBINED "+JSON.stringify({chatGpt,blocked:blocked.status,correction:1,adviceWhileBlocked:0,passed:passing.status,advice:1}));
+  } finally {
+    vi.unstubAllGlobals(); vi.unstubAllEnvs();
+  }
+});
+
+
+// W179: actual full final check uses both MCP model views without changing the status,
+// next steps or published list. At this base Action has no finalize_research operation;
+// the controlled report is a distinct route and its published contract must not change.
+it("returns publication notice guidance through the full SDK final check, without a new gate or Action route", async()=>{
+  const {resetAtlasSourceCheckCacheForTests}=await import("../apps/research-mcp/src/findings/source-checks.js");
+  const {createResearchActionRoutes}=await import("../apps/research-mcp/src/actions/research-routes.js");
+  const input=withSourceReading(withCommunitySkip(base()),{check:{secret:SECRET}});
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET",SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY","false");
+  vi.stubEnv("CROSSREF_MAILTO","");
+  resetAtlasSourceCheckCacheForTests();
+  const server=createAskRigorServer();
+  const client=new Client({name:"w179-final-notice-test",version:"1"});
+  const [a,b]=InMemoryTransport.createLinkedPair();
+  await server.connect(b);await client.connect(a);
+  try {
+    const normal=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(normal.isError).not.toBe(true);
+    const listBefore=await client.listTools();
+    const note="10.1000/correction-depth";
+    vi.stubEnv("CROSSREF_MAILTO","notice-fixture@example.test");
+    const calls:string[][]=[];
+    vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{
+      const parsed=new URL(url);expect(parsed.hostname).toBe("api.crossref.org");
+      const filter=parsed.searchParams.get("filter")!;
+      const ids=filter.split(",").map(part=>part.slice(4));calls.push(ids);
+      const paper={DOI,title:["Synthetic reading-depth declaration"],"updated-by":[{DOI:note,type:"correction",updated:{"date-parts":[[2026,12,1]]}}]};
+      const correction={DOI:note,title:["Correction to: Synthetic reading-depth declaration"],"update-to":[{DOI,type:"correction",updated:{"date-parts":[[2026,12,1]]}}]};
+      return new Response(JSON.stringify({status:"ok","message-type":"work-list",message:{items:[paper,correction].filter(r=>ids.includes(r.DOI))}}));
+    }));
+    const checked=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(checked.isError).not.toBe(true);
+    expect(checked.structuredContent?.publication_notice_guidance).toContain(note);
+    expect(checked.structuredContent?.publication_notice_guidance).toContain("not confirmed");
+    expect(JSON.stringify(checked.content)).toContain(note);
+    expect(checked.structuredContent?.status).toEqual(normal.structuredContent?.status);
+    expect(checked.structuredContent?.next_steps).toEqual(normal.structuredContent?.next_steps);
+    expect(await client.listTools()).toEqual(listBefore);
+    expect(calls).toEqual([[DOI]]);
+    expect(createResearchActionRoutes().some(r=>r.operationId==="finalize_research")).toBe(false);
+    // On a subsequent ordinary check the newly named notice takes the one batch slot.
+    const again=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(again.isError).not.toBe(true);
+    expect(again.structuredContent?.publication_notice_guidance).toContain(note);
+    expect(again.structuredContent?.publication_notice_guidance).toContain("This answer relies on a paper with a publication notice:");
+    expect(again.structuredContent?.publication_notice_guidance).not.toContain("not confirmed");
+    expect(again.structuredContent?.status).toEqual(normal.structuredContent?.status);
+    expect(calls).toEqual([[DOI],[note]]);
+    console.log("W179 actual full check publication advisory, old/new status",normal.structuredContent?.status,checked.structuredContent?.status);
+  } finally {
+    await client.close();await server.close();vi.unstubAllEnvs();vi.unstubAllGlobals();resetAtlasSourceCheckCacheForTests();
+  }
 });

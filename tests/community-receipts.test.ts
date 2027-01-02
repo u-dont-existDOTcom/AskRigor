@@ -177,6 +177,34 @@ describe("a community declared searched or read needs this call's receipt for it
       expect(result.study_funding_count).toBeUndefined();
     });
 
+  // W382: run the real gate on a signed ordinary forum thread for both status
+  // values and both verified reading depths; status is not a study audit/lead.
+  it.each([
+    ["validated", "full_text_read", "1"],
+    ["validated", "partial_text", "0"],
+    ["lead_only", "full_text_read", "1"],
+    ["lead_only", "partial_text", "0"],
+  ] as const)("accepts a forum key row with %s and %s, without funding", (status, depth, end) => {
+    const receipt = sign("forum_thread_read", { u: forumThreadDigest(FORUM_THREAD),
+      w: forumPageDigest(FORUM_THREAD), n: 1800, v: "page", pv: "0", pa: "0", e: end });
+    const quote = depth === "full_text_read" ? "full text read" : "part of the text read";
+    const result = assertNextStepsContract(finalizeResearch({
+      ...input([], [receipt]),
+      key_sources: [...input([]).key_sources, { id: FORUM_THREAD, status, read_depth: depth, answer_marker: "Thread" }],
+      answer_draft: `${input([]).answer_draft}\n\n[Thread](${FORUM_THREAD}) (${quote}) describes the tea.`,
+      later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
+        { source: FORUM_THREAD, reading: depth, quote }] },
+    }, { secret: SECRET }));
+    const observed = result.source_reading?.find(row => row.source === FORUM_THREAD);
+    console.log("W382_FORUM_GATE", JSON.stringify({ status, depth, result: result.status, next_steps: result.next_steps,
+      reading: observed, limits: result.limits, funding_count: result.study_funding_count ?? null }));
+    expect(result.status).toBe("ready");
+    expect(result.next_steps).toEqual([]);
+    expect(observed).toMatchObject({ reading: depth, shown: true });
+    expect(result.study_funding_count).toBeUndefined();
+    expect(result.limits.join(" ")).not.toMatch(/Who paid|who paid|No study cited/u);
+  });
+
   // The third check of 5 Nov 2026: a thread key source with no read_depth took any reading, an audit among them. A
   // thread's read receipt is its verified reading: read to its end, the plain full reading; part-way, part of it; and
   // never a method audit or an abstract.
@@ -332,10 +360,30 @@ it("binds reviewed and used counts to the exact returned result", () => {
   const watched = { source: `video:${video}`, receipt_index: 0, records_read: 3, reports_used: 1 };
   const read = { source: page, receipt_index: 1, records_read: 2, reports_used: 1 };
   expect(communityReadingNotes([watched, read], receipts)).toEqual([
-    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports.",
+    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports. Those counts refer to the blind sample only; deliberately sought leads stay separate.",
     "community_reading[1] verifies one web page with no verified record count. The reading AI reports reviewing 2 records and using 1 eligible firsthand reports.",
   ]);
   expect(communityReadingNotes([{ ...watched, records_read: 400 }, { ...read, source: `${page}?page=2` }], receipts))
     .toEqual(["community_reading[0] counts more reports than records reviewed, or more records reviewed than this result returned.",
       "community_reading[1] does not match the source covered by its receipt."]);
+});
+
+it("accepts only the largest declared raw snapshot receipt, covering its distinct delivered prefix", () => {
+  const video = "localVideoX", snapshot = "fixture-snapshot";
+  const receipts = [
+    { index: 0, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "50" } },
+    { index: 1, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "745" } },
+    { index: 2, kind: "youtube_comments_read" as const, claims: { video, snapshot, records: "745" } },
+  ];
+  const early = { source: `video:${video}`, receipt_index: 0, records_read: 50, reports_used: 4 };
+  const latest = { ...early, receipt_index: 1, records_read: 745, reports_used: 12 };
+  expect(communityReadingNotes([latest], receipts)).toEqual([
+    "community_reading[0] verifies 745 returned records. The reading AI reports reviewing 745 records and using 12 eligible firsthand reports."
+  ]);
+  expect(communityReadingNotes([early, latest, { ...latest, receipt_index: 2 }], receipts)).toEqual([
+    "community_reading[0] is covered by a later snapshot receipt already declared. Count it once.",
+    "community_reading[1] verifies 745 returned records. The reading AI reports reviewing 745 records and using 12 eligible firsthand reports.",
+    "community_reading[2] repeats a snapshot already declared. Count it once; use the latest page receipt."
+  ]);
+  expect(communityReadingNotes([{ ...latest, records_read: 746 }], receipts)[0]).toContain("more records reviewed");
 });

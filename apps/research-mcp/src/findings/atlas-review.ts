@@ -1,3 +1,7 @@
+import { officialWarningsEnabledFromEnv } from "../config.js";
+import { guidancePart } from "../tool-result.js";
+import { OFFICIAL_WARNINGS_REVIEW_REFUSAL } from "./official-warnings-switch.js";
+import { officialWarningDisplayFailures } from "../atlas/official-warning-display.js";
 import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
 import type { AtlasTraditionStore, AtlasPageSource } from "@askrigor/evidence-repository";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
@@ -7,6 +11,7 @@ import { randomUUID } from "node:crypto";
 
 import {
   ATLAS_CARD_DECISIONS,
+  ATLAS_CERTAINTIES,
   ATLAS_DISAGREEMENTS,
   ATLAS_ERASED_KEY,
   ATLAS_ERASED_TEXT,
@@ -24,6 +29,7 @@ import {
   ATLAS_SEARCH_KIND,
   hasStoredAtlasSearchScope,
   atlasRevisionConflict,
+  reviewerOfficialWarningsSchema, storedOfficialWarningsSchema,
   ATLAS_SOURCE_KINDS,
   ATLAS_SOURCE_PROVIDERS,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -35,6 +41,8 @@ import {
   type CheckedAtlasRecordCitation,
   AtlasPublicationError,
   AtlasReviewError,
+  AtlasGlanceError, AtlasReportError, AtlasPlacementError, AtlasParticipationError,
+  HeldYouTubeFindingsError, ResearchDossierPublicationError,
   HELD_YOUTUBE_FINDING_BASES,
   HELD_YOUTUBE_FINDING_TAGS,
   atlasLabelOf,
@@ -101,7 +109,7 @@ import {
   type AtlasPublicationRequest,
   type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
-import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
+import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping, safeOfficialWarnings } from "../atlas/publication.js";
 import {
   ATLAS_PARTICIPATION_ACTIONS,
   ATLAS_PARTICIPATION_ERROR_CODES,
@@ -457,6 +465,8 @@ export const atlasReviewInputShape = {
 type AtlasFieldName = keyof typeof atlasReviewInputShape | "reason" | "proposalId" | "expectedPayloadSha256";
 const ATLAS_FIELD_NAMES = Object.keys(atlasReviewInputShape) as Array<keyof typeof atlasReviewInputShape>;
 
+type AtlasCertainty = (typeof ATLAS_CERTAINTIES)[number];
+
 export interface AtlasReviewRequest {
   action: AtlasReviewAction;
   card?: string;
@@ -487,6 +497,10 @@ export interface AtlasReviewRequest {
   confirm?: boolean;
   /** Explicit claim-specific publication-integrity judgments, from later_inputs. */
   integrityReviews?: PublicationIntegrityAssessment[];
+  official_warnings?: z.output<typeof reviewerOfficialWarningsSchema> | null;
+  /** A rating chosen by the owner, only on a stored accepted finding. */
+  rating?: AtlasCertainty;
+  ratingDecidedByOwner?: true;
   relation?: AtlasLinkRelation | "unlink";
   to?: string;
   disagreement?: AtlasDisagreement;
@@ -565,6 +579,20 @@ const CARD_FIELDS = ["kind", "subject", "subjectType", "direction"] as const;
  * erasure alone (review finding 1).
  */
 const CHANGE_FIELDS = [...EDIT_TEXTS, "sources", "numbers", ...CARD_FIELDS] as const;
+export const RATING_ACCEPT_FIRST = "Accept the finding first, then correct its rating with edit_finding and a public note.";
+const RATING_OWNER_REQUIRED = "The owner decides ratings; give ratingDecidedByOwner: true only after the owner chose this exact rating.";
+const RATINGS = { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" } as const;
+const RATING_GUIDANCE = "\nThe owner decides ratings, not the AI. Only the main reviewer login can correct this accepted finding's rating, using edit_finding with its latest version, the owner's public note and later_inputs.rating (high, moderate, low, very_low) and later_inputs.ratingDecidedByOwner: true, only after the owner chose that rating.";
+
+function ratingLabelAllowsCorrection(label: AtlasLabel | null | undefined, hasBasis: boolean): boolean {
+  // Superseded takes precedence over lead in the label rules; it must not make an unchecked lead eligible.
+  return label === "checked" || label === "contested" || (label === "superseded" && hasBasis);
+}
+
+function ratingGuidance(status: AtlasStatus): string {
+  return status.version !== null && status.currentRating !== undefined && status.ratingCorrectable === true
+    ? guidancePart(RATING_GUIDANCE) : "";
+}
 const CARD_ITEM_DECISION_FIELDS: AtlasFieldName[] = [
   "card", "finding", "lead", "cardSha256", "topicKey", "topicLabel", "numbers", ...CARD_FIELDS, "confirm", "reason",
 ];
@@ -659,6 +687,11 @@ export function refineAtlasReviewInput(
   const has = (field: AtlasFieldName) => value[field] !== undefined;
   const action = value.action;
   const after = action === "edit_finding" && has("version");
+  const warningsEdit = (value as { official_warnings?: unknown }).official_warnings !== undefined;
+  const ratingEdit = (value as { rating?: unknown }).rating !== undefined;
+  if (warningsEdit && (!after || has("lead"))) {
+    issue("Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.", "official_warnings");
+  }
   const allowed = new Set<AtlasFieldName>(FIELDS_BY_ACTION[after ? "edit_after" : action]);
   for (const field of [...ATLAS_FIELD_NAMES, "reason", "proposalId", "expectedPayloadSha256"] as AtlasFieldName[]) {
     if (has(field) && !allowed.has(field)) {
@@ -690,7 +723,7 @@ export function refineAtlasReviewInput(
     case "edit_finding":
       if (after) {
         findingOrCard();
-        const newText = CHANGE_FIELDS.some((field) => has(field)) || ((value as { integrityReviews?: PublicationIntegrityAssessment[] }).integrityReviews?.length ?? 0) > 0;
+        const newText = warningsEdit || ratingEdit || CHANGE_FIELDS.some((field) => has(field)) || ((value as { integrityReviews?: PublicationIntegrityAssessment[] }).integrityReviews?.length ?? 0) > 0;
         if (!newText && value.eraseWording === true) {
           // Decision 7 alone: the earlier versions' wording is erased and the latest stays as it is.
           for (const field of ["note", "correction", "confirm"] as const) {
@@ -703,9 +736,11 @@ export function refineAtlasReviewInput(
         }
         if (!newText) {
           issue("edit_finding after acceptance needs a new wording, appliesTo, whyNotUsual, whatWouldChangeIt, " +
-            "sources, numbers, kind, subject, subjectType or direction, integrityReviews, or eraseWording", "wording");
+            "sources, numbers, kind, subject, subjectType or direction, integrityReviews, official_warnings, rating, or eraseWording", "wording");
         }
-        if (value.correction !== false && !has("note")) {
+        if (ratingEdit && !has("note")) {
+          issue("A rating correction needs its public note.", "note");
+        } else if (value.correction !== false && !has("note")) {
           issue("a correction needs its public note; set correction to false for a wording fix", "note");
         }
         return;
@@ -952,6 +987,7 @@ export type AtlasCardView = z.infer<typeof atlasCardViewSchema>;
 /** An accepted finding: its number, kind, label and version, and the intents that write it. */
 export const atlasStatusSchema = z.object({
   earlierSearchRule: z.literal(true).optional(),
+  officialWarnings: storedOfficialWarningsSchema.optional(),
   atlasNumber: publicNumberSchema,
   entryKind: z.enum(["finding", "lead"]).nullable(),
   label: z.enum(ATLAS_LABELS).nullable(),
@@ -973,7 +1009,8 @@ export const atlasStatusSchema = z.object({
   intent: intentViewSchema.nullable(),
   intents: z.array(intentViewSchema).max(200),
 }).strict();
-export type AtlasStatus = z.infer<typeof atlasStatusSchema>;
+// The stored rating is used by inspection's wording and guidance, not by the published tool schema.
+export type AtlasStatus = z.infer<typeof atlasStatusSchema> & { currentRating?: AtlasCertainty; ratingCorrectable?: boolean };
 
 const sourceCheckViewSchema = z.object({
   source: z.string(),
@@ -1308,6 +1345,27 @@ export class AtlasReview {
   /** Runs one findings action; it never throws, and never writes canonical evidence. */
   async run(request: AtlasReviewRequest, providers: AtlasProviderConfig): Promise<AtlasReviewResult> {
     try {
+      if (request.rating !== undefined || request.ratingDecidedByOwner !== undefined) {
+        if (request.action !== "edit_finding" || request.version === undefined || request.lead !== undefined) {
+          return errorOf("invalid_request", RATING_ACCEPT_FIRST);
+        }
+        if (request.rating === undefined || !ATLAS_CERTAINTIES.includes(request.rating)) {
+          return errorOf("invalid_request", "Give one rating: high, moderate, low or very_low.");
+        }
+        if (request.reviewerRole !== "primary") {
+          return errorOf("invalid_request", "A rating correction requires the main reviewer login.");
+        }
+        if (request.ratingDecidedByOwner !== true) {
+          return errorOf("invalid_request", RATING_OWNER_REQUIRED);
+        }
+        if (!request.note?.trim()) return errorOf("invalid_request", "A rating correction needs its public note.");
+      }
+      if (!officialWarningsEnabledFromEnv() && request.official_warnings !== undefined) {
+        return errorOf("invalid_request", OFFICIAL_WARNINGS_REVIEW_REFUSAL);
+      }
+      if (request.official_warnings !== undefined && (request.action !== "edit_finding" || request.version === undefined || request.lead !== undefined)) {
+        return errorOf("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
+      }
       switch (request.action) {
         case "list_findings": return await this.list(request);
         case "inspect_finding": {
@@ -1900,6 +1958,7 @@ export class AtlasReview {
                 item.decision.failureCode !== null ? `. The Atlas writer refused the accept with ${item.decision.failureCode}: ` +
                   `${ATLAS_FAILURE_EXPLANATIONS[item.decision.failureCode]}. Accept its card item again to retry under the same number.`
                 : ""}`).join("\n") +
+          findingItems.map(item => warningDisplayNotice(item.name, item.finding?.official_warnings)).join("") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1912,7 +1971,9 @@ export class AtlasReview {
         card,
         ...(status === undefined ? {} : { atlas: status }),
         text: `${focus.name} is decided: ${decisionWords(decision.decision, decision.publicNumber)}, ` +
-          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
+          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}` +
+          warningDisplayNotice(focus.name, focus.finding?.official_warnings) +
+          (status === undefined ? "" : warningDisplayNotice(status.atlasNumber, status.officialWarnings) + ratingGuidance(status)),
       };
     }
     const match = recheckMatch(state, focus);
@@ -1977,6 +2038,7 @@ export class AtlasReview {
         (privacy.length === 0 ? "" : `\nPrivacy: ${privacy.map(({ field, reasonCode }) => `${field} (${reasonCode})`).join(", ")}.`) +
         (problems.length === 0 ? "" : `\n${problems.map(({ message }) => message).join("\n")}`) +
         (flagged.length === 0 ? "" : `\nNeeds the owner's confirmation: ${flagged.join("; ")}.`) +
+        warningDisplayNotice(focus.name, focus.finding?.official_warnings) +
         `\nNext: ${next}.`,
     };
   }
@@ -1994,7 +2056,7 @@ export class AtlasReview {
     // An erased finding's original wording may still be on the cards it was decided from (decision 7).
     const holding = status.wordingRemoved.length === 0 ? [] :
       holdingSentences(await this.cardsHoldingWording(publicNumber, new Set()));
-    return { ok: true, outcome: "finding_inspected", atlas: status, text: [statusSentence(status), ...holding].join(" ") };
+    return { ok: true, outcome: "finding_inspected", atlas: status, text: [statusSentence(status), ...holding].join(" ") + warningDisplayNotice(status.atlasNumber, status.officialWarnings) + ratingGuidance(status) };
   }
 
   /** A finding's stored state, or what its intents say while it is not stored yet; undefined when there is none. */
@@ -2038,6 +2100,7 @@ export class AtlasReview {
         version: null,
         topic: payload.topic.label === null ? null : { key: payload.topic.key, label: payload.topic.label, isNew: true },
         wording: payload.content.wording,
+        ...(payload.content.research?.official_warnings === undefined ? {} : { officialWarnings: payload.content.research.official_warnings }),
         ...fieldsView(definedFields(payload.content)),
         wordingRemoved: [],
         researchCheckedOn: payload.researchCheckedOn,
@@ -2048,17 +2111,21 @@ export class AtlasReview {
     }
     const latest = finding.versions.at(-1)!;
     const topic = state.topics.find(({ topicId }) => topicId === finding.topicId);
+    const label = labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null;
     const numberOf = (findingId: string) =>
       state.findings.find((candidate) => candidate.findingId === findingId)?.publicNumber ?? null;
     return {
       atlasNumber: publicNumber,
       entryKind: finding.entryKind,
       ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
-      label: labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null,
+      label,
       labelAfter: null,
       version: latest.versionNumber,
       topic: topic === undefined ? null : { key: topic.canonicalKey, label: topic.label, isNew: false },
       wording: latest.content.wording,
+      ...(latest.content.certainty === null ? {} : { currentRating: latest.content.certainty,
+        ratingCorrectable: ratingLabelAllowsCorrection(label, hasAtlasBasis(latest.content)) }),
+      ...(latest.content.research?.official_warnings === undefined ? {} : { officialWarnings: latest.content.research.official_warnings }),
       ...fieldsView(definedFields(latest.content)),
       wordingRemoved: finding.versions.filter(({ erased }) => erased).map(({ versionNumber }) => versionNumber),
       researchCheckedOn: latest.researchCheckedOn,
@@ -2409,7 +2476,23 @@ export class AtlasReview {
       return withdrawnConflict(resolved, erase ? " To erase its wording, use withdraw_finding with eraseWording." : "");
     }
     if (request.version !== latest.versionNumber) return versionStale(resolved, latest.versionNumber);
-    if (erase && !CHANGE_FIELDS.some((field) => request[field] !== undefined)) {
+    let note = request.note ?? null;
+    const rating = request.rating;
+    let ratingChange: string | undefined;
+    if (rating !== undefined) {
+      const before = latest.content.certainty;
+      const label = labelsWith(state, [finding.findingId]).get(finding.findingId);
+      if (before === null || !ratingLabelAllowsCorrection(label, hasAtlasBasis(latest.content))) {
+        return errorOf("invalid_request", "Only an accepted finding with a rating can have its rating corrected.");
+      }
+      if (before === rating) return errorOf("invalid_request", "That is already the finding's rating; nothing was recorded.");
+      ratingChange = `Rating: ${RATINGS[before]} to ${RATINGS[rating]}`;
+      note = `${ratingChange}. ${request.note!}`;
+      if (note.length > 600) {
+        return errorOf("invalid_request", "Shorten the public note so that it and the old and new rating fit in 600 characters.");
+      }
+    }
+    if (erase && rating === undefined && request.official_warnings === undefined && !CHANGE_FIELDS.some((field) => request[field] !== undefined)) {
       return this.eraseOnly(resolved, context, "earlier_versions", request);
     }
     const accept = intents.find((intent) => intent.intentKind === "accept" && intent.publicNumber === resolved &&
@@ -2421,6 +2504,9 @@ export class AtlasReview {
     const question = accept.payload.question;
     const problems: Array<{ code: CheckProblemCode; message: string }> = [];
     const openLead = finding.leadOrigin === "open_lead";
+    if (request.official_warnings !== undefined && (openLead || finding.entryKind !== "finding")) {
+      return errorOf("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
+    }
     if (openLead) {
       for (const field of ["whyNotUsual", "whatWouldChangeIt", "sources", ...CARD_FIELDS] as const) {
         if (request[field] !== undefined) {
@@ -2479,15 +2565,30 @@ export class AtlasReview {
       return parsed !== undefined && keptFamilies.some(({ identifiers }) =>
         identifiers.some(({ scheme, value }) => scheme === parsed.kind && value === parsed.id));
     };
-    const content: AtlasVersionContent = revisedResearch({
+    let content: AtlasVersionContent = revisedResearch({
       ...withoutDeclaredFields(latest.content),
       wording: request.wording ?? latest.content.wording,
+      certainty: rating ?? latest.content.certainty,
       appliesTo: request.appliesTo ?? latest.content.appliesTo,
       whyNotUsual: request.whyNotUsual ?? latest.content.whyNotUsual,
       whatWouldChangeIt: request.whatWouldChangeIt ?? latest.content.whatWouldChangeIt,
       numbers: request.numbers ?? latest.content.numbers,
       ...storedFields,
     }, latest.content, keepsSource);
+    if (request.official_warnings !== undefined) {
+      const { official_warnings: _old, ...research } = content.research ?? {};
+      if (request.official_warnings !== null) {
+        const parsed = reviewerOfficialWarningsSchema.safeParse(request.official_warnings);
+        if (!parsed.success) return errorOf("invalid_request", "The official warnings declaration is invalid.");
+        const { entries, read_by, chosen_by } = parsed.data;
+        const warnings = safeOfficialWarnings({ entries, reviewer: { read_by, chosen_by } });
+        if (warnings === undefined) return errorOf("invalid_request", "The official warnings declaration did not pass the privacy or size checks.");
+        content = { ...content, research: { ...research, official_warnings: warnings } };
+      } else {
+        const { research: _removed, ...rest } = content;
+        content = Object.keys(research).length === 0 ? rest : { ...rest, research };
+      }
+    }
     const conflict = atlasRevisionConflict(finding, content, keptFamilies.length);
     if (conflict === "kind") {
       problems.push({ code: "card_fields_contradict", message: `The accepted kind of ${resolved} cannot change to or ` +
@@ -2508,8 +2609,8 @@ export class AtlasReview {
       kind: "revise",
       publicNumber: resolved,
       version: latest.versionNumber,
-      changeKind: request.correction === false ? "edited" : "corrected",
-      note: request.note ?? null,
+      changeKind: rating === undefined && request.correction === false ? "edited" : "corrected",
+      note,
       content,
       sources: plan.sources,
       acceptedWordingKey: atlasWordingKey(question, content.wording),
@@ -2554,9 +2655,11 @@ export class AtlasReview {
     );
     // Decision 171: its accepted publications now show the owner's version, and an erasure takes their fields too.
     const moved = await this.publicationsAfterEdit(resolved, erasure !== undefined);
-    const kind = request.correction === false ? "wording fix" : "correction";
+    const kind = rating === undefined && request.correction === false ? "wording fix" : "correction";
     const fieldsChanged = stableJson(fields) !== stableJson(had);
     const queued = `Queued a ${kind} of ${resolved}: version ${latest.versionNumber + 1}` +
+      (ratingChange === undefined ? "" : `, ${guidancePart(ratingChange,
+        ratingChange + ". Inspect the finding once the writer finishes before making another correction.")}`) +
       `${request.note === undefined ? "" : ", with your note, which the Atlas dates"}` +
       `${fieldsChanged && fields.kind !== undefined ? `, ${fieldsWords(fields, content.verifiedBases)}` : ""}`;
     const atlas: AtlasStatus = {
@@ -3271,6 +3374,7 @@ export class AtlasReview {
     if (cardItem(loaded.card, id, ref) === undefined) return failed(itemNotFound(id, ref));
     const decision = decisionFor(loaded.decisions, ref);
     if (decision === undefined) {
+      if (request.rating !== undefined) return failed(errorOf("invalid_request", RATING_ACCEPT_FIRST));
       return failed(errorOf("item_not_found", `${itemName(id, ref)} has no decision yet: to accept it with the ` +
         "owner's wording, send edit_finding without version, with its cardSha256, topicKey and numbers."));
     }
@@ -4287,6 +4391,16 @@ function outcomeOf(status: "PENDING" | "COMPLETED" | "FAILED"): AtlasReviewOutco
   return status === "COMPLETED" ? "finding_written" : status === "FAILED" ? "finding_write_failed" : "finding_queued";
 }
 
+function warningDisplayNotice(finding: string, warnings: unknown): string {
+  const failures = officialWarningDisplayFailures(warnings);
+  if (failures.length === 0) return "";
+  const advice = officialWarningsEnabledFromEnv()
+    ? "Inspect and correct or remove the declaration before relying on it."
+    : "Official warnings are switched off; the declaration can be corrected or removed only while official warnings are on.";
+  return "\n" + finding + ": saved official warnings are not displayed; failed " +
+    failures.join(", ") + ". " + guidancePart(advice);
+}
+
 function statusSentence(status: AtlasStatus): string {
   const earlier = status.earlierSearchRule
     ? " This finding was accepted under the earlier search rule. Its record has no separate proof of zero records." : "";
@@ -4315,7 +4429,9 @@ function statusSentence(status: AtlasStatus): string {
       ? `${link.relation} ${link.other}` : `${link.other} ${link.relation} it`).join(", ")}`}` +
     `${waiting.length === 0 ? "" : `. Waiting for the writer: ${waiting.map(({ kind }) => kind).join(", ")}`}` +
     `${refused.length === 0 ? "" : `. Refused by the writer: ${refused.map((intent) =>
-      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}`;
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}` +
+    (status.currentRating === undefined ? "" : " " + guidancePart(`Current stored rating: ${RATINGS[status.currentRating]}.`,
+      `Current stored rating: ${RATINGS[status.currentRating]}. Use this rating, not the original card's rating.`));
 }
 
 /** Whether an erasure takes the question too, or who else still uses it (decision 7). */
@@ -4766,6 +4882,40 @@ function reviewReadAfterError(action: AtlasReviewRequest["action"]): string {
     " before any repeat; if it cannot be confirmed, stop.";
 }
 
+type ReviewErrorPosition = { function: string; file: string; line: number };
+type ReviewErrorDiagnostic = { name: string; code: string; positions: ReviewErrorPosition[]; cause?: ReviewErrorDiagnostic };
+
+function diagnosticName(value: unknown): string {
+  return typeof value === "string" && /^[A-Za-z0-9_]{1,40}$/u.test(value) ? value : "other";
+}
+
+/** The stack may contain arbitrary message lines before its actual frames. Never scan that prefix. */
+function reviewErrorPositions(error: Error): ReviewErrorPosition[] {
+  const prefix = error.name + ": " + error.message + "\n";
+  const stack = error.stack;
+  if (typeof stack !== "string" || !stack.startsWith(prefix)) return [];
+  const positions: ReviewErrorPosition[] = [];
+  const location = /^(?<file>(?:file:\/\/\/|\/|node:|[A-Za-z]:[\\/])[A-Za-z0-9_./\\@+-]+):(?<line>[1-9][0-9]{0,8}):[0-9]+$/u;
+  for (const frame of stack.slice(prefix.length).split("\n")) {
+    const entry = /^\s+at (?:async |new )?(?:(?<fn>[A-Za-z0-9_.$<>\[\]-]{1,120}) \((?<named>[^()\r\n]+)\)|(?<bare>[^()\r\n]+))$/u.exec(frame);
+    if (!entry?.groups) break;
+    const position = location.exec(entry.groups.named ?? entry.groups.bare ?? "")?.groups;
+    if (position) positions.push({ function: entry.groups.fn ?? "anonymous", file: position.file!, line: Number(position.line) });
+    if (positions.length === 5) break;
+  }
+  return positions;
+}
+
+function reviewErrorDiagnostic(error: unknown, includeCause = true): ReviewErrorDiagnostic {
+  const object = error !== null && typeof error === "object" ? error as { code?: unknown; cause?: unknown } : undefined;
+  return {
+    name: diagnosticName(error instanceof Error ? error.name : undefined),
+    code: diagnosticName(object?.code),
+    positions: error instanceof Error ? reviewErrorPositions(error) : [],
+    ...(includeCause && object?.cause !== undefined ? { cause: reviewErrorDiagnostic(object.cause, false) } : {}),
+  };
+}
+
 function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewResult {
   const recovery = reviewReadAfterError(request.action);
   if (error instanceof AtlasPublicationError) {
@@ -4787,7 +4937,32 @@ function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewRe
       ? tryAgainLater("github_unavailable", "The findings repository could not be reached just now. " + recovery)
       : errorOf("review_service_unavailable", "The findings repository could not be reached with the App's token. " + recovery);
   }
-  return errorOf("review_service_unavailable", "The Atlas review failed closed. " + recovery);
+  const code = error !== null && typeof error === "object" ? (error as {code?: unknown}).code : undefined;
+  // node-postgres also emits these exact messages without a code. A partial match is not a database diagnosis.
+  const message = error instanceof Error ? error.message : undefined;
+  const timeout = code === "ETIMEDOUT" || code === "ETIME" || (error instanceof Error && error.name === "TimeoutError") ||
+    message === "timeout exceeded when trying to connect" || message === "Connection terminated due to connection timeout" ||
+    message === "timeout expired" || message === "Query read timeout";
+  const connection = typeof code === "string" && (/^08[0-9A-Z]{3}$/u.test(code) ||
+    ["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND", "EAI_AGAIN",
+      "57P01", "57P02", "57P03"].includes(code)) ||
+    message === "Connection terminated unexpectedly" || message === "Connection terminated" ||
+    message === "Client has encountered a connection error and is not queryable";
+  const store = error instanceof AtlasReviewError || error instanceof AtlasGlanceError ||
+    error instanceof AtlasReportError || error instanceof AtlasPlacementError || error instanceof AtlasParticipationError ||
+    error instanceof HeldYouTubeFindingsError || error instanceof ResearchDossierPublicationError;
+  const category = timeout ? "timeout" : connection ? "database_unreachable" : code === "57014" ? "query_cancelled" :
+    store ? "store_refusal" : "unexpected_fault";
+  const words = {
+    timeout: "The Atlas review timed out.",
+    database_unreachable: "The Atlas review database could not be reached.",
+    query_cancelled: "The Atlas review database query was cancelled or timed out.",
+    store_refusal: "An Atlas store refused the review in an unrecognized way.",
+    unexpected_fault: "The Atlas review hit an unexpected fault.",
+  }[category];
+  // Log only bounded structural diagnostics, never message text, request fields or the raw stack.
+  console.error("Atlas review error:", request.action, category, reviewErrorDiagnostic(error));
+  return errorOf("review_service_unavailable", words + " The server error log holds the diagnostic details. " + recovery);
 }
 
 // Text and paging -------------------------------------------------------------------------------------------------------

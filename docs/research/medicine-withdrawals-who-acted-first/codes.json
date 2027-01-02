@@ -1,0 +1,1394 @@
+{
+  "N01-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N01-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N01-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N01-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N02-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "U",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "N02-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N02-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "P",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N02-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N03-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N03-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N03-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N03-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N04-M": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "reading": "can't tell",
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N04-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N04-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "P",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N04-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N05-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N05-Q": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N05-S": {
+    "final": "Y",
+    "first": "N",
+    "included": true,
+    "second": "U",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N05-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N06-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N06-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N06-S": {
+    "final": "U",
+    "first": "N",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": true
+  },
+  "N06-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N07-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N07-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N07-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N07-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N08-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N08-Q": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N08-S": {
+    "final": "Y",
+    "first": "P",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N08-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N09-M": {
+    "final": "Y",
+    "first": "R",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N09-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N09-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N09-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N10-M": {
+    "final": "N",
+    "first": "N",
+    "included": false,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N10-Q": {
+    "final": "U",
+    "first": "U",
+    "included": false,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N10-S": {
+    "final": "N",
+    "first": "N",
+    "included": false,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N10-W": {
+    "final": null,
+    "first": "U",
+    "included": false,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N11-M": {
+    "final": "R",
+    "first": "R",
+    "included": true,
+    "reading": "regulator",
+    "second": "R",
+    "third_final": "R",
+    "third_judge": false
+  },
+  "N11-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N11-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N11-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N12-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N12-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N12-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N12-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N13-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "maker",
+    "second": "R",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "N13-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N13-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N13-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N14-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N14-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N14-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N14-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N15-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N15-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N15-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N15-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N16-M": {
+    "final": "R",
+    "first": "U",
+    "included": true,
+    "reading": "regulator",
+    "second": "R",
+    "third_final": "R",
+    "third_judge": true
+  },
+  "N16-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N16-S": {
+    "final": "P",
+    "first": "P",
+    "included": true,
+    "second": "U",
+    "third_final": "P",
+    "third_judge": true
+  },
+  "N16-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N17-M": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "U",
+    "third_judge": true
+  },
+  "N17-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N17-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N17-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N18-M": {
+    "final": "R",
+    "first": "R",
+    "included": true,
+    "reading": "regulator",
+    "second": "R",
+    "third_final": "R",
+    "third_judge": false
+  },
+  "N18-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N18-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N18-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N19-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N19-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N19-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N19-W": {
+    "final": null,
+    "first": "U",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N20-M": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N20-Q": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N20-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N20-W": {
+    "final": null,
+    "first": "P",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N21-M": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N21-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N21-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N21-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N22-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "N22-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N22-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "U",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "N22-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "N23-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "N23-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N23-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "N23-W": {
+    "final": null,
+    "first": "C",
+    "included": true,
+    "second": null,
+    "third_final": null,
+    "third_judge": false
+  },
+  "O01-F": {
+    "final": "F",
+    "first": "F",
+    "included": true,
+    "paper_evidence": "direct_summary",
+    "second": "F?",
+    "third_final": "F",
+    "third_judge": true
+  },
+  "O01-M": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O01-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O01-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O02-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O02-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O02-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O02-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O03-F": {
+    "final": "A",
+    "first": "A",
+    "included": true,
+    "second": "A",
+    "third_final": "A",
+    "third_judge": false
+  },
+  "O03-M": {
+    "final": "R",
+    "first": "R",
+    "included": true,
+    "reading": "regulator",
+    "second": "R",
+    "third_final": "R",
+    "third_judge": false
+  },
+  "O03-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O03-S": {
+    "final": "P",
+    "first": "P",
+    "included": true,
+    "second": "N",
+    "third_final": "P",
+    "third_judge": true
+  },
+  "O04-F": {
+    "final": "M",
+    "first": "F",
+    "included": true,
+    "second": "M",
+    "third_final": "M",
+    "third_judge": true
+  },
+  "O04-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O04-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O04-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O05-F": {
+    "final": "F?",
+    "first": "F",
+    "included": true,
+    "second": "F?",
+    "third_final": "F?",
+    "third_judge": true
+  },
+  "O05-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O05-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O05-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O06-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "F",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O06-M": {
+    "final": "N",
+    "first": "R",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O06-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O06-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O07-F": {
+    "final": "N",
+    "first": "F?",
+    "included": true,
+    "second": "F",
+    "third_final": "F",
+    "third_judge": true
+  },
+  "O07-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O07-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O07-S": {
+    "final": "Y",
+    "first": "P",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "O08-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O08-M": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "reading": "can't tell",
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O08-Q": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "U",
+    "third_final": "Y",
+    "third_judge": true
+  },
+  "O08-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O09-F": {
+    "final": "F?",
+    "first": "F",
+    "included": true,
+    "second": "F?",
+    "third_final": "F?",
+    "third_judge": true
+  },
+  "O09-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O09-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O09-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O10-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O10-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O10-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O10-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O11-F": {
+    "final": "F",
+    "first": "M",
+    "included": true,
+    "paper_evidence": "direct_summary",
+    "second": "F",
+    "third_final": "F",
+    "third_judge": true
+  },
+  "O11-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O11-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O11-S": {
+    "final": "P",
+    "first": "P",
+    "included": true,
+    "second": "P",
+    "third_final": "P",
+    "third_judge": false
+  },
+  "O12-F": {
+    "final": "N",
+    "first": "F?",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O12-M": {
+    "final": "R",
+    "first": "R",
+    "included": true,
+    "reading": "regulator",
+    "second": "R",
+    "third_final": "R",
+    "third_judge": false
+  },
+  "O12-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O12-S": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "P",
+    "third_final": "U",
+    "third_judge": true
+  },
+  "O13-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O13-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O13-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O13-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O14-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O14-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O14-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "Y",
+    "third_final": "U",
+    "third_judge": true
+  },
+  "O14-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O15-F": {
+    "final": "F",
+    "first": "F",
+    "included": true,
+    "paper_evidence": "earlier_warning",
+    "second": "F",
+    "third_final": "F",
+    "third_judge": false
+  },
+  "O15-M": {
+    "final": "Y",
+    "first": "U",
+    "included": true,
+    "reading": "maker",
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O15-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O15-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "U",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O16-F": {
+    "final": "F",
+    "first": "F",
+    "included": true,
+    "paper_evidence": "direct_summary",
+    "second": "F",
+    "third_final": "F",
+    "third_judge": false
+  },
+  "O16-M": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O16-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O16-S": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O17-F": {
+    "final": "F",
+    "first": "F",
+    "included": true,
+    "paper_evidence": "secondary",
+    "second": "F",
+    "third_final": "F",
+    "third_judge": false
+  },
+  "O17-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O17-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O17-S": {
+    "final": "N",
+    "first": "P",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": true
+  },
+  "O18-F": {
+    "final": "F",
+    "first": "F",
+    "included": true,
+    "paper_evidence": "earlier_warning",
+    "second": "F",
+    "third_final": "F",
+    "third_judge": false
+  },
+  "O18-M": {
+    "final": "Y",
+    "first": "Y",
+    "included": true,
+    "reading": "maker",
+    "second": "Y",
+    "third_final": "Y",
+    "third_judge": false
+  },
+  "O18-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O18-S": {
+    "final": "P",
+    "first": "P",
+    "included": true,
+    "second": "U",
+    "third_final": "P",
+    "third_judge": true
+  },
+  "O19-F": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O19-M": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "reading": "regulator",
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  },
+  "O19-Q": {
+    "final": "U",
+    "first": "U",
+    "included": true,
+    "second": "U",
+    "third_final": "U",
+    "third_judge": false
+  },
+  "O19-S": {
+    "final": "N",
+    "first": "N",
+    "included": true,
+    "second": "N",
+    "third_final": "N",
+    "third_judge": false
+  }
+}
