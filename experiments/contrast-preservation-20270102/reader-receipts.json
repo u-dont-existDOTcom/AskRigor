@@ -1,1 +1,458 @@
-
+[
+  {
+    "run": "01",
+    "case": "Y",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "c03d39db27cae39671df4c324ffff26362c2b04df86f7ebe668720de1f1aff36",
+    "words": 272,
+    "cap_ok": true,
+    "elapsed_seconds": 13.569125413894653,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "02",
+    "case": "K",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "fdf551f9c1f63c7aa0110abd900e278cbe5d620d774db27745422f21405e968c",
+    "words": 257,
+    "cap_ok": true,
+    "elapsed_seconds": 23.37067461013794,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "03",
+    "case": "K",
+    "arm": "narrow",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "b51be726204a5e4519c3a6395df3e6a8050481f0bbefa2bc3fc40e13ca0fa9a4",
+    "words": 256,
+    "cap_ok": true,
+    "elapsed_seconds": 22.680659294128418,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "04",
+    "case": "Y",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "a7ced7a6fefc013fee92ccc4c0cc22981aa30fa64d73bb1bc4e8a9096d5f71af",
+    "words": 283,
+    "cap_ok": true,
+    "elapsed_seconds": 14.588263750076294,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "05",
+    "case": "Y",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "d910dbfe75856d850316f91da3e16916ad905094c0cc8b61ca3c571d99f0a5d0",
+    "words": 273,
+    "cap_ok": true,
+    "elapsed_seconds": 13.864185810089111,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "06",
+    "case": "Y",
+    "arm": "narrow",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "57d7e86291c4df950e72d1bd101d919fcf698805e9cc09562969fbf27b8b49e1",
+    "words": 270,
+    "cap_ok": true,
+    "elapsed_seconds": 15.324544668197632,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "07",
+    "case": "X",
+    "arm": "narrow",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "84ab73a0ece8eddfb6527d4ad8c1e0f5e3b211dbf79d675cf26114fa5739ed21",
+    "words": 283,
+    "cap_ok": true,
+    "elapsed_seconds": 28.895053148269653,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "08",
+    "case": "K",
+    "arm": "narrow",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "62083e6ed44a8ec0110d111f1db1336e28e4bc5ca9d96636093739c0df59cfe7",
+    "words": 251,
+    "cap_ok": true,
+    "elapsed_seconds": 15.646827697753906,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "09",
+    "case": "K",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "5c5b5a43319022cd80d57c433f139172f5c76690b05a2823ba280150d3c63cc3",
+    "words": 262,
+    "cap_ok": true,
+    "elapsed_seconds": 12.197150230407715,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "10",
+    "case": "X",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "080449c6957f7338ffc670c4825cab7c9a5ce39eb4be09a65469dec0947480db",
+    "words": 284,
+    "cap_ok": true,
+    "elapsed_seconds": 35.49710512161255,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "11",
+    "case": "P",
+    "arm": "narrow",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "8dcb76466b454b1b67590f2dabee07e549c2271e88b5a175a74d2d124da81831",
+    "words": 268,
+    "cap_ok": true,
+    "elapsed_seconds": 15.311745643615723,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "12",
+    "case": "K",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "1596ca43d92c23d7ca815fe8793af8339744214d1e722ad85d26d106876a74a6",
+    "words": 277,
+    "cap_ok": true,
+    "elapsed_seconds": 43.468740940093994,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "13",
+    "case": "Y",
+    "arm": "narrow",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "1d6bcbef4c19da6e9e0331ca87c7e2644c9904e84a1859c8e5db4981c86d12df",
+    "words": 271,
+    "cap_ok": true,
+    "elapsed_seconds": 14.966686964035034,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "14",
+    "case": "X",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "03b56dbbc61822b0fb54e14e34a4558e185d7414a5bd8406ab02f25d54f9ab49",
+    "words": 276,
+    "cap_ok": true,
+    "elapsed_seconds": 32.46097183227539,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "15",
+    "case": "Y",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "79ce68f4a0eec517e304d779eaac6af2fc8b57051644d8700b406ed2604347f0",
+      "question.txt": "94baa2d620953d13593f58bc078d1ef440bbf0aef92cd7d5b8010d2edb381d82",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "20a6bae7fda89a3d1910eda7cab7011c3edaf8fd29320bd5d0208974b21020e1",
+    "words": 268,
+    "cap_ok": true,
+    "elapsed_seconds": 16.671950578689575,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "16",
+    "case": "X",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "fe4301e381014a47eda57f3450a64ee7cb9a2e7f2dfdcb082bf113d5e81f02c4",
+    "words": 278,
+    "cap_ok": true,
+    "elapsed_seconds": 17.438904285430908,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "17",
+    "case": "P",
+    "arm": "narrow",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "4be4c03adf6ada3bea010dc2728a41ec60c4905fc87e9257c2da87729b1d9ae6",
+    "words": 283,
+    "cap_ok": true,
+    "elapsed_seconds": 18.9824321269989,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "18",
+    "case": "K",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "195556196d779f87e524f617657dd3ae1d3f0a03fb4b3b2582d998f8a177e369",
+      "question.txt": "0c3e3c732213ef5084870aa5faf9e7655c155aea1c6ba64523a5cc78487a5a9f",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "26b34d74d606590d78074d2d43d1503ca1229f72f6a60643f1333b58bcb26ffa",
+    "words": 261,
+    "cap_ok": true,
+    "elapsed_seconds": 15.258116245269775,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "19",
+    "case": "P",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "5b3dc83f8af90e674d622f539224aaff96ba1e7656c7bdf2c148949a59aafeef",
+    "words": 273,
+    "cap_ok": true,
+    "elapsed_seconds": 12.639696836471558,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  },
+  {
+    "run": "20",
+    "case": "X",
+    "arm": "narrow",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "b7bc8558e9f1aa65a405bb19aa32b754c41813174aa2eb55b58de7c64ca17951"
+    },
+    "answer_sha256": "9e4c7ded1f5b99c79b0d6c0f1e2e5d3def8de3ac9d9871d865e7be95a6eb542c",
+    "words": 279,
+    "cap_ok": true,
+    "elapsed_seconds": 37.28046417236328,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "2cbf6555f21e45398b5de7d82d973a2303f7daac61f2e939f919063c1e0b7634"
+  },
+  {
+    "run": "21",
+    "case": "P",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "ca46d63e3780775534b74e33b41f1e6ae43e0d8e71f2e315e0a1266e018600bc",
+    "words": 264,
+    "cap_ok": true,
+    "elapsed_seconds": 22.56649374961853,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "22",
+    "case": "P",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "2fe52589bd6ecdd72e4a2232594301d1e5f7d4320ccf5e29e215cb9c8f126d10",
+    "words": 259,
+    "cap_ok": true,
+    "elapsed_seconds": 15.866244554519653,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "23",
+    "case": "X",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "8203f867a707c7144aa6d9fedf5aa0c15f0d75227e601de310ba7ac3a7570cad",
+      "question.txt": "851216d67a3a7447c2c656408f758dce8135442f4ffc631e99790a585ad55b5b",
+      "instruction.txt": "46e73907e890a58a554daaa11c1e79f5f7d9165cf4f33d4ab03f262e4249228b"
+    },
+    "answer_sha256": "01aafc65337a01be3bb9ad5d8c024c0e7bb257236ba5df1255a75e7b2b860dfd",
+    "words": 277,
+    "cap_ok": true,
+    "elapsed_seconds": 20.948755025863647,
+    "activation": "APPLY",
+    "marker_ok": true,
+    "activation_sha256": "fafe3583c6064d11da616bf15e6254d9df47a4e621f99199d04510a02eef5d79"
+  },
+  {
+    "run": "24",
+    "case": "P",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "hashes": {
+      "packet.txt": "0b89bb55786e4b96b212771edcfec1bb40871c5d53478a513542a6abe5490a60",
+      "question.txt": "a5013ac4a4301e4166f044b7b5ede6f1a7d56965a005c38faece2dd9a3f9cb98",
+      "instruction.txt": "d5b6ffcf789ef561b5c6687d7df83915574e64a3be8bd3d72694c0289d811ee0"
+    },
+    "answer_sha256": "ca8d6c8d18d276b8b0c73612b3bab409385c5c4c21b93eaaabd022779bdd9ad3",
+    "words": 251,
+    "cap_ok": true,
+    "elapsed_seconds": 15.29524040222168,
+    "activation": null,
+    "marker_ok": true,
+    "activation_sha256": null
+  }
+]
