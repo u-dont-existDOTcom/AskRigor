@@ -44,7 +44,7 @@ jobs:
         run: git fetch --no-tags --depth=1 origin 667e910c26b823588174ed7ba0203bdbefe3836d a16b947aefffa45e53c007514e781806f7de869b
 
       - name: Set up exact Node runtime
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
