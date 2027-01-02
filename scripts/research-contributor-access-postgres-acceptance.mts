@@ -304,7 +304,10 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     // W142: the new server with the preceding database and reader layout off. The reader's
     // optional tag sidecar must not turn a previously readable safety record into a SQL error.
     if (!live63) {
-      const oldSource = new PostgresAtlasPageSource({ connectionString: adminUrl, schema, personClaimsSince: "2026-12-26T00:00:00Z" });
+      // A finding without a reading is hidden seven days after this date (PERSON_UNREAD_SHOWN_MS), so the date is
+      // yesterday's: a fixed one made this check fail by itself from 2 January 2027.
+      const oldSource = new PostgresAtlasPageSource({ connectionString: adminUrl, schema,
+        personClaimsSince: new Date(Date.now() - 24 * 60 * 60 * 1_000).toISOString() });
       try {
         const read = await oldSource.read(async reads => reads.personClaims!.readReadings([publication]));
         assert(read.length === 1 && read[0]?.tagReading === undefined && read[0]?.combinedAttemptDigest === undefined,
