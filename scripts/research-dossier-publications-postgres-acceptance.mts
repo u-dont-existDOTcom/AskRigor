@@ -569,7 +569,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       conflictFindings: conflict.conflictFindings ?? [], at: AT });
     const moderate = (value: Record<string, any>) => { value.value.confidence = "moderate"; };
 
-    // No notice covers public dossiers until v7's release adds it: an active v6 account publishes nothing.
+    // No notice covers public dossiers until v8's release adds it: an active account under the current notice publishes nothing.
     const first = await account("first");
     const v1 = await save(first.accountKey, "one", "one-1");
     assert((await publisher.publish(await copy(first.accountKey, v1))).outcome === "account_refused",
@@ -667,7 +667,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       checks.push("accepted_owner_copy_stays_shown_after_private_" + event);
     }
 
-    // Here only, v6 stands in for the notice v7 that the release would add.
+    // Here only, the current notice stands in for the notice v8 that the release would add.
     await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_public_notices (notice_version, added_at) VALUES ($1, $2)`,
       [RESEARCH_USE_NOTICE_VERSION, AT]);
     const published = await publisher.publish(await copy(first.accountKey, v1));

@@ -248,7 +248,7 @@ export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text:
     : new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()));
   note("doi", doi !== undefined, doiMatch, declared !== undefined);
   const pii = compactIdentityText(identity.pii ?? "");
-  note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^\s*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^[^\S\r\n\u2028\u2029]*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
   const titles = titleVariants(identity.title, ...(identity.title_variants ?? []));
   const titleMatch = titles.some((title) => ownTitle !== undefined
     ? compactIdentityText(ownTitle) === compactIdentityText(title)
@@ -257,8 +257,8 @@ export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text:
   const author = identity.first_author?.split(",")[0]?.trim().split(/\s+/u).filter(Boolean) ?? [];
   if (author.length > 1 && /^(?:\p{Lu}\.?){1,5}$/u.test(author.at(-1)!)) author.pop();
   note("first_author", identity.first_author !== undefined,
-    author.length > 0 && normalized.includes(` ${normalizeIdentityText(author.join(" "))} `), /^\s*(?:first.author|author)[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
-  note("year", identity.year !== undefined, identity.year !== undefined && normalized.includes(` ${identity.year} `), /^\s*(?:publication.year|year)[^\S\r\n]*:[^\S\r\n]*\d{4}/imu.test(front));
+    author.length > 0 && normalized.includes(` ${normalizeIdentityText(author.join(" "))} `), /^[^\S\r\n\u2028\u2029]*(?:first.author|author)[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  note("year", identity.year !== undefined, identity.year !== undefined && normalized.includes(` ${identity.year} `), /^[^\S\r\n\u2028\u2029]*(?:publication.year|year)[^\S\r\n]*:[^\S\r\n]*\d{4}/imu.test(front));
   const area = options.pdf ? "PDF pages 1–2 before references" : "page front before body/references (up to 8,000 characters) and its title/DOI metadata";
   const title = ownTitle === undefined ? "" : ` page text (own title): ${JSON.stringify(Array.from(ownTitle.replace(/[\p{Cc}\p{Cf}]/gu, " ")).slice(0, 200).join(""))}.`;
   return `Identity checks in ${area}: matched: ${seen.matched.join(", ") || "none"}; differed: ${seen.differed.join(", ") || "none"}; not found: ${seen["not found"].join(", ") || "none"}.${title} ` +
@@ -327,8 +327,19 @@ export function sourceClassRank(value: SourceClass): number {
 function isPermanentRefusal({ http_status }: FullTextDiscoveryAttempt): boolean {
   return http_status !== undefined && http_status >= 400 && http_status < 500 && http_status !== 408 && http_status !== 429;
 }
-export function hasFailedFullTextAcquisition(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[]; acquisition_state?: string; candidates?: readonly { state?: string }[] }): boolean {
-  return (body.discovery_attempts ?? []).some((attempt) => isUnresolvedFailure(attempt, body.discovery_attempts ?? [])) ||
+interface FullTextFailureView {
+  discovery_attempts?: readonly FullTextDiscoveryAttempt[];
+  acquisition_state?: string;
+  public_copy_search?: { status?: string };
+  candidates?: readonly { state?: string }[];
+}
+/** The publisher-labelled abstract branch returns early, without a public-copy search declaration. */
+export function isTerminalPmcAbstract(body: FullTextFailureView): boolean {
+  return body.acquisition_state === "ABSTRACT_ONLY" && body.public_copy_search === undefined &&
+    (body.discovery_attempts ?? []).some(a => (a.route === "europe_pmc" || a.route === "ncbi_pmc") && a.result === "abstract_only");
+}
+export function hasFailedFullTextAcquisition(body: FullTextFailureView): boolean {
+  return (body.discovery_attempts ?? []).some((attempt) => isUnresolvedFailure(attempt, body)) ||
     [body.acquisition_state, ...(body.candidates ?? []).map(({ state }) => state)]
       .some((state) => state === "PROVIDER_UNAVAILABLE");
 }
@@ -341,9 +352,10 @@ export interface FullTextDiscoveryAttempt {
   retryable?: boolean;
 }
 /** A definitive response from the second PMC route resolves the first route's service failure. */
-function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, attempts: readonly FullTextDiscoveryAttempt[]): boolean {
+function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, body: FullTextFailureView): boolean {
   return attempt.result === "error" && !isPermanentRefusal(attempt) &&
-    !(attempt.route === "europe_pmc" && attempts.some((other) =>
+    !((attempt.route === "europe_pmc" || attempt.route === "ncbi_pmc") && isTerminalPmcAbstract(body)) &&
+    !(attempt.route === "europe_pmc" && (body.discovery_attempts ?? []).some((other) =>
       other.route === "ncbi_pmc" && (other.result === "abstract_only" || other.result === "partial_text") &&
       (attempt.identifier === undefined || attempt.identifier === other.identifier)));
 }
@@ -352,10 +364,19 @@ function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, attempts: readon
  * a 5xx, 408 or 429, a timeout or network failure, or an error that names no status (the owner library's, for one).
  * A supplied candidate's failure earns none; the AI passes that copy's text instead.
  */
-export function failedPrimaryRoutes(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[] }): FullTextDiscoveryAttempt[] {
+export function failedPrimaryRoutes(body: FullTextFailureView): FullTextDiscoveryAttempt[] {
   return (body.discovery_attempts ?? []).filter((attempt) =>
-    attempt.route !== undefined && attempt.route !== "candidate" && isUnresolvedFailure(attempt, body.discovery_attempts ?? []));
+    attempt.route !== undefined && attempt.route !== "candidate" && isUnresolvedFailure(attempt, body));
 }
 export function canSignFullTextLead(body: Parameters<typeof hasFailedFullTextAcquisition>[0] & { public_copy_search?: { status?: string } }): boolean {
   return !hasFailedFullTextAcquisition(body) && body.public_copy_search?.status === "declared";
+}
+
+/** Positive indications only; a repository address alone does not identify a manuscript version. */
+export function manuscriptVersion(url: string, front: string): string | undefined {
+  const host = new URL(url).hostname;
+  if (/(^|\.)(biorxiv\.org|medrxiv\.org|arxiv\.org|preprints\.org|researchsquare\.com)$/iu.test(host) ||
+      /^[^\S\r\n\u2028\u2029]*(?:this (?:article|manuscript) is a )?preprint\b/imu.test(front.slice(0, 5_000))) return "preprint";
+  if (/^[^\S\r\n\u2028\u2029]*(?:(?:author|accepted)[ -]accepted manuscript|accepted manuscript|author manuscript)\b/imu.test(front.slice(0, 5_000))) return "accepted manuscript";
+  return undefined;
 }

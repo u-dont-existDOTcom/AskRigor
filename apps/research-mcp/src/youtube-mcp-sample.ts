@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { youtubeCommentAuthorKey, addTargetedView } from "./youtube-targeted-comments.js";
 
 import { commentProductClassSchema, youtubeCommentContentAccessShape, youtubeCommentContentReadable,
   unreadYoutubeCommentContent, type YoutubeComment } from "@askrigor/sources";
@@ -90,7 +90,17 @@ export function compactYoutubeAuditForMcp(
   boundedSampleLimitation: string,
   bytes: (candidate: McpYoutubeVideoCommunityAuditOutput) => number = jsonBytes
 ): McpYoutubeVideoCommunityAuditOutput {
-  const { sample, receipt, ...fields } = output;
+  const { targeted_comments: targeted, next_call: nextCall, ...blindOutput } = output;
+  if (targeted !== undefined) {
+    const view = addTargetedView({
+      target: targeted, nextCall, maxBytes: maximumBytes,
+      blind: (limit) => compactYoutubeAuditForMcp(blindOutput, limit, boundedSampleLimitation, bytes),
+      measure: bytes
+    });
+    if (bytes(view) > maximumBytes) throw new YoutubeMcpResponseTooLargeError();
+    return mcpYoutubeVideoCommunityAuditOutputSchema.parse(view);
+  }
+  const { sample, receipt, ...fields } = blindOutput;
   const { completion_state: state, synthesis_lock: lock, ...checks } = receipt;
   const all = {
     ...fields,
@@ -325,23 +335,11 @@ function compactComment(
     id: comment.comment_id,
     ...(comment.product_class === undefined ? {} : { product_class: comment.product_class }),
     ...(comment.is_reply && comment.parent_id !== null ? { reply_to: comment.parent_id } : {}),
-    author: authorKey(videoId, comment),
+    author: youtubeCommentAuthorKey(videoId, comment),
     date: comment.published_at.slice(0, 10),
     likes: comment.like_count,
     ...(comment.updated_at !== comment.published_at ? { edited: true as const } : {}),
     text: comment.text,
     ...unreadYoutubeCommentContent(comment.text)
   };
-}
-
-/**
- * Stable within one video, unlinkable across videos. Without a channel ID the
- * key is per comment: display names are not unique, so they never merge people.
- */
-function authorKey(videoId: string, comment: YoutubeComment): string {
-  const identity = comment.author_channel_id ?? `comment:${comment.comment_id}`;
-  return createHash("sha256")
-    .update(`askrigor-author-v1\n${videoId}\n${identity}`)
-    .digest("hex")
-    .slice(0, 8);
 }

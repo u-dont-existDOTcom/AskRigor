@@ -151,7 +151,7 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
         const field = issue.path[0];
         return typeof field === "string" && Object.hasOwn(coverageResultSchema.shape, field) ? field : "entry";
       });
-      notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid: ${[...new Set(fields)].join(", ")}.`);
+      notes.push(`The AI's entry for this search is incomplete or invalid (research_coverage.results[${index}]: ${[...new Set(fields)].join(", ")}).`);
       continue;
     }
     const row = checked.data;
@@ -172,12 +172,21 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       const name = source === "community" ? `the principal community (${coverage.target})` : sourceNames[source];
       if (entries.length > 1) notes.push(`Give one search entry for ${name} in task ${task}.`);
       // Duplicates are a declaration problem, not proof that a completed search is missing.
-      if (entries.some((candidate) => candidate.state === "searched" &&
-          searchRecorded(candidate, coverage, context.receipts, context.forums, context.communityKey) &&
-          candidate.answer_quote !== undefined && context.quoteShown(candidate.answer_quote))) continue;
+      const searched = entries.filter(candidate => candidate.state === "searched").map(candidate => ({
+        search: searchRecorded(candidate, coverage, context.receipts, context.forums, context.communityKey),
+        quote: candidate.answer_quote !== undefined && context.quoteShown(candidate.answer_quote),
+      }));
+      if (searched.some(candidate => candidate.search && candidate.quote)) continue;
+      const hasSearch = searched.some(candidate => candidate.search);
+      const hasQuote = searched.some(candidate => candidate.quote);
       const reported = reportedSearches.has(`${task}/${source}`);
       if (reported) {
-        notes.push(`For ${name} in task ${task}, give the matching search and the answer's own words on what it found.`);
+        const repair = source !== "community" || (!hasSearch && !hasQuote)
+          ? "give the matching search and the answer's own words on what it found"
+          : hasSearch && hasQuote ? "give the matching search and answer words on the same entry"
+          : hasSearch ? "give the answer's own words on what the matched search found"
+          : "give the matching community identity, exact query, and matching_reports with a read or declared empty search";
+        notes.push(`For ${name} in task ${task}, ${repair}.`);
       }
       if (entries.some((candidate) => candidate.state !== "searched" && candidate.reason === undefined)) {
         notes.push(`Give the reason the ${name} search was reported as incomplete in task ${task}.`);
@@ -185,7 +194,12 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       const scope = source === "community" ? name :
         `${source === "maker" ? "the maker's records" : source === "studies" ? "studies" : name} for ${coverage.target}`;
       if (reported) {
-        limits.push(`A search of ${scope} was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.`);
+        const mismatch = source !== "community" ? "match it to a search it saw or to words in the answer" :
+          hasSearch && hasQuote ? "match the search and answer words on the same entry" :
+          hasSearch ? "find the declared words in the answer" :
+          hasQuote ? "match it to a search it saw" :
+          "match it to a search it saw and couldn't find the declared words in the answer";
+        limits.push(`A search of ${scope} was reported, but AskRigor couldn't ${mismatch}.`);
       } else {
         limits.push(`No completed search of ${scope} was reported.` +
           (entries.length === 1 && entry?.reason !== undefined ? ` Reported reason: ${entry.reason}` : ""));

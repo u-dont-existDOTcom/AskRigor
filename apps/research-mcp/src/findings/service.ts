@@ -1,3 +1,4 @@
+import { withoutNewOfficialWarnings, withoutNewOfficialWarningsInCall } from "./official-warnings-switch.js";
 import { fundingFlagsFromReceipt } from "../study-funding.js";
 import { declaredPlaceKeys, type ClassificationEntry } from "../atlas/classification.js";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
@@ -248,6 +249,7 @@ export class FindingsSaveService {
    */
   async keepUnsaved(input: UnsavedCardInput): Promise<UnsavedCardResult> {
     try {
+      input = { ...input, card: withoutNewOfficialWarnings(input.card).card };
       if (declaredPersonalOnly(input.card)) return { status: "not_kept", reason: "personal_only" };
       const secret = this.options.receiptSecret();
       const queue = this.options.queue.keepUnsaved?.bind(this.options.queue);
@@ -296,7 +298,7 @@ export class FindingsSaveService {
 
   async save(raw: unknown, context: FindingsSaveContext): Promise<FindingsSaveResult> {
     try {
-      const parsed = findingsSaveInputSchema.safeParse(raw);
+      const parsed = findingsSaveInputSchema.safeParse(withoutNewOfficialWarningsInCall(raw).input);
       if (!parsed.success) return notChecked("invalid_request");
       const input = parsed.data;
 

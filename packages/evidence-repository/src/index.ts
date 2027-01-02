@@ -768,3 +768,4 @@ export * from "./atlas-classifications.js";
 
 export * from "./research-input-cleanup.js";
 export * from "./atlas-traditions.js";
+export { officialWarningsSchema, reviewerOfficialWarningsSchema, storedOfficialWarningsSchema, storedOfficialWarningsCardSchema, checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings } from "./atlas-official-warnings.js";

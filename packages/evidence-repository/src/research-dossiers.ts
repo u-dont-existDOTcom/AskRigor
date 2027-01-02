@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { researchUseNoticeCovered, RESEARCH_USE_NOTICE_CHANGES } from "./research-contributor-access.js";
 import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 /**
@@ -124,7 +125,8 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
   async readerCommand(op: Parameters<NonNullable<ResearchDossierStore["readerCommand"]>>[0],
     data: Record<string, unknown>): Promise<Record<string, unknown>> {
     const { rows } = await this.pool.query<{ reply: Record<string, unknown> }>(
-      `SELECT ${this.schema}.dossier_reader($1,$2::jsonb) AS reply`, [op, JSON.stringify(data)]);
+      `SELECT ${this.schema}.dossier_reader($1,$2::jsonb) AS reply`, [op, JSON.stringify({ ...data, coveredNotices: RESEARCH_USE_NOTICE_CHANGES
+        .filter(({ version }) => researchUseNoticeCovered(version)).map(({ version }) => version) })]);
     return rows[0]!.reply;
   }
 

@@ -48,8 +48,8 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
       status: 200, bytes: 7412, sha256: "67ce1d1e9761899b0e1f09aea2b3d33f76617a555b774672e464a9a828989d6f",
     },
     "public /atlas/atlas.css": {
-      // #850 contains the accepted preference and privacy control CSS.
-      status: 200, bytes: 16179, sha256: "691bef7115d637bc67995d00e7da319c95a8194656a4e761bfc617a0112d6eb7",
+      // #850 preference/privacy CSS plus the three accepted #815 official-warning selectors.
+      status: 200, bytes: 16345, sha256: "21282f3a9656d4ab9b768f45ca8e2254604fa41388d3224cfb31dab26838d7df",
     },
     // #846 approved the request title/instructions and user-count labels; their wording is
     // asserted independently by atlas-pages.test.ts and atlas-user-counts.test.ts.

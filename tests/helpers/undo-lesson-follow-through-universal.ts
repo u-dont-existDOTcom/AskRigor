@@ -1,8 +1,10 @@
+import { undoW191Universal } from "./undo-w191-method-join.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 /** Rebuild Universal 20.5.50 exactly before testing a historical protocol layer. */
 export function undoLessonFollowThroughUniversal(text: string): string {
+  text = undoW191Universal(text);
   if (!text.includes('version="20.5.51" revisionDate="2026-12-20"')) return text;
   const recorded = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-01-lesson-follow-through-universal.json", import.meta.url,

@@ -1,3 +1,4 @@
+import { fullTextReplyRemaining } from "@askrigor/sources";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProtocolName } from "@askrigor/protocol";
@@ -5,6 +6,7 @@ import type {
   ResearchCallRecordEntry, ResearchCallRecordStore, ResearchPlanDecision, ResearchPlanLane,
 } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
+import { withAppToolAvailability } from "./app-tool-availability.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
 
 export const INSPECT_REMINDER_WAIT_MS = 300;
@@ -151,7 +153,7 @@ export function isChatGptCall(extra: unknown): boolean {
  * may cover a whole block or only the exact directions in a mixed summary. */
 const declaredGuidance = new WeakMap<object, readonly string[]>();
 // A request-local declaration for authored directions composed into mixed text.
-const guidanceScope = new AsyncLocalStorage<{ parts: Map<string, string>; chatGpt: boolean }>();
+const guidanceScope = new AsyncLocalStorage<{ parts: Map<string, string>; chatGpt: boolean; tool: string }>();
 export function guidancePart<T extends string | undefined>(value: T, delivery?: string): T {
   if (value?.trim()) guidanceScope.getStore()?.parts.set(value.trim(), delivery?.trim() ?? value.trim());
   return value;
@@ -208,11 +210,47 @@ export const SERVER_DIRECTION_PATHS = [
   "full_research.next_step",
 ] as const;
 
-export function serverDirectionValues(structured: unknown): string[] {
-  return SERVER_DIRECTION_PATHS.flatMap(path => {
-    const value = path.split(".").reduce<unknown>((parent, key) =>
+// These additional paths are authored by these exact tool producers. For the
+// arrays, * means direct string elements only, never a recursive data walk.
+/** W152: recovery authored only on internal source-call failures, not provider data or input refusals. */
+export const SOURCE_FAILURE_GUIDANCE_FIELD = "source_failure_guidance";
+const TOOL_DIRECTION_PATHS: Readonly<Record<string, readonly string[]>> = {
+  search_pubmed: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  fetch_pubmed_record: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  search_europe_pmc: [SOURCE_FAILURE_GUIDANCE_FIELD], // includes OpenAlex
+  search_clinical_trials: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  fetch_clinical_trial: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  resolve_doi: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  check_retraction_status: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  search_youtube: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  get_youtube_video: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  // W146: these four producers write the directions themselves; text in
+  // targeted_comments.matches and the caller's words are not directions.
+  get_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD, "comment_reading_guidance"],
+  search_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD, "comment_reading_guidance"],
+  audit_youtube_community: ["comment_reading_guidance"],
+  audit_youtube_video_community: ["comment_reading_guidance", "targeted_comments.guidance", "targeted_comments.note"],
+  finalize_research: ["notes.*", "next_steps.*", "findings_card.problems.*", "panel_answer.guidance", "full_research_next.next_step", "publication_notice_guidance"],
+  acquire_open_full_text: ["access_boundary"],
+  continue_open_full_text: ["access_boundary"],
+  search_research_frontiers: ["limitations.*"],
+};
+// W92's acquisition/completion picture directions use full_text_guidance above.
+// A successful picture handoff uses explicitly declared text -> ai_guidance
+// (DELIVERY_GUIDANCE_FIELD), not a source path that can suppress its own delivery.
+export function serverDirectionPaths(tool?: string): readonly string[] {
+  return [...SERVER_DIRECTION_PATHS, ...(tool !== undefined && Object.hasOwn(TOOL_DIRECTION_PATHS, tool) ? TOOL_DIRECTION_PATHS[tool]! : [])];
+}
+
+export function serverDirectionValues(structured: unknown, tool = guidanceScope.getStore()?.tool): string[] {
+  return serverDirectionPaths(tool).flatMap(path => {
+    const keys = path.split(".");
+    const array = keys.at(-1) === "*";
+    if (array) keys.pop();
+    const value = keys.reduce<unknown>((parent, key) =>
       parent !== null && typeof parent === "object" && !Array.isArray(parent) && Object.hasOwn(parent, key)
         ? (parent as Record<string, unknown>)[key] : undefined, structured);
+    if (array) return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
     return typeof value === "string" ? [value] : [];
   });
 }
@@ -220,8 +258,8 @@ export function serverDirectionValues(structured: unknown): string[] {
 /** The only comparison is exact presence of a declared sentence in an authored direction field.
  * Never segment arbitrary source or user text. */
 const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
-function missingGuidance(result: CallToolResult): string[] {
-  const values = serverDirectionValues(result.structuredContent);
+function missingGuidance(result: CallToolResult, tool?: string): string[] {
+  const values = serverDirectionValues(result.structuredContent, tool);
   const missing: string[] = [];
   for (const block of result.content) {
     if (block.type !== "text") continue;
@@ -246,9 +284,9 @@ function missingGuidance(result: CallToolResult): string[] {
   return missing;
 }
 
-export function guidanceStructuredContent(result: CallToolResult): CallToolResult["structuredContent"] {
+export function guidanceStructuredContent(result: CallToolResult, tool?: string): CallToolResult["structuredContent"] {
   if (result.isError === true) return result.structuredContent;
-  const guidance = missingGuidance(result);
+  const guidance = missingGuidance(result, tool);
   if (!guidance.length) return result.structuredContent;
   return { ...result.structuredContent, [DELIVERY_GUIDANCE_FIELD]: guidance };
 }
@@ -277,6 +315,10 @@ export function withoutGuidanceField(value: Record<string, unknown>): Record<str
  * content, error results included, its JSON. Canonical structured fields are never changed; missing explicitly declared guidance is delivered separately.
  */
 export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
+  return withAppToolAvailability(packResultForClient(tool, result, chatGpt));
+}
+
+function packResultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
   const protocolPage = tool === PROTOCOL_PAGE_TOOL && result.isError !== true && structured?.ok === true &&
     typeof structured.text === "string";
@@ -284,7 +326,7 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
     return protocolPage ? { ...result, content: withSummarySentence(result.content, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT) }
       : result;
   }
-  const delivered = guidanceStructuredContent(result);
+  const delivered = guidanceStructuredContent(result, tool);
   const packed = delivered === structured ? result : { ...result, structuredContent: delivered };
   // Keep the original JSON mirror: every added direction is already in the
   // original text. This prevents duplicate guidance in the text-only view.
@@ -315,11 +357,12 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
  * structured content alone, as Claude Code does, reads less.
  */
 export function clientResultBytes(result: CallToolResult, chatGpt = guidanceScope.getStore()?.chatGpt ?? true): number {
-  const text = result.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
-  // The existing raw-result budgets must include the extra structured delivery
-  // before making optional additions. ChatGPT keeps its old budget exactly.
+  // Include the same app-availability direction used at delivery when deciding
+  // how much optional result text fits. Full-catalog clients get the old bytes.
   const structured = chatGpt ? result.structuredContent : guidanceStructuredContent(result);
-  return text + (structured === undefined ? 0 : Buffer.byteLength(JSON.stringify(structured), "utf8"));
+  const delivered = withAppToolAvailability(structured === result.structuredContent ? result : { ...result, structuredContent: structured });
+  const text = delivered.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
+  return text + (delivered.structuredContent === undefined ? 0 : Buffer.byteLength(JSON.stringify(delivered.structuredContent), "utf8"));
 }
 
 /** The content with a sentence added to its first text block, the summary. */
@@ -346,7 +389,7 @@ export function withCallRecord<Input, Extra>(
       throw error;
     }
     const inspectWrite = finish?.(result);
-    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
+    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, tool === "acquire_open_full_text" ? Math.min(INSPECT_REMINDER_WAIT_MS, fullTextReplyRemaining() ?? INSPECT_REMINDER_WAIT_MS) : INSPECT_REMINDER_WAIT_MS, undefined);
     return result;
   };
 }
@@ -357,7 +400,7 @@ export function forTextClients<Input, Extra>(
   recording?: CallRecordingOptions,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra) }, async () => {
+  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra), tool }, async () => {
     const raw = await recorded(input, extra);
     const observe = inventoryObserver.getStore();
     if (observe !== undefined) observe(tool, raw, matchingDeclarations(raw));

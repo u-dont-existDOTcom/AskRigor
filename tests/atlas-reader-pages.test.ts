@@ -1,9 +1,10 @@
+import { replaceAngleMarkup } from "../packages/sources/src/angle-markup.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
-import { atlasReaderPlacement, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { atlasReaderPlacement, searchTextsOf, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { ATLAS_CSS, ATLAS_READER_CSS, atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
@@ -130,6 +131,46 @@ describe("reader texts", () => {
     expect(readerTextProblems({ ...READER, ...change } as AtlasReaderText)).not.toEqual([]);
   });
 
+  it("W143 admits only a bounded, nonempty fold with guarded labels and sentences", () => {
+    const entry = { under: "Other result", text: "The invented study gave a second result." };
+    const problems = (more: unknown) => readerTextProblems({ ...READER, more } as AtlasReaderText);
+    expect(problems(undefined)).toEqual([]);
+    expect(problems([entry])).toEqual([]);
+    expect(problems(Array.from({ length: 12 }, () => entry))).toEqual([]);
+    expect(problems(Array.from({ length: 13 }, () => entry))).toContain("more: 1 to 12 entries");
+    for (const invalid of [null, {}, [], [null], [entry, {}], [{ ...entry, extra: "hidden" }]]) {
+      expect(problems(invalid)).not.toEqual([]);
+    }
+    for (const field of ["under", "text"] as const) {
+      for (const value of ["", " untrimmed", "trailing ", "Call study@example.org.", "As card ARF-0042 put it.",
+        "See youtube.com/watch?v=aaaaaaaaaaa.", "Hidden\u200b control", "Control\u202e character"]) {
+        expect(problems([{ ...entry, [field]: value }]), `${field}: ${value}`).not.toEqual([]);
+      }
+    }
+    expect(problems([{ under: "x".repeat(60), text: "x".repeat(450) }])).toEqual([]);
+    expect(problems([{ ...entry, under: "x".repeat(61) }])).toContain("more[0].under: longer than 60 characters");
+    expect(problems([{ ...entry, text: "x".repeat(451) }])).toContain("more[0].text: longer than 450 characters");
+    const total = Array.from({ length: 6 }, () => ({ under: "x".repeat(40), text: "x".repeat(360) }));
+    expect(problems(total)).toEqual([]);
+    expect(problems([{ ...total[0]!, text: "x".repeat(361) }, ...total.slice(1)])).toContain("more: longer than 2400 characters together");
+  });
+
+  it("W143 allows the six field limits and caps only folded summaries at 300 visible words", () => {
+    const fields = { howMuchLine: 170, howMuch: 452, howSureWhy: 450, means: 720, who: 260, studied: 260 } as const;
+    for (const [field, length] of Object.entries(fields)) {
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length) })).toEqual([]);
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length + 1) })).toContain(`${field}: longer than ${length} characters`);
+    }
+    const wordsOf = (count: number) => Array(count).fill("word").join(" ");
+    const atLimit = { ...READER, more: [{ under: "Other detail", text: wordsOf(80) }],
+      howMuchLine: wordsOf(30), howMuch: wordsOf(60), howSureWhy: wordsOf(55), means: wordsOf(85),
+      who: wordsOf(35), studied: wordsOf(35) };
+    expect(readerTextProblems(atLimit)).toEqual([]);
+    const excess = { ...atLimit, means: wordsOf(86) };
+    expect(readerTextProblems(excess)).toEqual(["visible text: more than 300 words"]);
+    expect(readerTextProblems({ ...excess, more: undefined })).toEqual([]);
+  });
+
   it("takes the sample as written, with a number in the title the how-much line gives", () => {
     expect(readerTextProblems(READER)).toEqual([]);
     expect(readerTextProblems({ ...READER, title: "3 in 100 zentarine users had a Velmor flare in a year" })).toEqual([]);
@@ -215,6 +256,52 @@ describe("withReaderTexts", () => {
       .toBe(ATLAS_READER_TEXTS["P-1251"]);
   });
 
+  it("W143 binds both layers, refuses old/stale bindings, and keeps the same person/source gate and short projections", () => {
+    const raw = finding({ publicationNumber: "P-971043" });
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const entries = [{ under: "Foldlabelword", text: "Foldsentenceword was reported in the invented study." },
+      { under: "Another item", text: "The invented result was uncertain." }];
+    const text: AtlasReaderText = { ...READER, more: entries, findingDigest: readerFindingDigest(raw) };
+    const legacy = readerEvidenceDigest(raw);
+    const binding = readerEvidenceDigest(raw, text);
+    expect(readerEvidenceDigest(raw, READER)).toBe(legacy);
+    expect(binding).not.toBe(legacy); // The earlier build knows only v2, so hides this summary.
+    expect(catalog[raw.publicationNumber]).toBeUndefined();
+    try {
+      catalog[raw.publicationNumber] = { ...text, evidenceDigest: legacy };
+      expect(atlasReaderText(raw)).toBeUndefined();
+      catalog[raw.publicationNumber] = { ...text, evidenceDigest: binding };
+      expect(atlasReaderText(raw)?.more).toEqual(entries);
+      const read = plainView(raw);
+      expect(withReaderTexts({ finding: read }).finding.reader?.more).toEqual(entries);
+      const full = readerSurfaces(read);
+      expect(full[0]).toContain("Foldlabelword");
+      expect(full[0]).toContain("Foldsentenceword");
+      for (const short of full.slice(1)) expect(short).not.toMatch(/Foldlabelword|Foldsentenceword/u);
+      expect(full[0]!.match(/<meta[^>]+>/gu)?.join(" ")).not.toMatch(/Foldlabelword|Foldsentenceword/u);
+      expect(searchTextsOf(read, true).find(part => part.field === "research")?.text).toContain("Foldlabelword\nFoldsentenceword");
+      expect(JSON.stringify(searchTextsOf(read, false))).not.toContain("Foldlabelword");
+      const markedRaw = { ...raw, whyNotUsual: MARKED_SENTENCE };
+      const marked = personView(markedRaw, readingFor(markedRaw, markedRule));
+      expect(withReaderTexts({ finding: marked }).finding.reader).toBeUndefined();
+      expect(JSON.stringify(searchTextsOf(marked, true))).not.toContain("Foldlabelword");
+      const retracted = { ...raw, sources: raw.sources.map(source => ({ ...source, retraction: "retracted" as const })) };
+      expect(atlasReaderText(retracted)).toBeUndefined();
+      expect(JSON.stringify(searchTextsOf(retracted, true))).not.toContain("Foldlabelword");
+      const baseKey = readerSummaryKey(raw.publicationNumber, text);
+      for (const more of [[{ ...entries[0]!, under: "Changed label" }, entries[1]!],
+        [{ ...entries[0]!, text: "Changed sentence." }, entries[1]!], [...entries].reverse()]) {
+        const changed = { ...text, more, evidenceDigest: binding };
+        catalog[raw.publicationNumber] = changed;
+        expect(readerSummaryKey(raw.publicationNumber, changed)).not.toBe(baseKey);
+        expect(readerEvidenceDigest(raw, changed)).not.toBe(binding);
+        expect(atlasReaderText(raw)).toBeUndefined();
+        expect(JSON.stringify(searchTextsOf(raw, true))).not.toContain("Foldsentenceword");
+        expect(readerPage(raw)).not.toContain("More from the studies");
+      }
+    } finally { delete catalog[raw.publicationNumber]; }
+  });
+
   it("never attaches one to a finding that carries a person mark", () => {
     const raw = { ...BOUND_READER, whyNotUsual: MARKED_SENTENCE };
     const marked = personView(raw, readingFor(raw, markedRule));
@@ -290,7 +377,7 @@ describe("withReaderTexts", () => {
         expect(on.match(note)).toEqual(offNotes);
         expect(offNotes![0]).toContain('href="https://example.test/invented-declaration" rel="nofollow noopener noreferrer">the company&#39;s own page</a>');
         expect(offNotes![0]).toContain('href="https://example.test/invented-paper" rel="nofollow noopener noreferrer">the paper</a>');
-        expect(offNotes![0]!.replace(/<[^>]+>/gu, "")).toBe(
+        expect(replaceAngleMarkup(offNotes![0]!, "", false)).toBe(
           "Checked against the company&#39;s own page and the paper by AskRigor&#39;s reviewers, AI included, on 1 December 2026.");
         for (const page of [off, on]) {
           expect(page).toContain(company);
@@ -578,7 +665,7 @@ describe("a finding's page in the reader layout", () => {
   it("keeps the whole status block for a contested finding", () => {
     const html = page(finding({ reader: READER, status: { kind: "contested", atlasNumber: "F-1001", checkedOn: "2026-11-20" } }));
     expect(html).toContain('<div class="status status-contested">');
-    expect(html).toContain("Another checked finding disagrees with it.");
+    expect(html).toContain("Another accepted finding disagrees.");
   });
 });
 
@@ -649,6 +736,16 @@ describe("a reader text's big line and study rows", () => {
     expect(readerTextProblems(ATLAS_READER_TEXTS["P-1284"]!)).toEqual([]);
   });
 
+  it("W143 permits numeric support in fold sentences but never in a label alone or as support for a title/big line", () => {
+    const folded = { ...READER_WITH_STUDIES, more: [{ under: "Study results", text: READER_WITH_STUDIES.means }],
+      means: "It shows a link, not a cause." };
+    expect(readerTextProblems(folded)).toEqual([]);
+    expect(readerTextProblems({ ...folded, title: "Flares were 50% higher" })).toContain('title: the number 50 is not in the "how much" line');
+    expect(readerTextProblems({ ...folded, howMuchLine: "Flares were 50% higher" })).toContain('howMuchLine: the number 50 is not in the "how much" line');
+    expect(readerTextProblems({ ...folded, more: [{ under: "50%", text: "A result was reported." }] }))
+      .toContain("studies.rows[0].results[0].percent: the number 50 is not in the text's sentences");
+  });
+
   const withRow = (change: Partial<AtlasReaderText["studies"] extends infer S ? S extends { rows: Array<infer R> } ? R : never : never>,
     result?: Partial<NonNullable<AtlasReaderText["studies"]>["rows"][number]["results"][number]>): AtlasReaderText => ({
     ...READER_WITH_STUDIES,
@@ -717,6 +814,32 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<details class="fold made" id="made">\n<summary><h2>How this page was made</h2></summary>');
     expect(html).toContain("In the zentarine cohort the association attenuated");
     expect(html).not.toMatch(/<details[^>]* open/u);
+  });
+
+  it("W143 places a closed native fold after the glance and before the chart, with change last", () => {
+    const text = { ...READER_WITH_STUDIES, more: [{ under: "Other result & limits", text: "A result in the invented study." },
+      { under: "Follow-up", text: "The study reported a further detail." }] };
+    const rendered = page(finding({ reader: text }));
+    const start = rendered.indexOf('<details class="fold reader-more" id="more">');
+    const end = rendered.indexOf("</details>", start);
+    const fold = rendered.slice(start, end);
+    expect(start).toBeGreaterThan(rendered.indexOf("What was studied</dt>"));
+    expect(end).toBeLessThan(rendered.indexOf('id="studies"'));
+    expect(end).toBeLessThan(rendered.indexOf('id="recorded"'));
+    expect(fold).toContain("<summary><h2>More from the studies</h2></summary>");
+    expect(fold).toContain("<p><strong>Other result &amp; limits</strong> A result in the invented study.</p>");
+    expect(fold).toContain("<p><strong>Follow-up</strong> The study reported a further detail.</p>");
+    expect(fold.trimEnd().endsWith(`<p><strong>What would change this</strong> ${text.wouldChange}</p>`)).toBe(true);
+    expect(rendered).not.toContain('id="change"');
+    expect(rendered).not.toContain('href="#change"');
+    expect(rendered).toContain('href="#more">More from the studies');
+    expect(rendered.split(text.wouldChange)).toHaveLength(2);
+    expect(rendered).not.toMatch(/<script|<details[^>]* open/iu);
+    expect(atlasPageProblems(rendered)).toEqual([]);
+    const oldPage = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(oldPage).not.toContain('id="more"');
+    expect(oldPage).toContain('<h2 id="change">What would change it</h2>');
+    expect(oldPage).toContain('href="#change"');
   });
 
   it("draws every study's result on one scale when each has a number", () => {
@@ -818,6 +941,14 @@ describe("a finding's recorded counts beside its reader text", () => {
     const html = page(finding({ reader: READER, numbers: counts(6, 4) }));
     expect(html).toContain('<section aria-labelledby="numbers">\n<h2 id="numbers">The numbers</h2>');
     expect(html).toContain('<figure class="counts-chart">');
+  });
+
+  it("W143 uses matching folded counts after the fold, not for a people picture at a glance", () => {
+    const text = { ...READER, more: [{ under: "Other counts", text: "There were 9 of 200 and 4 of 200 recorded flares." }] };
+    const rendered = page(finding({ reader: text, certainty: "moderate", numbers: counts(9, 4) }));
+    expect(rendered).toContain('<section aria-labelledby="numbers">');
+    expect(rendered).not.toContain('class="people-picture"');
+    expect(rendered.indexOf('id="more"')).toBeLessThan(rendered.indexOf('id="numbers"'));
   });
 
   it("folds them as the record's, and says so, when the text's figures differ", () => {
@@ -925,9 +1056,9 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
   const missing = "None of AskRigor’s own checks of the research behind it is on record yet.";
   it("says what is missing from the record, not that evidence is missing", () => {
     const html = readerPage(finding({ status }));
-    expect(html).toContain("Lead: page reviewed, no AskRigor research check on record");
+    expect(html).toContain("Lead: finding reviewed, no AskRigor research check on record");
     expect(html).not.toContain("research not yet verified");
-    expect(html).toContain("AskRigor’s owner reviewed this page on <time");
+    expect(html).toContain("AskRigor kept this finding as a lead on <time");
     expect(html).toContain(missing);
     expect(html).not.toContain("no verified basis backs it yet");
     for (const words of ["full text", "something is absent", "correction", "forum threads", "search that found no records"]) {
@@ -944,7 +1075,7 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     expect(older).not.toContain(missing);
     expect(older).not.toContain("no AskRigor research check on record");
     const off = renderAtlasFinding({ finding: finding({ status, research }), siblings: [], participation: null });
-    expect(off).toContain("kept it as a lead: no verified basis backs it yet.");
+    expect(off).toContain("Its review process uses AI. No verified basis backs it yet.");
     expect(off).not.toContain(missing);
     expect(off).not.toContain("no AskRigor research check on record");
   });
@@ -1042,15 +1173,60 @@ it("W76 point 4: a checked page does not mean a certain result", () => {
   const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" }, reader: READER });
   const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
   const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
-  expect(on).toContain('<span class="badge badge-page-checked">Page checked</span>');
-  expect(on).toContain('AskRigor’s owner checked this page on <time datetime="2026-11-20">20 Nov 2026</time>; that doesn’t make the result certain.');
+  expect(on).toContain('<span class="badge badge-page-checked">Finding checked</span>');
+  expect(on).toContain('AskRigor accepted this finding on <time datetime="2026-11-20">20 Nov 2026</time>. Its review process uses AI. That doesn’t make the result certain.');
   expect(on).not.toContain("Checked by supervisors");
   expect(on).toContain("<strong>Low</strong>");
   expect(off).toContain("Checked by supervisors");
-  expect(off).not.toContain("that doesn’t make the result certain");
+  expect(off).not.toContain("That doesn’t make the result certain");
 });
 
-it("W76 point 4: list, map and history use the same page-review label only with the switch on", () => {
+it("W291: each reviewed finding state gives the same finding-level line above and in How this page was made", () => {
+  const date = '<time datetime="2026-11-20">20 Nov 2026</time>';
+  const accepted = `AskRigor accepted this finding on ${date}. Its review process uses AI.`;
+  const lead = `AskRigor kept this finding as a lead on ${date}. Its review process uses AI.`;
+  const states = [
+    ["checked", `${accepted} That doesn’t make the result certain.`],
+    ["lead", lead],
+    ["superseded", `${accepted} A newer finding replaces it.`],
+    ["contested", `${accepted} Another accepted finding disagrees.`],
+  ] as const;
+  for (const [kind, line] of states) {
+    for (const reader of [undefined, READER]) {
+      const shown = finding({
+        status: { kind, atlasNumber: "F-1001", checkedOn: "2026-11-20" },
+        ...(reader === undefined ? {} : { reader }),
+        researchCheckedOn: "2026-11-30",
+        contested: kind === "contested" ? [{ atlasNumber: "F-1002", publicationNumber: "P-1002", disagreement: "population" }] : [],
+        replacedBy: kind === "superseded" ? [{ atlasNumber: "F-1003", publicationNumber: "P-1003" }] : [],
+      });
+      const model = { finding: shown, siblings: [], participation: null };
+      const on = renderAtlasFinding({ ...model, readerLayout: true });
+      const made = on.indexOf('id="made"');
+      expect(on.slice(0, made)).toContain(line);
+      expect(on.slice(made)).toContain(line);
+      expect(on.slice(made)).toContain(kind === "lead" ? "Finding reviewed" : "Finding checked");
+      expect(on).toContain("Research last checked");
+      if (reader !== undefined) expect(on.slice(made)).toContain(reader.checkedBy);
+      if (kind === "superseded") expect(on).toContain('href="/atlas/findings/P-1003"');
+      if (kind === "contested") {
+        expect(on).toContain('href="/atlas/findings/P-1002"');
+        expect(on).toContain("disagrees with it on who was studied.");
+      }
+      const off = renderAtlasFinding({ ...model, readerLayout: false });
+      expect(off).not.toContain("AI included");
+      expect(off).toContain(kind === "lead" ? lead : accepted);
+      expect(off).not.toContain("AskRigor’s owner checked it on");
+      expect(off).not.toContain("AskRigor’s owner reviewed it on");
+    }
+  }
+  const unreviewed = renderAtlasFinding({ finding: finding(), siblings: [], participation: null, readerLayout: true });
+  expect(unreviewed).toContain("Written by an AI, not yet reviewed by a person");
+  expect(unreviewed).not.toContain("AI included");
+  expect(unreviewed).not.toContain("Its review process uses AI.");
+});
+
+it("W76 point 4: list, map and history use the same finding-review label only with the switch on", () => {
   const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
   for (const draw of [
     () => readerList(shown),
@@ -1059,13 +1235,28 @@ it("W76 point 4: list, map and history use the same page-review label only with 
     () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
       finding: shown, labelBefore: null, labelAfter: "checked", note: null }] }),
   ]) {
-    expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Page checked</p>');
+    expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Finding checked</p>');
     expect(atlasReaderLayout.run(false, draw)).toContain('<p class="badge badge-checked">Checked by supervisors</p>');
-    expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
+    expect(atlasReaderLayout.run(false, draw)).not.toContain("Finding checked");
   }
 });
 
-it("W85: Page checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
+it("distinguishes checked findings from accepted leads in reader history", () => {
+  for (const labelAfter of ["checked", "lead"] as const) {
+    const shown = finding({ status: { kind: labelAfter, atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
+    const draw = () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
+      finding: shown, labelBefore: null, labelAfter, note: null }] });
+    const on = atlasReaderLayout.run(true, draw);
+    expect(on).toContain(`20 Nov 2026</time> · ${labelAfter === "lead" ? "Finding reviewed and kept as a lead" : "Finding checked"}</p>`);
+    expect(on).not.toContain("Reviewed by supervisors and kept as a lead");
+    if (labelAfter === "lead") {
+      expect(on).toContain('<p class="badge badge-lead">Lead</p>');
+      expect(atlasReaderLayout.run(false, draw)).toContain("Reviewed by supervisors and kept as a lead");
+    }
+  }
+});
+
+it("W85: Finding checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
   expect(ATLAS_READER_CSS).toContain(".badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }");
   expect(ATLAS_CSS).not.toContain(".badge-page-checked");
   expect(ATLAS_CSS).toContain(".badge-checked { background: var(--checked-surface); color: var(--checked); }");

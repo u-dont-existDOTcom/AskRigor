@@ -4,7 +4,8 @@ import {
   loadProtocol
 } from "@askrigor/protocol";
 
-import { RESEARCH_OPERATIONS } from "../register-tools.js";
+import { RESEARCH_OPERATIONS, numberedYoutubeCommentEnvelopeSchema, numberedYoutubeCommentSearchOutputSchema } from "../register-tools.js";
+import { openToolOutputSchema } from "../connector-input-schema.js";
 import type { ResearchOperation } from "../research-operation.js";
 import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
 import { youtubeCommunityAuditOutputSchema } from "../youtube-community-audit.js";
@@ -196,6 +197,13 @@ function createResearchActionRoute(
         coverage_receipt: discussionReceiptSchema
       }).strict()
     : outputSchema;
+  // Action response documentation may describe the new author numbers explicitly.
+  // MCP keeps its existing open published output schema and separate runtime parser.
+  const publicActionOutputSchema = operation.name === "get_youtube_comments"
+    ? openToolOutputSchema(numberedYoutubeCommentEnvelopeSchema)
+    : operation.name === "search_youtube_comments"
+      ? openToolOutputSchema(numberedYoutubeCommentSearchOutputSchema)
+      : actionOutputSchema;
   return Object.freeze({
     method: "POST",
     path: operation.actionPath,
@@ -205,10 +213,11 @@ function createResearchActionRoute(
     consequential: false,
     public: true,
     publicResearch: true,
-    maximumResponseBytes: RESEARCH_ACTION_RESPONSE_MAX_BYTES,
+    // A single whole raw comment may exceptionally exceed the 40 kB target; never fragment it.
+    maximumResponseBytes: operation.name === "get_youtube_comments" ? 8 * 1024 * 1024 : RESEARCH_ACTION_RESPONSE_MAX_BYTES,
     requestSchema: actionJsonSchema(inputSchema),
     responseSchemas: {
-      200: actionJsonSchema(actionOutputSchema),
+      200: actionJsonSchema(publicActionOutputSchema),
       422: operation.name === "audit_youtube_video_community"
         ? {
             oneOf: [
@@ -218,7 +227,7 @@ function createResearchActionRoute(
           }
         : ACTION_INPUT_INVALID_SCHEMA
     },
-    async handle({ body }: ActionRequestContext): Promise<ActionResult> {
+    async handle({ body, clientIp }: ActionRequestContext): Promise<ActionResult> {
       const parsedInput = inputSchema.safeParse(body);
       if (!parsedInput.success) {
         return {
@@ -269,7 +278,7 @@ function createResearchActionRoute(
       // was lost (Greptile's review of 12 Nov 2026, P1).
       let committed = false;
       try {
-        const result = await operation.execute(operationInput, { surface: "action" });
+        const result = await operation.execute(operationInput, { surface: "action", ...(operation.name === "get_youtube_comments" ? { actionClientIp: clientIp } : {}) });
         if (result.isError === true && result._meta?.["askrigor/errorCode"] === "invalid_input") {
           return { status: 422, body: { error: { code: "action_input_invalid", retryable: false } } };
         }

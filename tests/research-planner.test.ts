@@ -1,3 +1,4 @@
+import { CANDIDATES, F, T } from "./helpers/w204-question-words.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
 import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
@@ -24,14 +25,12 @@ import {
 
 import { atlasFeatureRows, loadAtlasAccountFeatures, type AtlasResearchAccount, type AtlasServerFeatures }
   from "../apps/research-mcp/src/atlas/account-features.js";
-import { ownAiPlannerRequest } from "../apps/research-mcp/src/own-ai-planner.js";
 import { laterInputNames, withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   OWNER_DAILY_CEILING_USD,
   PLANNED_OTHER_MINUTES,
   RESEARCH_PLANNER_LIMITS,
-  researchPlannerRubric, SAME_DEPTH_RUBRIC,
   RESEARCH_PLANNER_OUTPUT_SCHEMA,
   RESEARCH_PLANNER_RUBRIC,
   RESEARCH_PLANNER_RUBRIC_VERSION,
@@ -68,7 +67,6 @@ import {
   ASIDE_OPENING,
   ASKED_LIMIT,
   ASKED_REQUEST,
-  DEFAULT_RESEARCH_STEERING,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
   LEARN_MODE_ON_OWN_AI,
@@ -1478,20 +1476,43 @@ describe("traditional accounts in registration's structured next step (owner ans
       expect(next_step, mcpSurface).toContain(TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       expect(next_step, mcpSurface).toContain(`${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN}`);
       if (style !== "autonomous" && redirecting_questions.length > 0) {
-        const stop = "Ask the person your framing's redirecting_questions now and end your turn: no research call " +
-          "until they answer.";
-        expect(next_step.startsWith(stop), mcpSurface).toBe(true);
-        expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(stop.length);
+        expect(next_step.startsWith(CANDIDATES), mcpSurface).toBe(true);
+        expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(CANDIDATES.length);
+        expect(next_step).toContain("Screen and plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       } else if (style === "guided") {
-        const stop = "Confirm the question you will research in one line, ask for the person's yes and end your " +
-          "turn; after their yes, ";
+        const stop = "Search unclear terms first. Guided: confirm the research question in one line and wait for their yes.";
         expect(next_step.startsWith(stop), mcpSurface).toBe(true);
         expect(next_step.indexOf(TRADITIONAL_SYSTEM_AT_THE_SCREEN), mcpSurface).toBeGreaterThan(stop.length);
+        expect(next_step).toContain("screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
+      } else {
+        expect(next_step).toContain((style === "autonomous" ? "its result says whether to ask the person first. " :
+          "and follow its result. ") + TRADITIONAL_SYSTEM_AT_THE_SCREEN);
       }
-      expect(next_step, mcpSurface).toContain((style === "guided" ||
-        (style === "balanced" && redirecting_questions.length > 0)
-        ? "screen and call action plan_research. "
-        : "its result says whether to ask the person first. ") + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN);
+    }
+  });
+  it("W204 treats two searchable questions and one private fact as candidates, not orders", async () => {
+    const candidates = ["What is invented Lumafern-7?", "What forms are sold?", "Which prescription do you take?"];
+    for (const mcpSurface of ["/mcp", "/mcp/claude"] as const) {
+      const { call, service } = await tool(undefined, [], { mcpSurface });
+      await service.setResearchSteering("auth0|person", { style: "balanced" });
+      const result = await call({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs: {
+        framing: { likely_question: "Whether invented Lumafern-7 interacts with the person's medication", redirecting_questions: candidates },
+      } }, "auth0|person");
+      expect(result.isError).not.toBe(true);
+      const first = (result.content[0] as { text: string }).text;
+      const next = String(result.structuredContent?.next_step);
+      for (const candidate of candidates) expect(first).toContain(candidate);
+      for (const text of [first, next]) {
+        expect(text).toContain(CANDIDATES);
+        expect(text).toContain(F);
+        expect(text).toContain(T);
+        expect(text).toContain("Ask qualifying questions together, once.");
+        expect(text).not.toContain("Ask the person these questions now");
+        expect(text).not.toContain("no research call until they answer");
+      }
+      expect(first).toContain("If none, continue.");
+      expect(next).toContain("If asking, stop and wait; else continue.");
+      expect(result.structuredContent?.research_receipt).toEqual(expect.any(String));
     }
   });
 });
@@ -1851,8 +1872,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       later_inputs: { asked: SOURCE.asked } }, "auth0|person");
     expect(registered.isError).not.toBe(true);
     expect(memory.seen).toHaveLength(0);
-    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
-    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
+    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(STORED_DEFAULT_STEERING, undefined, false, false, false) });
+    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(STORED_DEFAULT_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
     for (const field of ["research_plan", "planned_later_inputs", "research_plan_not_used"]) {
       expect(registered.structuredContent).not.toHaveProperty(field);
     }
@@ -1869,10 +1890,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       const sentence = plannerNotUsedSentence(reason);
       // The result is the one every account gets, with the sentence after its first text.
       expect(registered.content[0], reason).toEqual({ type: "text",
-        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
+        text: framingGuidance(STORED_DEFAULT_STEERING, undefined, false, false, false) });
       expect(registered.content[1], reason).toEqual({ type: "text", text: sentence });
       expect(registered.structuredContent, reason).toMatchObject({ ok: true, research_plan_not_used: reason,
-        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
+        next_step: `${framingNextStep(STORED_DEFAULT_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
@@ -3122,9 +3143,9 @@ describe("the development trial for planning in the caller", () => {
       ...submitted.reply, tasks: [{ ...incompleteTask, kind: badValue, sources: 99 }, ...submitted.reply.tasks.slice(1)],
     } }));
     const problems = refused.structuredContent?.problems as string[];
-    expect(problems).toContain("own_ai_plan.reply.tasks.0.person_asked is missing.");
-    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.tasks.0.kind must be one of: study_search,"))).toBe(true);
-    expect(problems).toContain("own_ai_plan.reply.tasks.0.sources must be at most 10.");
+    expect(problems).toContain("own_ai_plan.reply.task 1.person_asked is missing.");
+    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.task 1.kind must be one of: study_search,"))).toBe(true);
+    expect(problems).toContain("own_ai_plan.reply.task 1.sources must be at most 10.");
     for (const problem of problems) expect(words(refused)).toContain(problem);
     expect(words(refused)).not.toContain(badValue);
     const missingStatus = await call(submit(token, { ...submitted, status: undefined }));
@@ -3136,6 +3157,18 @@ describe("the development trial for planning in the caller", () => {
       "own_ai_plan.requirements.options_checklist.status must be one of: required, not_applicable.",
     ]);
     expect(words(wrongChecklistStatus)).not.toContain(badValue);
+  });
+
+  it("W194: names task 3 and the actual 181-character length without repeating its text", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const long = "SYNTHETIC_PRIVATE_TEXT".padEnd(181, "x");
+    const tasks = submitted.reply.tasks.map((task, index) => index === 2 ? { ...task, task: long } : task);
+    const refused = await call(submit(token, { ...submitted, reply: { ...submitted.reply, tasks } }));
+    const problem = "own_ai_plan.reply.task 3.task must have at most 180 characters; it has 181 characters.";
+    expect(refused.structuredContent?.problems).toContain(problem);
+    expect(words(refused)).toContain(problem);
+    expect(words(refused)).not.toContain("SYNTHETIC_PRIVATE_TEXT");
   });
 
   it("W64: lists only allowed fields at each object, never strange extra names or values", async () => {
@@ -3152,7 +3185,7 @@ describe("the development trial for planning in the caller", () => {
     const wrongNested = await call(submit(token, { ...submitted, reply: { ...submitted.reply,
       tasks: [{ ...submitted.reply.tasks[0]!, [strangeKey]: strangeValue }, ...submitted.reply.tasks.slice(1)] } }));
     expect(wrongNested.structuredContent?.problems).toEqual([
-      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
+      "own_ai_plan.reply.task 1 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
     ]);
     for (const refused of [wrongOuter, wrongFallback, wrongNested]) {
       expect(refused.structuredContent?.ok).toBe(false);
@@ -3304,6 +3337,22 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W204: search-settled ambiguous term uses clarified on the original signed registration", async () => {
+    const { call, seen } = await fixture("off");
+    const registered = await call({ ...lookupRegistration, later_inputs: { source_first: "ambiguous_term" } }, "auth0|person");
+    expect(registered.isError).not.toBe(true);
+    expect(registered.structuredContent?.next_step).toContain(F);
+    expect(registered.structuredContent?.next_step).toContain(T);
+    const receipt = from(registered);
+    const result = await call({ action: "plan_research", later_inputs: { source_first: "clarified", researchMenu: {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: receipt,
+      provisional_answer: "The invented term means a fictional instrument here.",
+      steering_choice: "none", tasks: [{ task: "Check the instrument's use", kind: "study_search", could_change: "conclusion", sources: 1 }],
+    } } }, "auth0|person");
+    expect(result.isError, words(result)).not.toBe(true);
+    expect(seen).toHaveLength(0);
+  });
+
   it("W62a step 3: refuses absent or wrong outcomes, with a corrected call for each mark", async () => {
     const { call } = await fixture("off");
     for (const [declared, wrong, right] of [
@@ -3311,6 +3360,10 @@ describe("the development trial for planning in the caller", () => {
       ["ambiguous_term", "inspected", "ambiguity_disclosed"],
     ] as const) {
       const result = await call({ ...lookupRegistration, later_inputs: { source_first: declared } }, "auth0|person");
+      for (const wording of [(result.content[0] as { text: string }).text, String(result.structuredContent?.next_step)]) {
+        expect(wording, declared).toContain(F);
+        expect(wording, declared).toContain(T);
+      }
       const later = { researchMenu: {
         research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(result),
         steering_choice: "none", tasks: [{ task: "Check the stated meaning", kind: "study_search", could_change: "conclusion", sources: 1 }],
@@ -4076,20 +4129,4 @@ describe("the development trial for planning in the caller", () => {
       expect(ordinary.structuredContent?.notes ?? []).not.toContain(CALLER_READINGS_DEV_NOTE);
       expect(seen).toHaveLength(0);
     });
-});
-
-it("adds one exact task line in both planners and gives each combination its own version", () => {
-  expect(createHash("sha256").update(SAME_DEPTH_RUBRIC).digest("hex")).toBe("1c84e9119be148c126e8ccae7c736b667d61b76fbac2d2ef172e29bcc83ca53f");
-  for (const accounting of [false, true]) for (const indirect of [false, true]) for (const firstLook of [false, true]) {
-    const old = { accounting, indirect, firstLook };
-    const before = researchPlannerRubric(old);
-    expect(researchPlannerRubric({ ...old, sameDepth: false })).toEqual(before);
-    expect(before.text).not.toContain(SAME_DEPTH_RUBRIC);
-    const enabled = { ...old, sameDepth: true };
-    const trial = researchPlannerRubric(enabled);
-    expect(trial.text).toContain(SAME_DEPTH_RUBRIC);
-    expect(trial.text.replace("\n" + SAME_DEPTH_RUBRIC, "")).toBe(before.text);
-    expect(trial.version).toBe(before.version + "+same-depth.1");
-    expect(ownAiPlannerRequest(enabled, "receipt")).toMatchObject({ rubric: trial.text, version: trial.version });
-  }
 });

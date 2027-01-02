@@ -1,6 +1,7 @@
 import { loadProtocol, coreSectionNames, protocolNamedElements } from "@askrigor/protocol";
 import { readFileSync } from "node:fs";
 import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
+import { undoW191Universal } from "./helpers/undo-w191-method-join.js";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 
@@ -19,7 +20,7 @@ const approved = [
 
 describe("approved follow-through in Universal core", () => {
   it("rewinds the two additions to the released Universal and replays only their recorded edits", async () => {
-    const running = await loadProtocol("universal");
+    const running = undoW191Universal(await loadProtocol("universal"));
     const prior = undoLessonFollowThroughUniversal(running);
     expect(prior).toContain('version="20.5.50" revisionDate="2026-12-17"');
     const { edits } = JSON.parse(readFileSync(new URL(

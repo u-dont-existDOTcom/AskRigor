@@ -10,6 +10,8 @@ export const NCBI_MIN_REQUEST_INTERVAL_MS = {
 
 export interface RequestPacer {
   acquire(): Promise<void>;
+  /** Optional work cannot reserve a future slot or join the foreground queue. */
+  tryAcquire(): boolean;
 }
 
 export interface RequestPacerOptions {
@@ -26,6 +28,12 @@ export function createRequestPacer(options: RequestPacerOptions): RequestPacer {
   let nextSlotMs = 0;
 
   return {
+    tryAcquire() {
+      const currentMs = now();
+      if (currentMs < nextSlotMs) return false;
+      nextSlotMs = currentMs + options.intervalMs;
+      return true;
+    },
     async acquire() {
       const currentMs = now();
       const startMs = Math.max(currentMs, nextSlotMs);
@@ -44,6 +52,16 @@ export async function waitForNcbiRequestSlot(hasApiKey: boolean): Promise<void> 
   if (process.env.NODE_ENV === "test") {
     return;
   }
+  await ncbiPacer(hasApiKey).acquire();
+}
+
+/** No waiting or queued reservation for supplementary notice checks. */
+export function tryNcbiRequestSlot(hasApiKey: boolean): boolean {
+  if (process.env.NODE_ENV === "test") return true;
+  return ncbiPacer(hasApiKey).tryAcquire();
+}
+
+function ncbiPacer(hasApiKey: boolean): RequestPacer {
   const intervalMs = hasApiKey
     ? NCBI_MIN_REQUEST_INTERVAL_MS.withApiKey
     : NCBI_MIN_REQUEST_INTERVAL_MS.withoutApiKey;
@@ -52,5 +70,5 @@ export async function waitForNcbiRequestSlot(hasApiKey: boolean): Promise<void> 
     pacer = createRequestPacer({ intervalMs });
     pacers.set(intervalMs, pacer);
   }
-  await pacer.acquire();
+  return pacer;
 }

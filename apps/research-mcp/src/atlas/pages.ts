@@ -7,7 +7,6 @@ import {
   ATLAS_CALLER_READINGS_SENTENCE,
   atlasRecordEvidenceLabel,
   atlasRecordLocatorLabel,
-  type CheckedAtlasRecordCitation,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
@@ -200,7 +199,7 @@ const STATUS_WORDS = {
 } as const;
 
 function statusWords(kind: ShownFinding["status"]["kind"], readerLayout = atlasReaderLayout.getStore() === true): string {
-  return readerLayout && kind === "checked" ? "Page checked" : STATUS_WORDS[kind];
+  return readerLayout && kind === "checked" ? "Finding checked" : STATUS_WORDS[kind];
 }
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})/u;
@@ -655,13 +654,13 @@ export function renderAtlasHome(model: AtlasHomeModel, reader?: AtlasPageReader)
 <h1>AskRigor Atlas</h1>
 <p class="lede">Findings from research done with AskRigor, written without the people who asked.</p>
 <div class="notice">
-<p>${ATLAS_HOME_ROUTES} A finding is marked “${NOT_CHECKED_LABEL}” until AskRigor’s owner has reviewed it. A reviewed finding shows the wording the owner accepted, its Atlas number and the day it was checked; a rejected one leaves these pages.</p>
+<p>${ATLAS_HOME_ROUTES} ${atlasReaderLayout.getStore() === true ? html`A finding is marked “${NOT_CHECKED_LABEL}” until it has been reviewed. A reviewed finding shows its accepted wording, its Atlas number and the day it was reviewed; a rejected one leaves these pages.` : html`A finding is marked “${NOT_CHECKED_LABEL}” until AskRigor’s owner has reviewed it. A reviewed finding shows the wording the owner accepted, its Atlas number and the day it was checked; a rejected one leaves these pages.`}</p>
 <p>How sure each finding is shows AskRigor’s rating, not a formal GRADE assessment. Rates and the numbers needed to treat or harm are worked out from each group’s counts. Nothing here is medical advice.</p>
 </div>
 ${ownerPicks(model.picks)}<section aria-labelledby="strongest-checked">
 <h2 id="strongest-checked">Strongest checked findings</h2>
-<p>${STRENGTH_RULE} Only findings checked by supervisors are listed here; an unreviewed strong claim is marked “${NEEDS_CHECKING_LABEL}”.</p>
-${model.strongestChecked.length === 0 ? html`<p>No finding has been checked by supervisors yet.</p>`
+<p>${STRENGTH_RULE} ${atlasReaderLayout.getStore() === true ? "Only checked findings are listed here;" : "Only findings checked by supervisors are listed here;"} an unreviewed strong claim is marked “${NEEDS_CHECKING_LABEL}”.</p>
+${model.strongestChecked.length === 0 ? html`<p>${atlasReaderLayout.getStore() === true ? "No finding has been checked yet." : "No finding has been checked by supervisors yet."}</p>`
     : findingList(model.strongestChecked)}
 </section>
 <section aria-labelledby="recently-published">
@@ -670,7 +669,7 @@ ${model.recentlyPublished.length === 0 ? html`<p>Nothing is published yet.</p>` 
 </section>
 <section aria-labelledby="recently-checked">
 <h2 id="recently-checked">Recently checked</h2>
-${model.recentlyChecked.length === 0 ? html`<p>No finding has been checked by supervisors yet.</p>`
+${model.recentlyChecked.length === 0 ? html`<p>${atlasReaderLayout.getStore() === true ? "No finding has been checked yet." : "No finding has been checked by supervisors yet."}</p>`
     : findingList(model.recentlyChecked)}
 </section>
 ${model.contested.length === 0 ? "" : html`<section aria-labelledby="contested">
@@ -934,12 +933,12 @@ ${group.findings.length === 0 ? html`<p class="meta">No separate Atlas finding i
   }
   const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
 <h1>${model.topic.label}</h1>
-<p class="lede">Findings about ${model.topic.label}. Within each part, findings checked by supervisors come first.</p>${dossiers === undefined ? "" : html`
+<p class="lede">Findings about ${model.topic.label}. Within each part, ${atlasReaderLayout.getStore() === true ? "checked findings" : "findings checked by supervisors"} come first.</p>${dossiers === undefined ? "" : html`
 ${dossiers.section}`}
 ${topicMap(model)}
 ${model.sections.map((section) => html`<section aria-labelledby="part-${section.id}">
 <h2 id="part-${section.id}">${section.heading}</h2>
-${SECTION_NOTES[section.id] === undefined ? "" : html`<p>${SECTION_NOTES[section.id]!}</p>`}
+${SECTION_NOTES[section.id] === undefined ? "" : html`<p>${atlasReaderLayout.getStore() === true && section.id === "leads" ? "These findings were kept as leads." : SECTION_NOTES[section.id]!}</p>`}
 ${findingList(section.findings)}
 </section>
 `)}${model.readerLayout === true ? trackersSection(model.topic.key) : ""}`;
@@ -986,7 +985,7 @@ export function clusterLayout(radii: readonly number[]): { centres: Array<{ x: n
 
 /** Where a finding's points come from, in the rule's order. */
 const pointWords = ({ finding, points }: AtlasMapFinding): string[] => [
-  points.checked === 0 ? "" : "checked by supervisors +2",
+  points.checked === 0 ? "" : atlasReaderLayout.getStore() === true ? "finding checked +2" : "checked by supervisors +2",
   points.certainty === 0 ? "" : finding.certainty === "high" ? "high certainty +2" : "moderate certainty +1",
   points.numbers === 0 ? "" : "counted results +1",
   points.sources === 0 ? "" : "two or more sources +1",
@@ -1027,7 +1026,7 @@ function topicCounts(topic: AtlasMapTopic): SafeHtml {
   const contested = kinds.filter((kind) => kind === "contested").length;
   const unreviewed = kinds.filter((kind) => kind === "unreviewed").length;
   const parts = [
-    checked === 0 ? "" : `${checked} checked by supervisors`,
+    checked === 0 ? "" : `${checked} ${atlasReaderLayout.getStore() === true ? "checked" : "checked by supervisors"}`,
     contested === 0 ? "" : `${contested} contested`,
     unreviewed === 0 ? "" : `${unreviewed} not checked by supervisors yet`,
   ].filter((part) => part !== "");
@@ -1057,7 +1056,7 @@ export function renderAtlasMap(model: AtlasMapModel, reader?: AtlasPageReader): 
 <h2 id="map-rule">How the map is drawn</h2>
 <p>Each finding gets points for what the Atlas holds about it, and more points draw a bigger circle:</p>
 <ul>
-<li>2 if supervisors checked it;</li>
+<li>${atlasReaderLayout.getStore() === true ? "2 if the finding was checked;" : "2 if supervisors checked it;"}</li>
 <li>2 if AskRigor rated it high certainty, 1 if moderate;</li>
 <li>1 if its page shows counted results for each group;</li>
 <li>1 if its page links to two or more sources;</li>
@@ -1155,6 +1154,23 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
+/** The date is the finding's recorded acceptance/review date, not the reader summary's date. */
+function findingReviewLine(status: Exclude<ShownFinding["status"], { kind: "unreviewed" }>): SafeHtml {
+  return status.kind === "lead"
+    ? html`AskRigor kept this finding as a lead on ${day(status.checkedOn)}. Its review process uses AI.`
+    : html`AskRigor accepted this finding on ${day(status.checkedOn)}. Its review process uses AI.`;
+}
+
+function readerReviewLine(status: Exclude<ShownFinding["status"], { kind: "unreviewed" }>): SafeHtml {
+  const accepted = findingReviewLine(status);
+  switch (status.kind) {
+    case "checked": return html`${accepted} That doesn’t make the result certain.`;
+    case "lead": return accepted;
+    case "superseded": return html`${accepted} A newer finding replaces it.`;
+    case "contested": return html`${accepted} Another accepted finding disagrees.`;
+  }
+}
+
 function statusBlock(finding: ShownFinding, readerLayout = false): SafeHtml {
   const status = finding.status;
   if (status.kind === "unreviewed") {
@@ -1166,9 +1182,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}</p>
 </div>`;
   }
-  const checked = readerLayout
-    ? html`AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.`
-    : html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
+  const checked = readerLayout ? readerReviewLine(status) : findingReviewLine(status);
   let detail: SafeHtml;
   let label = statusWords(status.kind, readerLayout);
   switch (status.kind) {
@@ -1178,25 +1192,27 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     case "contested": {
       const partners = finding.contested;
       detail = partners.length === 0
-        ? html`${checked} Another checked finding disagrees with it.`
+        ? readerLayout ? checked : html`${checked} Another checked finding disagrees with it.`
         : html`${checked} ${partners.map((partner, index) => html`${index === 0 ? "" : " "}${relatedLink(partner)} disagrees with it on ${disagreementWords(partner.disagreement)}.`)}`;
       break;
     }
     case "lead":
       if (!readerLayout) {
-        detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+        detail = html`${checked} No verified basis backs it yet.`;
       } else {
         const missing = finding.verifiedBases.length === 0;
-        label = missing ? "Lead: page reviewed, no AskRigor research check on record" : "Lead: page reviewed";
-        detail = html`AskRigor’s owner reviewed this page on ${day(status.checkedOn)}. ${missing
-          ? "None of AskRigor’s own checks of the research behind it is on record yet."
-          : "It was kept as a lead."}${finding.research.some(({ retraction }) => retraction === "corrected_or_updated")
+        label = missing ? "Lead: finding reviewed, no AskRigor research check on record" : "Lead: finding reviewed";
+        detail = html`${checked}${missing
+          ? " None of AskRigor’s own checks of the research behind it is on record yet."
+          : ""}${finding.research.some(({ retraction }) => retraction === "corrected_or_updated")
           ? " A paper was corrected or updated." : ""}`;
       }
       break;
     case "superseded":
-      detail = finding.replacedBy.length === 0 ? html`${checked} A newer finding replaces it.`
-        : html`${checked} A newer finding replaces it: ${joined(finding.replacedBy.map(relatedLink), ", ")}.`;
+      detail = readerLayout
+        ? finding.replacedBy.length === 0 ? checked : html`${checked} Replacement: ${joined(finding.replacedBy.map(relatedLink), ", ")}.`
+        : finding.replacedBy.length === 0 ? html`${checked} A newer finding replaces it.`
+          : html`${checked} A newer finding replaces it: ${joined(finding.replacedBy.map(relatedLink), ", ")}.`;
       break;
   }
   return html`<div class="status status-${status.kind}">
@@ -1281,12 +1297,38 @@ ${anchors.map((anchor, index) => html`<li>${one ? "" : `Video ${index + 1}: `}${
 `;
 }
 
-/**
- * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
- * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
- * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
- */
-function recordCitationsSection(records: readonly CheckedAtlasRecordCitation[] | undefined, marked: readonly number[] = []): SafeHtml | "" {
+// Owner answer 598a: this is AskRigor's own published fourth edition, not a caller's submitted/read address.
+// Only the exact accepted finding and one matched, unmarked citation can display this companion link.
+const WITHDRAWAL_REPORT = {
+  question: "In the medicine withdrawals we traced, who took the first recorded step to remove the medicine?",
+  claim: "In 41 cases of a medicine leaving the market, we looked for the earliest decision, advice or request on record to withdraw it. It came from the authority that oversees medicines in 13 of 19 EU safety withdrawals from 2002–2011, and from the maker in 5. In a second list of 22 later EU or US cases, some withdrawn for too little benefit, it was 13 and 7. The rest were unclear. AIs did the sorting; no person has checked it. This can't show how many harmful medicines stay on sale.",
+  identifier: "In the withdrawals we traced, regulators acted first more often than the makers",
+  edition: "Fourth edition, 29 December 2026",
+  href: "https://github.com/u-dont-existDOTcom/AskRigor/blob/dc903a4e80c48c9020b682d303aab85424904ddd/docs/research/medicine-withdrawals-who-acted-first/report.md",
+} as const;
+
+function withdrawalReportIndex(finding: ShownFinding): number | undefined {
+  if (finding.status.kind !== "checked" || finding.question !== WITHDRAWAL_REPORT.question ||
+      finding.claim !== WITHDRAWAL_REPORT.claim) return undefined;
+  const records = finding.recordCitations ?? [];
+  const matches = records.flatMap((record, index) =>
+    record.identifier === WITHDRAWAL_REPORT.identifier && record.edition_or_version === WITHDRAWAL_REPORT.edition
+      ? [index] : []);
+  if (matches.length !== 1) return undefined;
+  const index = matches[0]!;
+  if (records[index]!.evidence.passage !== "found" || finding.recordCitationsMarked?.includes(index)) return undefined;
+  const person = finding.personClaims;
+  if (person !== undefined && (person.state !== "read" || person.banner !== null ||
+    Object.entries(person.segments).some(([path, segments]) =>
+      (path === "claim" || path.startsWith(`recordCitations.${index}.`)) && segments.some(segment => segment.type !== "text")) ||
+    Object.keys(person.machine).some(path => path === "claim" || path.startsWith(`recordCitations.${index}.`)))) return undefined;
+  return index;
+}
+
+function recordCitationsSection(finding: ShownFinding): SafeHtml | "" {
+  const records = finding.recordCitations;
+  const marked = finding.recordCitationsMarked ?? [];
+  const companion = withdrawalReportIndex(finding);
   if (!records?.length) return "";
   return html`<section aria-labelledby="record-citations">
 <h2 id="record-citations">Reports, books and archival records</h2>
@@ -1297,13 +1339,20 @@ ${marked.includes(index) ? html`<p>Some text in this citation has been marked or
 <p>Cited for: ${record.claim}</p>
 <p>${atlasRecordEvidenceLabel(record)} ${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.</p>
 ${record.issuer === undefined ? "" : html`<p>Issuer supplied by the researcher: ${record.issuer}</p>`}
-${record.evidence.passage === "unread" ? "" : html`<details><summary>Read receipt</summary>
+${companion === index ? html`<p><a href="${WITHDRAWAL_REPORT.href}" rel="noreferrer noopener">Open AskRigor's report: fourth edition, 29 December 2026</a></p>
+<p>AIs did the sorting; no person has checked it.</p>
+` : ""}${record.evidence.passage === "unread" ? "" : html`<details><summary>Fingerprints of the text that was read</summary>
 <dl><dt>Receipt SHA-256</dt><dd><code>${record.evidence.receipt.receipt_sha256}</code></dd>
 <dt>Page digest</dt><dd><code>${record.evidence.receipt.page_digest}</code></dd>
 <dt>Text digest</dt><dd><code>${record.evidence.receipt.text_digest}</code></dd></dl></details>`}</article>`)}
 </section>`;
 }
 
+/**
+ * The research behind a finding (owner answer 252a), source by source: its title and links, a retraction or concern
+ * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
+ * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
+ */
 function researchSection(research: readonly ShownResearchSource[]): SafeHtml | "" {
   if (research.length === 0) return "";
   return html`<section aria-labelledby="research">
@@ -1514,8 +1563,11 @@ function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml 
  */
 function personText(finding: ShownFinding, path: "claim" | "question" | "usualAnswer" | "appliesTo" | "subject" |
   "whyNotUsual" | "whatWouldChangeIt"): SafeHtml | string {
+  return personSegmentsText(finding, path, finding[path] ?? "");
+}
+function personSegmentsText(finding: ShownFinding, path: string, fallback: string): SafeHtml | string {
   const segments: PersonSegment[] | undefined = finding.personClaims?.segments[path];
-  if (segments === undefined) return finding[path] ?? "";
+  if (segments === undefined) return fallback;
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
       : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
@@ -1533,6 +1585,21 @@ function personBanner(finding: ShownFinding): SafeHtml | "" {
 /** Every finding carries the correction link while the mark is on (design 4.6). */
 function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
   return finding.personClaims === undefined ? "" : html`<p class="person-dispute"><a href="${findingPath(finding.publicationNumber)}/person" rel="nofollow">${PERSON_DISPUTE_LINK}</a></p>
+`;
+}
+
+/** Shared section, independent of the reader layout. */
+export function renderOfficialWarningsSection(finding: ShownFinding): SafeHtml | "" {
+  if (finding.officialWarnings === undefined && !finding.officialWarningsWithheld) return "";
+  return html`<section class="official-warnings" aria-labelledby="official-warnings">
+<h2 id="official-warnings">Official warnings</h2>
+${finding.officialWarningsWithheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${(finding.officialWarnings ?? []).map((block, bi) => html`<div class="warning-source">
+${block.withheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${block.lines.map((line, li) => html`<p>${personSegmentsText(finding, `officialWarnings.${bi}.lines.${li}`, line)}</p>`)}
+${block.link === null ? "" : html`<p><a href="${block.link}" rel="noopener nofollow">${block.linkText}</a></p>`}
+</div>`)}
+</section>
 `;
 }
 
@@ -1603,7 +1670,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(entry => figure(entry))}</section>
-`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+`}${renderOfficialWarningsSection(finding)}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
@@ -1655,7 +1722,7 @@ function labelLine(finding: ShownFinding): SafeHtml {
 `;
   }
   if (status.kind === "checked") {
-    return html`<p class="label-line"><span class="badge badge-page-checked">${statusWords("checked", true)}</span> <span class="aside">AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.</span></p>
+    return html`<p class="label-line"><span class="badge badge-page-checked">${statusWords("checked", true)}</span> <span class="aside">${readerReviewLine(status)}</span></p>
 `;
   }
   return statusBlock(finding, true);
@@ -1767,7 +1834,7 @@ const firmGrade = (certainty: ShownFinding["certainty"]) => certainty === "moder
 function peoplePicture(finding: ShownFinding): SafeHtml | "" {
   const entry = finding.numbers[0];
   if (entry === undefined || !firmGrade(finding.certainty)) return "";
-  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
+  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader, false)) return "";
   const [option, comparator] = binaryGroups({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
     comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
@@ -2076,8 +2143,8 @@ ${range.difference === 0 ? html`<p>The two groups’ rates are the same, so ther
  * over a set time), so they are drawn up front only when the words agree, and otherwise shown folded, said to be the
  * record's.
  */
-function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText): boolean {
-  const given = readerTextNumbers(text);
+function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText, includeFolded = true): boolean {
+  const given = readerTextNumbers(text, includeFolded);
   const has = (value: number) => given.has(String(value));
   const share = (events: number, total: number) =>
     given.has(outOf100(events / total)) || has(Math.round((100 * events) / total));
@@ -2123,7 +2190,7 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
   if (status.kind !== "unreviewed") dates.push(html`Atlas number ${status.atlasNumber}`);
   if (finding.savedOn !== null) dates.push(html`Saved ${day(finding.savedOn)}`);
   if (status.kind !== "unreviewed") {
-    dates.push(html`${status.kind === "lead" ? "Page reviewed" : "Page checked"} ${day(status.checkedOn)}`);
+    dates.push(html`${status.kind === "lead" ? "Finding reviewed" : "Finding checked"} ${day(status.checkedOn)}`);
   }
   if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
   if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
@@ -2142,10 +2209,13 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
     ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
       ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
     : status.kind === "lead" && finding.verifiedBases.length === 0
-      ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
-      : html`${statusWords(status.kind, true)}.`;
-  const changes = text !== undefined || finding.whatWouldChangeIt !== null;
+      ? html`${readerReviewLine(status)} AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
+      : readerReviewLine(status);
+  const more = text?.more === undefined ? "" : folded("more", "More from the studies", html`${text.more.map(entry =>
+    html`<p><strong>${entry.under}</strong> ${entry.text}</p>`)}<p><strong>What would change this</strong> ${text.wouldChange}</p>`, 2, "reader-more");
+  const changes = more === "" && (text !== undefined || finding.whatWouldChangeIt !== null);
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
+  if (more !== "") parts.push(["more", "More from the studies"]);
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
   if (text !== undefined) parts.push(["means", "What it shows"]);
   if (changes) parts.push(["change", "What would change it"]);
@@ -2182,7 +2252,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
-${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${renderOfficialWarningsSection(finding)}${more}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2195,7 +2265,7 @@ ${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).m
 `}${recorded.length === 0 ? "" : html`<dl class="facts">
 ${joined(recorded, "\n")}
 </dl>
-`}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
+`}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${recordCitationsSection(finding)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
     : folded("searches", finding.verifiedBases.includes("zero_record_search")
       ? "What was searched, and found nothing" : "What was searched", html`<ul class="search-list">
 ${finding.searches.map(search)}</ul>
@@ -2232,9 +2302,11 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
+      return entry.labelAfter === "lead"
+        ? html`${atlasReaderLayout.getStore() === true ? "Finding reviewed and kept as a lead" : "Reviewed by supervisors and kept as a lead"}`
+        : html`${statusWords("checked")}`;
     case "edited":
-      return html`Wording edited by supervisors`;
+      return atlasReaderLayout.getStore() === true ? html`Finding wording edited` : html`Wording edited by supervisors`;
     case "corrected":
       return html`Corrected`;
     case "rechecked":
@@ -2772,6 +2844,9 @@ p, li, dd { max-width: 72ch; }
 }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
+.official-warnings { overflow-wrap: anywhere; }
+.official-warnings .warning-source + .warning-source { margin-top: 1rem; }
+.official-warnings p { margin: 0.6rem 0; }
 
 .figure {
   margin: 1.25rem 0;
@@ -3027,6 +3102,13 @@ details.fold { margin: 1.25rem 0; border-top: 1px solid var(--line); }
 details.fold > summary { cursor: pointer; padding: 0.6rem 0 0.2rem; }
 details.fold > summary h2, details.fold > summary h3 { display: inline; margin: 0; }
 details.fold[open] > summary { margin-bottom: 0.5rem; }
+.reader-more > summary { min-height: 44px; }
+.reader-more p { overflow-wrap: anywhere; }
+@media print {
+  /* The print copy includes every study detail, even if the reader never opened the fold. */
+  details.reader-more::details-content { content-visibility: visible; display: block; }
+  details.reader-more > :not(summary) { display: block; }
+}
 .studies .study { margin: 1rem 0; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .studies .study h3 { margin: 0 0 0.2rem; }
 .study-results { margin: 0.4rem 0 0; padding: 0; list-style: none; }

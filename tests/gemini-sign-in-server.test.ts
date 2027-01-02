@@ -38,10 +38,12 @@ import {
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { auditYoutubeCommunity } from "../apps/research-mcp/src/youtube-community-audit.js";
 import { auditYoutubeVideoCommunity } from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { matchTargetedComments, VIDEO_PEOPLE_GUIDANCE, TARGETED_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import { clientViewBytes } from "./helpers/text-payload.js";
 import {
@@ -225,8 +227,30 @@ function canonicalWire(wire: string): string {
   expect(wire.split(fragment)).toHaveLength(2);
   return wire.replace(fragment, "");
 }
-function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
-  wire = canonicalWire(wire);
+// W243 adds exactly one missing-tool direction to this legacy reply when its actual
+// advertised catalog lacks one of the named tools. Reverse that one fragment
+// before the original historical digests, not any other bytes or declarations.
+function rewindW243Notice(wire: string, served: ReadonlySet<string>): string {
+  const known = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
+  const result = JSON.parse(wire).result;
+  const strings = (value: unknown): string[] => typeof value === "string" ? [value]
+    : value !== null && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+  const missing = [...new Set(strings(result).flatMap(value => value.match(/[A-Za-z0-9_]+/gu) ?? [])
+    .filter(name => known.has(name) && !served.has(name)))].sort();
+  if (!missing.length) return wire;
+  const notice = "Missing AskRigor tools in this app: " + missing.join(", ") +
+    ". Steps using them cannot be done here; say in the answer what was not checked.";
+  return replaceOneWireText(wire, "\n" + notice, "");
+}
+
+function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string,
+  served: ReadonlySet<string>, mode?: string): void {
+  wire = rewindW243Notice(canonicalWire(wire), served);
+  // W239 is a wording-only change to the runtime description; both parents
+  // retain their original exact digests after reversing this one fragment.
+  wire = replaceOneWireText(wire,
+    "In apps that show AskRigor's panel, it shows every limit beneath a passing",
+    "The panel shows every limit beneath a passing");
   wire = replaceOneWireText(wire, W263_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
   // W263 explicitly scopes the optional source-line instruction; compare the remaining bytes to both parents.
   wire = replaceOneWireText(wire, "A key claim that rests on a key study can carry a source line:", "A key claim can carry a source line:");
@@ -505,7 +529,9 @@ describe("the full-protocol line on /mcp/gemini", () => {
     expect(await manifestLast()).toEqual(geminiLine);
     expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
     expect(await manifestLast()).not.toEqual(geminiLine);
-  });
+  // Five connections and serial localhost MCP calls run in this one parity check. Hosted
+  // runs measured 3.96–10.05 s, with no fixed wait; leave room for slower shared runners.
+  }, 30_000);
 });
 
 describe("the read-only final check over Gemini's HTTP route", () => {
@@ -527,7 +553,18 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baseline = await list(ordinaryToken);
     const baselineList = JSON.parse(baseline).result;
     expect(baselineList.tools).toHaveLength(23);
-    expect(createHash("sha256").update(JSON.stringify(baselineList)).digest("hex")).toBe(baselineCatalogSha);
+    // W243 publishes exactly the previously missing version value. Restore
+    // only the old description for the historical catalog digest/size proof.
+    const unversioned = (catalog: typeof baselineList) => {
+      const old = structuredClone(catalog);
+      const field = old.tools.find(({ name }: { name: string }) => name === "get_protocol_manifest").inputSchema.properties.tool_list_version;
+      const version = field.description.match(/^([0-9a-f]{16}) \(send this tool-list version\)\.$/u)?.[1];
+      expect(version).toBeDefined();
+      field.description = "The version of AskRigor's tool list this app. Length: ≤100.";
+      expect(version).toBe(digestCanonicalJson(old.tools).slice(0, 16));
+      return old;
+    };
+    expect(createHash("sha256").update(JSON.stringify(unversioned(baselineList))).digest("hex")).toBe(baselineCatalogSha);
     const query = "Synthetic Gemini catalog parity";
     vi.mocked(searchOpenAlex).mockResolvedValue(okEnvelope({
       provider: "openalex", recordType: "openalex_search_result", query: { query },
@@ -555,15 +592,16 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
+    // Owner answer 499a and W146: 24,695 bytes with the new video audit input; off catalog is unchanged.
+    expect(Buffer.byteLength(JSON.stringify(unversioned(enabledList)))).toBe(24_695);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBeLessThan(24_700);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
     expect(searchOpenAlex).toHaveBeenCalledWith(expect.objectContaining({ query }));
 
     // The first unauthenticated catalog must not pin the version for the signed-in developer.
-    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(catalog.tools).slice(0, 16);
+    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(unversioned(catalog).tools).slice(0, 16);
     const manifest = (token: string, version: string) => geminiWireResult(base, "tools/call", token, {
       name: "get_protocol_manifest", arguments: { protocol: "hrp", tool_list_version: version },
     });
@@ -690,8 +728,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(wire, mode).toContain(current);
       expect(wire, mode).not.toContain(previous);
       // Preserve both parent wire results except for their independently specified guidance additions.
+      const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
       expectLegacyFundingWire(canonicalWire(wire).replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
-        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", mode);
+        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", served, mode);
     }
   });
 
@@ -731,8 +770,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       if (block.text === original) block.text = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     }
     // Preserve both parent wire results except for their independently specified guidance additions.
+    const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
     expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
-      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2");
+      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2", served);
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },
@@ -772,6 +812,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       return { comment_id: commentId, top_level_comment_id: commentId, video_id: videoId, parent_id: null, is_reply: false,
         text: "Synthetic café comment. ".repeat(10), like_count: 0, published_at: retrievedAt, updated_at: retrievedAt };
     });
+    const words = ["brighter lantern", "worse lantern", "unchanged lantern"];
+    // Last by the actual content-blind rank, so the supplemental hit is outside the delivered blind prefix.
+    const rank = (id: string) => createHash("sha256").update(id).digest("hex");
+    const rare = [...comments].sort((a, b) => rank(b.comment_id).localeCompare(rank(a.comment_id)))[0]!;
+    rare.text += " brighter lantern";
     const sample = { mode: "all" as const, corpus_count: retrieved, sampled_count: retrieved, comments };
     const common = { provider: "youtube" as const, retrieved_at: retrievedAt, access_status: "api_visible_complete" as const, limitations: [] };
     const auditReceipt = { completion_state: "api_visible_complete" as const, synthesis_lock: "pass" as const,
@@ -785,6 +830,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       reply_pages_cumulative: 0, records_returned_for_analysis: retrieved, top_level_records_returned_for_analysis: retrieved,
       reply_records_returned_for_analysis: 0, reply_count_mismatches: [], corpus_rolling_sha256: "a".repeat(64),
       insufficient_depth: false, continuation_recommended: false, sample,
+      targeted_comments: matchTargetedComments(comments, words), comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE,
       receipt: { ...auditReceipt, chain_started_at_first_page: true, top_level_pagination_exhausted: true, replies_reconciled: true },
     });
     const searches = [{ direction: "general" as const, query: "Fixture community" }];
@@ -800,7 +846,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
         unfiltered_retrieval_attempted_for_all: true, replies_requested_for_all: true,
         pagination_exhausted_for_complete_videos: true, replies_reconciled_for_complete_videos: true },
     });
-    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, run } });
+    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, comment_search_words: words, run } });
+    expect(video.structuredContent?.targeted_comments).toMatchObject({
+      matched: 1, shown: 1, words, matches: [{ id: rare.comment_id }], guidance: TARGETED_GUIDANCE,
+    });
+    expect(video.structuredContent?.comment_reading_guidance).toBe(VIDEO_PEOPLE_GUIDANCE);
+    expect(text(video)).toContain(TARGETED_GUIDANCE);
+    expect((video.structuredContent?.sample as { comments: { id: string }[] }).comments.map(({ id }) => id)).not.toContain(rare.comment_id);
     const community = await gemini.callTool({ name: "audit_youtube_community", arguments: {
       research_question: "Fixture question", searches, max_videos: 1, sample_comments_per_video: retrieved, run,
     } });

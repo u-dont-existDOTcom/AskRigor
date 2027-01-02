@@ -39,9 +39,9 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"
 
-      # W219A: the rollback schema regression reads the original release from Git.
-      - name: Fetch the pinned first-release rollback schema
-        run: git fetch --no-tags --depth=1 origin 667e910c26b823588174ed7ba0203bdbefe3836d
+      # W219A and W357: rollback regressions read the exact older releases from Git.
+      - name: Fetch the pinned first-release and second-release rollback schemas
+        run: git fetch --no-tags --depth=1 origin 667e910c26b823588174ed7ba0203bdbefe3836d a16b947aefffa45e53c007514e781806f7de869b
 
       - name: Set up exact Node runtime
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5

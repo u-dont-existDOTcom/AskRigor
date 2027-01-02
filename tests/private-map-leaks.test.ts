@@ -598,6 +598,160 @@ describe("the check as a command and a pre-push hook", () => {
     expect(result.stderr).toContain("none was recognized");
   });
 
+  describe("merge resolution guard", () => {
+    const conflict = (name: string, theirs = "their line\n", path = "note.md") => {
+      const repo = repoWith(name, { [path]: "base line\n" });
+      git(repo, "branch", "side");
+      commit(repo, { [path]: "our line\n" }, "Our side");
+      git(repo, "switch", "-q", "side");
+      commit(repo, { [path]: theirs }, "Their side");
+      git(repo, "switch", "-q", "main");
+      const merged = run("git", ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "merge", "--no-commit", "side"], repo);
+      expect(merged.status, merged.stderr).toBe(1);
+      expect(git(repo, "ls-files", "-u")).not.toBe("");
+      return repo;
+    };
+    const cleanJoin = (name: string, side: Record<string, string> = { "side.md": "side\n" }, note = "unchanged\n") => {
+      const repo = repoWith(name, { "note.md": note });
+      git(repo, "branch", "side");
+      commit(repo, { "our.md": "ours\n" }, "Our side");
+      git(repo, "switch", "-q", "side");
+      commit(repo, side, "Their side");
+      git(repo, "switch", "-q", "main");
+      git(repo, "merge", "--no-ff", "--no-commit", "side");
+      return repo;
+    };
+    const checkMerge = (repo: string) => check(repo, "range", "HEAD^!");
+
+    it("refuses new totals, IDs and clusters written only during conflict resolution", () => {
+      const repo = conflict("merge-conflict");
+      commit(repo, { "note.md": `New total: 7,413\nVideo: ${VIDEO_ONE}\nSample: 350\nTried: 53\nBetter: 41\n` }, "Resolve");
+      const result = checkMerge(repo);
+      const text = printed(result);
+      expect(result.status, text).toBe(1);
+      expect(text).toContain("note.md:1: a comment total");
+      expect(text).toContain("note.md:2: a video ID");
+      expect(text).toContain("several counts");
+      for (const value of [VIDEO_ONE, "7,413", "7413", "350", "53", "41"]) expect(text).not.toContain(value);
+    });
+
+    it("does not report an inherited clean-merge line twice", () => {
+      const repo = cleanJoin("merge-clean", { "side.md": "Total: 7,413\n" });
+      git(repo, "commit", "-qm", "Join");
+      const only = checkMerge(repo);
+      expect(only.status, only.stderr).toBe(0);
+      const both = check(repo, "range", "HEAD^1..HEAD");
+      expect(both.status, both.stderr).toBe(1);
+      expect(printed(both).match(/side\.md:1: a comment total/g)).toHaveLength(1);
+    });
+
+    it("refuses an evil merge's hand-added line even though there was no conflict", () => {
+      const repo = cleanJoin("merge-evil");
+      commit(repo, { "note.md": "unchanged\nTotal: 7,413\n" }, "Join and edit");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(printed(result)).toContain("note.md:2: a comment total");
+    });
+
+    it("does not re-report a conflict resolution that merely takes the other side", () => {
+      const text = "Total: 7,413\n";
+      const repo = conflict("merge-one-side", text);
+      commit(repo, { "note.md": text }, "Take theirs");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(0);
+    });
+
+    it("refuses a three-parent merge, rather than treating its empty remerge diff as clean", () => {
+      const repo = repoWith("merge-octopus", { "note.md": "base\n" });
+      git(repo, "branch", "side");
+      git(repo, "branch", "third");
+      commit(repo, { "our.md": "ours\n" });
+      git(repo, "switch", "-q", "side");
+      commit(repo, { "side.md": "side\n" });
+      git(repo, "switch", "-q", "third");
+      commit(repo, { "third.md": "third\n" });
+      git(repo, "switch", "-q", "main");
+      git(repo, "merge", "--no-ff", "-m", "Three parents", "side", "third");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("more than two merge parents");
+    });
+
+    it("refuses a pure rename and empty-file name introduced by the merge", () => {
+      const repo = cleanJoin("merge-names");
+      git(repo, "mv", "note.md", `renamed ${VIDEO_ONE}.md`);
+      commit(repo, { [`empty-${VIDEO_TWO}.md`]: "" }, "Join and rename");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      const text = printed(result);
+      expect(text).toContain("renamed [private video ID].md (file name)");
+      expect(text).toContain("empty-[private video ID].md (file name)");
+      expect(text).not.toContain(VIDEO_ONE);
+      expect(text).not.toContain(VIDEO_TWO);
+    });
+
+    it("reads new lines under the destination of an edited rename", () => {
+      const base = "A long existing opening sentence.\nA long existing closing sentence.\n";
+      const repo = cleanJoin("merge-rename-content", undefined, base);
+      git(repo, "mv", "note.md", "moved note.md");
+      commit(repo, { "moved note.md": base + "Total: 7,413\n" }, "Join and edit rename");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(printed(result)).toContain("moved note.md:3: a comment total");
+    });
+
+    it("refuses a quoted merge path rather than silently missing its name", () => {
+      const repo = cleanJoin("merge-quoted-name");
+      commit(repo, { "ambiguous\tname.md": "small addition\n" }, "Join and create file");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("unrecognized or ambiguous merge path");
+    });
+
+    it("refuses an unreadable binary difference introduced by the merge", () => {
+      const repo = cleanJoin("merge-binary");
+      writeFileSync(join(repo, "data.bin"), Buffer.from("binary\0data"));
+      git(repo, "add", "data.bin");
+      git(repo, "commit", "-qm", "Join and add binary");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("binary merge difference");
+    });
+
+    it("refuses a shallow history whose hidden parents cannot be inspected", () => {
+      const repo = cleanJoin("merge-shallow-source");
+      git(repo, "commit", "-qm", "Join");
+      const shallow = join(work, "merge-shallow");
+      git(work, "clone", "--depth=1", `file://${repo}`, shallow);
+      const result = check(shallow, "range", "HEAD");
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("non-shallow Git history");
+    });
+
+    it("uses the exact byte/path year approval for a merge-only added line", () => {
+      const folder = join(work, "merge-year-maps");
+      mkdirSync(folder);
+      writeFileSync(join(folder, "comment-maps.json"), YEAR_MAPS_JSON);
+      const path = "docs/study.md";
+      const line = "J Invent Med 1987;160:301–310";
+      const repo = conflict("merge-year", "their line\n", path);
+      env[MAPS_VARIABLE] = folder;
+      try {
+        commit(repo, { [path]: line + "\n" }, "Resolve");
+        const denied = checkMerge(repo);
+        expect(denied.status, denied.stderr).toBe(1);
+        expect(printed(denied)).toContain("docs/study.md:1");
+        expect(printed(denied)).not.toContain("1987");
+        writeFileSync(join(folder, YEAR_LINES_FILE), JSON.stringify([entryFor(path, line + "\n")]));
+        const accepted = checkMerge(repo);
+        expect(accepted.status, accepted.stderr).toBe(0);
+        expect(accepted.stderr).toContain("1 listed year-line occurrence(s) excepted");
+      } finally {
+        env[MAPS_VARIABLE] = mapsFolder;
+      }
+    });
+  });
+
   describe("pushing through the hook", () => {
     const clone = (name: string) => {
       const remote = join(work, `${name}-remote.git`);

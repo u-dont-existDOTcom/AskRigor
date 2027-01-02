@@ -290,7 +290,7 @@ function researchAccess(account: AtlasResearchAccount): Pick<AtlasFeatureRow, "o
     forYou: account.status === "REVOKED"
       ? `You turned research access off. Before you research again, your AI app asks you to choose free contributor ` +
         `use, under the free-use notice (${notice}), or paid private use.`
-      : `Not chosen yet, or AskRigor's free-use notice now collects or publishes more than the one you accepted. ` +
+      : `Not chosen yet, or you need to accept AskRigor's current free-use notice. ` +
         "Before research, your AI app " +
         `shows you the current notice (${notice}) and asks you to choose free contributor use or paid private use.`,
     whoPays: "Free contributor use costs nothing: it is reciprocal. Paid private use needs a paid private entitlement, " +
@@ -455,7 +455,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       id: "sharing",
       name: "Sharing an answer with AskRigor",
       ...available(server.sharedAnswers, usable, "When an answer ends with AskRigor's offer, you can send a " +
-        "de-identified copy of your question and the answer to help improve AskRigor. Nothing is sent before you confirm."),
+        "de-identified copy of your question and the answer to help improve AskRigor. Your AI is told to wait until you confirm."),
       whoPays: "No one.",
       limit: `${SHARED_ANSWER_DAILY_LIMIT} a day from your account. Each copy is kept apart from your account and never ` +
         `made public, for ${SHARED_ANSWER_RETENTION_DAYS} days; the code you get deletes it sooner.`,

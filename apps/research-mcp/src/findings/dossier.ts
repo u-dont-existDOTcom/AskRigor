@@ -15,6 +15,7 @@ import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { devAccountKeysFromEnv, DEV_ACCOUNT_REFERENCE_CHARACTERS } from "../config.js";
 import { discoveryQueryDigest, verifyResearchReceipt, RESEARCH_RECEIPT_MAX_AGE_MS } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
+import { STUDY_FIGURE_GUIDANCE } from "./card-reminder.js";
 import { dossierYouTubeSources, YOUTUBE_SOURCES, type YouTubeSource } from "./dossier-youtube.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
@@ -336,6 +337,8 @@ const DOSSIER_CHECK_PROBLEMS = {
   result_study_not_read: "a result's study must have been read in this research (its abstract at least) or be held " +
     "by a checked Atlas finding used here; name the exact version the reading's receipt identifies, not a search hit " +
     "or a different version",
+  result_study_file_only: "the study was read from the person's file without a public full reading; a public abstract " +
+    "or record does not back its results in the dossier. Leave this study's results out",
   provenance_missing: "a result with a figure says whether the figure is reported, calculated or from_table",
   calculation_missing: "a calculated figure is a value figure with its calculation: the operation and the two " +
     "numbers it was done on",
@@ -355,6 +358,9 @@ const DOSSIER_CHECK_PROBLEMS = {
   finding_rests_on_unread_study: "a finding rests only on studies read in this research (their abstract at least) " +
     "or held by a checked Atlas finding used here; use the exact version actually read, not an identifier for a " +
     "different version",
+  finding_rests_on_file_only_study: "the conclusion rests on a study read from the person's file without a public " +
+    "full reading, directly or through a result. A public abstract or record does not back it here. Leave this study's " +
+    "results and the conclusions that rest on them out of the dossier",
   form_mismatch: "a finding's form must be the form of every study it rests on, directly or through a result: when " +
     "its studies' forms differ, leave the finding's form out",
   finding_without_backing: "a finding rests on at least one study or result read here, or on community; a search " +
@@ -381,7 +387,8 @@ type DossierCheckRule = keyof typeof DOSSIER_CHECK_PROBLEMS;
 export function dossierProblemExplanation(rule: string): string | undefined {
   if (Object.hasOwn(DOSSIER_CHECK_PROBLEMS, rule)) return DOSSIER_CHECK_PROBLEMS[rule as DossierCheckRule];
   if (Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) {
-    return `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which blocks this submission`;
+    const refusal = `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which blocks this submission`;
+    return rule === "direct_identifier" || rule === "contact_details" ? refusal + ". " + STUDY_FIGURE_GUIDANCE : refusal;
   }
   const reading = /^privacy_reading_([a-z_]+)$/u.exec(rule)?.[1];
   return reading !== undefined && (DOSSIER_PRIVACY_REFUSALS as readonly string[]).includes(reading)
@@ -581,6 +588,8 @@ export function checkResearchDossier(
     /** Server-configured reading that must pass the exact text before storage. */
     privacyReading?: DossierPrivacyReader;
     atlasSources: ReadonlySet<string>;
+    /** The final check's file-only studies, including the identifiers it links to each. */
+    fileOnlySources?: ReadonlySet<string>;
     /** Whether this research read YouTube comments, as the final check itself decides it (owner answer 219b). */
     commentsRead: boolean;
     youtubeSources?: ReadonlySet<YouTubeSource>;
@@ -669,6 +678,11 @@ export function checkResearchDossier(
     .flatMap((value) => { const identifier = identifiersOf(value); return identifier === undefined ? [] : [identifierKey(identifier)]; }));
   const forms = new Set(input.forms.map((form) => form.toLowerCase()));
   const studies = new Map<string, CheckedStudy>();
+  const fileOnlyKeys = new Set([...context.fileOnlySources ?? []].flatMap((source) => {
+    const identifier = identifiersOf(source);
+    return identifier === undefined ? [] : [identifierKey(identifier)];
+  }));
+  const fileOnlyStudies = new Set<string>();
   const papers = new Map<string, number>();
   const reviewedDescriptions = new Set<string>();
   const privacyReferrals: DossierProblem[] = [];
@@ -710,6 +724,7 @@ export function checkResearchDossier(
     if (duplicate !== undefined) problem(`studies[${index}]`, "duplicate_paper");
     for (const key of all.keys()) if (!papers.has(key)) papers.set(key, index);
     studies.set(study.id, { identifiers: [...all.values()], read });
+    if ([...all.keys()].some((key) => fileOnlyKeys.has(key))) fileOnlyStudies.add(study.id);
     if (context.privacyReading !== undefined && paper !== undefined && BACKING_READINGS.has(read) &&
       study.decision === "used" && (study.kind === "human_trial" || study.kind === "human_observational")) {
       reviewedDescriptions.add(`studies[${index}].design`);
@@ -718,7 +733,7 @@ export function checkResearchDossier(
   });
   const backed = (studyId: string) => {
     const study = studies.get(studyId);
-    return study !== undefined && BACKING_READINGS.has(study.read);
+    return study !== undefined && !fileOnlyStudies.has(studyId) && BACKING_READINGS.has(study.read);
   };
   const studyForm = (studyId: string) => input.studies.find(({ id }) => id === studyId)?.form?.toLowerCase();
 
@@ -726,6 +741,7 @@ export function checkResearchDossier(
   input.results.forEach((result, index) => {
     const at = `results[${index}]`;
     if (ids.get(result.study) !== "study") problem(`${at}.study`, "unknown_reference");
+    else if (fileOnlyStudies.has(result.study)) problem(`${at}.study`, "result_study_file_only");
     else if (!backed(result.study)) problem(`${at}.study`, "result_study_not_read");
     const figure = result.figure;
     if (figure !== undefined && result.provenance === undefined) problem(`${at}.provenance`, "provenance_missing");
@@ -823,7 +839,9 @@ export function checkResearchDossier(
       }
       const studyId = kind === "study" ? reference : input.results.find(({ id }) => id === reference)?.study;
       if (studyId === undefined) return;
-      if (!backed(studyId)) {
+      if (fileOnlyStudies.has(studyId)) {
+        problem(path, "finding_rests_on_file_only_study");
+      } else if (!backed(studyId)) {
         // A result's own study is checked with the result.
         if (kind === "study") problem(path, "finding_rests_on_unread_study");
       } else backing = true;
@@ -1076,6 +1094,8 @@ export interface ResearchDossierSaveRequest {
   receipts: readonly string[];
   /** The call's atlas_reuse declarations: a study held by a checked Atlas finding used here reads "from_atlas". */
   atlasReuse: readonly AtlasReuse[];
+  /** File-only study identifiers from the final check, including signed aliases; never file names or content. */
+  fileOnlySources?: ReadonlySet<string>;
   /** The findings card saved in the same call, as ARF-####. */
   cardId: string | undefined;
   /** Whether this research read YouTube comments, as the final check decided it (its onCommentsRead). */
@@ -1212,11 +1232,12 @@ export async function saveResearchDossier(
   // Each problem by path and rule, and each rule's explanation once, in the disposition and in the note.
   const insufficient = (problems: DossierProblem[], reason = "checks_failed", final = false,
     shapeHints: readonly string[] = []): ResearchDossierSaveOutcome => {
-    // Keep one path for each declaration failure, even if other diagnostics fill the response.
+    // Keep one path for each prioritized declaration or file-only failure, even if other diagnostics fill the response.
     const priority = new Map<string, DossierProblem>();
     for (const problem of problems) {
       if ((problem.path.endsWith(".youtube_use") || problem.rule === "held_card_finding" ||
-        problem.rule === "youtube_comment_material") && !priority.has(problem.rule)) priority.set(problem.rule, problem);
+        problem.rule === "youtube_comment_material" || problem.rule === "result_study_file_only" ||
+        problem.rule === "finding_rests_on_file_only_study") && !priority.has(problem.rule)) priority.set(problem.rule, problem);
     }
     const shown = problems.length <= PROBLEMS_SHOWN ? problems :
       [...new Set([...priority.values(), ...problems])].slice(0, PROBLEMS_SHOWN);
@@ -1302,6 +1323,7 @@ export async function saveResearchDossier(
   const { problems, checked, final, refusalMarks, shapeHints } = !parsed.success ? invalidShape(parsed.error, request.dossier.value)
     : { ...checkResearchDossier(parsed.data, {
       receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces, youtubeSources,
+      ...(request.fileOnlySources === undefined ? {} : { fileOnlySources: request.fileOnlySources }),
       ...(request.discussionThreadsRead === undefined ? {} : { discussionThreadsRead: request.discussionThreadsRead }),
       ...(enrolled ? { privacyReading: async () => ({ status: "unavailable" as const, reason: "off" as const }) }
         : privacyReading === undefined ? {} : { privacyReading }),

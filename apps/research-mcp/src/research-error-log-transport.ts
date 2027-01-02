@@ -1,5 +1,6 @@
 import { withoutDeliveryGuidance } from "./tool-result.js";
 import { liveFollowUpRuleNames, withoutFollowUpNotesForLogs } from "./conversation-learning.js";
+import { FULL_TEXT_REPLY_MS, withFullTextRequest } from "@askrigor/sources";
 import { withinDeadline } from "./deadline.js";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
@@ -88,6 +89,8 @@ class ObservedCall {
   private sdkClosed = false;
   private savingReply = false;
   handedToTransport = false;
+  readonly cancellation = new AbortController();
+  fullTextStarted?: number;
 
   constructor(private readonly project: ProjectReply, trackHandler: boolean) {
     if (trackHandler) this.diagnostics.handlerFinished = (result) => {
@@ -112,6 +115,7 @@ class ObservedCall {
   }
 
   disconnected(sdkClosed: boolean) {
+    this.cancellation.abort();
     this.sdkClosed ||= sdkClosed;
     this.partial ??= this.project({ rpcKind: "internal_error" }, { callId: this.callId, replyState: "disconnected" });
     if (this.sdkClosed && this.reply && !this.savingReply) void this.saveCompleted();
@@ -148,18 +152,33 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
 
   /** Attach after identity verification, before server setup or SDK dispatch can yield. */
   watchResponse(body: unknown, response: ServerResponse): void {
+    const cancelFullText = () => {
+      if (response.writableFinished) return;
+      for (const message of Array.isArray(body) ? body : [body]) {
+        if (isJSONRPCRequest(message) && message.method === "tools/call" && message.params?.name === "acquire_open_full_text") {
+          this.call(message.id, message.params)?.cancellation.abort();
+        }
+      }
+    };
+    response.once("close", cancelFullText);
+    if (response.destroyed) cancelFullText();
     if (!this.researchRecord || !this.identity.accountKey) return;
     this.response = response;
     const disconnected = () => {
       if (response.writableFinished) return;
       for (const message of Array.isArray(body) ? body : [body]) {
         if (isJSONRPCRequest(message) && message.method === "tools/call") {
-          this.call(message.id, message.params)?.disconnected(false);
+          const call = this.call(message.id, message.params);
+          call?.cancellation.abort();
+          if (this.researchRecord && this.identity.accountKey) call?.disconnected(false);
         }
       }
     };
     response.once("finish", () => {
-      for (const call of this.calls.values()) if (!call.handedToTransport) call.disconnected(true);
+      for (const call of this.calls.values()) if (!call.handedToTransport) {
+        call.cancellation.abort();
+        if (this.researchRecord && this.identity.accountKey) call.disconnected(true);
+      }
       this.calls.clear();
     });
     response.once("close", disconnected);
@@ -177,7 +196,11 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           if (args !== message.params.arguments) message = { ...message, params: { ...message.params, arguments: args } };
         }
         if (call !== undefined) {
-          observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra));
+          if (message.params?.name === "acquire_open_full_text") {
+            call.fullTextStarted = this.httpTiming?.started ?? performance.now();
+            withFullTextRequest(call.fullTextStarted, call.cancellation.signal, () =>
+              observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra)));
+          } else observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra));
           return;
         }
       }
@@ -192,7 +215,10 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const requestId = message.id;
         const call = this.calls.get(requestId);
         if (isJSONRPCResponse(message)) {
-          const warning = await call?.complete({ result: message.result });
+          const recording = call?.complete({ result: message.result });
+          const warning = recording !== undefined && call?.fullTextStarted !== undefined
+            ? await withinDeadline(recording, Math.max(0, FULL_TEXT_REPLY_MS - 250 - (performance.now() - call.fullTextStarted)), undefined)
+            : await recording;
           if (warning !== undefined) message = { ...message, result: researchRecordMessage(message.result, warning) };
         } else {
           const warning = await call?.complete({ rpcKind: message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error",

@@ -35,6 +35,15 @@ export const COMMUNITY_LEADS_GUIDANCE = "Turn each option, dose, form, responder
   "that the question didn't name into a study search, as a task on the person's menu (manage_research_access " +
   "plan_research, loop people_to_studies), and declare it in finalize_research's later_inputs.community_leads.";
 
+export const COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE = "For new leads in reports read, later_inputs.community_leads: " +
+  "{lead, from (read thread links/video:<id>), state (" + COMMUNITY_LEAD_STATES.join("/") + "), " +
+  "search_query (exact study search, pass receipt), studies (" + COMMUNITY_LEAD_STUDIES.join("/") + "), " +
+  "answer_quote (exact answer words), reason (not_searched)}. Empty list if no new leads; contradicted requires same option, people, outcome and time.";
+
+export const COMMUNITY_LEADS_FIRST_CHECK_COMPACT = "New report leads later_inputs.community_leads {lead,from read thread URL/video:<id>,state " +
+  COMMUNITY_LEAD_STATES.join("/") + ",search_query exact+receipt,studies " + COMMUNITY_LEAD_STUDIES.join("/") +
+  ",answer_quote exact,reason if not_searched}; [] if none. Contradicted only same option,people,outcome,time.";
+
 export const communityLeadSchema = z.object({
   // A lead names something, so it holds a letter or digit in some script; "..." names nothing (review of 5 Nov 2026).
   // A lead too short to name anything gets the length note alone.
@@ -105,7 +114,7 @@ export function communityLeadVideo(source: string): string | undefined {
 
 // The end of a lead that only closes it: white space and . , : ; with their full-width and CJK forms. A ? or ! stays,
 // since it carries meaning ("¿magnesio?"). Structural, the same in any language.
-const LEAD_CLOSING = /[\s.,:;。、：；，．]+$/u;
+const LEAD_CLOSING = /(?<![\s.,:;。、：；，．])[\s.,:;。、：；，．]+$/u;
 
 /**
  * A lead as the limit for leads not searched names it: on one line, without a closing mark, and with a semicolon inside

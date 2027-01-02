@@ -55,6 +55,7 @@ import {
   PostgresResearchContributionReviewStore,
   RESEARCH_MAP_CONSENT,
   RESEARCH_USE_NOTICE_VERSION,
+  researchUseNoticeCovered,
   ResearchContributionRejectedError,
   ResearchContributionReviewService,
   ResearchContributorAccessService,
@@ -102,6 +103,7 @@ const NOW = "2026-09-01T02:00:00.000Z";
 const FREE_SUBJECT = "auth0|synthetic-postgres-free-user";
 const PAID_SUBJECT = "auth0|synthetic-postgres-paid-user";
 const REVIEW_SUBJECT = "auth0|synthetic-postgres-review-user";
+const V6 = "free-contributor-v6-2026-11-15";
 const EARLIER_NOTICES = [
   "free-contributor-v1-2026-09-01",
   "free-contributor-v2-2026-09-30",
@@ -188,7 +190,7 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
   const lateIds = [...(live63 ? ["0083_atlas_claim_sources"] : []), "0087_account_preferences",
     "0088_atlas_research_requests", "0063_research_privacy", "0069_conversation_learning",
     "0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
-    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions", "0091_ncbi_pmc_error_source"];
+    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions", "0091_ncbi_pmc_error_source","0092_research_use_notice_v7"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
@@ -302,7 +304,10 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     // W142: the new server with the preceding database and reader layout off. The reader's
     // optional tag sidecar must not turn a previously readable safety record into a SQL error.
     if (!live63) {
-      const oldSource = new PostgresAtlasPageSource({ connectionString: adminUrl, schema, personClaimsSince: "2026-12-26T00:00:00Z" });
+      // A finding without a reading is hidden seven days after this date (PERSON_UNREAD_SHOWN_MS), so the date is
+      // yesterday's: a fixed one made this check fail by itself from 2 January 2027.
+      const oldSource = new PostgresAtlasPageSource({ connectionString: adminUrl, schema,
+        personClaimsSince: new Date(Date.now() - 24 * 60 * 60 * 1_000).toISOString() });
       try {
         const read = await oldSource.read(async reads => reads.personClaims!.readReadings([publication]));
         assert(read.length === 1 && read[0]?.tagReading === undefined && read[0]?.combinedAttemptDigest === undefined,
@@ -756,15 +761,35 @@ async function verify(
     ));
     checks.push("findings_save_stored_on_by_default_kept_by_save_and_only_account_columns_updatable");
 
+    // The candidate materiality flag determines whether v6 is carried forward.
+    const carriedSubject = "auth0|synthetic-carried-notice";
+    await service.acceptFreeContributor(carriedSubject, FREE_AGREEMENT);
+    const carriedKey = service.accountKeyForSubject(carriedSubject);
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [carriedKey, V6]);
+    const readCarried = async () => (await admin.query(
+      `SELECT to_jsonb(a) AS row FROM ${SCHEMA}.research_use_accounts a WHERE account_key=$1`, [carriedKey])).rows[0].row;
+    const beforeCarried = await readCarried();
+    const viewCarried = await service.inspect(carriedSubject);
+    if (researchUseNoticeCovered(V6)) {
+      assert(viewCarried.status === "ACTIVE" && viewCarried.acceptance?.noticeVersion === V6, "V6_NOT_CARRIED");
+      assert(await service.requireActive(carriedSubject) === "FREE_CONTRIBUTOR", "V6_RESEARCH_REFUSED");
+    } else {
+      assert(viewCarried.status === "UNENROLLED", "MATERIAL_V7_DID_NOT_ASK");
+      await expectCode(() => service.requireActive(carriedSubject), "RESEARCH_ACCESS_REQUIRED");
+    }
+    assert(isDeepStrictEqual(await readCarried(), beforeCarried), "READ_OF_V6_REWROTE_YES");
+    checks.push("v6_carry_or_renew_respects_materiality_without_rewriting_the_yes");
+
     // Owner answer 307b: v6 joins the earlier five notices (v5 from owner answer 253a, v4 from owner answer 171), each
     // of which requires reacceptance before research, since every version so far is material.
     const noticeV4MigrationRows = await admin.query<{ migration_id: string }>(
       `SELECT migration_id FROM ${SCHEMA}.schema_migrations
        WHERE migration_id IN ('0020_research_use_notice_v4', '0028_research_use_notice_v5',
-         '0036_research_use_notice_v6')`,
+         '0036_research_use_notice_v6', '0092_research_use_notice_v7')`,
     );
-    assert(noticeV4MigrationRows.rowCount === 3, "MIGRATION_0020_0028_OR_0036_NOT_APPLIED");
-    assert(RESEARCH_USE_NOTICE_VERSION === "free-contributor-v6-2026-11-15", "NOTICE_V6_NOT_CURRENT");
+    assert(noticeV4MigrationRows.rowCount === 4, "MIGRATION_0020_0028_OR_0036_NOT_APPLIED");
+    assert(RESEARCH_USE_NOTICE_VERSION === "free-contributor-v7-2026-12-27", "NOTICE_V7_NOT_CURRENT");
     for (const earlier of EARLIER_NOTICES) {
       const subject = `auth0|synthetic-postgres-${earlier}-user`;
       await service.acceptFreeContributor(subject, FREE_AGREEMENT);
@@ -801,7 +826,7 @@ async function verify(
         [earlierKey],
       ), "research_use_accounts_free_notice_check");
     }
-    checks.push("notice_v6_admitted_and_v1_v2_v3_v4_v5_accounts_accept_it_before_research");
+    checks.push("notice_v7_admitted_and_v1_v2_v3_v4_v5_accounts_accept_it_before_research");
 
     // The owner, 6 November 2026: migration 0031 records how a free account's notice was accepted, by the person or by
     // the owner's standing instruction for the owner's own login, at activated_at; a write that changes activated_at
@@ -818,6 +843,8 @@ async function verify(
     await verifyResearchDossiers({ admin, restricted, service, reviewUrl, readerUrl, checks });
     // 16 Nov 2026: the index for the proposal lookup by idempotency key (0038).
     await verifyProposalIdempotencyIndex({ admin, store, service, checks });
+    const restoredMigrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema: SCHEMA });
+    try { await restoredMigrator.migrate(); } finally { await restoredMigrator.close(); }
     // Atlas news, stage 1 (0043): staged by the access role, committed whole or not at all by the review role, closed to
     // every role's table reads, the reader's included.
     await verifyAtlasNews({ admin, accessUrl, reviewUrl, readerUrl, checks });
@@ -1991,26 +2018,35 @@ async function verifyResearchDossiers(context: {
   const tables = ["dossier_reader_account", "dossier_reader_pair", "dossier_reader_job",
     "dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
-  const snapshot = async () => JSON.stringify({
-    tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
+  const snapshot = async (db: Pick<Pool, "query"> = admin) => JSON.stringify({
+    tables: (await db.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = $1 AND c.relname LIKE 'research_dossier%'
       ORDER BY c.relname`, [SCHEMA])).rows,
-    constraints: (await admin.query(`SELECT conrelid::regclass::text AS on_table, conname,
+    constraints: (await db.query(`SELECT conrelid::regclass::text AS on_table, conname,
       pg_get_constraintdef(oid) AS definition FROM pg_constraint
       WHERE conrelid::regclass::text LIKE '${SCHEMA}.research_dossier%' ORDER BY 1, 2`)).rows,
-    triggers: (await admin.query(`SELECT tgrelid::regclass::text AS on_table, tgname FROM pg_trigger
+    triggers: (await db.query(`SELECT tgrelid::regclass::text AS on_table, tgname FROM pg_trigger
       WHERE NOT tgisinternal AND (tgrelid::regclass::text LIKE '${SCHEMA}.research_dossier%'
         OR tgname = 'research_dossiers_withdraw_on_revocation') ORDER BY 1, 2`)).rows,
-    functions: (await admin.query(`SELECT p.proname, p.prosecdef, p.proacl::text AS acl FROM pg_proc p
+    functions: (await db.query(`SELECT p.proname, p.prosecdef, p.proacl::text AS acl FROM pg_proc p
       JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = $1 AND p.proname LIKE '%research_dossier%'
       ORDER BY p.proname`, [SCHEMA])).rows,
   });
   const original = await snapshot();
   const migration = (await readFile(resolve("packages/evidence-repository/migrations/0037_research_dossiers.sql"), "utf8"))
     .replaceAll("__SCHEMA__", SCHEMA);
-  await admin.query(migration);
-  await admin.query(migration);
-  assert(await snapshot() === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
+  // Replaying 0037 alone deliberately reinstalls its v6-only append. Preserve
+  // that old migration's idempotence check, but do not leave those historical
+  // function bodies in place for the current-edition tests.
+  const historicalReplay = await admin.connect();
+  try {
+    await historicalReplay.query("BEGIN");
+    await historicalReplay.query(migration);
+    await historicalReplay.query(migration);
+    assert(await snapshot(historicalReplay) === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
+  } finally {
+    try { await historicalReplay.query("ROLLBACK"); } finally { historicalReplay.release(); }
+  }
   checks.push("dossier_migration_0037_applied_and_safe_to_run_again");
 
   // No table or sequence right for any role, PUBLIC or the canonical reader; each function for its one role.
@@ -2118,7 +2154,7 @@ async function verifyResearchDossiers(context: {
         await db.query(`CREATE FUNCTION pg_temp.prior_reader(op text, q jsonb) RETURNS jsonb
           LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$
           ${sql.replace(current, old)} $probe$`);
-        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, q])).rows[0].answer;
+        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, { ...q, coveredNotices: [RESEARCH_USE_NOTICE_VERSION] }])).rows[0].answer;
         assert(!check(observe ? await observe(db) : prior), label + "_MISSED_BREAK");
       } finally {
         try { await db.query("ROLLBACK"); } finally { db.release(); }
@@ -2133,6 +2169,17 @@ async function verifyResearchDossiers(context: {
     one.digest = digest(one.candidate);
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [account, V6]);
+    const excluded = await admin.query(`SELECT ${SCHEMA}.dossier_reader('peek', $1) AS answer`,
+      [{ ...auth, coveredNotices: [RESEARCH_USE_NOTICE_VERSION] }]);
+    assert(excluded.rows[0].answer.status === "unavailable", "MATERIAL_NOTICE_READER_BYPASS");
+    assert((await cmd("peek", { ...auth, coveredNotices: [V6] })).status ===
+      (researchUseNoticeCovered(V6) ? "waiting" : "unavailable"), "READER_COVERAGE_NOT_SERVER_OWNED");
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [account, RESEARCH_USE_NOTICE_VERSION]);
+    checks.push("paired_reader_respects_the_server_notice_coverage_even_with_an_existing_pair");
+
     assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "not_paired", "WRONG_READER");
     assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
     await withoutFix("claim_ignores_queued_rubric", "'digest',j.digest);",
@@ -2169,17 +2216,22 @@ async function verifyResearchDossiers(context: {
       "REFUSAL_OVERWRITTEN");
     assert((await store.readVersion(account, one.candidate.versionId)) === null, "REFUSED_READER_STORED");
     const next = make("reader-v2");
-    await cmd("queue", next);
+    const queuedNext = await cmd("queue", next);
+    assert(queuedNext.status === "waiting", "READER_NEXT_QUEUE_" + String(queuedNext.status));
     const second = { ...auth, ticket: hex("store"), digest: next.digest };
-    await cmd("claim", second);
+    const claimedNext = await cmd("claim", second);
+    assert(claimedNext.status === "claimed" && claimedNext.digest === next.digest, "READER_NEXT_CLAIM_" + String(claimedNext.status));
     const prepared = await cmd("prepare", second);
+    assert(prepared.status === "prepared", "READER_NEXT_PREPARE_" + String(prepared.status));
     const savedAt = String(prepared.at);
     const payload = { ...next.candidate.payload, stamp: { ...next.candidate.payload.stamp, saved_at: savedAt } };
     const write = { ...pass, ...second, savedAt, payload, payloadSha256: digest(payload) };
     assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
       "READER_MUTATION");
     const stored = await cmd("settle", write);
-    assert(stored.status === "stored" && stableJson(await cmd("peek", second)) === stableJson(stored), "LOST_REPLY");
+    assert(stored.status === "stored", "READER_NEXT_STORE_" + String(stored.status));
+    const repeated = await cmd("peek", second);
+    assert(stableJson(repeated) === stableJson(stored), "LOST_REPLY_" + String(repeated.status));
     assert(stableJson((await store.readVersion(account,next.candidate.versionId))?.payload) === stableJson(payload),
       "READER_STORED_EXACT_OBJECT");
     const publicAttempt = await restricted.query(`SELECT outcome FROM ${SCHEMA}.publish_own_research_dossier(
@@ -2323,6 +2375,17 @@ async function verifyResearchDossiers(context: {
       [input.threadKey]);
     assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
   }
+  const versions = await admin.query(`SELECT v, ${SCHEMA}.dossier_notice_allows_private(v) AS allowed
+    FROM unnest($1::text[]) AS t(v)`, [[V6, RESEARCH_USE_NOTICE_VERSION, EARLIER_NOTICES[4], "unknown", null]]);
+  assert(isDeepStrictEqual(versions.rows.map(r => r.allowed), [true, true, false, false, false]), "PRIVATE_NOTICE_LIST");
+  const v6Key = hex("account:v6-private-save");
+  await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
+    (account_key, status, mode, notice_version, agreement_json, findings_save, activated_at, created_at, updated_at)
+    VALUES ($1,'ACTIVE','FREE_CONTRIBUTOR',$2,'{"synthetic":true}'::jsonb,true,$3,$3,$3)`, [v6Key, V6, at.toISOString()]);
+  const v6Saved = await store.append({ ...appendInput("v6-save", hex("dossier:v6-save"), hex("thread:v6-save"), null),
+    accountKey: v6Key });
+  assert(v6Saved.outcome === "inserted", "V6_PRIVATE_SAVE_REFUSED");
+  checks.push("private_dossier_database_accepts_v6_and_v7_not_unknown_or_older_notices");
   const unknown = await store.append({ ...appendInput("unknown", hex("dossier:unknown"), hex("thread:unknown"), null),
     accountKey: hex("account:unknown") });
   assert(unknown.outcome === "account_refused", "DOSSIER_UNKNOWN_ACCOUNT_NOT_REFUSED");

@@ -977,7 +977,8 @@ describe("resumable YouTube comment segments", () => {
         { comment_id: ids[2] },
         { comment_id: ids[3] }
       ],
-      limitations: ["YouTube no longer exposed every requested sampled comment identifier."]
+      limitations: ["YouTube no longer exposed every requested sampled comment identifier."],
+      missing_comment_ids: [ids[1]]
     });
     expect(requests).toEqual([
       ids,

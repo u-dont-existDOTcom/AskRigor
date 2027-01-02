@@ -3,23 +3,27 @@
 <a id="conflicting-source-reading-fields"></a>
 
 **A source reading with disagreeing duplicate field names is set aside, not interpreted as either reading.**\
-The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Awaiting the owner's release review; not deployed. · Recorded: 23 Dec 2026.
+The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Recorded 23 Dec 2026; released 29 Dec 2026 with #861. The hold applies only to a source whose reading is needed by the existing read-depth check.
 
 <a id="when-checks-do-not-fit"></a>
 
 **When a check, tool instruction or protocol rule assumes something the question and its answer cannot involve, the answer says so in one plain sentence and offers one report, shown first and sent only after the person's yes; a check written for that kind of question, or naming it where it accepts "not applicable", is not wrong.**\
 Why: in a theoretical-physics research the final check's notes asked for health declarations; the AI tried to satisfy them and never said they did not fit, and the fault reached no one until the person noticed (lesson 129). The owner chose "A rule, and a line in the final check's result: when a check or rule seems wrong for the question, the AI says so in the answer, and offers to file a report; it files only if the person says yes." The rule sits in Universal's corrections_and_calibration after the correction-report paragraph, whose form, privacy and yes it reuses, and the final check repeats it in one line in every result except a pass after a pass in the same turn, or a result that sends the AI on to full research first. A check that accepts "not applicable" still counts when it was written for another kind of question; otherwise the original case would have passed silently. Red-teamed by a Claude session and, in three rounds, by Gemini.\
-Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); [released 17 Dec 2026](../audits/2026-12-17-owner-answer-532a-production-release.md).
 
 <a id="hosted-check-continuity"></a>
 
 **A hosted final check reports continuity separately from the answer checks.**\
 A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
 
+Released 29 Dec 2026 with #861, with the signed-state continuity boundary. This is not a new independent answer-quality check.
+
 <a id="final-answer-target-alignment"></a>
 
 **The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
 Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
+
+Released 29 Dec 2026 with #861, in Universal’s final-answer target instruction. The seventh funding declaration check was added under 467b and released with #861 on 29 Dec 2026; this alignment rule adds no check.
 
 <a id="caller-sense-check"></a>
 
@@ -49,7 +53,7 @@ approved protocol text, or published tool list.
 
 **Only seven checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, a claim-by-claim comparison with the quick answer, and a funding declaration for each key source.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
-Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), not yet released.
+Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), released 29 Dec 2026 with #861. The seventh check concerns the AI’s declaration of key-study funding, not independent verification of the funding or of the conclusion.
 
 <a id="advisory-notes"></a>
 
@@ -59,9 +63,14 @@ Not done: simplifying answers so they pass (the owner: "no need to dumb down the
 
 <a id="visible-final-check"></a>
 
-**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit and the checked figures.**\
-Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check.\
-Not done: repeating the whole checked answer in the panel (dropped 2 Nov). · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a).
+**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit, the checked figures and (on request) the exact checked draft.**\
+Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check. The owner approved the explicit wording on 23 Dec 2026: the panel and closing line say a draft was checked, not the subsequent chat answer; the panel also says the chat may be worded differently.\
+Not done: repeating the whole checked answer in the panel by default (dropped 2 Nov); claiming the answer in chat is the checked draft; another storage, network or tool call. · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a); optional closed view of the exact checked draft, 21 Dec 2026 (owner approval).
+
+<a id="checked-draft-panel-answer"></a>
+
+**Try making the checked draft the full answer in the panel, for a signed-in development account in its own active test window.**\
+Why: avoid needless duplication of the checked answer in chat while preserving the checked conclusion and urgent action, exact copy, fixed disclosures and a full chat fallback on request. The owner answered on 23 Dec 2026 that they turn this trial on and off by asking in chat. Use the existing development-account test window, with optional `panelAnswer`, max two hours, memory-only; the server setting defaults off and accepts only off/trial. The ordinary ChatGPT connector alone uses it; any eligible development account can open its own window, and a passing check after the window ends returns to the ordinary chat answer. The preregistered live comparison is restricted to the owner's account; separately approve any expansion. No new tool, action or storage; no live trial or release authorized. · Decided: 23 Dec 2026 (coordinator comment 8012425651).
 
 <a id="evidence-explorer"></a>
 
@@ -139,6 +148,8 @@ Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declara
 
 The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
 
+Outcome, 26 December 2026 (W185): Built after the owner's request, measured on 20 runs, no gain in answers about harms. Retired in W185; the setting is no longer read, the trial is no longer offered and its notes and planner text are gone. The original plan and release/audit history remain. Old declarations are discarded by the finalizer as they were with the switch off; the historical research-record field classifications stay in a separate storage-only inventory so older inputs remain safely projected. No protocol change.
+
 <a id="open-work"></a>
 
 **A passing check can give a development chat up to eight items to reconsider.**
@@ -166,3 +177,25 @@ for its posted results or an audit. The result instructs the AI to use its signe
 official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
 not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
 tool-list change; the existing owner-approved reading rules are unchanged.
+
+<a id="material-study-visual-evidence"></a>
+
+**Study audit depth includes an explicit inventory of material figures; a printed-number check is not a graph check.**
+
+23 December 2026, draft #747 (not released). Keep the audited document identity and signed visual status
+separate from arithmetic. A known caption label, not an XML identifier, gives the figure number. Images are
+returned only for a verified article and matched figure, in a non-error pending-inspection result that does
+not sign a completed audit. The reader returns observations or records failed acquisition. Exclusions and
+unclear, inaccessible, discrepant and aggregate-only evidence remain visible as per-study limits. An older
+numbers-only audit proves lookup but does not confer current audited depth; historical audits without a
+numbers claim keep their earlier treatment. Do not erase previously signed provenance or silently downgrade
+graph claims to verified. Stored records omit image bytes; no new vision provider, cache or package.
+
+The inventory can be included on the first call; otherwise it costs a round. Each material figure requiring
+pixels needs a further call with the whole audit and inventory, plus an image result bounded at 1.5 MB JPEG
+(about 2 MB in base64). PDF retrieval/parsing is repeated for figures, so this may cost time even on the
+same paper. The available record of the isolated three-source rehearsal reports 11 figures and 32 panels/diagrams, but no
+measured calls, returned bytes or elapsed seconds per study. No production/app acceptance or cost measurement is claimed.
+The owner decides whether first release is limited to development accounts and when actual app vision
+delivery is proven; no settings are changed here. W92 adds the off-by-default ASKRIGOR_MATERIAL_VISUAL_EVIDENCE
+setting (dev enables the draft only for verified development accounts); this is a test boundary, not a release decision.

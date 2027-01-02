@@ -35,3 +35,12 @@ Not done: a `combined_program` kind (it would look like coverage of a treatment 
 **Videos themselves are read through Google's Gemini API, which watches the public video; when a video couldn't be read, the answer says its account comes only from the title and description.**\
 Why: YouTube's unofficial transcript route isn't allowed under OpenAI's plugin rules, and an answer must never describe a video it couldn't read as if it had (the owner's report #359).\
 Not done: YouTube's unofficial transcript interface. · Decided: 2 to 3 Oct 2026 (owner answer 23A); released 4 Oct; 22 Oct (#359).
+
+
+<a id="numbered-comment-authors"></a>
+
+**The two direct YouTube comment tools replace author display names and channel IDs with numbers before storing or returning a result.**\
+Why: the reader can still group comments by the same channel without retaining those author fields. Numbers are assigned in order of first appearance in one retrieval; an unknown channel gets a separate comment number. A fresh provider retrieval starts again, so numbers cannot be used to count unique channels across batches. Comment text and comment IDs remain and can identify authors.\
+Not done: a name lookup table, cross-retrieval linkage, a publisher identity flag, or rewriting the separate audit's content hashes or full legacy Action output. The direct comment search does not gain a replay store. The published MCP tool lists stay unchanged; the two direct Action response schemas describe the numbers. · Decided: 28 December 2026 (then a draft).
+
+Decided 30 December 2026 (owner answer 606a): the Privacy page covers the numbered ten-minute in-memory replay copy; no renewed acceptance. The separate audit continuation is unchanged.

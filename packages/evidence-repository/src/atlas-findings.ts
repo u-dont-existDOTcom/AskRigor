@@ -1,3 +1,4 @@
+import { storedOfficialWarningsSchema } from "./atlas-official-warnings.js";
 import type { Pool } from "pg";
 import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
@@ -336,6 +337,7 @@ export const atlasResearchSchema = z.object({
   named_videos: atlasNamedVideosSchema.optional(),
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings.
   ai_readings: z.literal(ATLAS_AI_READINGS_CALLER).optional(),
+  official_warnings: storedOfficialWarningsSchema.optional(),
 }).strict().refine((research) => Object.keys(research).length > 0, { message: "the research behind it holds something" });
 export type AtlasResearch = z.infer<typeof atlasResearchSchema>;
 

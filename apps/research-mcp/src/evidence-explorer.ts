@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ANSWER_READINGS, bracketWords, LINKED_READING_LABELS, sourceReadingRule, SHOWN_READING_LABELS,
   type ShownReading, type LinkedReading, type AnswerReading } from "./source-reading.js";
+import { userFileReadingWords } from "./user-file-reading.js";
 import type { ResolvedEvidencePaper, VerifiedQuoteMatch } from "./research-finalization-gate.js";
 
 export const EVIDENCE_FILTERS = {
@@ -42,9 +43,10 @@ function evidenceExplorerRow(paper: ResolvedEvidencePaper): EvidenceExplorerRow 
     recorded: recorded === undefined ? "No reading shown by the receipts."
       : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded]
       : (ANSWER_READINGS as readonly string[]).includes(recorded) ? bracketWords(recorded as AnswerReading) : SHOWN_READING_LABELS[recorded],
-    reported: paper.declarations.flatMap((reading) => reading === "other_tool" && paper.otherToolReadings?.length
+    reported: [...paper.declarations.flatMap((reading) => reading === "other_tool" && paper.otherToolReadings?.length
       ? paper.otherToolReadings.map((depth) => sourceReadingRule(reading, depth).text)
       : [sourceReadingRule(reading, undefined, !paper.unseenReadings.includes(reading)).text]),
+      ...(paper.userFiles ?? []).map(userFileReadingWords)],
     quotes: paper.matches.map(quoteLocation),
     ...(paper.ambiguous ? { ambiguous: true } : {}),
   };

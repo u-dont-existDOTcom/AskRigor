@@ -1,3 +1,4 @@
+import { undoW191Universal } from "./helpers/undo-w191-method-join.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -116,7 +117,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const after = Buffer.byteLength(coreServed("universal", undoLessonFollowThroughUniversal(universal)));
     expect([before, after]).toEqual([28_696, 29_883]);
     expect(after).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
-    expect(Buffer.byteLength(coreServed("universal", universal))).toBe(30_734);
+    expect(Buffer.byteLength(coreServed("universal", undoW191Universal(universal)))).toBe(30_734);
     expect(protocolTextPage(Buffer.from(coreServed("universal", universal)), 1)).toMatchObject({ complete: true });
   });
 });

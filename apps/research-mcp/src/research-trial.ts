@@ -16,7 +16,8 @@ import { z } from "zod";
  * order, with no other account and no setting changed. Like a pause of the planning call (owner answer 395b,
  * research-planner.ts), it is set through manage_research_access, ends by itself, is in this process's memory only, and
  * inspect says nothing of it, so the person's AI is not told of a test. It names its account by digest, never the key,
- * and holds the switch settings and two times; nothing of a question, and it is neither stored nor logged.
+ * and holds the switch settings and two times; nothing of a question, and the window state is never persisted or restored.
+ * Existing enabled account call/research records can retain the tool input and result, not a restorable window.
  * A missing optional setting is off.
  */
 export const RESEARCH_SWITCH_MODES = ["off", "trial", "dev", "on"] as const;
@@ -33,7 +34,7 @@ export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): bo
 
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, table-facts, health-declaration
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -44,16 +45,15 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   indirectEvidence: "AskRigor's own plan reaching for evidence one step away",
   fullProtocol: "the full-protocol line in AskRigor's first result",
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
-  sameDepth: "the comparison of reading depth for benefits and harms",
   geminiFinalCheck: "Gemini's final check",
   evidenceMatch: "the claim-level review of how the evidence fits",
   tableFacts: "checking printed percentages and calculating figures from AI-selected table cells",
   healthDeclaration: "the health-and-safety declaration with the planner's opening for any field",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
-export type ResearchSwitchModes = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, ResearchSwitchMode> & {
-  sameDepth?: ResearchSwitchMode;
+export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {
   ownAiPlanner?: "off" | "trial" | "dev";
+  panelAnswer?: "off" | "trial";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -70,6 +70,7 @@ export const researchTrialInputSchema = z.object({
   fullProtocol: z.boolean().default(false),
   // Owner answer 416a: optional, so a window set as before it, with three settings, still opens; left out, it is off.
   closingComparison: z.boolean().optional(),
+  // W185: an old client may still send this retired field; no window or result uses it.
   sameDepth: z.boolean().optional(),
   geminiFinalCheck: z.boolean().default(false),
   // Owner answer 482c: optional, so a window set without it still opens; left out, it is off.
@@ -81,13 +82,15 @@ export const researchTrialInputSchema = z.object({
   // Owner answer 497b (10 Dec 2026; plan-additions.ts): the own-AI arm with the paid planner's additions, the trial's third
   // arm. Optional, so every window set as before opens as before; left out, it is off.
   ownAiPlanAdditions: z.boolean().optional(),
+  // Owner, 23 Dec 2026: the panel trial uses this same window, off when left out.
+  panelAnswer: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
 
 /** An account's window while it runs: what it has on, and when it ends (milliseconds since the epoch). */
-export type ResearchTrialWindow = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, boolean> & { sameDepth?: boolean; until: number; ownAiPlanner?: boolean;
-  ownAiPlanAdditions?: boolean }>;
+export type ResearchTrialWindow = Readonly<Record<ResearchTrialSwitch, boolean> & { until: number; ownAiPlanner?: boolean;
+  ownAiPlanAdditions?: boolean; panelAnswer?: boolean }>;
 
 export interface ResearchTrialWindows {
   /** Opens or changes an account's window, or ends it with 0 minutes; the window that then runs, if any. */
@@ -106,10 +109,11 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
     return window !== undefined && window.until > now() ? window : undefined;
   };
   const shown = (window: ResearchTrialWindow): ResearchTrialWindow => {
-    const { sameDepth, ...others } = eachSwitch((name) => window[name] ?? false);
-    return { ...others, ...(window.sameDepth === undefined ? {} : { sameDepth }), until: window.until,
+    const switches = eachSwitch((name) => window[name] ?? false);
+    return { ...switches, until: window.until,
       ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }),
-      ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }) };
+      ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }),
+      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }) };
   };
   return {
     set(accountKey, { minutes, ...settings }) {
@@ -127,10 +131,11 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
       }
       const started = kept?.started ?? at;
       const until = Math.min(at + minutes * 60_000, started + RESEARCH_TRIAL_MAX_MINUTES * 60_000);
-      const { sameDepth, ...others } = eachSwitch((name) => settings[name] ?? false);
-      const window = { ...others, ...(settings.sameDepth === undefined ? {} : { sameDepth }), until, started,
+      const switches = eachSwitch((name) => settings[name] ?? false);
+      const window = { ...switches, until, started,
         ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }),
-        ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }) };
+        ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }),
+        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }) };
       windows.set(account, window);
       // It leaves memory when it ends, also when no later call comes to find it over.
       const forget = setTimeout(() => {
@@ -161,7 +166,7 @@ const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16
 
 /** Whether the server lets a window decide anything: one of the switches is in mode trial. */
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
-  modes.ownAiPlanner === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
+  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
 /**
  * Who plans for a dev account (W13; ASKRIGOR_OWN_AI_PLANNER, config.ts): in mode trial, the account's own window picks
@@ -187,12 +192,13 @@ export function ownAiPlanAdditionsTrial(modes: ResearchSwitchModes, window: Rese
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
-  const shown = SWITCH_NAMES.filter((name) => name === "sameDepth" ? (modes.sameDepth ?? "off") !== "off"
-    : (name !== "geminiFinalCheck" || modes[name] === "trial") &&
+  const shown = SWITCH_NAMES.filter((name) => (name !== "geminiFinalCheck" || modes[name] === "trial" ||
+      // switch: checked-draft-panel-answer, gemini-final-check
+      (modes.panelAnswer === "trial" && switchHolds(modes[name], true, false))) &&
       (name !== "evidenceMatch" || (modes[name] ?? "off") !== "off") &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, table-facts, health-declaration
     const on = switchHolds(modes[name] ?? "off", true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -209,6 +215,9 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   } else if (modes.ownAiPlanner === "dev") {
     descriptions.push("planning by your own AI is on, by this server's own setting (dev), which a window does not change");
   }
+  if (modes.panelAnswer === "trial") {
+    descriptions.push("giving the checked answer in the panel is " + (window?.panelAnswer === true ? "on" : "off"));
+  }
   return descriptions.join("; ");
 }
 
@@ -220,18 +229,22 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
       `(${new Date(window.until).toISOString()}): ${switchWords(modes, window)}. The window ends by itself at that time; ` +
       "0 minutes ends it now, and a restart of AskRigor's server ends it too. Set again while it runs, it keeps its " +
       `start and ends at most ${RESEARCH_TRIAL_MAX_MINUTES} minutes after it. inspect says nothing of it. Each call goes ` +
-      "by the window as it is when the call is made, so start each part of the round with inspect and a new registration.";
+      "by the window as it is when the call is made, so start each part of the round with inspect and a new registration." +
+      (modes.panelAnswer === "trial" && window.panelAnswer === true
+        ? " The checked-answer panel trial works only in ChatGPT with AskRigor's ordinary connector, whatever app opened " +
+          "this window. Where no panel shows, ask for the full answer in chat. To turn just the panel trial off, ask in " +
+          "chat and set the whole window again with panelAnswer false, or ask to end the window (0 minutes)."
+        : "");
 }
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
-  const { sameDepth, geminiFinalCheck, evidenceMatch, tableFacts, ...switches } =
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, table-facts, health-declaration
+  const { geminiFinalCheck, evidenceMatch, tableFacts, ...switches } =
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, table-facts, health-declaration
     eachSwitch((name) => switchHolds(modes[name] ?? "off", true, window?.[name] === true));
   return {
     ...switches,
-    ...((modes.sameDepth ?? "off") === "off" ? {} : { sameDepth }),
-    ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
+    ...(modes.geminiFinalCheck === "trial" || (modes.panelAnswer === "trial" && geminiFinalCheck) ? { geminiFinalCheck } : {}),
     // W48: the table facts are named only where the server has them in trial or dev.
     ...((modes.tableFacts ?? "off") !== "off" ? { tableFacts } : {}),
     ...(modes.ownAiPlanner === "trial" || modes.ownAiPlanner === "dev"
@@ -239,6 +252,7 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
     ...((modes.evidenceMatch ?? "off") !== "off" ? { evidenceMatch } : {}),
     ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
       ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
+    ...(modes.panelAnswer === "trial" ? { panelAnswer: window?.panelAnswer === true } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

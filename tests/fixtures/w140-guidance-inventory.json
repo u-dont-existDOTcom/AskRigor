@@ -5,6 +5,9 @@
   "HRP # index: # sections": "Protocol index name, version and section count; names are structured.",
   "Protocol integrity verified for HRP; SHA-#": "Integrity status and digest are structured.",
   "acquire open full text completed": "Tool completion status, not an instruction.",
+  "Full text found": "Rendering of the structured full_text_available status, not an instruction.",
+  "Full text not delivered": "Rendering of a failed possibly_useful_lead, not an instruction.",
+  "No full text admitted": "Rendering of a completed possibly_useful_lead, not an instruction.",
   "Research finalization": "Heading for the structured finalization status.",
   "# next step(s), # limit(s) to state; # receipt(s) verified": "Counts of structured next_steps, limits and receipts_verified.",
   "Run provenance": "Heading for provenance; its actual words are declared.",
@@ -44,5 +47,13 @@
   "AskRigor research access is active in paid private mode": "Rendering of access.status and access.mode.",
   "\"full text read, methods audited by AskRigor\"": "Exact fixture reading-depth quote, represented by source_reading reading and quote; not an extra direction.",
   "Atlas lookup: partial; # matching findings and # open research trails": "Rendering of the structured status and the lengths of findings and open_trails.",
-  "# next step(s), # limit(s) to state; # study funding limit(s); # receipt(s) verified": "Counts of the structured next_steps, limits, funding limits and receipts_verified, not new instructions."
+  "# next step(s), # limit(s) to state; # study funding limit(s); # receipt(s) verified": "Counts of the structured next_steps, limits, funding limits and receipts_verified, not new instructions.",
+  "Plain answer": "Heading introducing the structured plain_answer.reason, not a direction.",
+  "Research map": "Heading introducing the structured research_map.note, not a direction.",
+  "Findings card": "Heading introducing structured findings_card status or problems.",
+  "Findings card: checked; saved for review as": "Status of a checked card and rendering of its structured saved.card_id.",
+  "Atlas lookup": "Heading introducing the structured lookup status.",
+  "# matching findings and # open research trails": "Rendering of the structured lengths of findings and open_trails; status was removed as its own structured value.",
+  "validate study method audit completed": "Completed operation status, not a direction.",
+  "\"only its title and record read, not audited\"": "Exact metadata-only reading-depth quote represented by source_reading, not an extra direction."
 }

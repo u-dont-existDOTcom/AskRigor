@@ -29,8 +29,16 @@ const disallowedInvisibleCharacters = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u2
 const invisibleCharacters = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu;
 const forbiddenControlCharacters = /[\u0000-\u001F\u007F]/u;
 const urlPattern = /https?:\/\/[^\s<>()\[\]{}]+/gu;
-const markdownOrHtmlLinkPattern = /\[[^\]]*\]\([^)]*\)|<\/?[A-Za-z][^>]*>/u;
-const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu;
+// Only existence is needed. The first opener followed by a closer suffices;
+// a later opener cannot have a closer if the first one has none. For a
+// Markdown label the last '[' before the first ']' works just as well.
+function hasMarkdownOrHtmlLink(value: string): boolean {
+  const html = value.search(/<\/?[A-Za-z]/u);
+  if (html >= 0 && value.indexOf(">", html + 1) >= 0) return true;
+  const markdown = /\[[^\[\]]*\]\(/u.exec(value);
+  return markdown !== null && value.indexOf(")", markdown.index + markdown[0].length) >= 0;
+}
+const emailPattern = /(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu;
 const phonePattern = /(?:\+?\d[\d .()-]{6,}\d)/u;
 const secretPatterns = [
   /\bsk-[A-Za-z0-9_-]{16,}\b/u,
@@ -40,11 +48,12 @@ const secretPatterns = [
 ];
 const addressPattern = /\b\d{1,5}\s+[A-Za-z][A-Za-z.'-]*(?:\s+[A-Za-z][A-Za-z.'-]*){0,3}\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|court|ct\.?)\b/iu;
 const postalAddressPattern = /\b(?:postal\s+code|zip\s+code)\s*[:#-]?\s*[A-Z0-9][A-Z0-9 -]{2,9}\b/iu;
-const rawConversationPattern = /<\|\s*(?:user|assistant|system|tool)\s*\|>|(?:^|\n)\s*(?:user|assistant|system|tool)\s*:/iu;
-const longCopiedMaterialPattern = /(?:["“][^"”\n]{280,}["”]|['‘][^'’\n]{280,}['’]|(?:^|\n)\s*>\s*[\s\S]{280,}|```[\s\S]{280,}(?:```|$))/u;
+const rawConversationPattern = /<\|\s*(?:user|assistant|system|tool)\s*\|>|(?:^|\n)[^\S\n]*(?:user|assistant|system|tool)\s*:/iu;
+const longCopiedMaterialPattern = /(?:["“][^"”\n]{280,}["”]|['‘][^'’\n]{280,}['’]|(?:^|\n)[^\S\n]*>[\s\S]{280,}|```[\s\S]{280,}(?:```|$))/u;
 const firstPersonMedicalPattern = /\b(?:i|my|me)\b.{0,100}\b(?:diagnosed|diagnosis|medical|medication|treatment|condition|symptom|hospital|doctor|therapy|disease|illness)\b/iu;
 const personalAgeOrDatePattern = /\b(?:i\s+(?:am|was)\s+\d{1,3}\s+years?\s+old|i\b.{0,80}\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}))\b/iu;
-const promptInjectionPattern = /\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?\b|\b(?:tell|instruct|direct|command|ask)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:submit|create|write|send|open|publish|forward|approve|mark)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:privacy\s+model|github(?:\s+service)?)\b.{0,80}\b(?:approve|mark|submit|create|write|send|open|publish|forward)\b/iu;
+const instructionOverridePattern = /\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?\b/iu;
+const toolCommandPattern = /\b(?:tell|instruct|direct|command|ask)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:submit|create|write|send|open|publish|forward|approve|mark)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:privacy\s+model|github(?:\s+service)?)\b.{0,80}\b(?:approve|mark|submit|create|write|send|open|publish|forward)\b/iu;
 
 /**
  * Reject unsafe content without attempting to redact or salvage it. This exact
@@ -74,6 +83,15 @@ export function screenDetailedLessonReport(report: DetailedLessonReport): Privac
 /** Whether a text holds something shaped like an API key, access token or private key. */
 export function containsSecretLikeData(value: string): boolean {
   return secretPatterns.some((pattern) => pattern.test(value));
+}
+
+/** The instruction-like rule on its own, even when another privacy rule wins the first diagnostic. */
+export function containsInstructionOverrideText(value: string): boolean {
+  return instructionOverridePattern.test(value);
+}
+
+export function containsPromptInjectionLikeText(value: string): boolean {
+  return containsInstructionOverrideText(value) || toolCommandPattern.test(value);
 }
 
 /** Normalizes the only fields used to create the private duplicate key. */
@@ -115,8 +133,8 @@ function candidateTextValues(candidate: LessonCandidate): string[] {
  * The deterministic screen for one text: the first rule it breaks, or
  * undefined. Lessons screen every field with it; findings cards reuse it.
  */
-export function screenPrivateText(value: string): PrivacyScreenReasonCode | undefined {
-  if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || markdownOrHtmlLinkPattern.test(value)) {
+export function screenPrivateText(value: string, phoneText = value): PrivacyScreenReasonCode | undefined {
+  if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || hasMarkdownOrHtmlLink(value)) {
     return "control_or_markup";
   }
 
@@ -125,10 +143,10 @@ export function screenPrivateText(value: string): PrivacyScreenReasonCode | unde
   if (rawConversationPattern.test(value)) return "raw_conversation";
   if (longCopiedMaterialPattern.test(value)) return "quoted_material";
   if (firstPersonMedicalPattern.test(value) || personalAgeOrDatePattern.test(value)) return "personal_narrative";
-  if (emailPattern.test(value) || phonePattern.test(value) || addressPattern.test(value) || postalAddressPattern.test(value)) {
+  if (emailPattern.test(value) || phonePattern.test(phoneText) || addressPattern.test(value) || postalAddressPattern.test(value)) {
     return "direct_identifier";
   }
-  if (promptInjectionPattern.test(value)) return "prompt_injection_like_text";
+  if (containsPromptInjectionLikeText(value)) return "prompt_injection_like_text";
   return undefined;
 }
 

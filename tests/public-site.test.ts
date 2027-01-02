@@ -33,10 +33,10 @@ describe("AskRigor public site", () => {
   it("keeps the public pages from promising a paper retraction lookup in the final check", async () => {
     // A literal English site-copy regression guard, not a test of the meaning of a sentence.
     // The final check checks statements the AI took back; the paper-status tool is separate.
-    const check = String.raw`(?:\bfinal check\b|\bchecks the draft['’]s sources\b|\bchecks reported sources\b)`;
+    const check = String.raw`(?:\bfinal check\b|\bchecks the draft['’]s sources\b|\bchecks its sources\b|\bchecks reported sources\b)`;
     const retraction = String.raw`\bretractions?\b`;
     const misleading = new RegExp(`(?:${check}.{0,250}${retraction}|${retraction}.{0,250}${check})`, "iu");
-    const draftCheck = "Then it checks the draft's sources and sums and lists what it couldn't check.";
+    const draftCheck = "If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.";
     const cases = [
       ["site/index.html", draftCheck],
       ["site/compare/index.html", draftCheck],
@@ -55,6 +55,17 @@ describe("AskRigor public site", () => {
       const words = (await pageHtml("site/" + file)).replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ");
       expect(words, file).not.toMatch(misleading);
     }
+  });
+
+  it("shows no bracketed text such as a forgotten placeholder for the release day on any public page", async () => {
+    const visible = (html: string) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/giu, " ").replace(/<[^<>]*>/gu, " ");
+    // A numbered note such as [1] is fine; brackets around words are a placeholder.
+    const bracketed = /\[[^[\]]*\p{L}[^[\]]*\]/u;
+    expect(visible("<p>As one study found.<sup>[1]</sup></p>")).not.toMatch(bracketed);
+    expect(visible("<p>From the release on [release day], new steps keep less.</p>")).toMatch(bracketed);
+    const files = (await readdir(rootFile("site/"), { recursive: true })).filter(file => file.endsWith(".html"));
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    for (const file of files) expect(visible(await pageHtml("site/" + file)), file).not.toMatch(bracketed);
   });
 
   it("rejects trailing content after the closing HTML tag on any public page", async () => {
@@ -112,7 +123,8 @@ describe("AskRigor public site", () => {
     // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
     // W122: ten missing Atlas menu links and six contextual privacy links.
     // W129: 17 links (new guide frame and three contextual links).
-    expect(result.internalLinks).toBe(218);
+    // 29 December's roadmap entry: one link to that guide.
+    expect(result.internalLinks).toBe(219);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -305,6 +317,7 @@ describe("AskRigor public site", () => {
     for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
       const page = await pageHtml(file);
       expect(page.split(exact)).toHaveLength(2);
+      expect(page).toContain("AskRigor asks your AI to send in its draft before it answers. If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.");
     }
     const compare = await pageHtml("site/compare/index.html");
     const card = compare.match(/<a class="compare-card"[\s\S]*?<\/a>/u)?.[0] ?? "";
@@ -316,6 +329,26 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("distinguishes the answer's closing line from the panel disclosure on the roadmap", async () => {
+    const roadmap = await pageHtml("site/roadmap/index.html");
+    expect(roadmap).toContain("After a pass, AskRigor's closing line says that it checked a draft. " +
+      "Where the app shows AskRigor's panel, the panel adds that the answer in the chat may be worded differently, " +
+      "and lists what was checked, every limit and the numbers it checked.");
+  });
+
+  it("names both registries and their limits on how well it works, keeping the three front pages unchanged", async () => {
+    const front = "It also looks up whether the papers behind the answer were officially withdrawn or corrected. It can miss some: not every notice is registered.";
+    const full = "It also looks up whether the papers the answer rests on were officially withdrawn or corrected, in two registries: Crossref and PubMed. It can miss some: a notice may not be registered there, a lookup can fail or run out of time, and when an answer rests on more than 20 new papers, only some are looked up in each registry. When the PubMed lookup runs but some papers cannot be checked, the result says how many, if there is room.";
+    for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
+      const page = await pageHtml(file);
+      expect(page.split(front)).toHaveLength(2);
+      expect(page).not.toContain(full);
+    }
+    const detail = await pageHtml("site/how-well-it-works/index.html");
+    expect(detail.split(full)).toHaveLength(2);
+    expect(detail).not.toContain(front);
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
@@ -323,7 +356,7 @@ describe("AskRigor public site", () => {
     for (const figure of [
       "so we test it and publish what we find:",
       "AskRigor asks your AI to send in its draft before it answers.",
-      "Then it checks the draft's sources and sums and lists what it couldn't check.",
+      "If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.",
       "16 study reports and papers with 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
@@ -338,7 +371,8 @@ describe("AskRigor public site", () => {
     expect(trust).toContain('href="/how-to-research"');
 
     const page = await pageHtml("site/how-well-it-works/index.html");
-    expect(page).toContain("AskRigor doesn't read, such as supplements and figure images.");
+    expect(page).toContain("It checks reported sources and how they were read, declared calculations and harm searches, whether a statement your AI took back is still in the answer, and other required details.");
+    expect(page).toContain("AskRigor doesn't read, such as extra files published with a study and images of its figures.");
     const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
     expect(october).toContain("Each invented report with an error was short and carried one clear error.");
     expect(october).toContain("of the 51 problems the answers reported, none was found false.");
@@ -409,7 +443,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("performs low-level public-source retrieval and automated Gemini scouting");
     expect(privacy).toContain("Signed state and work receipts");
     expect(privacy).toContain("Full requests and responses are not written to application logs");
-    expect(privacy).toContain("Direct MCP continuation remains client-carried and stateless");
+    expect(privacy).toContain("Most direct MCP continuations are client-carried and stateless; the per-video YouTube comment audit usually uses the temporary handle described above.");
     expect(privacy).toContain("encrypted single-host checkpoint");
     expect(privacy).toContain("72 hours without use");
     expect(privacy).toContain("seven days after creation");
@@ -514,7 +548,12 @@ describe("AskRigor public site", () => {
       "request YouTube OAuth scopes",
       "receive user access or refresh tokens",
       "Each new YouTube search, metadata lookup, or comment/reply retrieval starts a fresh read from YouTube",
-      "Direct MCP continuation state is returned to the connected client and expires after one hour",
+      "Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle.",
+      "in limited working memory for at most one hour from the start of the audit",
+      "A signed-in handle is tied to the account.",
+      "A signed-out handle is not tied to a network address; keep it private.",
+      "If the memory limit is reached, the app gets the full signed continuation instead.",
+      "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "is swept within one hour after expiry",
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",
@@ -557,7 +596,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(section).not.toContain("answer's research question");
     expect(section).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 29, 2026");
+    expect(privacy).toContain("Effective January 2, 2027");
     expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
@@ -595,7 +634,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 29, 2026");
+    expect(privacy).toContain("Effective January 2, 2027");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("Paid private mode submits"));
@@ -617,7 +656,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 29, 2026",
+      "Effective January 2, 2027",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -729,12 +768,16 @@ describe("AskRigor public site", () => {
       "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
       "We exclude these logs from backups.</p>",
       "<p><strong>Your research record.</strong> On your Atlas account page",
+      "in full, private details included, except for the steps named below",
       "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and the time, and never what YouTube returned.",
       "Turning the record off stops recording and keeps what is saved.",
       "Deleting a step also deletes its matching copy in the full call log.",
       "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
       "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
       "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
+      "a question and answer you shared and its deletion code in steps saved before the change took effect on ",
+      "share and delete-shared-answer steps keep their action and outcome with the usual call details (including time, tool and account key), not the shared copy or deletion code, in the research record and full call log.",
+      "An earlier final-check draft or content sent in another call may still be kept there.",
       "or turn the full call log off, which deletes that log.</p>",
     ]) expect(section).toContain(fragment);
   });
@@ -790,7 +833,7 @@ describe("AskRigor public site", () => {
       "To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals.",
       "A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is needed. Deletion removes the card and everything in the card system that ties it to you; findings from the card that AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as described above. Separately kept logs or research records can still hold copies, as described under “Optional research record”.",
-      "Effective December 29, 2026",
+      "Effective January 2, 2027",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
@@ -801,17 +844,25 @@ describe("AskRigor public site", () => {
     ]) expect(terms).toContain(fragment);
   });
 
+  it("limits the 60,000-byte promise to the bounded controlled path", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    expect(privacy).toContain("In the bounded controlled research path, responses are limited to 60,000 UTF-8 bytes.");
+    expect(privacy).not.toContain("Responses are limited to 60,000 UTF-8 bytes.");
+  });
+
   // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
   // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("says how a shared question and answer is sent, kept and deleted", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
       '<section id="shared-answer"><h2>Shared questions and answers: a separate, private copy</h2>',
-      "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
+      "Your AI is told to send nothing until you say yes and then confirm the exact copy it shows you. AskRigor can't see whether it asked you.",
+      "The AI is told to write the copy and leave out your name and the names of private people you mention, contact details, exact dates, places smaller than a country and anything else that could identify you or those people. It is told to keep public source names and links unless they could identify you or a private person you mention.",
       "AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "apart from your account: it does not store which account sent it.",
       "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "It is deleted after 90 days, or sooner when you ask AskRigor to delete it with the code it gives you when you send it.",
+      "counts them in its server’s memory only and does not save that daily counter.",
       "To delete a shared question and answer sooner, ask AskRigor to delete it with the code it gave you when you sent it",
     ]) expect(privacy).toContain(fragment);
     const support = await pageHtml("site/support/index.html");
@@ -921,6 +972,11 @@ describe("AskRigor public site", () => {
     const html = await pageHtml("site/support/index.html");
     const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
     expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
+  });
+
+  it("lets the long Gemini connector address itself wrap on narrow sign-in help screens", async () => {
+    const css = await pageHtml("site/assets/site.css");
+    expect(css).toContain("#gemini-sign-in code { overflow-wrap: anywhere; }");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {

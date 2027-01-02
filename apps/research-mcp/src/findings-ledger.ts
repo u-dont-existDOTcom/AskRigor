@@ -1102,5 +1102,5 @@ export function whatStops(): z.output<typeof whatStopsSchema> {
 }
 
 /** The panel's lead above the findings an answer leaves open. */
-export const FINAL_CHECK_PANEL_FINDINGS_LEAD = "In the check's own words, written for the AI that wrote the answer. " +
-  "None of them stopped the answer; the AI neither fixed them nor, where it says why, agreed with them.";
+export const FINAL_CHECK_PANEL_FINDINGS_LEAD = "In the check's own words, written for the AI that wrote the checked draft. " +
+  "None of them stopped the checked draft from passing; the AI neither fixed them nor, where it says why, agreed with them.";

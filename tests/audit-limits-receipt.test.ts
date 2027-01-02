@@ -229,9 +229,10 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified.claims).not.toHaveProperty("pnd");
   });
 
-  it("leaves a review audit's receipt as it was", async () => {
+  it.each([false,true])("leaves the review receipt unchanged and repeats the caution only for web text (%s)", async web => {
     const index = inventedIndex({ pmcid: "PMC7000249", doi: "10.5555/invented.review.2026",
       text: "An invented review read to the end." });
+    if (web) index.source = {...index.source,format:"html_text",provider:"direct_candidate",canonical_url:"https://publisher.example.test/review"};
     acquire.mockResolvedValue(acquisition(index));
     const call = tools();
     const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
@@ -253,7 +254,12 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified.kind).toBe("review_audit");
     const guidance = receiptReadingNote(token, SECRET);
     expect(guidance).not.toBe("");
-    expect(review).toHaveProperty("structuredContent.full_text_guidance", `${guidance} ${STUDY_MAP_AT_AUDIT}`);
+    if (web) {
+      const note = "This text comes from a web page.";
+      expect(review.structuredContent?.full_text_guidance).toEqual(expect.stringContaining(note));
+      expect((review.content as Array<{text:string}>)[0]!.text).toContain(note);
+      for (const claim of ["htab","hfig","hlim","hpdf"]) expect(verified.claims).not.toHaveProperty(claim);
+    } else expect(review).toHaveProperty("structuredContent.full_text_guidance", `${guidance} ${STUDY_MAP_AT_AUDIT}`);
     expect((review.content as Array<{ text: string }>)[0]!.text).toContain(guidance);
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });

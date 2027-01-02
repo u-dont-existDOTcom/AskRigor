@@ -1,7 +1,11 @@
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
+import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
+import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
+import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
+import { fullTextSignal } from "./full-text-budget.js";
 import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
-import { dirname, join, sep } from "node:path";
+import { setImmediate as yieldToTimers } from "node:timers/promises";
+import { pdfResources } from "./pdf-resources.js";
 
 import {
   errorEnvelope,
@@ -31,12 +35,9 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { articleIdentityDiagnostic, admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { manuscriptVersion, articleIdentityDiagnostic, admitFullText, FULL_TEXT_BODY_MIN_CHARACTERS, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
-const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
-const STANDARD_FONT_DATA_URL = join(PDFJS_DIRECTORY, "standard_fonts") + sep;
-const CMAP_URL = join(PDFJS_DIRECTORY, "cmaps") + sep;
 const MAX_EXTRACTED_CHARACTERS = 20_000_000;
 
 export interface AcquireUnpaywallFullTextRuntime {
@@ -48,6 +49,7 @@ export interface AcquireUnpaywallFullTextRuntime {
   documentFetchRuntime?: DiscoveredDocumentFetchRuntime;
   extractPdf?: typeof extractAuditablePdf;
   identity?: FrozenArticleIdentity;
+  metadataOnly?: boolean;
 }
 
 export interface UnpaywallFullTextData {
@@ -117,6 +119,8 @@ export async function acquireUnpaywallFullText(
     route: "unpaywall", url: licensedLocation.landing_page_url ?? licensedLocation.location_url ??
       licensedLocation.pdf_url ?? licensedLocation.candidate_full_text_url ?? doiUrl(doi)
   };
+  if (runtime.metadataOnly) return unavailable(doi, resolution.access_status, [],
+    "Metadata read; PDF retrieval has not started.", "PRIMARY_OA_ROUTES_EXHAUSTED", identity, publicBasis);
   const locations = pdfCandidates(discovery);
   if (locations.length === 0) {
     return unavailable(
@@ -132,6 +136,7 @@ export async function acquireUnpaywallFullText(
   let observedState: AcquisitionState = "IDENTITY_MISMATCH";
   const identityDiagnostics: string[] = [];
   for (const location of locations.slice(0, 5)) {
+    fullTextSignal()?.throwIfAborted();
     const url = location.pdf_url ?? location.candidate_full_text_url!;
     let fetched: FetchedDiscoveredDocument;
     try {
@@ -203,8 +208,8 @@ export async function acquireUnpaywallFullText(
           ...(publicBasis === undefined ? {} : { public_basis: publicBasis })
         }
       });
-    } catch {
-      attempts.push(attempt(location, url, "extraction_failed"));
+    } catch (error) {
+      attempts.push({ ...attempt(location, url, "extraction_failed"), ...upstreamFailureDetails(error) });
     }
   }
 
@@ -220,6 +225,7 @@ export async function acquireUnpaywallFullText(
 }
 
 interface ExtractPdfInput {
+  visualEvidence?: boolean;
   doi?: string;
   title?: string;
   version?: string;
@@ -231,6 +237,8 @@ interface ExtractPdfInput {
   onInspection?: (admission: FullTextAdmission) => void;
   onIdentity?: (verification: "doi_exact" | "pii_exact" | "title_match") => void;
   workingPaper?: SsrnWorkingPaperLookup;
+  printLookup?: PrintArticleLookup;
+  nberLookup?: NberLookup;
   onIdentityLimit?: (limitation: string) => void;
 }
 
@@ -239,27 +247,53 @@ export async function extractAuditablePdf(
 ): Promise<AuditableDocumentIndex | undefined> {
   if (!hasPdfMagic(input.bytes)) return undefined;
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
-  const loadingTask = getDocument({
-    data: input.bytes.slice(),
-    standardFontDataUrl: STANDARD_FONT_DATA_URL,
-    cMapUrl: CMAP_URL,
-    cMapPacked: true,
-    verbosity: 0,
-    stopAtErrors: true,
-    useSystemFonts: false,
-    useWasm: false
-  });
-  const document = await loadingTask.promise;
+  const signal = fullTextSignal();
+  signal?.throwIfAborted();
+  const loadingTask = getDocument({ ...pdfResources, data: input.bytes.slice() });
+  const abort = () => { void loadingTask.destroy().catch(() => undefined); };
+  signal?.addEventListener("abort", abort, { once: true });
   try {
+    const document = await loadingTask.promise;
     if (document.numPages < 1 || document.numPages > MAX_PDF_PAGES) {
       throw new Error("Open PDF page count exceeded audit limits");
     }
     const pageTexts: string[] = [];
     let extractedCharacters = 0;
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      // Let pending request deadlines and other work run between PDF pages.
+      // No new retrieval or cutoff; keep checking the existing request signal.
+      if (pageNumber > 1) await yieldToTimers();
+      signal?.throwIfAborted();
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({ disableNormalization: false });
-      const text = normalizeText(content.items.map((item) =>
+      // Some accepted manuscripts paint a line number *after* each line of
+      // text. In reading order this splits the title and corrupts section
+      // headings. Require a descending, consecutive gutter and reverse paint
+      // order, never strip numbers from the text itself or from the body area.
+      const gutter = new Set<number>();
+      const right = page.view?.[2] ?? 0;
+      let previous: { n:number; y:number; edge:number } | undefined;
+      let reverse = 0;
+      if (input.visualEvidence === true) for (const [index,item] of content.items.entries()) {
+        if (!("str" in item) || !/^\d{1,5}$/u.test(item.str.trim()) || !item.transform) continue;
+        const x = Number(item.transform[4]);
+        const y = Number(item.transform[5]);
+        const edge = x + item.width;
+        if (x < 0 || edge > right * 0.08) continue;
+        const n = Number(item.str);
+        if (previous && (n !== previous.n+1 || y >= previous.y || Math.abs(edge-previous.edge)>2)) {
+          gutter.clear();
+          break;
+        }
+        const before = content.items[index-1];
+        if (before && "str" in before && before.str.trim() && Number(before.transform[4]) > edge+5 &&
+            Math.abs(Number(before.transform[5])-y)<2) reverse++;
+        gutter.add(index);
+        previous = {n,y,edge};
+      }
+      const numbered = input.visualEvidence === true && gutter.size >= 8 && reverse >= 3;
+      const text = normalizeText(content.items.map((item,index) =>
+        numbered && gutter.has(index) ? ("hasEOL" in item && item.hasEOL ? "\n" : "") :
         typeof item === "object" && item !== null && "str" in item &&
           typeof item.str === "string"
           ? `${item.str}${"hasEOL" in item && item.hasEOL === true ? "\n" : " "}`
@@ -272,19 +306,35 @@ export async function extractAuditablePdf(
       pageTexts.push(text);
     }
     const frontPages = pageTexts.slice(0, 2).join("\n");
+    const conflict = workingPaperConflict(input.doi ?? input.identity?.doi, frontPages, pageTexts.join("\n"));
+    if (conflict !== undefined) {
+      input.onIdentityLimit?.(conflict);
+      return undefined;
+    }
     let identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
-    let version = input.version;
+    let version = manuscriptVersion(input.canonicalUrl, frontPages) ?? input.version;
     let title = input.title;
     const workingPaper = input.workingPaper;
-    if (identity === undefined && workingPaper !== undefined) {
+    if (workingPaper !== undefined && (identity === undefined || "paper" in workingPaper && identity === "title_match")) {
       if ("limitation" in workingPaper) input.onIdentityLimit?.(workingPaper.limitation);
       else {
         const checked = matchSsrnWorkingPaper(workingPaper.paper, pageTexts);
-        if ("limitation" in checked) input.onIdentityLimit?.(checked.limitation);
+        if ("limitation" in checked) { input.onIdentityLimit?.(checked.limitation); identity = undefined; }
         else {
           identity = "title_match";
           version = checked.version;
           title = workingPaper.paper.title;
+        }
+      }
+    }
+    if (identity === undefined && input.printLookup !== undefined) {
+      const match = await matchPrintArticle(frontPages, pageTexts, input.printLookup);
+      if (match !== undefined) {
+        if ("limitation" in match) input.onIdentityLimit?.(match.limitation);
+        else {
+          identity = "title_match";
+          title = match.title;
+          version = match.version;
         }
       }
     }
@@ -293,6 +343,7 @@ export async function extractAuditablePdf(
         frontPages, undefined, { pdf: true }));
       return undefined;
     }
+    version = workingPaperVersionForJournal(input.doi ?? input.identity?.doi, frontPages) ?? version;
     input.onIdentity?.(identity);
     let indexed = indexPdfText(pageTexts.map((text, i) => ({ text, pageNumber: i + 1 })));
     if (indexed.blocks.length === 0) return undefined;
@@ -300,10 +351,27 @@ export async function extractAuditablePdf(
     input.onInspection?.(admission);
     const bodyReview = admission.state !== "FULL_TEXT_READABLE";
     if (bodyReview) {
-      if (!input.allowVerifiedPdfBody || identity !== "doi_exact") return undefined;
-      const parts = verifiedPdfParts(pageTexts);
-      if (parts === undefined) return undefined;
-      indexed = indexPdfText(parts);
+      if (input.nberLookup !== undefined && input.doi !== undefined && admission.state === "PARTIAL_TEXT_READABLE") {
+        const match = await matchNberWorkingPaper(input.doi, pageTexts.join("\n"), input.canonicalUrl, input.nberLookup);
+        if ("limitation" in match) {
+          input.onIdentityLimit?.(match.limitation);
+          return undefined;
+        }
+        const parts = verifiedPdfParts(pageTexts);
+        if (parts === undefined || parts.filter(({ section }) => section === PDF_ARTICLE_BODY_SECTION)
+          .reduce((length, part) => length + part.text.length, 0) < FULL_TEXT_BODY_MIN_CHARACTERS) {
+          input.onIdentityLimit?.("NBER working-paper body check: the numbered copy lacks an intact Article body and references under the existing body-review guard. Try a complete copy with a recognizable introduction and references.");
+          return undefined;
+        }
+        version = match.version;
+        title = match.title;
+        indexed = indexPdfText(parts);
+      } else {
+        if (!input.allowVerifiedPdfBody || identity !== "doi_exact") return undefined;
+        const parts = verifiedPdfParts(pageTexts);
+        if (parts === undefined) return undefined;
+        indexed = indexPdfText(parts);
+      }
     }
     const index = auditableDocumentIndexSchema.parse({
       source: {
@@ -326,6 +394,7 @@ export async function extractAuditablePdf(
     rememberDocumentDeclaredDoi(index, declaredArticleDoi(frontPages, { pdf: true }));
     return index;
   } finally {
+    signal?.removeEventListener("abort", abort);
     await loadingTask.destroy();
   }
 }
@@ -363,7 +432,7 @@ const PDF_ABSTRACT_END = /^(?:key ?words|index terms|mots[- ]cl[eé]s|palabras c
 const PDF_PREVIEWS = new Set(["article preview", "abstract only", "conference abstract"]);
 
 /** Bound the body of a verified PDF without assigning methods or results to its prose. */
-function verifiedPdfParts(pageTexts: readonly string[]): PdfTextPart[] | undefined {
+export function verifiedPdfParts(pageTexts: readonly string[]): PdfTextPart[] | undefined {
   if (pageTexts.some((text) => text.length === 0)) return undefined;
   const parts: PdfTextPart[] = [];
   let section = "Front matter";
@@ -449,7 +518,7 @@ function splitText(value: string, maximum: number): string[] {
 }
 
 function normalizeText(value: string): string {
-  return value.replace(/[ \t\f\v]+/gu, " ").replace(/\s*\n\s*/gu, "\n").trim();
+  return value.replace(/[ \t\f\v]+/gu, " ").replace(/(?<!\s)\s*\n\s*/gu, "\n").trim();
 }
 
 function normalizeDoi(value: string): string {

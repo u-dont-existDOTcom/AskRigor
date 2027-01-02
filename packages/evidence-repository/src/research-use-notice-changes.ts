@@ -4,7 +4,7 @@ import type { ResearchUseNoticeVersion } from "./research-contributor-access.js"
 export interface ResearchUseNoticeChange {
   readonly version: ResearchUseNoticeVersion;
   /**
-   * Whether this version collects or publishes more than the one before it. A material version asks every account
+   * Whether this version requires a fresh yes: collecting or publishing more is material. A material version asks every account
    * again; one that changes only wording carries an earlier yes forward (the owner, 6 November 2026). Decided in the
    * change that adds the version, and reviewed with it: no code can tell from the words.
    */
@@ -34,4 +34,6 @@ export const RESEARCH_USE_NOTICE_CHANGES: readonly ResearchUseNoticeChange[] = O
   { version: "free-contributor-v6-2026-11-15", material: true,
     change: "A card may link a YouTube video that a person named; cards still hold no YouTube comments and no IDs of " +
       "videos AskRigor found (owner answer 307b)." },
+  { version: "free-contributor-v7-2026-12-27", material: false,
+    change: "Clarify what card deletion removes and which separately saved copies can remain. No new collection or publication." },
 ] satisfies ResearchUseNoticeChange[]).map((entry) => Object.freeze(entry)));

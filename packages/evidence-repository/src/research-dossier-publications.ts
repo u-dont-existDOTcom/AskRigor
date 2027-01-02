@@ -13,7 +13,7 @@ import type { InMemoryResearchDossierStore } from "./research-dossiers.js";
  * inspects and decides; the pages' reader reads the shown copies, their history, their topics and the number that
  * moves with every change to them through four views.
  * Consent is the database's own: an account publishes only while its accepted notice is one of
- * research_dossier_public_notices, which is empty until notice v7 is released on the owner's yes.
+ * research_dossier_public_notices, which is empty until notice v8 is released on the owner's yes.
  */
 
 export const RESEARCH_DOSSIER_PUBLIC_STATES = ["shown", "held", "superseded", "taken_down", "erased"] as const;
@@ -36,7 +36,7 @@ export type ResearchDossierPublicDecision = typeof RESEARCH_DOSSIER_PUBLIC_DECIS
 
 /**
  * The free contributor notices whose yes covers a dossier on the public Atlas, as research_dossier_public_notices
- * lists them: none yet. Notice v7's release adds its version here and to the table, on the owner's yes; until then no
+ * lists them: none yet. Notice v8's release adds its version here and to the table, on the owner's yes; until then no
  * dossier can be published, whatever the setting says.
  */
 export const PUBLIC_DOSSIER_NOTICE_VERSIONS: readonly string[] = Object.freeze([]);

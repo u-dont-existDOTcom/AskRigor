@@ -58,7 +58,8 @@ const TARGET = "Whether the video's 2-minute fascia routine is the most importan
 const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
   issueResearchReceipt(kind, claims, { secret: SECRET });
 const unread = sign("youtube_video_unread", { video: VIDEO, code: "gemini_video_not_completed" });
-const read = sign("youtube_video_claims", { video: VIDEO, mode: "claims", n: 3 });
+const read = sign("youtube_video_claims", { video: VIDEO, mode: "claims", n: 3,
+  coverage: "whole_video", claim_domain: "health", more_claims_not_listed: false });
 // A reading Gemini had not finished when extract_youtube_video_claims returned, which the AI never took up again.
 const pending = sign("youtube_video_pending", { video: VIDEO });
 const audit = (id: string) => sign("study_audit", { id, status: "complete_no_unresolved_fields" });
@@ -96,6 +97,7 @@ const STUDY_LINES = `${JUMP_LINE}\n\n${SNACK_LINE}`;
 const WATCH = `https://www.youtube.com/watch?v=${VIDEO}`;
 const UNWATCHED = `I could not watch [this video](${WATCH}), so what this answer says about it comes only from its ` +
   "title and description.";
+const UNWATCHED_TEXT = `AskRigor did not watch [this video](${WATCH}); the AI describes the target from text it reports reading, not from an AskRigor video reading.`;
 const UNWATCHED_PERSON = `I could not watch [this video](${WATCH}), so what this answer says about it comes from what ` +
   "you said about it, not from watching it.";
 const INDIRECT = "Not tested as described in this answer's key studies: the video's 2-minute fascia routine. The studies " +
@@ -289,22 +291,25 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
   });
 
   describe("a video the person gave that AskRigor could not read", () => {
-    it("says it was not watched, from its title and description unless the person described it", async () => {
-      // Described from a source text, the routine's video still has its own caveat, from its title and description.
+    it("says it was not watched and distinguishes a declared source text from the title and description", async () => {
+      // Captions (or another text) are the AI's declaration, not a video reading by AskRigor.
       const result = await call({ named_target: { ...ROUTINE, described_from: "source_text" },
-        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED} ${INDIRECT}` });
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` });
       expect(result).toMatchObject({
         caveats: [],
         limits: [
-          "I could not watch [this video](https://www.youtube.com/watch?v=dQw4w9WgXcQ), so what this answer says about it comes only from its title and description.",
+          UNWATCHED_TEXT,
           "Not tested as described in this answer's key studies: the video's 2-minute fascia routine. The studies differ from it in the components, the dose or intensity, the frequency and duration, the population, the outcome, and the time horizon, so they are indirect evidence about it."
         ],
         status: "ready_with_limits"
       });
-      // What the person said about it, declared for the video itself.
-      expect(await call({ named_target: { ...ROUTINE, described_from: "source_text" },
-        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] }))
-        .toMatchObject({ status: "ready_with_limits", limits: [UNWATCHED_PERSON, INDIRECT] });
+      // Explicit unwatched entries cannot erase the more informative separately read text on the target.
+      for (const content_from of ["person", "description_only"] as const) {
+        expect(await call({ named_target: { ...ROUTINE, described_from: "source_text" },
+          unwatched_videos: [{ video_id: VIDEO, content_from }],
+          answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` }))
+          .toMatchObject({ status: "ready_with_limits", limits: [UNWATCHED_TEXT, INDIRECT] });
+      }
       // Or for the routine the person described from it: the same caveat.
       expect((await call()).limits).toEqual([UNWATCHED_PERSON, INDIRECT]);
       expect((await call({ unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] })).status)
@@ -360,7 +365,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
     it("refuses described_from video_read for a video AskRigor could not read, or did not try to", async () => {
       expect(await steps({ named_target: { ...ROUTINE, described_from: "video_read" } })).toEqual([
         `named_target is described_from video_read, but extract_youtube_video_claims could not read video ${VIDEO}: ` +
-          "give described_from as the case is, description_only or person."
+          "give described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself)."
       ]);
       expect(await steps({ receipts: [audit(JUMPS), reviewAudit(SNACKS)], named_target: { ...ROUTINE, described_from: "video_read" },
         answer_draft: `${STUDY_LINES}\n\n${INDIRECT}` })).toEqual([
@@ -388,16 +393,17 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         next_steps: [],
         status: "ready_with_limits"
       });
-      // From its title and description, the draft must say so.
+      // A declared separate text does not make the pending video a completed reading.
       expect(await steps({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" } }))
         .toEqual([]);
       expect((await call({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" },
-        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED} ${INDIRECT}` })).limits)
-        .toEqual([UNWATCHED, INDIRECT]);
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` })).limits)
+        .toEqual([UNWATCHED_TEXT, INDIRECT]);
       // Its unwatched_videos entry is accepted, as for a video the tool could not read.
       expect(await call({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" },
-        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] }))
-        .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: [UNWATCHED_PERSON, INDIRECT] });
+        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }],
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` }))
+        .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: [UNWATCHED_TEXT, INDIRECT] });
     });
 
     it("is settled by a later receipt: read, or not read", async () => {
@@ -433,7 +439,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         .toEqual([
           `named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video ` +
             `${VIDEO}: finish the reading with its continuation_token and pass the research_receipt it returns, or give ` +
-            "described_from as the case is, description_only or person."
+            "described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself)."
         ]);
     });
   });

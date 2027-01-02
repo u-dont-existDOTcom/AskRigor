@@ -67,7 +67,7 @@ const TARGET = "Inositol forms for mood, hormones and metabolic outcomes (invent
 const ANSWER_DIGEST = createHash("sha256").update("The checked answer.", "utf8").digest("hex");
 const ACCOUNT = "b".repeat(64);
 const OTHER = "c".repeat(64);
-// Here only, v6 stands in for the notice v7 that the release would add (PUBLIC_DOSSIER_NOTICE_VERSIONS is empty).
+// Here only, the current notice stands in for the notice v8 that the release would add (PUBLIC_DOSSIER_NOTICE_VERSIONS is empty).
 const COVERING = [RESEARCH_USE_NOTICE_VERSION];
 
 const receipt = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Record<string, string | number | string[]>) =>
@@ -345,7 +345,7 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(publicDossiersEnabledFromEnv("on")).toBe(false);
     expect(publicDossiersEnabledFromEnv("enabled")).toBe(true);
     expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
-    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v6-2026-11-15");
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v7-2026-12-27");
   });
 
   // Codex's review, finding 6: with the setting off, stage 1 stays exactly as released under notice 6.

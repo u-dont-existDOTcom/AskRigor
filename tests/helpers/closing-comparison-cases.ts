@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 
 import {
-  plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
+  PLAIN_ANSWER_OUTCOMES, plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../../apps/research-mcp/src/research-finalization-gate.js";
 import {
   issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest
@@ -155,13 +155,15 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
 
 
 // 16 Dec (P281 result-guidance fix): the historical switch-off fixture stays untouched. Expect only the explicitly
-// approved lead-search sentence change and the corresponding digest of each changed note; compare every other field.
+// approved lead-search and W259 refresh sentence changes and the corresponding digest of each changed note; compare every other field.
 const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
 const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 export function leadSearchWordingChanges(notes: readonly string[]) {
-  return notes.filter((note) => note.includes("A lead receipt needs the public-copy search recorded:") &&
-    note.endsWith(OLD_LEAD_SEARCH_END)).map((before) => {
-    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END);
+  const oldRefresh = "its tool list is current: give the field, and say nothing to the user about refreshing.";
+  const newRefresh = "this step needs no refresh: give the field.";
+  return notes.filter((note) => (note.includes("A lead receipt needs the public-copy search recorded:") &&
+    note.endsWith(OLD_LEAD_SEARCH_END)) || note.endsWith(oldRefresh)).map((before) => {
+    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END).replace(oldRefresh, newRefresh);
     return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
   });
 }
@@ -178,7 +180,7 @@ export const missingComparisonPlan = {
 export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
   if (result.status === "not_ready" && Array.isArray(result.next_steps) && result.next_steps.length === 1 &&
     String(result.next_steps[0]).startsWith("Give plain_answer_comparison: ")) {
-    return { ...result, repair_plan: missingComparisonPlan };
+    result = { ...result, repair_plan: missingComparisonPlan };
   }
   if (!Array.isArray(result.notes)) return result;
   const changes = leadSearchWordingChanges(result.notes as string[]);
@@ -189,6 +191,37 @@ export function expectedLeadSearchWording(result: Record<string, unknown>): Reco
     turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
 }
 
+// Keep historical results frozen; only the exact request wording (and fingerprints of that wording) changes.
+// The comparison itself, its displayed note and every other result field remain byte-for-byte evidence.
+export function plainOutcomeRequestWording(before: string): string {
+  if (before.startsWith("Give plain_answer_comparison: ")) {
+    return before.replace("whether the research confirmed, corrected or qualified it, or did not check it (outcome); a",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. A`);
+  }
+  if (before.startsWith("plain_answer_comparison leaves out ")) {
+    return before.replace("with whether the research confirmed, corrected or qualified it, or did not check it.",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`);
+  }
+  return before;
+}
+
+export function plainOutcomeWordingChanges(messages: readonly string[]) {
+  return messages.flatMap(before => {
+    const after = plainOutcomeRequestWording(before);
+    return after === before ? [] : [{ before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) }];
+  });
+}
+
+export function expectedPlainOutcomeWording(result: Record<string, unknown>): Record<string, unknown> {
+  const changes = Array.isArray(result.notes) ? plainOutcomeWordingChanges(result.notes as string[]) : [];
+  const carried = result.carried as { turn_notes?: string[] } | undefined;
+  return { ...result,
+    ...(Array.isArray(result.next_steps) ? { next_steps: (result.next_steps as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(Array.isArray(result.notes) ? { notes: (result.notes as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
+      turn_notes: carried.turn_notes.map(digest => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
+}
+
 // The funding count is the one new runtime-only field for the two frozen calls with a lesser-tie declaration.
 // Preserve the historical fixture and all its other fields, including the exact signed receipt.
 export function expectedFundingDeclarationCount(result: Record<string, unknown>, name: string): Record<string, unknown> {
@@ -196,5 +229,5 @@ export function expectedFundingDeclarationCount(result: Record<string, unknown>,
   if (total === undefined) return result;
   return Object.fromEntries(Object.entries(result).flatMap(([key, value]) => key !== "finalization_receipt"
     ? [[key, value]] : [[key, value], ["study_funding_count",
-      `Study funding declarations: 0 of ${total} key studies by interested parties; 1 of ${total} with a lesser tie.`]]));
+      `Study funding as declared: 0 of ${total} key studies by parties with a stake in the result; 1 of ${total} with a weaker tie to such a party.`]]));
 }

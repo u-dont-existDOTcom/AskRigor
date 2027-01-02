@@ -16,9 +16,8 @@ import { SEARCHED_REGISTRY_FORMATS } from "../registry-formats.js";
  *   jRCT, UMIN, PACTR, KCT, TCTR and RBR), and three the study map does not read: an EU CT number with its two-digit
  *   suffix (2023-501234-12-00), IRCT's (IRCT, 12 to 14 digits, N and a count) and jRCT's lettered one (jRCTs and nine
  *   digits). Netherlands Trial Register numbers (NTR, NL) are left out: the study map takes any digit count for them,
- *   and their real numbers are too short to read as phone numbers. The findings card's screen, whose texts are public
- *   and whose privacy problems are rewritten rather than final, keeps to the first two (SOURCE_IDENTIFIERS), as before
- *   (Codex's red team of 16 Nov 2026: each prefix set aside is one more way to dress a phone number).
+ *   and their real numbers are too short to read as phone numbers. The findings card keeps SOURCE_IDENTIFIERS in its ordinary text view; W171 also applies the exact
+ *   research identifiers to its phone-only view. Each prefix set aside is one more way to dress a phone number.
  *
  * An identifier other than a DOI is set aside only when the text does not go on with a digit after spaces, after a
  * hyphen written against it, after a dot written against the digit, or with one to four digits alone in parentheses

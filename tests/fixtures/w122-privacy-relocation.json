@@ -1359,11 +1359,11 @@
     {
       "id": "45.6.2",
       "old": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, and any note your AI sends with a call.",
-      "new": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, and any note your AI sends with a call.",
+      "new": "While it is on, AskRigor keeps, for each call your AI app makes to an AskRigor research tool, what the app sent and what the tool returned, in full, private details included, except for the steps named below, and any note your AI sends with a call.",
       "section": "research-record",
       "paragraph": 1,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 92
     },
     {
@@ -1549,11 +1549,11 @@
     {
       "id": "45.6.21",
       "old": "The record and the full call log hold what your AI sent to a tool and what came back, so for an account that has them on they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted: for example a findings card’s text and its ARF number, a research dossier, a question and answer you shared and its deletion code, a report you made for the Atlas, and health details in your questions.",
-      "new": "The record and the full call log hold what your AI sent to a tool and what came back, so for an account that has them on they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted: for example a findings card’s text and its ARF number, a research dossier, a question and answer you shared and its deletion code, a report you made for the Atlas, and health details in your questions.",
+      "new": "The record and the full call log hold what your AI sent to a tool and what came back, so for an account that has them on they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted: for example a findings card’s text and its ARF number, a research dossier, a question and answer you shared and its deletion code in steps saved before the change took effect on 2 January 2027, a report you made for the Atlas, and health details in your questions.",
       "section": "research-record",
       "paragraph": 4,
       "unit": 1,
-      "changed": false,
+      "changed": true,
       "offset": 1782
     },
     {
@@ -1719,21 +1719,21 @@
     {
       "id": "42.1.2",
       "old": "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
-      "new": "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
+      "new": "Your AI is told to send nothing until you say yes and then confirm the exact copy it shows you. AskRigor can't see whether it asked you.",
       "section": "shared-answer",
       "paragraph": 1,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 190
     },
     {
       "id": "42.1.3",
       "old": "The AI writes the copy and leaves out names, contact details, exact dates, places smaller than a country, and anything else that could identify you or anyone you mention; AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
-      "new": "The AI writes the copy and leaves out names, contact details, exact dates, places smaller than a country, and anything else that could identify you or anyone you mention; AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
+      "new": "The AI is told to write the copy and leave out your name and the names of private people you mention, contact details, exact dates, places smaller than a country and anything else that could identify you or those people. It is told to keep public source names and links unless they could identify you or a private person you mention. AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "section": "shared-answer",
       "paragraph": 1,
       "unit": 3,
-      "changed": false,
+      "changed": true,
       "offset": 275
     },
     {
@@ -1769,11 +1769,11 @@
     {
       "id": "42.1.7",
       "old": "To limit how many copies one account sends in a day, AskRigor counts them in its server’s memory only and keeps no record of it.",
-      "new": "To limit how many copies one account sends in a day, AskRigor counts them in its server’s memory only and keeps no record of it.",
+      "new": "To limit how many copies one account sends in a day, AskRigor counts them in its server’s memory only and does not save that daily counter.",
       "section": "shared-answer",
       "paragraph": 2,
       "unit": 4,
-      "changed": false,
+      "changed": true,
       "offset": 1079
     },
     {
@@ -2589,11 +2589,11 @@
     {
       "id": "31.1.5",
       "old": "Responses are limited to 60,000 UTF-8 bytes.",
-      "new": "Responses are limited to 60,000 UTF-8 bytes.",
+      "new": "In the bounded controlled research path, responses are limited to 60,000 UTF-8 bytes.",
       "section": "transports",
       "paragraph": 2,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 854
     },
     {
@@ -2839,31 +2839,31 @@
     {
       "id": "39.1.3",
       "old": "Direct MCP continuation state is returned to the connected client and expires after one hour.",
-      "new": "Direct MCP continuation state is returned to the connected client and expires after one hour.",
+      "new": "Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle. AskRigor keeps the signed continuation it points to in limited working memory for at most one hour from the start of the audit.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 3,
-      "changed": false,
+      "changed": true,
       "offset": 399
     },
     {
       "id": "39.1.4",
       "old": "A Custom GPT continuation handle and its provider cursor are stored only in bounded process memory for at most one hour.",
-      "new": "A Custom GPT continuation handle and its provider cursor are stored only in bounded process memory for at most one hour.",
+      "new": "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 4,
-      "changed": false,
+      "changed": true,
       "offset": 493
     },
     {
       "id": "39.1.5",
       "old": "They can include public video, comment, parent, and pagination identifiers but not comment text or commenter identity.",
-      "new": "They can include public video, comment, parent, and pagination identifiers but not comment text or commenter identity.",
+      "new": "These continuations can include public video, comment, parent and page identifiers, counts and hashes, but not comment text or commenter identity.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 5,
-      "changed": false,
+      "changed": true,
       "offset": 614
     },
     {
@@ -3139,11 +3139,11 @@
     {
       "id": "44.1.11",
       "old": "Direct MCP continuation remains client-carried and stateless.",
-      "new": "Direct MCP continuation remains client-carried and stateless.",
+      "new": "Most direct MCP continuations are client-carried and stateless; the per-video YouTube comment audit usually uses the temporary handle described above.",
       "section": "storage",
       "paragraph": 2,
       "unit": 5,
-      "changed": false,
+      "changed": true,
       "offset": 1805
     },
     {

@@ -1,3 +1,4 @@
+import { withoutNewOfficialWarnings } from "./official-warnings-switch.js";
 import { createHash } from "node:crypto";
 import { recordTextNamesYouTube } from "@askrigor/evidence-repository";
 
@@ -183,6 +184,7 @@ class CopyWalk {
 
 /** The copy of a card, or undefined when it holds nothing to keep. */
 export function unsavedCardCopy(raw: unknown, commentsRead: boolean): UnsavedCardCopy | undefined {
+  raw = withoutNewOfficialWarnings(raw).card;
   if (!isObject(raw) || needsSafeRecordExcerpt(raw)) return undefined;
   const walk = new CopyWalk();
   const { findings: given, ...rest } = raw;
@@ -237,7 +239,7 @@ export const UNSAVED_CARD_WHY_SENTENCES: Readonly<Record<UnsavedCardWhy, string>
 };
 
 /** What the AI is told once a copy is kept. */
-export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPassed: boolean): string {
+export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPassed: boolean, retryOffered = false): string {
   const next = why === "save_failed"
     ? "The card passed its checks and needs no change; only its save failed. "
     : why === "answer_not_ready"
@@ -245,7 +247,7 @@ export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPasse
       : "A card's checks are about its form, not a finding's worth, so don't drop a finding because its card was " +
         "refused, and don't invent a citation to pass them. " +
         (answerPassed
-          ? "Correct the card or renew the evidence as the check requires for a later answer; send no card again in this turn. "
+          ? retryOffered ? "Use only the single card retry described by the check. " : "Send no card again in this turn. "
           : "Correct the card or renew the evidence as the check requires, then run finalize_research again. ");
   return `AskRigor kept a private copy of this findings card, ${cardId}, for review, so its findings aren't lost. It ` +
     "is an unsaved-card issue in the owner's private findings review repository, not a saved library card or a public " +

@@ -50,7 +50,8 @@ export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call
   ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available. " +
   UNCLEAR_FUNDER_GUIDANCE + " A forum thread already read here needs no funding declaration.";
 
-export const FUNDING_READING_POINTER = "Declare who paid for key studies in later_inputs.key_sources (funding: not_checked if unchecked); finalize_research gives the other fields.";
+// A keyed pass already checked the declaration; the pre-check guide and the refusal retain the input instructions.
+export const FUNDING_PASS_POINTER = "The key-study funding declaration check passed. Funding quote notes and evidence limits need no further call.";
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
@@ -62,13 +63,14 @@ export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   "Pass the registry search receipt in receipts. Give an empty list if none does. " +
   "Funding quote notes and evidence limits need no further call.";
 
-type Source = { id: string; name: string; handles: string[]; fullRead: boolean;
+type Source = { id: string; name: string; handles: string[]; fullRead: boolean; userFile?: boolean;
   status: FundingStatus | undefined; quote: string | undefined };
 type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
+const FILE_FUNDING_LIMIT = "AskRigor didn't check who paid for ";
 const FUNDING_NOT_CHECKED = "Who paid wasn't checked for ";
 const FUNDING_NOT_CHECKED_RECOMMENDATION = "Who paid was not checked for at least one study cited for ";
 const FUNDING_NOT_REPORTED = "The AI found no statement of who paid in ";
@@ -132,7 +134,8 @@ export function checkStudyFunding({
     const { status, quote } = source;
     if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
-    if (status === "not_checked") limits.push(`${FUNDING_NOT_CHECKED}${source.name}.`);
+    if (status === "not_checked") limits.push(source.userFile === true
+      ? `${FILE_FUNDING_LIMIT}${source.name}. What the answer says about that from your file is the AI's own reading.` : `${FUNDING_NOT_CHECKED}${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`${FUNDING_NOT_REPORTED}${source.name}.`);
     if (status === "funder_stake_unclear") {
       limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name}, but couldn't establish whether that funder had a stake in the result.`);
@@ -154,8 +157,8 @@ export function checkStudyFunding({
   const lesser = sources.filter(({ status }) => status === "lesser_tie").length;
   // This is a count of declarations, not a material limit or a judgment of independence.
   const declarationCount = interested + lesser === 0 ? undefined :
-    `Study funding declarations: ${interested} of ${sources.length} key studies by interested parties; ` +
-    `${lesser} of ${sources.length} with a lesser tie.`;
+    `Study funding as declared: ${interested} of ${sources.length} key studies by parties with a stake in the result; ` +
+    `${lesser} of ${sources.length} with a weaker tie to such a party.`;
   const statusesFor = (ids: readonly string[]) => ids.filter((id) => !isForumThread(id)).map((id) => entries.get(normalizeId(id)) ?? "not_checked");
   const againstInterest = new Map<string, boolean>();
 
@@ -221,7 +224,7 @@ export function checkStudyFunding({
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  [FUNDING_NOT_CHECKED, FUNDING_NOT_REPORTED, FUNDING_NOT_CHECKED_RECOMMENDATION,
+  [FILE_FUNDING_LIMIT, FUNDING_NOT_CHECKED, FUNDING_NOT_REPORTED, FUNDING_NOT_CHECKED_RECOMMENDATION,
     FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
     TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED,
     FUNDING_DIRECTION_UNREADABLE, FUNDING_COUNT_UNREADABLE].some((prefix) => limit.startsWith(prefix));

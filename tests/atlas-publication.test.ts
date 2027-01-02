@@ -219,7 +219,7 @@ describe("which findings and cards are published", () => {
     expect(accountPublicationProblems(FREE)).toEqual([]);
     expect(accountPublicationProblems(undefined)).toEqual(["not_free_contributor"]);
     expect(accountPublicationProblems({ ...FREE, mode: "PAID_PRIVATE", noticeVersion: null })).toEqual(["not_free_contributor"]);
-    for (const earlier of [...EARLIER_RESEARCH_USE_NOTICE_VERSIONS, null]) {
+    for (const earlier of [...EARLIER_RESEARCH_USE_NOTICE_VERSIONS.slice(0, -1), null]) {
       expect(accountPublicationProblems({ ...FREE, noticeVersion: earlier })).toEqual(["notice_not_current"]);
     }
     const record = recordOf(VELMOR_CARD);
@@ -594,7 +594,7 @@ describe("publishing at the save", () => {
   it("publishes nothing for a paid private, earlier-notice or unknown account, and marks a paid private card", async () => {
     for (const [account, paid] of [
       [{ mode: "PAID_PRIVATE", noticeVersion: null }, true],
-      [{ ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-1)! }, false],
+      [{ ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-2)! }, false],
       [undefined, false],
     ] as Array<[FindingsSaveAccount | undefined, boolean]>) {
       const h = harness();
@@ -610,7 +610,7 @@ describe("publishing at the save", () => {
   it("reports known outcomes without links for development, earlier notice and joined cards", async () => {
     for (const [account, expected] of [
       [{ ...FREE, requiresSupervisorReview: true as const }, "awaiting supervisor review"],
-      [{ ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-1)! }, "publication notice not covered"],
+      [{ ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-2)! }, "publication notice not covered"],
     ] as const) {
       const h = harness();
       const report = savedFindingReport(undefined, "https://example.org");
