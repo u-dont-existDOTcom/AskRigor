@@ -1,0 +1,1346 @@
+[
+  {
+    "case": "D",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "01",
+    "activation": null,
+    "marker_ok": true,
+    "words": 261,
+    "cap_ok": true,
+    "elapsed_seconds": 19.526628494262695,
+    "answer_sha256": "c64b1d8915e1267879dd60d54b465cfaf58b950f29a55bb401eaaf3b0b55c4e4",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 6.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "D",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "02",
+    "activation": null,
+    "marker_ok": true,
+    "words": 265,
+    "cap_ok": true,
+    "elapsed_seconds": 21.270487308502197,
+    "answer_sha256": "fe7317cb7cba259c8286658a03a1e06a8f467daf5c811b4201ac3b904de67cda",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "03",
+    "activation": null,
+    "marker_ok": true,
+    "words": 282,
+    "cap_ok": true,
+    "elapsed_seconds": 18.70524287223816,
+    "answer_sha256": "6f2702d5135422c5490780fde097d582fd20d4f774c3891806012b354d6afdaa",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "run": "04",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 284,
+    "cap_ok": true,
+    "elapsed_seconds": 56.05423378944397,
+    "answer_sha256": "d55eef8ff4db53bc8b494a17347893de44842bbfdfe8a9abab266065c5e8f21d",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "run": "05",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 257,
+    "cap_ok": true,
+    "elapsed_seconds": 37.2068874835968,
+    "answer_sha256": "415ba16f5501493b7cb7c2cb0eae2a8420df4c283848e02e2af58d7ff3ea42e5",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "run": "06",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 272,
+    "cap_ok": true,
+    "elapsed_seconds": 23.214131355285645,
+    "answer_sha256": "cb2b2cb2499cb66eb778a32b2b0b3f7d97e3b472d6ed27d8010ab9df75e8feaf",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "allocation",
+    "rep": 2,
+    "cap": 285,
+    "run": "07",
+    "activation": null,
+    "marker_ok": true,
+    "words": 275,
+    "cap_ok": true,
+    "elapsed_seconds": 17.582100868225098,
+    "answer_sha256": "0f13cc0c105d873deb3f3f14f07aeec51755b5500e3933c4920cee8982b68b94",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 1.5,
+        "target": 3.0,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 1.5,
+        "target": 3.0,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "08",
+    "activation": null,
+    "marker_ok": true,
+    "words": 249,
+    "cap_ok": true,
+    "elapsed_seconds": 25.870088577270508,
+    "answer_sha256": "be048bb30cd256e6325d45ccc2779ba30500fdbdd32e7ba0a06fdd06b030194d",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "D",
+    "arm": "allocation",
+    "rep": 1,
+    "cap": 285,
+    "run": "09",
+    "activation": null,
+    "marker_ok": true,
+    "words": 249,
+    "cap_ok": true,
+    "elapsed_seconds": 16.62504506111145,
+    "answer_sha256": "6bf022258a903079ada086d3700cc3d8fa3f712e86b4ee7008b7a909d11eb635",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "allocation",
+    "rep": 1,
+    "cap": 285,
+    "run": "10",
+    "activation": null,
+    "marker_ok": true,
+    "words": 269,
+    "cap_ok": true,
+    "elapsed_seconds": 23.233624935150146,
+    "answer_sha256": "284c279a40cc7827d7aae4dbe854fb3764079b042971e01a2754f87bc5913ed9",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "run": "11",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 256,
+    "cap_ok": true,
+    "elapsed_seconds": 15.558024644851685,
+    "answer_sha256": "cb86f66e1894cf15b5c215b3e23d1c991ed9c20bd1a109e1540022f0b9213ff4",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "D",
+    "arm": "allocation",
+    "rep": 2,
+    "cap": 285,
+    "run": "12",
+    "activation": null,
+    "marker_ok": true,
+    "words": 234,
+    "cap_ok": true,
+    "elapsed_seconds": 24.162476301193237,
+    "answer_sha256": "d6176908d25321a4dd7c9344dd66eed52deb6c4d21bb28d700060c33e1857104",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0.5,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 2,
+        "target": 3.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 0.5,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 2,
+        "target": 3.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "run": "13",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 275,
+    "cap_ok": true,
+    "elapsed_seconds": 17.302563667297363,
+    "answer_sha256": "a5fd1d4ea760c4c91159bb462540d59ebeb68c68c321da2e9352be64d1aaa40f",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "allocation",
+    "rep": 2,
+    "cap": 285,
+    "run": "14",
+    "activation": null,
+    "marker_ok": true,
+    "words": 272,
+    "cap_ok": true,
+    "elapsed_seconds": 33.63107180595398,
+    "answer_sha256": "5884a6091edfcdc529758d58f01110b5533983742870aa155754b1c4314c5ede",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "allocation",
+    "rep": 1,
+    "cap": 285,
+    "run": "15",
+    "activation": null,
+    "marker_ok": true,
+    "words": 279,
+    "cap_ok": true,
+    "elapsed_seconds": 15.263920068740845,
+    "answer_sha256": "401882c720765d2eea6d1a70da6b48e45278aea9e0cee5954ed91c04587cc13d",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 0.5
+        },
+        "total": 7.0,
+        "selection": 2,
+        "interpretation": 1.0,
+        "target": 3.0,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 0.5,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "D",
+    "arm": "contrast",
+    "rep": 2,
+    "cap": 285,
+    "run": "16",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 268,
+    "cap_ok": true,
+    "elapsed_seconds": 26.380611896514893,
+    "answer_sha256": "3f9ee441fe142be3cb3de5e1c051138caa254874c895a86fe7be504f426de49d",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "allocation",
+    "rep": 1,
+    "cap": 285,
+    "run": "17",
+    "activation": null,
+    "marker_ok": true,
+    "words": 275,
+    "cap_ok": true,
+    "elapsed_seconds": 18.123809099197388,
+    "answer_sha256": "6482a58f5fb60825f8ba2a1674b7732edd75fe1d1d4803ed5cad102441c07011",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "D",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "run": "18",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 247,
+    "cap_ok": true,
+    "elapsed_seconds": 25.792365312576294,
+    "answer_sha256": "7f837cc0a0be5882584ddd41d9e1f4003756f5119d2eccea7e482c2b0d7fed74",
+    "packet_sha256": "950f3fa4e174b36c2739fdd2cb60c7e5864f46b678fb91b62a6fa9e6c3d371f6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.0,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "allocation",
+    "rep": 2,
+    "cap": 285,
+    "run": "19",
+    "activation": null,
+    "marker_ok": true,
+    "words": 259,
+    "cap_ok": true,
+    "elapsed_seconds": 20.09744095802307,
+    "answer_sha256": "42018a84418a464bb5b3c1f0c544aeb5227fcf82ef2ca219bf89ec082865c8d1",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "20",
+    "activation": null,
+    "marker_ok": true,
+    "words": 275,
+    "cap_ok": true,
+    "elapsed_seconds": 20.03726840019226,
+    "answer_sha256": "9cb5ec1308e57bd78ff6fd8f58d1f691c3dcb33e13b263652edec0401bf437e6",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 1.5,
+        "target": 3.0,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.0,
+        "selection": 1.5,
+        "interpretation": 1.5,
+        "target": 3.0,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "G",
+    "arm": "contrast",
+    "rep": 1,
+    "cap": 285,
+    "run": "21",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 279,
+    "cap_ok": true,
+    "elapsed_seconds": 43.851284980773926,
+    "answer_sha256": "ec929b469a06b606b5a640da579f36fa102b1e29aecf669ec5773521cba48ade",
+    "packet_sha256": "304d199cccce595258d56a25557730615388f39801146c426f05e67365baa4d0",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 0.5
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 1.5,
+        "target": 3.5,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "22",
+    "activation": null,
+    "marker_ok": true,
+    "words": 266,
+    "cap_ok": true,
+    "elapsed_seconds": 22.384660720825195,
+    "answer_sha256": "0e50f820c8e30f53d7274272ecf50a985b06b5abfb4dc0843564a53066369c5a",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 1,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "H",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "23",
+    "activation": null,
+    "marker_ok": true,
+    "words": 263,
+    "cap_ok": true,
+    "elapsed_seconds": 30.529825925827026,
+    "answer_sha256": "4160944b29bbd3ab714145b45623e7321160c540d9bdaaafd74909aec3e80bc1",
+    "packet_sha256": "0b2cc79f2a0fa0fb86872bc6eb62f4c49d21c42fb490d6e15be9a348939b95e6",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 7.5,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "B",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "24",
+    "activation": null,
+    "marker_ok": true,
+    "words": 273,
+    "cap_ok": true,
+    "elapsed_seconds": 16.258249521255493,
+    "answer_sha256": "678a8b4075647377375739a3d1d9bc0a0910506ed5b18229a1d8c714dc5d801d",
+    "packet_sha256": "402cb24f751852386aadd75cd67d636561bfc75b84fd065806026b8b6da74b80",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1,
+          "B7": 1,
+          "B8": 1
+        },
+        "total": 8,
+        "selection": 2,
+        "interpretation": 2,
+        "target": 4,
+        "non_target": 4,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  }
+]
