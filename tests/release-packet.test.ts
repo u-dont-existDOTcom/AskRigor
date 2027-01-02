@@ -274,7 +274,7 @@ describe("AskRigor public-review packet", () => {
     expect(privacyMap).not.toContain("publisher-matching public notice is live");
     expect(privacyMap).not.toContain("the notice, rather than this internal map, is the public privacy policy");
     // W142 is not #813's release. The joined notice carries its draft date until the actual release.
-    expect(privacySite).toContain("Effective January 1, 2027");
+    expect(privacySite).toContain("Effective January 2, 2027");
     expect(privacySite).toContain("Designated developer accounts are an exception");
     expect(privacySite).toContain("Unpaywall");
     expect(privacySite).toContain("encrypted single-host checkpoint");

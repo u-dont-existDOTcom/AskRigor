@@ -48,9 +48,9 @@ it("retains the audit continuation and discloses the separate raw-comment store"
   const section = html.match(/<section id="youtube-retention">([\s\S]*?)<\/section>/u)?.[1] ?? "";
   expect(section).toContain("Since the same update, further pages of comments your AI has already fetched come from a temporary copy in AskRigor's server memory, not from a new request to YouTube.");
   expect(section).toContain("Since the same update, AskRigor keeps a nonempty result of the direct comment reader that fits its limits in server memory for up to ten minutes, so your AI can read it page by page and go back to an earlier page.");
-  expect(section).toContain("Since AskRigor's update of 1 January 2027, its two direct comment tools replace the authors' display names and channel IDs with numbers before returning the records or keeping a copy. The version before it returned those names and IDs to your AI.");
+  expect(section).toContain("Since AskRigor's update of 2 January 2027, its two direct comment tools replace the authors' display names and channel IDs with numbers before returning the records or keeping a copy. The version before it returned those names and IDs to your AI.");
   expect(section).toContain("Since the same update, for a video’s comment audit, the connected app normally gets a short continuation handle.");
-  expect(section.indexOf("Since AskRigor's update of 1 January 2027")).toBeLessThan(section.indexOf("Since the same update,"));
+  expect(section.indexOf("Since AskRigor's update of 2 January 2027")).toBeLessThan(section.indexOf("Since the same update,"));
   expect(section).not.toContain("When your AI reads a video's comments or searches them with AskRigor's two direct comment tools");
   expect(section).toContain("Names written inside comments stay, and the text and public comment IDs may still reveal who wrote them.");
   expect(section).toContain("The separate Custom GPT comment audit can still return public author details.");

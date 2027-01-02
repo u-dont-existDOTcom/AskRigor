@@ -596,7 +596,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(section).not.toContain("answer's research question");
     expect(section).not.toContain("owner's review");
-    expect(privacy).toContain("Effective January 1, 2027");
+    expect(privacy).toContain("Effective January 2, 2027");
     expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
@@ -634,7 +634,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective January 1, 2027");
+    expect(privacy).toContain("Effective January 2, 2027");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("Paid private mode submits"));
@@ -656,7 +656,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective January 1, 2027",
+      "Effective January 2, 2027",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -833,7 +833,7 @@ describe("AskRigor public site", () => {
       "To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals.",
       "A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is needed. Deletion removes the card and everything in the card system that ties it to you; findings from the card that AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as described above. Separately kept logs or research records can still hold copies, as described under “Optional research record”.",
-      "Effective January 1, 2027",
+      "Effective January 2, 2027",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
