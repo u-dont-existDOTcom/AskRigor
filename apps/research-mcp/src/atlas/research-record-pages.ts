@@ -66,15 +66,16 @@ ${hiddenFields(token, ACCOUNT_PATH)}
 }
 
 export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
-  { isDevAccount, geminiOffersNotes }: { isDevAccount: boolean; geminiOffersNotes: boolean },
+  { isDevAccount, geminiOffersNotes, learningNotice }: { isDevAccount: boolean; geminiOffersNotes: boolean; learningNotice?: boolean },
   token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details.
-Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, what your AI asked and the time. AskRigor keeps your record
+Results of YouTube tools are never kept, here or in the call log. When a step names a YouTube video, a channel or a page of results in a tool's fields, AskRigor keeps a code in its place that can't be turned back into the original. It does the same with tool receipts that can identify a video. Your AI’s search words and notes stay, even if they contain a video address or ID. You cannot pick up such a step again from the saved record. AskRigor keeps your record
 until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
       : " or revoke research access. Revoking research access deletes your saved steps."}
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
+${learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this record. This covers the separate follow-up contribution, not ordinary questions or answers sent to other tool fields.</p>` : ""}
 <p>AskRigor sees what your app sends in a tool call. When recording is on, your record can include a plain answer
 your AI registers before the research or a draft it sends in a research note. Either can be saved even if your AI
 never runs the final check. AskRigor cannot see your AI's own reasoning, the text it writes between calls, or pages

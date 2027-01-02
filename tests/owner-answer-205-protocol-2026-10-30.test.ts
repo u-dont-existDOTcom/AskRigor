@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { coreSectionNames, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { FINAL_CHECK_RUNTIME_DESCRIPTION, PASSING_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import { FINAL_CHECK_RUNTIME_DESCRIPTION, PASSING_LIMITS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { undoCommunitySearchAndVideoCommentMapHrp, undoOwnerAnswer205Hrp } from "./helpers/undo-read-depth.js";
 
 // Owner answer 205a (2026-10-30): the answer states only the limits that change what the person should believe or
@@ -47,14 +47,14 @@ describe("owner answer 205a: HRP 20.6.34", () => {
   });
 
   it("matches what the final check's result tells the AI", () => {
-    // The same panel statement now continues with a comma and explains why the answer need not repeat its limits.
-    expect(`${PASSING_LIMITS_GUIDANCE.split(", so ")[0]}.`)
-      .toBe("The panel lists every limit below beneath the checked answer.");
-    expect(PASSING_LIMITS_GUIDANCE).toContain("only those that change what this person should believe or do;");
-    expect(PASSING_LIMITS_GUIDANCE).toBe("The panel lists every limit below beneath the checked answer, so the answer " +
-      "need not repeat them. The answer states, in its own words, only those that change what this person should " +
+    const opening = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
+      "Don't copy this list into the answer.";
+    expect(PASSING_LIMITS_GUIDANCE).toBe(opening + " The answer states, in its own words, only those that change what this person should " +
       "believe or do; if the checked draft leaves out one that does, add it and call finalize_research again with " +
       "the changed draft. The panel's limits, for reference only and not to copy:");
+    expect(REPEAT_PASS_LIMITS_GUIDANCE).toBe(opening + " The answer states, in its own words, only those that change what this person should " +
+      "believe or do; if the checked draft leaves out one that does, add it, with no further check in this turn. The panel's limits, for reference only and not to copy:");
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain("In apps that show AskRigor's panel, it shows every limit beneath a passing checked answer");
     expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain("only the limits that change what the person should believe or " +
       "do; an answer whose check has not passed states every material limit.");
   });

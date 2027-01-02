@@ -54,10 +54,10 @@ AskRigor uses this order when sources disagree:
    `apps/research-mcp/`;
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.59` (2026-12-25), SHA-256
-`3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5`,
-and Universal Instructions `20.5.50` (2026-12-17), SHA-256
-`c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
+The current canonical files identify HRP `20.6.66` (2026-12-30), SHA-256
+`552762ff8e768ce2738df2a051509061c9655edd5f2aff0f85d94dd71e58cc31`,
+and Universal Instructions `20.5.55` (2026-12-27), SHA-256
+`0d28042be4c12b2ad4f3c35328d1e0ffcb6348761d9ca1500c013b919b6ba6aa`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently
@@ -135,9 +135,16 @@ be set directly in the shell running the smoke test. Production adaptive
 YouTube audits also require `ASKRIGOR_YOUTUBE_CONTINUATION_SECRET`, supplied at
 runtime with at least 32 UTF-8 bytes. It authenticates one-hour continuation
 state—including bounded comment/reply identifiers and reply-reconciliation
-counts. Direct MCP clients carry the signed state. The Custom GPT Action keeps
-the same signed state in bounded process memory and returns only a short handle;
-the secret itself is never returned by a tool or Action.
+counts. Direct MCP clients normally carry a short handle pointing to that signed
+state in bounded process memory, or the full state when there is no room. The
+Custom GPT Action keeps its own bounded map and returns only a short handle;
+the secret itself is never returned by a tool or Action. The direct comment reader and comment search replace author display names
+and channel IDs with numbers within each retrieval before returning records.
+Names written in the comments stay, and the text and public comment IDs may
+still reveal identity. The direct reader's display-page store retains these
+numbered comments and replies for up to ten minutes in bounded process memory.
+Owner answer 606a (30 December 2026): the Privacy page covers that copy; no renewed
+acceptance.
 
 ## Run the local MCP server
 
@@ -423,9 +430,12 @@ research gates remain required.
 The Actions use the same transient provider-retrieval implementation and one
 shared per-client token bucket and concurrency pool with MCP. Application
 request and response bodies are not logged or written to durable storage.
-Direct MCP continuation remains stateless. For Custom GPT YouTube continuation,
-the server returns a 37-character handle backed by process memory for no longer
-than one hour. The comment-audit map stores the signed minimized token, no
+Direct MCP continuation generally remains stateless. Per-video comment audits
+normally return a separate 37-character handle pointing to the signed continuation
+in limited process memory until its original one-hour expiry. If there is no room,
+they return the full token instead. The existing Custom GPT Action short handle is
+unchanged. For Custom GPT YouTube continuation, the server returns a 37-character
+handle backed by process memory for no longer than one hour. The comment-audit map stores the signed minimized token, no
 comment text, and is bounded to 2,048 entries/16 MiB. The transcript map stores
 only provider cursor, public video/selected-track and snapshot metadata,
 page/segment counters, next expected index, and timestamp state—no caption
@@ -578,6 +588,13 @@ continues (migration `0036_research_use_notice_v6`), and the owner's own login
 accepts it by the owner's standing instruction of 6 November 2026. The privacy
 page and terms say the same; the v6 hold and restore scripts support image
 rollback.
+
+27 December 2026 (built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC): candidate free
+contributor notice `free-contributor-v7-2026-12-27` clarifies card deletion and
+separately saved research or full call logs. No new collection or publication.
+The owner chose to carry a v6 yes forward without rewriting it or asking again. Migration 0092 admits both
+editions for private dossiers; the public dossier notice list stays empty.
+The v7 hold and restore preserve the exact recorded acceptance on image rollback.
 
 Decision 171, section 4C (built, not yet released): the research server renders
 the public Atlas pages under `/atlas` (home, topic, finding and what changed),

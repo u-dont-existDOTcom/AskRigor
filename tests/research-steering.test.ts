@@ -1,3 +1,5 @@
+import { CANDIDATES, F, T } from "./helpers/w204-question-words.js";
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 279a (9 Nov 2026), from the owner's report AskRigor#434: research the person can steer. The framing goes
 // with the plain answer, a quick screen ends in a numbered menu of next tasks with times, and each account sets its
 // research style once. Nothing here blocks research: AskRigor's results say what to do next.
@@ -21,6 +23,7 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RESEARCH_USE_SCOPE, createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { WHAT_STOPS_TEXT } from "../apps/research-mcp/src/findings-ledger.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import {
@@ -167,6 +170,74 @@ async function start() {
 }
 
 const text = (result: { content: Array<{ text: string }> }) => result.content.map(({ text }) => text).join("\n");
+
+describe("approved source coverage in a research menu", () => {
+  it("preserves valid coverage when the current line refuses another part of a menu", () => {
+    const coverage = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+      exposure: "Rinse", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
+    const task = { task: "Read the specialist reports", kind: "not-a-kind", could_change: "conclusion", coverage };
+    expect(correctedMenu({ research_target: "Synthetic question", tasks: [task] }, true)
+      .researchMenu.tasks[0]).toMatchObject({ coverage, kind: MENU_PLACEHOLDERS.kind });
+    expect(correctedMenu({ research_target: "Synthetic question", tasks: [{ ...task, coverage: { kind: "unknown" } }] }, true)
+      .researchMenu.tasks[0]).not.toHaveProperty("coverage");
+  });
+
+  it("returns the declared coverage with a research go-ahead", async () => {
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "off");
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|coverage", agreement);
+    const manage = await connect("/mcp/claude", "auth0|coverage");
+    const study = { kind: "other", task: "Look up the older names and records", could_change: "conclusion" } as const;
+    const coverage = { kind: "historical_route", target: "窓外投与" } as const;
+    const result = await manage({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: "What was checked about the window route?",
+      steering_choice: "none", tasks: [{ ...study, coverage }],
+    } } });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }], proof: expect.stringMatching(/^[a-f0-9]{64}$/u) } },
+      next_step: expect.stringContaining("later_inputs.research_coverage.plan"),
+    });
+    expect(text(result)).not.toContain("evidence_match");
+    expect(menuDigest([{ ...study, coverage }], SECRET)).not.toBe(menuDigest([{ ...study }], SECRET));
+  });
+
+  it("does not issue source coverage before the research go-ahead or for another registered question", async () => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|coverage-guard", agreement);
+    const manage = await connect("/mcp/claude", "auth0|coverage-guard");
+    const target = "What was checked about the window route?";
+    const registered = await manage({ action: "register_plain_answer", plainAnswer: {
+      researchTarget: target, text: "A synthetic observation.", claims: ["A synthetic observation."],
+    } });
+    expect(registered.isError).not.toBe(true);
+    const receipt = registered.structuredContent!.research_receipt;
+    const task = { kind: "full_text", task: "Look up the older names and records", could_change: "conclusion" } as const;
+    const coverage = { kind: "historical_route", target: "window route" } as const;
+    const ask = (fields: Record<string, unknown>) => manage({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: target, plain_answer_receipt: receipt, steering_choice: "none", tasks: [{ ...task, coverage }], ...fields,
+    } } });
+    const going = await ask({});
+    expect(going.structuredContent).toMatchObject({ researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }] } } });
+    const stopped = await ask({ steering_choice: "Which older route do you mean?" });
+    expect(stopped.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
+    const other = await ask({ research_target: "A different question entirely" });
+    expect(other.structuredContent).toMatchObject({ researchMenu: { target_matches_plain_answer: false } });
+    const light = await ask({ lane: "light", tasks: [task] });
+    expect(light.structuredContent).toMatchObject({ researchMenu: { lane: "light", next: "go_on" } });
+    for (const result of [stopped, other, light]) {
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).not.toHaveProperty("researchMenu.coverage_plan");
+      expect(result.structuredContent).not.toHaveProperty("researchMenu.coverage_receipt");
+      expect(text(result)).not.toContain("later_inputs.research_coverage.plan");
+    }
+    const marked = await ask({ lane: "light" });
+    expect(isLightLane({ lane: "light", tasks: [{ ...task, coverage }] })).toBe(false);
+    expect(marked.structuredContent).not.toHaveProperty("researchMenu.lane", "light");
+    expect(marked.structuredContent).toMatchObject({ researchMenu: { next: "go_on",
+      coverage_plan: { rows: [{ task: 1, coverage }] } } });
+  });
+});
 const PLAIN = {
   researchTarget: TARGET,
   text: "A lower sodium-to-potassium ratio is linked to lower blood pressure. Eating more potassium helps most.",
@@ -235,7 +306,7 @@ describe("the research style each account sets once (owner answer 279a)", () => 
     const set = await manage({ action: "set_research_steering", later_inputs: { researchSteering: { style: "autonomous",
       checkBackMinutes: 20 } } });
     expect(set.isError).not.toBe(true);
-    expect(set.structuredContent).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
+    expect(withoutGuidanceField(set.structuredContent!)).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
       adjustmentDetail: "flagged" } });
     expect(text(set)).toContain("Research style: autonomous (goes on through the research and reports as it goes), " +
       "checking back after 20 minutes; for what key observational studies adjusted for, only adjustments that look " +
@@ -264,34 +335,28 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
 
   it("says, by the account's style, whether to ask before researching", () => {
     const balanced = framingGuidance(steering("balanced"), framing);
-    expect(balanced).toContain("Ask the person these questions now, before any research call: 1. Did you mean " +
-      "lowering the ratio? 2. Is this about your own blood pressure? Your whole reply this turn is these questions");
-    // The review of 11 Nov 2026: when asking, the doubt goes in the one line allowed before the questions, with no
-    // reading taken; the reading taken is for going on.
-    expect(balanced).toContain("with at most one line before them on what your plain answer suggests, marked not yet " +
-      "checked, and on what looks inverted, unclear or possibly false in the question (\"The question asks about " +
-      "raising the ratio; lowering it is what is linked to lower pressure.\"); then end your turn");
+    expect(balanced).toContain("Candidate questions: 1. Did you mean lowering the ratio? 2. Is this about your own blood pressure?");
+    expect(balanced).toContain(CANDIDATES);
+    expect(balanced).toContain("after urgent action and at most one line on the unchecked answer and doubts " +
+      '("The question asks about raising the ratio; lowering it is what is linked to lower pressure.").');
     expect(balanced).not.toContain("which reading you take");
     expect(balanced).not.toContain("Say plainly near the start of your reply");
-    // 11 Nov 2026: the ask ends the turn, and says what to do once they answer.
-    expect(balanced).toContain("then end your turn, with no research call");
-    expect(balanced).toContain("When they answer:");
-    expect(framingGuidance(steering("guided"), framing)).toContain("Ask the person these questions now");
+    expect(balanced).toContain("If asking, end the turn; research and finalize_research wait for their answers. If none, continue.");
+    expect(framingGuidance(steering("guided"), framing)).toContain("If none, confirm the research question and wait.");
     const autonomous = framingGuidance(steering("autonomous"), framing);
     expect(autonomous).toContain("don't stop to ask");
-    expect(autonomous).not.toContain("Ask the person these questions now");
+    expect(autonomous).toContain("Ask now only if one could reverse the answer.");
+    expect(autonomous).not.toContain(CANDIDATES);
     const clear = { likely_question: framing.likely_question };
-    expect(framingGuidance(steering("balanced"), clear)).toContain("No question could redirect the research, so go on " +
-      "without asking.");
+    expect(framingGuidance(steering("balanced"), clear)).toContain("No question was given, so go on.");
     expect(framingGuidance(steering("autonomous"), clear)).toContain("go on without asking");
     const guided = framingGuidance(steering("guided"), clear);
-    expect(guided).toContain("one line confirming the question you will research");
+    expect(guided).toContain("Search unclear terms first. Guided: confirm the research question in one line and wait for their yes");
     expect(guided).toContain("then end your turn");
     for (const style of ["guided", "balanced", "autonomous"] as const) {
       expect(framingGuidance(steering(style), clear)).toContain("Screen first:");
-      expect(framingGuidance(steering(style), undefined)).toContain("Give later_inputs.framing with the plain answer " +
-        "next time");
-      // The screen says it is short and that an ask ends the turn, before the model starts it.
+      expect(framingGuidance(steering(style), undefined)).toContain(style === "autonomous" ?
+        "Give later_inputs.framing with the plain answer next time" : "Next registration: later_inputs.framing");
       expect(framingGuidance(steering(style), clear)).toContain("when it says to ask, your reply is the message it " +
         "gives, and the turn ends there.");
     }
@@ -300,9 +365,9 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
       "false (\"The question asks about raising the ratio; lowering it is what is linked to lower pressure.\"), and " +
       "which reading you take.");
     // The same step as a runtime field, for an app that hands its model only the structured content.
-    expect(framingNextStep(steering("balanced"), framing)).toMatch(/^Ask the person your framing's redirecting_questions now and end your turn/u);
-    expect(framingNextStep(steering("balanced"), framing)).toContain("leaving later_inputs.framing out");
-    expect(framingNextStep(steering("guided"), clear)).toMatch(/^Confirm the question you will research in one line/u);
+    expect(framingNextStep(steering("balanced"), framing)).toContain(CANDIDATES);
+    expect(framingNextStep(steering("balanced"), framing)).toContain("omit later_inputs.framing after answers, otherwise retain it.");
+    expect(framingNextStep(steering("guided"), clear)).toMatch(/^Search unclear terms first. Guided: confirm the research question in one line/u);
     for (const [style, given] of [["balanced", clear], ["guided", undefined], ["autonomous", clear]] as const) {
       expect(framingNextStep(steering(style), given)).toMatch(/^Screen in a few calls/u);
     }
@@ -318,31 +383,26 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     for (const style of ["balanced", "guided"] as const) {
       const asking = framingGuidance(steering(style), framing);
       expect(asking).not.toContain("register the plain answer again now");
-      expect(asking).toContain("When they answer: register the plain answer again if the answers change the question " +
-        "(for the new research target) or if a doubt that could be false, not only unclear, is not yet a claim of the " +
-        "plain answer (with a sentence giving your quick verdict on it among the claims, so the final check compares " +
-        "it), leaving later_inputs.framing out now that the person has answered (its result's request for a framing " +
-        "is for the next question); then screen and plan as follows.");
-      // Registered again as told, with no framing, the result says to screen: the step after the answers.
+      expect(asking).toContain("If asking, end the turn; research and finalize_research wait for their answers.");
+      expect(asking).toContain("If answers change the target or a checkable doubt lacks a claim, register_plain_answer records " +
+        "the revised answer and verdict as a claim. After their answers omit later_inputs.framing; without an ask retain it. " +
+        "Then screen and plan_research.");
       expect(framingNextStep(steering(style), undefined)).toMatch(/^Screen in a few calls/u);
     }
     const noDoubts = framingGuidance(steering("balanced"), { ...framing, premise_doubts: undefined });
-    expect(noDoubts).toContain("When they answer: if the answers change the question, register the plain answer " +
-      "again for the new research target, leaving later_inputs.framing out now that the person has answered (its " +
-      "result's request for a framing is for the next question); then screen and plan as follows.");
-    // The review of 12 Nov 2026: that registration's result still asks for a framing "next time", which is for the next
-    // question, so a third registration doesn't send the same framing and ask again; next_step says so too.
+    expect(noDoubts).toContain("If answers change the target, register_plain_answer records the revised answer. " +
+      "After their answers omit later_inputs.framing; without an ask retain it. Then screen and plan_research.");
     for (const style of ["balanced", "guided"] as const) {
-      expect(framingNextStep(steering(style), framing)).toContain("leaving later_inputs.framing out (its result's " +
-        "request for a framing is for the next question)");
+      expect(framingNextStep(steering(style), framing)).toContain("register_plain_answer for changed target or missing checkable premise claim; " +
+        "omit later_inputs.framing after answers, otherwise retain it.");
     }
     expect(framingNextStep(steering("guided"), { likely_question: framing.likely_question,
       premise_doubts: framing.premise_doubts })).toContain("leaving later_inputs.framing out (its result's request " +
       "for a framing is for the next question)");
     // Guided with nothing to ask: the doubt goes in the line it confirms, and any new registration follows the yes.
     const confirming = framingGuidance(steering("guided"), doubtful);
-    expect(confirming).toContain("your whole reply this turn is one line confirming the question you will research " +
-      "and asking for their yes, saying in it what looks inverted, unclear or possibly false");
+    expect(confirming).toContain("Search unclear terms first. Guided: confirm the research question in one line and wait for their yes, " +
+      "saying in it what looks inverted, unclear or possibly false");
     expect(confirming).toContain("After their yes, if a doubt that could be false, not only unclear, is not yet a " +
       "claim of the plain answer, register the plain answer again with a sentence giving your quick verdict on it " +
       "among the claims, so the final check compares it, leaving later_inputs.framing out now that the person has " +
@@ -364,16 +424,20 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs: { framing } });
     expect(registered.isError).not.toBe(true);
     expect(registered.structuredContent).toMatchObject({ ok: true, plainAnswer: { requested: true, claims: 1 } });
-    expect(text(registered)).toContain("Ask the person these questions now");
+    expect(text(registered)).toContain(CANDIDATES);
+    expect(registered.structuredContent?.next_step).toContain(F);
+    expect(registered.structuredContent?.next_step).toContain(T);
+    expect(registered.structuredContent).not.toHaveProperty("plain_answer_note");
+    expect(JSON.stringify(registered)).not.toContain("`plain_answer_note`");
     expect(text(registered)).toContain(`Research target, as signed: ${JSON.stringify(TARGET)}.`);
     // 11 Nov 2026: the next step comes first (after any tool-list notice), and as a runtime field too.
-    expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing))).toBe(true);
+    expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing, false, false, false))).toBe(true);
     expect(registered.content[0]!.text).not.toContain("Plain answer registered");
     expect(registered.structuredContent).toMatchObject({
-      next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
+      next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing, false, false, true)} Fill in menu_outline for your plan_research call.` });
     expect((registered.structuredContent as { next_step: string }).next_step).toEqual(expect.any(String));
     const without = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
-    expect(text(without)).toContain("Give later_inputs.framing with the plain answer next time");
+    expect(text(without)).toContain("Next registration: later_inputs.framing");
     expect((without.structuredContent as { next_step: string }).next_step).toMatch(/^Screen in a few calls/u);
     // The account row holds no framing.
     const stored = JSON.stringify(await (service as unknown as { store: InMemoryResearchContributorAccessStore })
@@ -396,12 +460,12 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     const given = { likely_question: framing.likely_question, premise_doubts: framing.premise_doubts,
       redirecting_questions: ["Did you mean lowering it?"] };
     for (const result of [listed, sentence]) {
-      expect(ending(result).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, given))).toBe(true);
+      expect(ending(result).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, given, false, false, false))).toBe(true);
     }
     // A blank text is no doubt and no question, so nothing is asked.
     const blank = await register({ premise_doubts: " ", redirecting_questions: "" });
     expect(blank.isError).not.toBe(true);
-    expect(ending(blank).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, { likely_question: framing.likely_question })))
+    expect(ending(blank).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, { likely_question: framing.likely_question }, false, false, false)))
       .toBe(true);
     // Anything else is still refused, with the field named.
     for (const premise_doubts of [7, [""], "x".repeat(301), ["a", "b", "c", "d"]]) {
@@ -422,6 +486,27 @@ const TASKS: ResearchMenuInput["tasks"] = [
 ];
 const menu = (overrides: Partial<ResearchMenuInput> = {}): ResearchMenuInput =>
   ({ research_target: TARGET, tasks: TASKS, ...overrides });
+
+describe("Atlas classification instructions (owner answer 567a)", () => {
+  it.each(["/mcp", "/mcp/claude"] as const)("only gives the full instructions on the first eligible menu: %s", async surface => {
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const inspect = await manage({ action: "inspect" });
+    expect(text(inspect)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    const plan = (overrides: Partial<ResearchMenuInput> = {}) => manage({
+      action: "plan_research", later_inputs: { researchMenu: menu({ steering_could_help: false, ...overrides }) },
+    });
+    const initial = await plan();
+    expect(initial.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(initial.content.filter(part => part.text === ATLAS_CLASSIFICATION_GUIDANCE)).toHaveLength(0);
+    expect((await plan({ done: [1] })).structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    await service.setFindingsSave("auth0|person", false);
+    expect((await plan()).structuredContent).not.toHaveProperty("atlas_classification_guidance");
+  });
+});
 
 describe("balanced research goes on as asked (owner answer 304a)", () => {
   it("signs every task field and the receipt under a key distinct from the menu digest", () => {
@@ -947,8 +1032,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     for (const note of [true, false]) {
       expect(plainAnswerRequest(note)).toContain(premise);
       expect(plainAnswerRequest(note).endsWith(FORM_PEOPLE_USE)).toBe(true);
-      expect(plainAnswerRequest(note)).toContain("premise_doubts, anything in it that looks inverted, unclear or " +
-        "possibly false;");
+      expect(plainAnswerRequest(note)).toContain("premise_doubts, what looks inverted, unclear or possibly false;");
     }
     const doubted = framingGuidance(DEFAULT_RESEARCH_STEERING, { likely_question: "Has anyone done it?",
       premise_doubts: ["The question assumes no one has done it."] });
@@ -2740,9 +2824,15 @@ describe("a dev account's refused menu marks the question's place, and an answer
         expect(guidance).not.toContain("steering_choice");
         expect(framingNextStep(steering, framing)).not.toContain("steering_choice");
         const screens = `${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ${OPEN_DISCOVERY_AT_THE_SCREEN}`;
-        expect(framingNextStep(steering, framing).endsWith(`screen and call action plan_research. ${screens}`) ||
-          framingNextStep(steering, framing).endsWith(`its result says whether to ask the person first. ${screens}`))
-          .toBe(true);
+        const step = framingNextStep(steering, framing);
+        const coverage = " Add a task with coverage {kind: historical_route or regional_product, target} " +
+          "or {kind: principal_community, target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer.";
+        expect(step).not.toContain(coverage);
+        expect(framingNextStep(steering, framing, false, false, true).endsWith(coverage)).toBe(true);
+        const tail = style === "autonomous" ? "its result says whether to ask the person first. " :
+          (framing?.redirecting_questions ?? []).length > 0 ? "Screen and plan_research. " :
+          style === "guided" && framing !== undefined ? "screen and call action plan_research. " : "and follow its result. ";
+        expect(step.endsWith(tail + screens)).toBe(true);
       }
     }
     expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true only to ask one question");
@@ -2752,7 +2842,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
   it("keeps the shape every account is given, to the letter", async () => {
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
-    expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
+    const coverage = "coverage {kind: historical_route or regional_product, target} or " +
+      "{kind: principal_community, target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer; ";
+    expect(RESEARCH_MENU_SHAPE.split(coverage)).toHaveLength(2);
+    expect(createHash("sha256").update(RESEARCH_MENU_SHAPE.replace(coverage, ""), "utf8").digest("hex"))
       .toBe("9ec189480fb2b6e4e87f0586f8d60e426682b7c491aa15b0e2f78bfc62d93872");
   });
 
@@ -2764,10 +2857,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
         const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN,
           ...(framing === undefined ? {} : { later_inputs: { framing } }) });
         expect(registered.isError, subject).not.toBe(true);
-        expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing)), subject)
+        expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing, false, false, false)), subject)
           .toBe(true);
         expect(registered.structuredContent, subject).toMatchObject({
-          next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
+          next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing, false, false, true)} Fill in menu_outline for your plan_research call.` });
         // Owner answer 298b still holds for dev accounts. W75 review: the ordinary outline alone names the
         // question's field if the AI judges true, without asking for a question before the menu itself.
         expect(text(registered).match(/steering_choice/gu) ?? [], subject).toHaveLength(dev ? 0 : 1);
@@ -4256,12 +4349,14 @@ describe("open health options at the screen and next step (owner answer 410b)", 
     expect(guidance.startsWith(URGENT_FIRST)).toBe(true);
     if (framing !== undefined && style !== "autonomous" &&
         ((framing.redirecting_questions ?? []).length > 0 || style === "guided")) {
-      const stop = (framing.redirecting_questions ?? []).length > 0
-        ? "Ask the person your framing's redirecting_questions now and end your turn: no research call until they answer."
-        : "Confirm the question you will research in one line, ask for the person's yes and end your turn;";
+      const hasCandidates = (framing.redirecting_questions ?? []).length > 0;
+      const stop = hasCandidates ? CANDIDATES :
+        "Search unclear terms first. Guided: confirm the research question in one line and wait for their yes.";
       expect(step.startsWith(stop)).toBe(true);
       expect(step.indexOf(approved)).toBeGreaterThan(stop.length);
-      expect(guidance.indexOf("then end your turn")).toBeLessThan(guidance.indexOf(approved));
+      const hold = hasCandidates ? "If asking, end the turn;" : "then end your turn";
+      expect(guidance.indexOf(hold)).toBeGreaterThan(-1);
+      expect(guidance.indexOf(hold)).toBeLessThan(guidance.indexOf(approved));
     }
   });
 });

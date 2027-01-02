@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 
 import {
-  plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
+  PLAIN_ANSWER_OUTCOMES, plainAnswerClaimDigest, type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../../apps/research-mcp/src/research-finalization-gate.js";
 import {
   issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest
@@ -55,9 +55,9 @@ export const RECEIPTS = {
 
 const declaration = { status: "not_applicable" as const, reason: "Synthetic fixture isolates the closing comparison." };
 const KEY_SOURCES = {
-  audited: { id: AUDITED, status: "validated" as const, read_depth: "full_text_audited" as const, answer_marker: "Audited trial" },
-  full: { id: FULL, status: "lead_only" as const, read_depth: "full_text_read" as const, answer_marker: "Full-text cohort" },
-  abstract: { id: ABSTRACT_PMID, status: "lead_only" as const, read_depth: "abstract_only" as const,
+  audited: { id: AUDITED, status: "validated" as const, funding: "no_stake_found" as const, read_depth: "full_text_audited" as const, answer_marker: "Audited trial" },
+  full: { id: FULL, status: "lead_only" as const, funding: "no_stake_found" as const, read_depth: "full_text_read" as const, answer_marker: "Full-text cohort" },
+  abstract: { id: ABSTRACT_PMID, status: "lead_only" as const, funding: "lesser_tie" as const, read_depth: "abstract_only" as const,
     answer_marker: "Abstract study" },
 };
 const LINKS = {
@@ -155,17 +155,33 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
 
 
 // 16 Dec (P281 result-guidance fix): the historical switch-off fixture stays untouched. Expect only the explicitly
-// approved lead-search sentence change and the corresponding digest of each changed note; compare every other field.
+// approved lead-search and W259 refresh sentence changes and the corresponding digest of each changed note; compare every other field.
 const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
 const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 export function leadSearchWordingChanges(notes: readonly string[]) {
-  return notes.filter((note) => note.includes("A lead receipt needs the public-copy search recorded:") &&
-    note.endsWith(OLD_LEAD_SEARCH_END)).map((before) => {
-    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END);
+  const oldRefresh = "its tool list is current: give the field, and say nothing to the user about refreshing.";
+  const newRefresh = "this step needs no refresh: give the field.";
+  return notes.filter((note) => (note.includes("A lead receipt needs the public-copy search recorded:") &&
+    note.endsWith(OLD_LEAD_SEARCH_END)) || note.endsWith(oldRefresh)).map((before) => {
+    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END).replace(oldRefresh, newRefresh);
     return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
   });
 }
+// Only the saved "sentence in later_inputs" case has an open comparison. Preserve every historical field,
+// including the complete step and notes, and expect the precise runtime addition on that one result.
+export const missingComparisonPlan = {
+  required: [{ action: "compare_plain_answer", next_step_indexes: [0] }], advisory: [],
+  guidance: "Resolve the indexed next_steps before answering (indexes start at zero; notes are advisory). " +
+    "Keep valid matching receipts, add new matching ones (at most 300, remove duplicates); repeat only necessary authorized lookups. " +
+    "Then call finalize_research with the same target, corrected inputs and this round_token. " +
+    "Use partial-answer instructions only if a real blocker prevents further work.",
+  after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching", round_token: "returned_this_turn"
+};
 export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
+  if (result.status === "not_ready" && Array.isArray(result.next_steps) && result.next_steps.length === 1 &&
+    String(result.next_steps[0]).startsWith("Give plain_answer_comparison: ")) {
+    result = { ...result, repair_plan: missingComparisonPlan };
+  }
   if (!Array.isArray(result.notes)) return result;
   const changes = leadSearchWordingChanges(result.notes as string[]);
   if (changes.length === 0) return result;
@@ -173,4 +189,45 @@ export function expectedLeadSearchWording(result: Record<string, unknown>): Reco
   const carried = result.carried as { turn_notes?: string[] } | undefined;
   return { ...result, notes, ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
     turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
+}
+
+// Keep historical results frozen; only the exact request wording (and fingerprints of that wording) changes.
+// The comparison itself, its displayed note and every other result field remain byte-for-byte evidence.
+export function plainOutcomeRequestWording(before: string): string {
+  if (before.startsWith("Give plain_answer_comparison: ")) {
+    return before.replace("whether the research confirmed, corrected or qualified it, or did not check it (outcome); a",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. A`);
+  }
+  if (before.startsWith("plain_answer_comparison leaves out ")) {
+    return before.replace("with whether the research confirmed, corrected or qualified it, or did not check it.",
+      `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`);
+  }
+  return before;
+}
+
+export function plainOutcomeWordingChanges(messages: readonly string[]) {
+  return messages.flatMap(before => {
+    const after = plainOutcomeRequestWording(before);
+    return after === before ? [] : [{ before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) }];
+  });
+}
+
+export function expectedPlainOutcomeWording(result: Record<string, unknown>): Record<string, unknown> {
+  const changes = Array.isArray(result.notes) ? plainOutcomeWordingChanges(result.notes as string[]) : [];
+  const carried = result.carried as { turn_notes?: string[] } | undefined;
+  return { ...result,
+    ...(Array.isArray(result.next_steps) ? { next_steps: (result.next_steps as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(Array.isArray(result.notes) ? { notes: (result.notes as string[]).map(plainOutcomeRequestWording) } : {}),
+    ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
+      turn_notes: carried.turn_notes.map(digest => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
+}
+
+// The funding count is the one new runtime-only field for the two frozen calls with a lesser-tie declaration.
+// Preserve the historical fixture and all its other fields, including the exact signed receipt.
+export function expectedFundingDeclarationCount(result: Record<string, unknown>, name: string): Record<string, unknown> {
+  const total = name === "abstract" ? 1 : name === "every reading" ? 3 : undefined;
+  if (total === undefined) return result;
+  return Object.fromEntries(Object.entries(result).flatMap(([key, value]) => key !== "finalization_receipt"
+    ? [[key, value]] : [[key, value], ["study_funding_count",
+      `Study funding as declared: 0 of ${total} key studies by parties with a stake in the result; 1 of ${total} with a weaker tie to such a party.`]]));
 }

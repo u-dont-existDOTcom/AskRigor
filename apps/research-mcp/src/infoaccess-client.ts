@@ -34,7 +34,7 @@ const pause = (milliseconds: number): Promise<void> => new Promise((resolve) => 
 });
 export interface InfoAccessClient {
   /** `deadline` (epoch milliseconds) ends the whole retrieval, its waits included. */
-  fetchPdf(doi: string, deadline?: number): Promise<OwnerLibraryPdf>;
+  fetchPdf(doi: string, deadline?: number, clientSignal?: AbortSignal): Promise<OwnerLibraryPdf>;
 }
 export class InfoAccessError extends Error {
   constructor(readonly code: OwnerLibraryErrorCode) {
@@ -80,11 +80,17 @@ export function createInfoAccessClient(options: {
     });
     try {
       await client.connect(transport, { signal, timeout: left() });
-      const request = async () => await client.callTool({ name: "get_article_pdf", arguments: { doi } }, undefined,
+      const request = async () => {
+        signal.throwIfAborted();
+        if (Date.now() >= end) throw new InfoAccessError("timeout");
+        return await client.callTool({ name: "get_article_pdf", arguments: { doi } }, undefined,
         { signal, timeout: left(), maxTotalTimeout: left() }) as CallToolResult;
+      };
       let result = await request();
       while (result.isError && retrievalErrorCode(result) === "busy" && Date.now() + busyRetry < busyUntil) {
         await pause(busyRetry);
+        signal.throwIfAborted();
+        if (Date.now() > end - MINIMUM_REQUEST_MS) throw new InfoAccessError("timeout");
         result = await request();
       }
       const metadata = pdfMetadata(result);
@@ -105,29 +111,38 @@ export function createInfoAccessClient(options: {
     }
   };
   return {
-    fetchPdf(doi, deadline = Number.POSITIVE_INFINITY) {
+    fetchPdf(doi, deadline = Number.POSITIVE_INFINITY, clientSignal) {
       const end = Math.min(Date.now() + TIMEOUT_MS, deadline);
       // A timer, so the deadline keeps the same clock as the waits below.
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), Math.max(0, end - Date.now()));
       timer.unref?.();
-      const signal = controller.signal;
+      const signal = clientSignal === undefined ? controller.signal : AbortSignal.any([controller.signal, clientSignal]);
+      let cancelWait = () => {};
+      const cancelled = new Promise<false>(resolve => {
+        cancelWait = () => resolve(false);
+        signal.addEventListener("abort", cancelWait, { once: true });
+        if (signal.aborted) cancelWait();
+      });
       const lastStart = end - MINIMUM_REQUEST_MS;
       const busyUntil = Math.min(Date.now() + busyWait, end);
       const previous = endpointTurns.get(endpoint.href);
       const turn = (async () => {
         if (previous !== undefined && !await Promise.race([previous.then(() => true),
-          pause(Math.max(0, Math.min(busyWait, lastStart - Date.now()))).then(() => false)])) {
+          pause(Math.max(0, Math.min(busyWait, lastStart - Date.now()))).then(() => false), cancelled])) {
           throw new InfoAccessError("busy");
         }
-        if (Date.now() > lastStart) throw new InfoAccessError("timeout");
+        if (signal.aborted || Date.now() > lastStart) throw new InfoAccessError("timeout");
         return await fetchOne(doi, signal, busyUntil, end);
       })();
       const settled = turn.then(() => undefined, () => undefined);
-      endpointTurns.set(endpoint.href, settled);
-      void settled.then(() => {
-        clearTimeout(timer);
-        if (endpointTurns.get(endpoint.href) === settled) endpointTurns.delete(endpoint.href);
+      // A waiter can answer busy before its predecessor finishes. Its queue slot must
+      // still wait for that predecessor, or the next caller can overtake active work.
+      const tail = previous === undefined ? settled : Promise.all([previous, settled]).then(() => undefined);
+      endpointTurns.set(endpoint.href, tail);
+      void settled.then(() => { clearTimeout(timer); signal.removeEventListener("abort", cancelWait); });
+      void tail.then(() => {
+        if (endpointTurns.get(endpoint.href) === tail) endpointTurns.delete(endpoint.href);
       });
       return turn;
     }
@@ -165,7 +180,7 @@ function pdfMetadata(result: CallToolResult): z.output<typeof metadataSchema> {
   if (result.isError) {
     const code = retrievalErrorCode(result);
     throw new InfoAccessError(code === "not_found" || code === "too_large" || code === "busy" ||
-      code === "invalid_response" ? code : "unavailable");
+      code === "invalid_response" || code === "rate_limited" || code === "timeout" ? code : "unavailable");
   }
   const records: Record<string, unknown>[] = [];
   if (result.structuredContent !== undefined) records.push(result.structuredContent);

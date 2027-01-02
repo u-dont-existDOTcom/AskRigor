@@ -99,7 +99,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the claim-coverage note." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" +
@@ -109,6 +109,21 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
 }
 
 describe("finalize_research (AskRigor#431)", () => {
+  it("notes a declared advisory-to-sponsorship mismatch without adding a blocking check", () => {
+    const sentence = "Cette vidéo est sponsorisée.";
+    const original = fixture({ answer_draft: fixture().answer_draft + "\n\n" + sentence + " [Source](https://example.org/team)" });
+    const control = finalizeResearch(original, { secret: SECRET, findings: "closed" });
+    const checked = finalizeResearch({ ...original, later_inputs: {
+      documentary_evidence: [{ source_relation: "creator_product_advisory", source_scope: "creator_other_business",
+        source_url: "https://example.org/team", source_quote: "Je conseille cette entreprise.",
+        answer_quote: sentence, answer_word: "sponsorisée", answer_relation: "outside_paid_placement",
+        answer_scope: "this_content" }],
+    } } as never, { secret: SECRET, findings: "closed" });
+    expect(checked.notes?.join("\n")).toContain("does not match a known source kind and scope");
+    expect(checked.next_steps.join("\n")).not.toContain("documentary_evidence");
+    expect(checked.status).toBe(control.status);
+  });
+
   it("keeps the newest list in each domain and requires distinct statuses even for the same video", () => {
     const original = fixture();
     const receipts = [...original.receipts, issueResearchReceipt("youtube_video_claims",
@@ -164,10 +179,10 @@ it("uses the two approved link-parser additions at their exact versions, with lo
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
   const pkg = read("../apps/research-mcp/package.json");
   const lock = read("../package-lock.json").packages;
-  const approved = { "markdown-it-footnote": "4.0.0", parse5: "8.1.1" };
+  const approved = { "markdown-it-footnote": "4.1.0", parse5: "8.1.1" };
   expect(pkg.dependencies).toEqual({
     "@askrigor/contracts": "0.1.0", "@askrigor/evidence-repository": "0.1.0",
-    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.0.3", ...approved
+    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.2.0", ...approved
   });
   expect(pkg.devDependencies).toEqual({ "@types/markdown-it": "14.2.0" });
   for (const [name, version] of Object.entries(approved)) {

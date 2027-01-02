@@ -361,6 +361,7 @@ PR #594's underlying plan (30 November, W18) already tested planner/writer guida
 - On two contested questions, the trial answer supplied useful follow-up information, but the blind reviewer preferred the existing guidance because it produced stronger tests of competing explanations.
 - On a simple lookup, the answers tied.
 - This was a small development comparison, not evidence of general superiority. The owner's single-account live trial remains pending.
+- 26 December 2026, W118: #594 is not taken into this build. Blind preference count: existing guidance 2 of 3, trial guidance 0 of 3, tie 1 of 3. The trial is not validated; the owner’s trial remains pending and no new trial is authorized here.
 
 This result matters for the current task: do not assume that another planner menu or more explicit "strongest case" wording will improve answers. The owner already rejected unnecessary clarification menus. Use the approved W18 planner/writer guidance trial as one candidate and measure whether it improves the exact first-screen comparison and context-preservation failures. Do not rebuild it or present the small fictional comparison as validation.
 

@@ -8,6 +8,10 @@ import { z } from "zod";
 const REPOSITORY_ISSUES_PATH = "repos/u-dont-existDOTcom/AskRigor-lessons/issues";
 const LANE_PATH = "repos/u-dont-existDOTcom/universal-dev-architecture/contents/suggested-fixes/AskRigor";
 const LEDGER_PATH = new URL("../docs/suggested-fixes-ledger.md", import.meta.url);
+// Read the remote main ledger without fetching or modifying the checkout. Count an exact item
+// name in either ledger so a stale checkout and a branch's new rows are both handled.
+const MAIN_LEDGER_PATH = "repos/u-dont-existDOTcom/AskRigor/contents/docs/suggested-fixes-ledger.md";
+const contentsSchema = z.object({ encoding: z.literal("base64"), content: z.string() });
 // Lane items can sit in open UDA pull requests for days before reaching the lane folder (20 Oct: twelve
 // items from 12 to 14 Oct had never been counted), so items those pull requests add are listed too.
 const PULLS_PATH = "repos/u-dont-existDOTcom/universal-dev-architecture/pulls";
@@ -124,6 +128,7 @@ export type LessonStatusExecFile = (
 export interface LessonStatusDependencies {
   execute?: LessonStatusExecFile;
   readLedger?: () => Promise<string>;
+  readMainLedger?: () => Promise<string>;
   now?: () => Date;
   stdout?: (value: string) => void;
   stderr?: (value: string) => void;
@@ -427,7 +432,7 @@ async function fetchLessonIssuesChecked(dependencies: LessonStatusDependencies):
   return issues;
 }
 
-async function fetchLaneSummary(dependencies: LessonStatusDependencies): Promise<Partial<LessonQueueSummary>> {
+async function fetchLaneSummary(dependencies: LessonStatusDependencies, recordedItems: () => Promise<Set<string>>): Promise<Partial<LessonQueueSummary>> {
   const result = await executeGh(
     dependencies.execute ?? execFile as unknown as LessonStatusExecFile,
     ["api", LANE_PATH],
@@ -445,7 +450,7 @@ async function fetchLaneSummary(dependencies: LessonStatusDependencies): Promise
   const parsed = laneSchema.safeParse(raw);
   if (!parsed.success) return invalidResponse();
 
-  const recorded = await recordedItems(dependencies);
+  const recorded = await recordedItems();
   const items = parsed.data
     .filter((entry) => entry.type === "file" && entry.name.endsWith(".md") && entry.name !== "README.md")
     .map((entry) => entry.name.slice(0, -3))
@@ -454,19 +459,51 @@ async function fetchLaneSummary(dependencies: LessonStatusDependencies): Promise
   return { lane_status: "available", lane_unrecorded: items.length, lane_unrecorded_items: items };
 }
 
-async function recordedItems(dependencies: LessonStatusDependencies): Promise<Set<string>> {
-  let ledger: string;
+async function readRecordedItems(dependencies: LessonStatusDependencies): Promise<Set<string>> {
+  let local: string;
   try {
-    ledger = await (dependencies.readLedger?.() ?? readFile(LEDGER_PATH, "utf8"));
+    local = await (dependencies.readLedger?.() ?? readFile(LEDGER_PATH, "utf8"));
   } catch {
     throw new LessonStatusError("ledger_unavailable");
   }
+  let main: string;
+  if (dependencies.readMainLedger === undefined) {
+    main = await readMainLedgerFromGitHub(dependencies.execute ?? execFile as unknown as LessonStatusExecFile);
+  } else {
+    try {
+      main = await dependencies.readMainLedger();
+    } catch {
+      throw new LessonStatusError("ledger_unavailable");
+    }
+  }
   const recorded = new Set<string>();
-  for (const line of ledger.split(/\r?\n/)) {
-    const cell = /^\s*\|\s*([^|]+?)\s*\|/.exec(line)?.[1];
-    if (cell !== undefined) recorded.add(cell.trim());
+  for (const ledger of [local, main]) {
+    for (const line of ledger.split(/\r?\n/)) {
+      const cell = /^\s*\|\s*([^|]+?)\s*\|/.exec(line)?.[1];
+      if (cell !== undefined) recorded.add(cell.trim());
+    }
   }
   return recorded;
+}
+
+async function readMainLedgerFromGitHub(execute: LessonStatusExecFile): Promise<string> {
+  const result = await executeGh(execute, ["api", "--method", "GET", MAIN_LEDGER_PATH, "-f", "ref=main"]);
+  if (result.error !== null) {
+    throw new LessonStatusError(classifyGhFailure(result.error, result.stderr));
+  }
+  if (Buffer.byteLength(result.stdout, "utf8") > MAX_GH_OUTPUT_BYTES) return invalidResponse();
+  let raw: unknown;
+  try {
+    raw = JSON.parse(result.stdout) as unknown;
+  } catch {
+    return invalidResponse();
+  }
+  const parsed = contentsSchema.safeParse(raw);
+  if (!parsed.success) return invalidResponse();
+  const encoded = parsed.data.content.replace(/\s/g, "");
+  const decoded = Buffer.from(encoded, "base64");
+  if (decoded.toString("base64") !== encoded) return invalidResponse();
+  return decoded.toString("utf8");
 }
 
 async function readPages<T>(
@@ -489,10 +526,10 @@ async function readPages<T>(
 }
 
 // Items an open UDA pull request adds to the lane folder that the ledger does not record yet, as "#<pull> <item>".
-async function fetchLanePullSummary(dependencies: LessonStatusDependencies): Promise<Partial<LessonQueueSummary>> {
+async function fetchLanePullSummary(dependencies: LessonStatusDependencies, recordedItems: () => Promise<Set<string>>): Promise<Partial<LessonQueueSummary>> {
   const execute = dependencies.execute ?? execFile as unknown as LessonStatusExecFile;
   const pulls = await readPages(execute, PULLS_PATH, ["-f", "state=open"], pullSchema);
-  const recorded = await recordedItems(dependencies);
+  const recorded = await recordedItems();
   const items: string[] = [];
   for (const number of [...new Set(pulls.map((pull) => pull.number))].sort((a, b) => a - b)) {
     const files = await readPages(execute, `${PULLS_PATH}/${number}/files`, [], pullFileSchema);
@@ -530,6 +567,9 @@ export async function runLessonsStatus(
   args: readonly string[],
   dependencies: LessonStatusDependencies = {},
 ): Promise<number> {
+  // Cache both ledger reads (including failure) only within this invocation.
+  let recorded: Promise<Set<string>> | undefined;
+  const recordedItems = () => recorded ??= readRecordedItems(dependencies);
   const now = dependencies.now?.() ?? new Date();
   const writeStdout = dependencies.stdout ?? ((value: string) => process.stdout.write(value));
   const writeStderr = dependencies.stderr ?? ((value: string) => process.stderr.write(value));
@@ -547,7 +587,7 @@ export async function runLessonsStatus(
       exitCode = 1;
     }
     try {
-      Object.assign(summary, await fetchLaneSummary(dependencies));
+      Object.assign(summary, await fetchLaneSummary(dependencies, recordedItems));
     } catch (error) {
       const reasonCode = error instanceof LessonStatusError ? error.reasonCode : "gh_unavailable";
       Object.assign(summary, { lane_status: "unavailable", lane_reason_code: reasonCode });
@@ -555,7 +595,7 @@ export async function runLessonsStatus(
       exitCode = 1;
     }
     try {
-      Object.assign(summary, await fetchLanePullSummary(dependencies));
+      Object.assign(summary, await fetchLanePullSummary(dependencies, recordedItems));
     } catch (error) {
       const reasonCode = error instanceof LessonStatusError ? error.reasonCode : "gh_unavailable";
       Object.assign(summary, { lane_pull_status: "unavailable", lane_pull_reason_code: reasonCode });

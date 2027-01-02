@@ -344,7 +344,7 @@ describe("Your AskRigor features on the account page", () => {
 
     expect(featureOf(body, "research-access")).toEqual({
       on: "On",
-      forYou: "Free contributor use, under the free-use notice you accepted: version 6, of 15 Nov 2026.",
+      forYou: "Free contributor use, under the free-use notice you accepted: version 7, of 27 Dec 2026.",
       whoPays: "No one pays money: free use is reciprocal. What AskRigor learns from your research is saved for its " +
         "research library, and your findings cards are published in the Atlas.",
       limit: "AskRigor sets no limit on your research; some features below have limits of their own.",
@@ -373,7 +373,8 @@ describe("Your AskRigor features on the account page", () => {
       "together; each reading counts the whole video, and the day starts again at midnight Pacific time. Not used up today." });
     expect(featureOf(body, "owner-library")).toMatchObject({ on: "On", forYou: expect.stringContaining(
       "but only a paper that is public in another way"), whoPays: "No one: AskRigor uses only the library's free PDF route." });
-    expect(featureOf(body, "sharing")).toMatchObject({ on: "On", limit: "20 a day from your account. Each copy is kept " +
+    expect(featureOf(body, "sharing")).toMatchObject({ on: "On",
+      forYou: expect.stringContaining("Your AI is told to wait until you confirm."), limit: "20 a day from your account. Each copy is kept " +
       "apart from your account and never made public, for 90 days; the code you get deletes it sooner." });
     expect(featureOf(body, "meaning-judge")).toEqual({
       on: "Off",
@@ -479,9 +480,9 @@ describe("Your AskRigor features on the account page", () => {
       .filter((feature) => feature.forYou === "It needs research access, above.").length;
 
     let body = await page();
-    expect(featureOf(body, "research-access")).toMatchObject({ on: "Off", forYou: "Not chosen yet, or AskRigor's free-use " +
-      "notice now collects or publishes more than the one you accepted. Before research, your AI app shows you the " +
-      "current notice (version 6, of 15 Nov 2026) and asks you to choose free contributor use or paid private use." });
+    expect(featureOf(body, "research-access")).toMatchObject({ on: "Off", forYou: "Not chosen yet, or you need to accept AskRigor's " +
+      "current free-use notice. Before research, your AI app shows you the " +
+      "current notice (version 7, of 27 Dec 2026) and asks you to choose free contributor use or paid private use." });
     expect(needsAccess(body)).toBe(9);
     expect(featureOf(body, "meaning-judge").forYou).toBe("It runs only for the owner's dev accounts.");
 
@@ -490,13 +491,13 @@ describe("Your AskRigor features on the account page", () => {
     await store.saveAccount({ accountKey, status: "ACTIVE", mode: "FREE_CONTRIBUTOR",
       noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS[2], agreement: agreement(EARLIER_RESEARCH_USE_NOTICE_VERSIONS[2]),
       activatedAt: NOW, revokedAt: null, createdAt: NOW, updatedAt: NOW });
-    expect(featureOf(await page(), "research-access").forYou).toMatch(/^Not chosen yet, or AskRigor's free-use notice now collects or publishes more/u);
+    expect(featureOf(await page(), "research-access").forYou).toMatch(/^Not chosen yet, or you need to accept AskRigor's current free-use notice/u);
 
     await service.revoke(SUBJECT);
     body = await page();
     expect(featureOf(body, "research-access")).toMatchObject({ on: "Off", forYou: "You turned research access off. " +
       "Before you research again, your AI app asks you to choose free contributor use, under the free-use notice " +
-      "(version 6, of 15 Nov 2026), or paid private use." });
+      "(version 7, of 27 Dec 2026), or paid private use." });
     expect(needsAccess(body)).toBe(9);
 
     grant(SUBJECT, "2026-11-06T00:00:00.000Z");
@@ -548,7 +549,7 @@ describe("the features' words", () => {
   const row = (map: Map<string, AtlasFeatureRow>, id: string) => map.get(id)!;
 
   it("reads the notice version as a date and a number", () => {
-    expect(noticeWords(RESEARCH_USE_NOTICE_VERSION)).toBe("version 6, of 15 Nov 2026");
+    expect(noticeWords(RESEARCH_USE_NOTICE_VERSION)).toBe("version 7, of 27 Dec 2026");
     expect(noticeWords("free-contributor-v12-2027-01-09")).toBe("version 12, of 9 Jan 2027");
     expect(noticeWords("free-contributor-v5-2027-13-01")).toBe("the current version");
     expect(noticeWords("another-notice")).toBe("the current version");

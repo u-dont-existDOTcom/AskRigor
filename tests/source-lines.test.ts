@@ -89,7 +89,7 @@ describe("looking a source line's quotes up", () => {
   it("sets aside only spacing, case, typography and the marks around a quote", async () => {
     const given = line({
       sentence: `“${SENTENCE.toUpperCase().replace(/ /gu, "\n  ")}”`,
-      conclusion: CONCLUSION.replace("though", "though").replace(/\.$/u, ""),
+      conclusion: CONCLUSION.replace(/\.$/u, ""),
     });
     expect(await lookUp(given)).toMatchObject({ sentence: "found", conclusion: "found" });
   });
@@ -577,7 +577,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the source line." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `${line().claim} [Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +
@@ -733,15 +733,18 @@ describe("the meaning judge reads the lines", () => {
 // The panel test's own page shim, with what this one reads.
 class Element {
   children: Element[] = [];
-  textContent = "";
+  private text = "";
   constructor(readonly tagName: string) {}
+  get textContent(): string { return this.text + this.children.map(child => child.textContent).join(""); }
+  set textContent(value: string) { this.text = value; this.children = []; }
   appendChild(child: Element) { this.children.push(child); return child; }
   replaceChildren() { this.children = []; }
+  setAttribute(): void {}
 }
 function panelText(result: unknown): string[] {
   const root = new Element("main");
   const document = { getElementById: () => root, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   const texts: string[] = [];
   const walk = (element: Element) => { if (element.textContent !== "") texts.push(element.textContent); element.children.forEach(walk); };
   walk(root);
@@ -780,7 +783,7 @@ describe("the panel", () => {
     ["text_unavailable", "AskRigor has no text of this paper to look in."],
     ["text_expired", "AskRigor no longer holds this paper's text."],
     ["too_short", "the quotes are too short to mean much."],
-    ["not_a_key_source", "this isn't one of the answer's key sources."],
+    ["not_a_key_source", "this isn't one of the checked draft's key sources."],
   ])("says why nothing was looked up: %s", (reason, wording) => {
     const { text: _text, sentence_section: _first, conclusion_section: _second, ...bare } = labelled;
     expect(panel({ ...bare, sentence: "not_checked", conclusion: "not_checked", reason }))
@@ -812,9 +815,43 @@ describe("the finalize_research tool", () => {
 
   it("names the optional field in every result, so an AI that hasn't read it learns of it", async () => {
     const { text } = await call(held(), fixture());
-    expect(text).toContain("A key claim can carry a source line: later_inputs.source_lines");
+    expect(text).toContain("A key claim that rests on a key study can carry a source line: later_inputs.source_lines");
     // By its exact fields, with one line shown as the later shape takes it.
     expect(text).toContain(`a list of lines such as ${SOURCE_LINE_EXAMPLE}, each with these five fields and no others`);
+  });
+
+  it("R7: compares funding quotes with connector-held text and keeps funding limits out of numbered references", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue(PAPER);
+    const input = fixture({ key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party",
+      funding_quote: "Synthetic quote that does not occur in the paper." }] });
+    const { body, text } = await call({ fullText, abstract: vi.fn() }, { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toMatch(/^ready/u);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(text).toContain("Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:");
+    // Funding limits have their own guidance and remain out of the ordinary numbered references.
+    const limits = body.limits as string[];
+    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s);`);
+    const limit = "No study cited for the synthetic option was shown to be independent.";
+    expect(text).toContain(limit);
+    expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);
+    expect(text).not.toContain("Synthetic quote that does not occur in the paper.");
+  });
+
+  it("W263 A3: a blocked check directs material funding limits into the answer, not an unseen panel", async () => {
+    const input = fixture({ receipts: [], key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party" }] });
+    const { body, text } = await call(held(), { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toBe("not_ready");
+    expect(text).toContain("Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:");
+    expect(text).toContain("No study cited for the synthetic option was shown to be independent.");
+    expect(text).not.toContain("Study funding limits for the panel");
+    expect(text).toContain("For the panel; no further check."); // the declaration count, not the limits
   });
 
   it("looks the lines up and tells the AI which it may mark as found", async () => {
@@ -823,6 +860,31 @@ describe("the finalize_research tool", () => {
     expect(fullText).toHaveBeenCalledWith(HANDLE);
     expect(body.source_lines).toEqual([{ ...LOOKUP, label: "[Smith 2021]", shown: true }]);
     expect(text).toContain(`Both quotes were found for [Smith 2021]: beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}"`);
+  });
+
+  it("keeps the public paper's quotes and funding quote check in a mixed file and public-paper answer", async () => {
+    const file = "10.1000/fixture-uploaded-source-line";
+    const fileWords = "Full article read in this chat from your file; not checked by AskRigor";
+    const funding = "An independent synthetic foundation supported this study.";
+    const base = fixture();
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue({
+      ...PAPER, blocks: [...PAPER.blocks, { text: funding, section: "Funding" }]
+    });
+    const { body } = await call({ fullText, abstract: vi.fn() }, {
+      ...base,
+      receipts: [...base.receipts, issueResearchReceipt("doi_resolution", { doi: file,
+        published_title: "Invented uploaded report" }, { secret: SECRET }),
+        issueResearchReceipt("full_text_lead", { doi: file, state: "PAYWALL_OR_LOGIN_REQUIRED" }, { secret: SECRET })],
+      key_sources: [{ ...base.key_sources[0]!, funding_quote: funding },
+        { id: file, status: "lead_only", read_depth: "full_text_read", answer_marker: "Uploaded report", funding: "not_checked" }],
+      answer_draft: base.answer_draft + `\n\n[Uploaded report](https://doi.org/${file}) (${fileWords}).`,
+      later_inputs: { source_reading: [{ source: file, reading: "user_file", quote: fileWords }], source_lines: [line()] },
+    });
+    expect(body.status).toMatch(/^ready/u);
+    expect(body.source_lines).toEqual([{ ...LOOKUP, label: "[Smith 2021]", shown: true }]);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[] | undefined ?? []).join(" ")).not.toMatch(/funding quote.*(?:couldn't be checked|wasn't found)/u);
+    expect(body.user_file_readings).toMatchObject([{ source: file, shown: false }]);
   });
 
   // The owner regressions on #412's build (judged 6 Nov 2026): a call whose later_inputs repeated the findings card given

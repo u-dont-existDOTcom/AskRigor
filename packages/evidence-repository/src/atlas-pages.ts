@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
+import { ATLAS_TRADITIONS_READ_SQL, atlasTraditionStateSchema, type AtlasTraditionState, type AtlasTraditionStore } from "./atlas-traditions.js";
 
 import {
   ATLAS_ERASED_TEXT,
@@ -27,7 +28,7 @@ import {
   type AtlasPageParticipation,
   type InMemoryAtlasParticipation,
 } from "./atlas-participation.js";
-import type { InMemoryAtlasPlacements } from "./atlas-placements.js";
+import type { AtlasPlaceKey, InMemoryAtlasPlacements } from "./atlas-placements.js";
 import {
   ATLAS_GLANCE_PAGE_SQL,
   atlasGlanceRowOf,
@@ -155,6 +156,7 @@ export interface AtlasPageFindingSource {
   year: number | null;
   /** Owner answers 252a and 255a: the retraction status that check read; null when none is known. */
   retraction: string | null;
+  retractionRecordedOn?: string;
 }
 
 /** Another publication the pages show from the same card as a named one, by number only. */
@@ -214,8 +216,12 @@ export interface AtlasPageHomePick {
   reason: string;
 }
 
-/** Where an item sits in the categories (owner answer 229a, migration 0025). */
+/** An item's home and up to two additional places (owner answer 453, migrations 0025 and 0052). */
 export interface AtlasPagePlacement {
+  /** Only reader-on automatic declarations or explicit review clears set these. */
+  automatic?: boolean;
+  cleared?: boolean;
+  alsoIn?: readonly AtlasPlaceKey[];
   itemNumber: string;
   categoryKey: string;
   subcategoryKey: string;
@@ -223,6 +229,7 @@ export interface AtlasPagePlacement {
 
 /** The reads one page makes, inside one snapshot. */
 export interface AtlasPageReads {
+  listTraditions?(): Promise<AtlasTraditionState>;
   /** Publications in a state the pages show: unreviewed with its published fields, accepted or edited. */
   listPublications(query: AtlasPagePublicationQuery): Promise<AtlasPagePublication[]>;
   /** The accepted findings these F numbers name; an F number the canonical writer has not written yet is absent. */
@@ -253,7 +260,9 @@ export interface AtlasPageReads {
   /** The owner's picks for the home page, in order. */
   listHomePicks(): Promise<AtlasPageHomePick[]>;
   /** Where each item sits in the categories (owner answer 229a), by item number. */
-  listPlacements(): Promise<AtlasPagePlacement[]>;
+  listTopicTags?(): Promise<Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>>;
+  listTopicTagInputs?(): Promise<Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>>;
+  listPlacements(options?: { alsoIn?: boolean; items?: readonly string[] }): Promise<AtlasPagePlacement[]>;
   /** A published report (owner answer 229a), with the signed-in viewer's own answer when a key is given; else null. */
   readReport(publicId: string, viewerKey: string | null): Promise<AtlasPageReport | null>;
   /** Every published report, newest first. */
@@ -261,7 +270,7 @@ export interface AtlasPageReads {
   /** A signed-in reader's own reports in every state, newest first. */
   listOwnReports(participantKey: string): Promise<AtlasOwnReport[]>;
   /** The rows the owner said yes to showing at a glance (owner, 3 Nov: "make that prominent"), oldest first. */
-  listGlanceRows(): Promise<AtlasGlanceRow[]>;
+  listGlanceRows(readerPlaces?: boolean): Promise<AtlasGlanceRow[]>;
   /**
    * Atlas Release B: the readings that find claims about named people, and the disputed sentences' states, while
    * the mark is on (ASKRIGOR_ATLAS_PERSON_MARK); absent while it is off, when the pages show what Release A showed.
@@ -386,7 +395,7 @@ export function atlasPageFindingsOf(
   state: AtlasState,
   atlasNumbers: readonly string[],
   dates: ReadonlyMap<string, { acceptedOn: string | null; recheckedOn: string | null }>,
-  checks: ReadonlyMap<string, { title: string | null; year: number | null; retraction?: string | null }> = new Map(),
+  checks: ReadonlyMap<string, { title: string | null; year: number | null; retraction?: string | null; retractionRecordedOn?: string }> = new Map(),
 ): AtlasPageFinding[] {
   const wanted = new Set(atlasNumbers);
   const seeds = state.findings.filter((finding) => wanted.has(finding.publicNumber) && finding.versions.length > 0);
@@ -407,7 +416,8 @@ export function atlasPageFindingsOf(
           left.value.localeCompare(right.value));
       const checked = checks.get(familyId);
       return identifiers.length === 0 ? []
-        : [{ identifiers, title: checked?.title ?? null, year: checked?.year ?? null, retraction: checked?.retraction ?? null }];
+        : [{ identifiers, title: checked?.title ?? null, year: checked?.year ?? null, retraction: checked?.retraction ?? null,
+          ...(checked?.retractionRecordedOn === undefined ? {} : { retractionRecordedOn: checked.retractionRecordedOn }) }];
     });
     const live = state.links.filter((link) => !link.withdrawn);
     const contradicts = live
@@ -500,12 +510,26 @@ function publicationsSql(order: "published" | "changed"): string {
    LIMIT $5`;
 }
 
-// The title and year each source family's newest public-record check read.
-const SOURCE_CHECKS_SQL = `SELECT DISTINCT ON (checked.source_family_id) checked.source_family_id, checked.title,
-       checked.published_year, checked.retraction_status
-  FROM atlas_source_checks checked
- WHERE checked.source_family_id = ANY($1::uuid[])
- ORDER BY checked.source_family_id, checked.checked_at DESC, checked.inserted_at DESC`;
+// Newest public metadata, but the start of the present uninterrupted status run. A repeat check
+// of an already corrected paper is not a new correction. The first different status closes the run.
+export const SOURCE_CHECKS_SQL = `WITH history AS (
+  SELECT checked.source_family_id, checked.title, checked.published_year, checked.retraction_status,
+         checked.checked_at, checked.inserted_at, checked.check_id,
+         first_value(checked.retraction_status) OVER newest AS latest_status
+    FROM atlas_source_checks checked
+   WHERE checked.source_family_id = ANY($1::uuid[])
+  WINDOW newest AS (PARTITION BY checked.source_family_id
+                    ORDER BY checked.checked_at DESC, checked.inserted_at DESC, checked.check_id DESC)
+), runs AS (
+  SELECT *, count(*) FILTER (WHERE retraction_status IS DISTINCT FROM latest_status) OVER (
+    PARTITION BY source_family_id ORDER BY checked_at DESC, inserted_at DESC, check_id DESC
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS different_checks
+  FROM history
+)
+SELECT DISTINCT ON (source_family_id) source_family_id, title, published_year, retraction_status,
+       min(checked_at) OVER (PARTITION BY source_family_id) AS status_started_at
+  FROM runs WHERE different_checks = 0
+ ORDER BY source_family_id, checked_at DESC, inserted_at DESC, check_id DESC`;
 
 // The other shown publications of each named one's card. The card's digest is matched here and never selected.
 const CARD_SIBLINGS_SQL = `SELECT listed.publication_number, sibling.publication_number AS sibling_number
@@ -607,6 +631,10 @@ function validateOwnCommentsRead(participantKey: string, before: number | undefi
 
 function postgresReads(client: PoolClient): AtlasPageReads {
   return {
+    async listTraditions() {
+      const { rows } = await client.query<{state:unknown}>(ATLAS_TRADITIONS_READ_SQL);
+      return atlasTraditionStateSchema.parse(rows[0]?.state);
+    },
     async listPublications(raw) {
       const query = validatePublicationQuery(raw);
       const result = await client.query<{
@@ -722,16 +750,18 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         }));
         const familyIds = [...new Set(state.findings.flatMap(({ versions }) =>
           (versions.at(-1)?.bindings ?? []).map(({ familyId }) => familyId)))];
-        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null }>();
+        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; retractionRecordedOn?: string }>();
         if (familyIds.length > 0) {
           const checked = await client.query<{ source_family_id: string; title: string | null; published_year: number | null;
-            retraction_status: string | null }>(
+            retraction_status: string | null; status_started_at: Date | string }>(
             SOURCE_CHECKS_SQL,
             [familyIds],
           );
           for (const row of checked.rows) {
             checks.set(row.source_family_id, { title: row.title, year: row.published_year === null ? null : Number(row.published_year),
-              retraction: row.retraction_status });
+              retraction: row.retraction_status,
+              ...(row.retraction_status !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(row.retraction_status)
+                ? { retractionRecordedOn: instant(row.status_started_at).slice(0, 10) } : {}) });
           }
         }
         findings.push(...atlasPageFindingsOf(state, chunk, dates, checks));
@@ -873,14 +903,55 @@ function postgresReads(client: PoolClient): AtlasPageReads {
           receivedAt: instant(row.received_at) }));
     },
 
-    async listGlanceRows() {
-      return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
+    async listGlanceRows(readerPlaces) {
+      if (!readerPlaces) return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
+      const {rows}=await client.query<AtlasGlanceRowRecord & {problem_key: string | null}>(
+        `SELECT base.*,places.problem_key FROM (${ATLAS_GLANCE_PAGE_SQL}) base
+          LEFT JOIN atlas_glance_reader_places_visible places ON places.row_number=base.row_number ORDER BY base.row_number`);
+      return rows.map(row=>atlasGlanceRowOf({...row,subcategory_key:row.problem_key ?? row.subcategory_key}));
     },
 
-    async listPlacements() {
-      return (await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
-        "SELECT item_number, category_key, subcategory_key FROM atlas_placements ORDER BY item_number")).rows
-        .map((row) => ({ itemNumber: row.item_number, categoryKey: row.category_key, subcategoryKey: row.subcategory_key }));
+    async listTopicTags() {
+      const {rows} = await client.query<{item_number:string;topic_tags:unknown;corrected_at:Date|null}>(
+        "SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_visible");
+      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags,correctedAt:row.corrected_at?.toISOString() ?? null}));
+    },
+    async listTopicTagInputs() {
+      const {rows} = await client.query<{item_number:string;topic_tags:unknown;corrected_at:Date|null}>(
+        "SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_for_reading");
+      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags,correctedAt:row.corrected_at?.toISOString() ?? null}));
+    },
+    async listPlacements(options) {
+      if (options?.alsoIn === true) {
+        // Read the manual choices and currently visible declarations in the same snapshot. Do not cache a
+        // second visibility index, or expose reasons, suggestions, tags, or the private card identity.
+        const { rows } = await client.query<{ item_number: string; category_key: string | null;
+          subcategory_key: string | null; also_in: AtlasPlaceKey[]; place_keys: string[] | null; cleared: boolean }>(
+          `SELECT home.item_number,home.category_key,home.subcategory_key,home.also_in,NULL::text[] AS place_keys,false AS cleared
+             FROM atlas_placements_with_also_in home WHERE ($1::text[] IS NULL OR home.item_number=ANY($1))
+               AND NOT EXISTS (SELECT 1 FROM atlas_report_reader_places_visible report WHERE report.item_number=home.item_number)
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,place_keys,false
+             FROM atlas_report_reader_places_visible WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,place_keys,false
+             FROM atlas_declared_places_visible WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,NULL::text[],true
+             FROM atlas_cleared_placements WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           ORDER BY item_number`, [options.items ?? null]);
+        const keyOf = (key: string) => ({ categoryKey: key === "society-and-history" ? key : "health", subcategoryKey: key });
+        return rows.flatMap((row): AtlasPagePlacement[] => {
+          if (row.cleared) return [{ itemNumber: row.item_number, categoryKey:"", subcategoryKey:"", cleared:true }];
+          if (row.place_keys !== null) {
+            const [home,...extra] = row.place_keys;
+            return home === undefined ? [] : [{ itemNumber:row.item_number,...keyOf(home),alsoIn:extra.map(keyOf),automatic:true }];
+          }
+          return [{ itemNumber:row.item_number,categoryKey:row.category_key!,subcategoryKey:row.subcategory_key!,alsoIn:row.also_in }];
+        });
+      }
+      const result = await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
+        `SELECT item_number, category_key, subcategory_key FROM atlas_placements
+          WHERE ($1::text[] IS NULL OR item_number = ANY($1)) ORDER BY item_number`, [options?.items ?? null]);
+      return result.rows.map(({ item_number: itemNumber, category_key: categoryKey, subcategory_key: subcategoryKey }) =>
+        ({ itemNumber, categoryKey, subcategoryKey }));
     },
   };
 }
@@ -972,12 +1043,14 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     participation?: InMemoryAtlasParticipation;
     /** Where items sit in the categories (owner answer 229a); none without it. */
     placements?: InMemoryAtlasPlacements;
+    traditions?: AtlasTraditionStore;
     /** People's reports (owner answer 229a); none without it. */
     reports?: InMemoryAtlasReports;
     /** The rows shown at a glance on the owner's yes; none without it. */
     glance?: InMemoryAtlasGlanceRows;
     /** Atlas Release B's readings and disputes, with when the mark was switched on; the mark is off without it. */
     personClaims?: { since: string; store: InMemoryAtlasPersonClaims };
+    topicTags?: () => Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>;
   }) {}
 
   async read<T>(work: (reads: AtlasPageReads) => Promise<T>): Promise<T> {
@@ -998,6 +1071,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     const person = this.stores.personClaims;
     return {
       ...(person === undefined ? {} : { personClaims: person.store.pageReads(person.since) }),
+      ...(this.stores.traditions === undefined ? {} : { listTraditions: () => this.stores.traditions!.inspect() }),
       listPublications: async (raw) => {
         const query = validatePublicationQuery(raw);
         const state = await this.state();
@@ -1084,13 +1158,16 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           }
           dates.set(number, dated);
         }
-        // Each family's newest check, as the PostgreSQL read orders them.
-        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; at: number }>();
-        for (const { familyId, check } of rows?.sourceChecks ?? []) {
-          const at = Date.parse(check.checkedAt);
-          if ((checks.get(familyId)?.at ?? -Infinity) <= at) {
-            checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus, at });
-          }
+        // Sort by check time; a stable sort keeps insertion order for equal times, like the SQL reader.
+        // Repeated statuses retain the first day of this run, while every check updates title/year.
+        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; retractionRecordedOn?: string }>();
+        const ordered = [...(rows?.sourceChecks ?? [])].sort((a, b) => Date.parse(a.check.checkedAt) - Date.parse(b.check.checkedAt));
+        for (const { familyId, check } of ordered) {
+          const previous = checks.get(familyId);
+          checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus,
+            ...(check.retractionStatus !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(check.retractionStatus)
+              ? { retractionRecordedOn: previous?.retraction === check.retractionStatus && previous.retractionRecordedOn !== undefined
+                ? previous.retractionRecordedOn : instant(check.checkedAt).slice(0, 10) } : {}) });
         }
         return atlasPageFindingsOf(state, atlasNumbers, dates, checks);
       },
@@ -1175,10 +1252,19 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
       listReports: async () => await this.stores.reports?.publishedReports() ?? [],
       listOwnReports: async (participantKey) => await this.stores.reports?.ownReports(participantKey) ?? [],
 
-      listGlanceRows: async () => this.stores.glance?.shownRows() ?? [],
+      listGlanceRows: async (readerPlaces) => this.stores.glance?.shownRows(readerPlaces) ?? [],
 
-      listPlacements: async () => (await this.stores.placements?.listPlacements() ?? [])
-        .map(({ itemNumber, categoryKey, subcategoryKey }) => ({ itemNumber, categoryKey, subcategoryKey })),
+      listTopicTags: async () => this.stores.topicTags?.() ?? [],
+      listTopicTagInputs: async () => this.stores.topicTags?.() ?? [],
+      listPlacements: async (options) => {
+        const items = options?.items === undefined ? undefined : new Set(options.items);
+        const rows: AtlasPagePlacement[] = options?.alsoIn === true
+          ? await this.stores.placements?.listReaderPlacements() ?? []
+          : await this.stores.placements?.listPlacements() ?? [];
+        return rows.filter(({ itemNumber }) => items === undefined || items.has(itemNumber))
+          .map(({ itemNumber, categoryKey, subcategoryKey, alsoIn, automatic }) => ({ itemNumber, categoryKey, subcategoryKey,
+            ...(options?.alsoIn === true ? { alsoIn: alsoIn ?? [], ...(automatic ? {automatic:true} : {}) } : {}) }));
+      },
     };
   }
 }

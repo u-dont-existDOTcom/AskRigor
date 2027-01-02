@@ -1,0 +1,716 @@
+[
+  {
+    "id": "C01",
+    "text": "202 555 0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C02",
+    "text": "Telephone: 202 555 0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C03",
+    "text": "The study enrolled 1,234,567 people; contact: 202 555 0107 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C04",
+    "text": "202-555-0113",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C05",
+    "text": "Telephone: 202-555-0113",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C06",
+    "text": "The study enrolled 1,234,567 people; contact: 202-555-0113 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C07",
+    "text": "(202) 555-0140",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C08",
+    "text": "Telephone: (202) 555-0140",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C09",
+    "text": "The study enrolled 1,234,567 people; contact: (202) 555-0140 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C10",
+    "text": "202.555.0169",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C11",
+    "text": "Telephone: 202.555.0169",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C12",
+    "text": "The study enrolled 1,234,567 people; contact: 202.555.0169 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C13",
+    "text": "2025550189",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C14",
+    "text": "Telephone: 2025550189",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C15",
+    "text": "The study enrolled 1,234,567 people; contact: 2025550189 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C16",
+    "text": "+1 202 555 0124",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C17",
+    "text": "Telephone: +1 202 555 0124",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C18",
+    "text": "The study enrolled 1,234,567 people; contact: +1 202 555 0124 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C19",
+    "text": "07700 900124",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C20",
+    "text": "Telephone: 07700 900124",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C21",
+    "text": "The study enrolled 1,234,567 people; contact: 07700 900124 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C22",
+    "text": "020 7946 0472",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C23",
+    "text": "Telephone: 020 7946 0472",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C24",
+    "text": "The study enrolled 1,234,567 people; contact: 020 7946 0472 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C25",
+    "text": "+44 7700 900326",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C26",
+    "text": "Telephone: +44 7700 900326",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C27",
+    "text": "The study enrolled 1,234,567 people; contact: +44 7700 900326 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C28",
+    "text": "07700900652",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C29",
+    "text": "Telephone: 07700900652",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C30",
+    "text": "The study enrolled 1,234,567 people; contact: 07700900652 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C31",
+    "text": "+33 0 00 00 00 00",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C32",
+    "text": "Telephone: +33 0 00 00 00 00",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C33",
+    "text": "The study enrolled 1,234,567 people; contact: +33 0 00 00 00 00 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C34",
+    "text": "+49 (0) 0000 000000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C35",
+    "text": "Telephone: +49 (0) 0000 000000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C36",
+    "text": "The study enrolled 1,234,567 people; contact: +49 (0) 0000 000000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C37",
+    "text": "+221 00 000 00 00",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C38",
+    "text": "Telephone: +221 00 000 00 00",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C39",
+    "text": "The study enrolled 1,234,567 people; contact: +221 00 000 00 00 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C40",
+    "text": "+91 00000 00000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C41",
+    "text": "Telephone: +91 00000 00000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C42",
+    "text": "The study enrolled 1,234,567 people; contact: +91 00000 00000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C43",
+    "text": "+55 (00) 00000-0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C44",
+    "text": "Telephone: +55 (00) 00000-0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C45",
+    "text": "The study enrolled 1,234,567 people; contact: +55 (00) 00000-0000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C46",
+    "text": "+81 00-0000-0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C47",
+    "text": "Telephone: +81 00-0000-0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C48",
+    "text": "The study enrolled 1,234,567 people; contact: +81 00-0000-0000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C49",
+    "text": "+86 000 0000 0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C50",
+    "text": "Telephone: +86 000 0000 0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C51",
+    "text": "The study enrolled 1,234,567 people; contact: +86 000 0000 0000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C52",
+    "text": "+61 (0) 0000 0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C53",
+    "text": "Telephone: +61 (0) 0000 0000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C54",
+    "text": "The study enrolled 1,234,567 people; contact: +61 (0) 0000 0000 ext. 42.",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "The study enrolled 1,234,567 people."
+  },
+  {
+    "id": "C55",
+    "text": "٢٠٢ ٥٥٥ ٠١٠٧",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C56",
+    "text": "هاتف: ٢٠٢-٥٥٥-٠١١٣",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C57",
+    "text": "هاتف: ٢٠٢٥٥٥٠١٨٩",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C58",
+    "text": "۲۰۲ ۵۵۵ ۰۱۰۷",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C59",
+    "text": "تلفن: ۲۰۲-۵۵۵-۰۱۱۳",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C60",
+    "text": "تلفن: ۲۰۲۵۵۵۰۱۸۹",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C61",
+    "text": "२०२ ५५५ ०१०७",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C62",
+    "text": "फ़ोन: २०२-५५५-०११३",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C63",
+    "text": "फ़ोन: २०२५५५०१८९",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C64",
+    "text": "๒๐๒ ๕๕๕ ๐๑๐๗",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C65",
+    "text": "โทร: ๒๐๒-๕๕๕-๐๑๑๓",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C66",
+    "text": "โทร: ๒๐๒๕๕๕๐๑๘๙",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C67",
+    "text": "２０２ ５５５ ０１０７",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C68",
+    "text": "電話：２０２-５５５-０１１３",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C69",
+    "text": "電話：２０２５５５０１８９",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C70",
+    "text": "Phone: two zero two five five five zero one zero seven",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "C71",
+    "text": "tél: deux zéro deux cinq cinq cinq zéro un zéro sept",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "C72",
+    "text": "电话：二零二五五五零一零七",
+    "f": null,
+    "d": "unscreened_script",
+    "withoutContact": null
+  },
+  {
+    "id": "C73",
+    "text": "contact: 202​555​0107",
+    "f": "control_or_markup",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C74",
+    "text": "phone: 202\n555\n0107",
+    "f": "control_or_markup",
+    "d": "control_or_markup",
+    "withoutContact": null
+  },
+  {
+    "id": "C75",
+    "text": "Call 202 555 0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C76",
+    "text": "Call 202 555 0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C77",
+    "text": "contact: 202—555—0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C78",
+    "text": "Phone: [202] 555 [0107]",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "C79",
+    "text": "Call 202/555/0107",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "C80",
+    "text": "Tel2025550107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C81",
+    "text": "Call 555-0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C82",
+    "text": "Call +1 (202) 555-0107 x 123",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C83",
+    "text": "Call 202 555 0107 (n=3456789)",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "n = 3,456,789"
+  },
+  {
+    "id": "C84",
+    "text": "Contact: \"202 555 0107\".",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C85",
+    "text": "Call 202 five five five 0107",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "C86",
+    "text": "Call 202−555−0107",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "C87",
+    "text": "Call 00 000 000",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T01",
+    "text": "Telephone: 2000–2008",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T02",
+    "text": "2006—2016",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T03",
+    "text": "Contact: 2012−2018",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T04",
+    "text": "Verified study count: 1999–2003",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T05",
+    "text": "Phone: (202) 555-0171",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T06",
+    "text": "2025550152",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T07",
+    "text": "Reach +1 202 555 0194",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T08",
+    "text": "07700 900781",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T09",
+    "text": "Public verified study figure: 020 7946 0425",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T10",
+    "text": "هاتف: ٢٠٢ ٥٥٥ ٠١٨٣",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T11",
+    "text": "電話：２０２５５５０１２８",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  },
+  {
+    "id": "T12",
+    "text": "two zero two five five five zero one four six",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "T13",
+    "text": "Enrolled 12,345; contact 202.555.0186",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": "Enrolled 12,345."
+  },
+  {
+    "id": "T14",
+    "text": "[202] 555 [0192]",
+    "f": null,
+    "d": null,
+    "withoutContact": null
+  },
+  {
+    "id": "T15",
+    "text": "Call +221 00 000 00 01",
+    "f": "direct_identifier",
+    "d": "direct_identifier",
+    "withoutContact": null
+  }
+]

@@ -1,4 +1,6 @@
+import { withoutNewOfficialWarnings } from "./official-warnings-switch.js";
 import { createHash } from "node:crypto";
+import { recordTextNamesYouTube } from "@askrigor/evidence-repository";
 
 import {
   isSourceIdentifier,
@@ -59,6 +61,21 @@ export function restsOnYouTubeComments(finding: unknown, commentsRead: boolean):
   return list(finding.sources).some((source) => typeof source === "string" && isYouTubeVideoId(source)) ||
     list(finding.tags).includes("community_checked") || finding.draws_on_youtube_comments === true ||
     (commentsRead && finding.draws_on_youtube_comments !== false);
+}
+
+/** A malformed card can also reach the fallback queue. Never file a partial copy while a citation needs correction. */
+export function needsSafeRecordExcerpt(raw: unknown): boolean {
+  if (!isObject(raw) || !Array.isArray(raw.findings)) return false;
+  return raw.findings.some((finding: unknown) => {
+    if (!isObject(finding) || finding.record_citations === undefined) return false;
+    const given = finding.record_citations;
+    const records: unknown[] = Array.isArray(given) ? given : [given];
+    return records.some((record) => {
+      if (typeof record === "string") return recordTextNamesYouTube(record);
+      return isObject(record) && Object.entries(record).some(([field, value]) =>
+        field !== "read_receipt" && field !== "url" && typeof value === "string" && recordTextNamesYouTube(value));
+    });
+  });
 }
 
 /** Whether the card declares that its findings would help no one but the person asking (owner answer 156a). */
@@ -123,6 +140,12 @@ class CopyWalk {
       }
       // Owner answer 307b: a named video's link is kept only as a passing final check signed it for a saved card, never
       // in this copy, which no receipt covers.
+      if (name === "record_citations") {
+        if (Array.isArray(field) && field.length > 0) {
+          this.leftOut.push(`${at}: record citations are kept only with a saved card`);
+        }
+        continue;
+      }
       if (name === "named_videos") {
         if (Array.isArray(field) && field.length > 0) {
           this.leftOut.push(`${at}: a named video's link, which is kept only with a saved card`);
@@ -161,7 +184,8 @@ class CopyWalk {
 
 /** The copy of a card, or undefined when it holds nothing to keep. */
 export function unsavedCardCopy(raw: unknown, commentsRead: boolean): UnsavedCardCopy | undefined {
-  if (!isObject(raw)) return undefined;
+  raw = withoutNewOfficialWarnings(raw).card;
+  if (!isObject(raw) || needsSafeRecordExcerpt(raw)) return undefined;
   const walk = new CopyWalk();
   const { findings: given, ...rest } = raw;
   const card = walk.value(rest, "", 0) as Record<string, unknown>;
@@ -215,7 +239,7 @@ export const UNSAVED_CARD_WHY_SENTENCES: Readonly<Record<UnsavedCardWhy, string>
 };
 
 /** What the AI is told once a copy is kept. */
-export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPassed: boolean): string {
+export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPassed: boolean, retryOffered = false): string {
   const next = why === "save_failed"
     ? "The card passed its checks and needs no change; only its save failed. "
     : why === "answer_not_ready"
@@ -223,7 +247,7 @@ export function unsavedCardNote(cardId: string, why: UnsavedCardWhy, answerPasse
       : "A card's checks are about its form, not a finding's worth, so don't drop a finding because its card was " +
         "refused, and don't invent a citation to pass them. " +
         (answerPassed
-          ? "Correct the card or renew the evidence as the check requires for a later answer; send no card again in this turn. "
+          ? retryOffered ? "Use only the single card retry described by the check. " : "Send no card again in this turn. "
           : "Correct the card or renew the evidence as the check requires, then run finalize_research again. ");
   return `AskRigor kept a private copy of this findings card, ${cardId}, for review, so its findings aren't lost. It ` +
     "is an unsaved-card issue in the owner's private findings review repository, not a saved library card or a public " +

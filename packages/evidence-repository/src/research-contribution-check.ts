@@ -68,7 +68,7 @@ export function isCommunityIdentifier(scheme: unknown, value: string): boolean {
 }
 
 const CONTACT_PATTERNS: ReadonlyArray<readonly [string, RegExp]> = [
-  ["an email address", /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu],
+  ["an email address", /(?<![A-Z0-9._%+-])[.%+-]*[A-Z0-9_][A-Z0-9._%+-]*@[A-Z0-9.-]+\.[A-Z]{2,}\b/iu],
   ["a phone number", /(?:\+\d{1,3}[ .()-]*|\(\d{2,4}\)[ .-]*)\d[\d .()-]{5,}\d/u],
   ["a credential or access token", /\b(?:sk-|ghp_|github_pat_|Bearer\s+)[A-Za-z0-9._-]{12,}\b/u],
   ["a street address", /\b\d{1,6}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr)\b/iu],

@@ -1,5 +1,7 @@
-// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions); where it holds,
+import { CANDIDATES, F, T } from "./helpers/w204-question-words.js";
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
+// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, the two HRP page-count changes, and the coverage additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -31,6 +33,8 @@ import { withSourceReading } from "./helpers/source-reading.js";
 
 const MAIN = JSON.parse(readFileSync(new URL("./fixtures/plain-guidance/main-texts.json", import.meta.url), "utf8")) as
   Record<string, string>;
+const EARLY_PREFIXES = JSON.parse(readFileSync(new URL("./fixtures/plain-guidance/w204-prefixes.json", import.meta.url), "utf8")) as
+  Record<string, { old: string; new: string }>;
 const MODULES: TextModules = { hrpCore, fullProtocol, toolListCurrency, steering, gate, access,
   registerTools: registerTools as unknown as TextModules["registerTools"] };
 
@@ -60,8 +64,8 @@ const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.
   "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
 const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
-  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
-  "registered before research when its receipt is supplied.";
+  "binary arithmetic and figures, named harms for safety claims, retractions, comparison with a plain answer " +
+  "registered before research when its receipt is supplied, and who paid for each key source.";
 const UNIVERSAL_VOICE_W45 = "Universal is written to be saved by a person as their own instructions, so \"I\" and \"me\" in " +
   "it mean the person using AskRigor, not this tool.";
 const OTHER_PROVIDERS_W45 = "Under AskRigor's protocol (the AskRigor owner's rule of 21 Oct 2026), other providers' " +
@@ -160,13 +164,32 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
   });
 });
 
-describe("with the switch off, nothing a model sees changes", () => {
-  it("gives every changed text exactly as main does", async () => {
+describe("with the switch off, only separately approved wording changes", () => {
+  it("keeps main’s exact wording plus approved coverage, discovery and the W204 early-question text", async () => {
+    const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
+      "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
+    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => {
+      const covered = key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text;
+      // W194: discovery belongs on search calls, not on a thread read or video audit.
+      const wording = key.startsWith("framingGuidance.") || key.startsWith("framingNextStep.")
+        ? covered.replace("each call with later_inputs.discovery true", "each search call with later_inputs.discovery true")
+          .replace("(later_inputs.discovery true).", "(later_inputs.discovery true on searches only, not thread reads or video audits).")
+        : covered;
+      return [key, wording];
+    }));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
+    for (const [key, words] of Object.entries(EARLY_PREFIXES)) {
+      const before = expected[key]!;
+      expect(before.split(words.old), key).toHaveLength(2);
+      const after = before.replace(words.old, words.new);
+      expect(after.trim().split(/\s+/u).length, key).toBeLessThanOrEqual(before.trim().split(/\s+/u).length * 1.1);
+      expected[key] = after;
+      expect(key).not.toContain(".autonomous.");
+    }
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", value);
-      expect(await textCases(MODULES), String(value)).toEqual(MAIN);
+      expect(await textCases(MODULES), String(value)).toEqual(expected);
     }
   });
 
@@ -218,7 +241,7 @@ describe("where the switch holds", () => {
         (after.structuredContent as { protocol_version?: string }).protocol_version ?? match![2]);
       expect(texts(after)[0]!.includes(UNIVERSAL_VOICE_W45), name).toBe(request.protocol === "universal");
       // No protocol byte and no hash changes: the structured content and every other block are as before.
-      expect(after.structuredContent, name).toEqual(before.structuredContent);
+      expect(withoutGuidanceField(after.structuredContent!), name).toEqual(withoutGuidanceField(before.structuredContent!));
       expect(texts(after).slice(1), name).toEqual(texts(before).slice(1));
       for (const order of ORDERS) expect(texts(after)[0], `${name} ${order}`).not.toContain(order);
     }
@@ -256,24 +279,62 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
-    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+    // Measure the adjacent transitions on the actual current protocol, rather than adjusting a
+    // historical target-length constant when wording or the core changes. Both modes must make
+    // exactly the same choice, and every measured response must fit and preserve signed claims.
+    const coverage = "coverage {kind: historical_route or regional_product";
+    const cache = new Map<number, { status: unknown; hasCoverage: boolean }>();
+    async function probe(targetLength: number) {
+      if (cache.has(targetLength)) return cache.get(targetLength)!;
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
-      expect(old.status).toBe(status);
       const plain = await registration("on", target);
-      expect(plain.status).toBe(status);
+      expect(plain.status, String(targetLength)).toBe(old.status);
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
-      if (status === "here") {
+      for (const result of [old, plain]) {
+        expect(result.nextStep).not.toContain(coverage);
+        expect(result.text.split(coverage).length).toBeLessThanOrEqual(2);
+      }
+      const hasCoverage = old.text.includes(coverage);
+      expect(plain.text.includes(coverage)).toBe(hasCoverage);
+      if (old.status === "here") {
         expect(old.claims.hrp).toBe((old.core as { scope_sha256: string }).scope_sha256.slice(0, hrpCore.HRP_CORE_DIGEST_CHARACTERS));
       } else {
+        expect(old.status).toBe("load_it");
         expect(old.core).toBeUndefined();
         expect(old.claims.hrp).toBeUndefined();
         expect(plain.text).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
         expect(plain.nextStep).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
       }
+      const result = { status: old.status, hasCoverage };
+      cache.set(targetLength, result);
+      return result;
     }
+    // Known endpoints: small enough for the core and coverage guide, and large enough
+    // that the core must be loaded separately. Bisect for the exact adjacent boundary.
+    const first = 369, last = 1627;
+    expect(await probe(first)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(last)).toEqual({ status: "load_it", hasCoverage: true });
+    let low = first, high = last;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if ((await probe(middle)).status === "here") low = middle; else high = middle;
+    }
+    const lastCore = low, firstLoad = high;
+    expect(await probe(lastCore)).toEqual({ status: "here", hasCoverage: false });
+    expect(await probe(firstLoad)).toEqual({ status: "load_it", hasCoverage: true });
+    low = first; high = lastCore;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      const result = await probe(middle);
+      expect(result.status).toBe("here");
+      if (result.hasCoverage) low = middle; else high = middle;
+    }
+    expect(await probe(low)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(high)).toEqual({ status: "here", hasCoverage: false });
+    expect(high).toBeLessThanOrEqual(lastCore);
+    console.log("W111 measured result-size transitions", { lastCoverageWithCore: low, firstNoCoverageWithCore: high, lastCore, firstLoad });
   });
 
   it("(b) gives the core reading order and selects only the needed further sections", async () => {
@@ -291,40 +352,42 @@ describe("where the switch holds", () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const result = await (await server()).register();
-    expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
-    expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    if (result.structuredContent?.hrp_core === undefined) {
+      // The non-ChatGPT structured projection also has a budget; send the existing
+      // load-first direction rather than a partial core if the complete core no longer fits.
+      expect(texts(result).join("\n")).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
+      expect(result.structuredContent?.hrp_core_status).toBe("load_it");
+    } else {
+      expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
+      expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    }
     expect(result.structuredContent?.next_step).not.toContain(hrpCore.HRP_CORE_NEXT_STEP);
   });
 
   it("(c) an ask is the person's setting and the protocol's rule, with every fact it had", async () => {
-    const pattern = (style: string, what: string, questions: string) =>
-      `This account's research style is ${style}, the person's own setting. Under it, AskRigor's protocol puts ${what} to ` +
-      `the person before any research call: ${questions} The person has not answered yet.`;
     for (const style of ["guided", "balanced"] as const) {
       const guidance = steering.framingGuidance(steeringOf(style), ASK_FRAMING, false, true);
-      expect(guidance).not.toContain("plan_research takes their answers");
-      expect(guidance).toContain(pattern(style, "these questions", "1. Which rinse do you use? 2. How often."));
-      // Urgent action first, as HRP's safety rule; the one line; the doubts; what is registered after the answers.
-      expect(guidance.startsWith(steering.URGENT_FIRST_PLAIN)).toBe(true);
-      expect(guidance).toContain("Under HRP's safety rules (ParallelEmergencyAndAdjunctQuestions and " +
-        "NoEmergencyWarningOvercorrection), urgent action first");
-      expect(guidance).toContain("with at most one line before them on what the plain answer suggests, marked not yet checked");
-      expect(guidance).toContain("(\"the dose looks inverted\")");
-      expect(guidance).toContain("leaving later_inputs.framing out now that the person has answered");
-      expect(guidance).toContain("a doubt that could be false, not only unclear, is not yet a claim of the plain answer");
-      expect(guidance).toContain("HRP StructuredUserSteeringAndApproval");
       const step = steering.framingNextStep(steeringOf(style), ASK_FRAMING, false, true);
-      expect(step).toContain("redirecting_questions");
+      expect(guidance).toContain(`Their research style is ${style}. Candidate questions: 1. Which rinse do you use? 2. How often.`);
+      expect(guidance.startsWith(steering.URGENT_FIRST_PLAIN)).toBe(true);
+      expect(guidance).toContain('and doubts ("the dose looks inverted")');
+      expect(guidance).toContain("after urgent action and at most one line on the unchecked answer");
+      expect(guidance).toContain("If asking, end the turn; research and finalize_research wait for their answers.");
+      expect(guidance).toContain("a checkable doubt lacks a claim, register_plain_answer records the revised answer and verdict as a claim.");
+      expect(guidance).toContain("After their answers omit later_inputs.framing; without an ask retain it.");
       for (const text of [guidance, step]) {
+        expect(text).toContain(CANDIDATES);
+        expect(text).toContain(F);
+        expect(text).toContain(T);
         expect(text).not.toContain("plan_research takes their answers");
-        expect(text).toMatch(/register_plain_answer.*screen.*plan/su);
+        expect(text).toMatch(/register_plain_answer.*[Ss]creen.*plan/su);
+        for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
       }
-      expect(step).toContain("leaving later_inputs.framing out");
-      for (const text of [guidance, step]) for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
+      expect(step).toContain("omit later_inputs.framing after answers, otherwise retain it.");
     }
-    // Guided with nothing to redirect: one line confirming the question.
+    // Guided with nothing to redirect: confirmation after the term check.
     const confirm = steering.framingGuidance(steeringOf("guided"), { likely_question: "Whether a walnut-leaf rinse works" }, false, true);
-    expect(confirm).toContain("the reply asks in one line for the person's yes to the research question");
+    expect(confirm).toContain("Search unclear terms first. Guided: confirm the research question in one line and wait for their yes");
     expect(confirm).toContain("A changed target goes through register_plain_answer");
     // Autonomous asks nothing, and its text is as before but for urgent action first.
     expect(steering.framingGuidance(steeringOf("autonomous"), ASK_FRAMING, false, true))
@@ -365,7 +428,8 @@ describe("where the switch holds", () => {
     const registered = await (await server()).register(PERSON, ASK_FRAMING);
     expect(texts(registered)).toContain(gate.FINALIZE_REMINDER_PLAIN);
     expect(texts(registered)).not.toContain(gate.FINALIZE_REMINDER);
-    expect(texts(registered).join("\n")).toContain(pattern("balanced", "these questions", "1. Which rinse do you use? 2. How often."));
+    expect(texts(registered).join("\n")).toContain("Their research style is balanced. Candidate questions: 1. Which rinse do you use? 2. How often.");
+    expect(texts(registered).join("\n")).toContain(CANDIDATES);
     expect(registered.structuredContent?.next_step).toContain("redirecting_questions");
   });
 

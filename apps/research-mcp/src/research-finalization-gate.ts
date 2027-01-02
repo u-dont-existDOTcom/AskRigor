@@ -1,13 +1,23 @@
+import { screenFindingsText, terminalFindingsPrivacyReason } from "./findings/text-screen.js";
+import { FILE_ONLY_FINDINGS_GUIDANCE, cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, STUDY_FIGURE_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
+import { USER_FILE_READING, userFileDepthSchema, userFileReadingSchema, userFileReadingWords, type UserFileReading }
+  from "./user-file-reading.js";
+import { visualDepth } from "./actions/visual-audit.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
+import { keySourcesSchema, KEY_SOURCE_STATUSES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
+export { OTHER_ROUTE_VALUES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
+import { checkStudyFunding, fundingRecommendationsSchema, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
+  signedFundingFlags, trialRegistryQueryDigest } from "./study-funding.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
   OUTSIDE_HEALTH_SAFETY_NOTE_END, OUTSIDE_HEALTH_SAFETY_NOTE_START, usableHealthQuestion,
 } from "./health-declaration.js";
 import {
-  FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  balanceFormNotes, balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  EVIDENCE_MATCH_LATER_INPUTS, FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
+  mergeLaterInputs, SOURCE_READING_SHAPE_NOTE, sourceReadingShapeNote, withoutRetiredBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -18,10 +28,11 @@ import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } 
 import { buildCheckReport, checkReportSchema, issueCheckReportToken, type ReportReceipt } from "./check-report.js";
 import { reportValueCheck } from "./check-report-values.js";
 import { REPORT_PROTOCOL_VERSIONS } from "./check-report-vocabulary.js";
-import { askrigorBuildCommitFromEnv } from "./config.js";
+import { askrigorBuildCommitFromEnv, officialWarningsEnabledFromEnv } from "./config.js";
+import { OFFICIAL_WARNINGS_OMITTED, withoutNewOfficialWarningsInCall } from "./findings/official-warnings-switch.js";
 import type { RunningVersions } from "./version.js";
 import { createHash, createHmac } from "node:crypto";
-import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_LIMIT, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
 import { FULL_RESEARCH_CONTINUE, FULL_RESEARCH_RESTORE, MAX_FULL_RESEARCH_ACTIONS, fullResearchNextSchema,
   type FullResearchWork } from "./full-research.js";
 import { findingWork, openWorkList, unconfirmedTasks } from "./open-work.js";
@@ -30,6 +41,8 @@ import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
 import { reviewOpenDiscovery } from "./open-discovery.js";
+import { reviewResearchCoverage } from "./research-coverage.js";
+import { evidenceMatchNotes } from "./claim-evidence-match.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -87,10 +100,12 @@ import {
   ROUND_TOKEN_MAX_CHARACTERS,
   readCheckRound,
   roundBinding,
+  skipFollowUpOnRetry,
   stoppedCheckBugReport,
   turnPassedBefore,
   type CheckStep
 } from "./check-rounds.js";
+import { repairPlan, repairPlanSchema, type AdvisoryAction, type RepairAction } from "./finalization-repairs.js";
 import { NEXT_STEP_KINDS, type NextStepKind } from "./next-step-kinds.js";
 import {
   toolListNoticeRule, toolListVersionDescription, toolListVersionOrUndefined, toolListVersionSchema
@@ -98,7 +113,7 @@ import {
 import type { MeaningJudgeSource, MeaningJudgment } from "./meaning-judge.js";
 import {
   quoteShown, sourceLineCheckSchema, sourceLineMissing, sourceLineNotes, sourceLineSchema,
-  type SourceLineLookup, type SourceLineRequest
+  type SourceLineDocument, type SourceLineLookup, type SourceLineRequest
 } from "./source-lines.js";
 import {
   checkStudyMap, readStudyMap, studyMapCheckSchema,
@@ -114,10 +129,13 @@ import {
   findingsAndMapSaveOffer,
   findingsCardDigest,
   findingsCardSchema,
+  cardTexts,
+  OFFICIAL_WARNINGS_REQUEST, officialWarningsCardSchema,
   findingsSaveOffer,
   FINDINGS_PRIVACY_PROBLEMS,
   heldByCardFields,
   isYouTubeVideoId,
+  isSourceIdentifier,
   namedVideoIdOf,
   PUBLIC_VALUE_SCOPES,
   screenFindingsCard,
@@ -156,7 +174,8 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { claimCoverageNotes, extractedClaimIds, videoReadingLimits } from "./claim-coverage.js";
+import { documentaryEvidenceNotes } from "./documentary-evidence.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -182,9 +201,22 @@ import { AuditLimitsByStudy, auditLimitReasonsSchema, reviewAuditLimits } from "
 // 2026) adds the sixth: a plain answer registered before the research is compared with the answer, claim by claim, so
 // the note showing how the answer differs from a quick one is always there.
 export const FINAL_CHECK_BLOCKING_RULES = [
-  "source_provenance", "read_depth", "numbers", "harm_screen", "retractions", "plain_answer_comparison"
+  "source_provenance", "read_depth", "numbers", "harm_screen", "retractions", "plain_answer_comparison", "funding"
 ] as const;
 type FinalCheckBlockingRule = typeof FINAL_CHECK_BLOCKING_RULES[number];
+
+// A blocker and the kind of work it requires are separate from the caller's choice of how to do it.
+function requiredRepair(rule: FinalCheckBlockingRule, kind: NextStepKind): RepairAction {
+  switch (rule) {
+    case "source_provenance": return kind === "research" ? "recover_source_receipt_or_look_up" : "correct_source_link";
+    case "read_depth": return kind === "answer_draft" ? "correct_source_reading" : "check_read_depth";
+    case "numbers": return "check_numbers";
+    case "harm_screen": return "assess_and_search_named_harms";
+    case "retractions": return "revise_retracted_statement";
+    case "plain_answer_comparison": return "compare_plain_answer";
+    case "funding": return "declare_study_funding";
+  }
+}
 
 const youtubeVideoIdSchema = z.string().regex(/^[A-Za-z0-9_-]{11}$/u);
 const communityPlatformSchema = z.enum([
@@ -232,7 +264,7 @@ export const FINALIZE_RESEARCH_CONTRACT = "2026-10-07";
 const TOOL_LIST_REFRESH_RULE = joinRules("If this chat's AskRigor tool has no such field, its tool list is outdated: ",
   "tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that ",
   "refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, ",
-  "its tool list is current: give the field, and say nothing to the user about refreshing.");
+  "this step needs no refresh: give the field.");
 export const TOOL_LIST_REFRESH_HINT = ruleText(TOOL_LIST_REFRESH_RULE);
 
 // acquire_open_full_text signs a lead receipt only when the exact public-copy searches are recorded with it
@@ -304,6 +336,7 @@ export const HARM_SCREEN_STATES = ["label_warning", "reported_signal", "not_foun
 export const HARM_SCREEN_SOURCES = [
   "label", "regulator_warning", "post_marketing", "trial_serious_events", "case_reports", "community"
 ] as const;
+const HARM_SOURCE_DECLARATION = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
 const HARM_SCREEN_MAX_ENTRIES = 20;
 const HARM_TEXT_MAX_CHARACTERS = 150;
 // The exact query of a literature search a declaration names, as harm_screen and option_classes give it.
@@ -362,7 +395,6 @@ export const NAMED_TARGET_FIELDS = [
 ] as const;
 type NamedTargetField = typeof NAMED_TARGET_FIELDS[number];
 export const NAMED_TARGET_SOURCES = ["video_read", "description_only", "person", "source_text"] as const;
-export const TARGET_MATCHES = ["same", "different", "not_described"] as const;
 export const UNWATCHED_CONTENT_SOURCES = ["description_only", "person"] as const;
 const NAMED_TARGET_LABEL_MAX_CHARACTERS = 160;
 const NAMED_TARGET_FIELD_MAX_CHARACTERS = 300;
@@ -449,10 +481,6 @@ export const PLAIN_ANSWER_LIMITS = { textCharacters: 1_500, claims: 5, claimChar
 export const PLAIN_ANSWER_OUTCOMES = ["confirmed", "corrected", "qualified", "not_checked"] as const;
 type PlainAnswerOutcome = typeof PLAIN_ANSWER_OUTCOMES[number];
 
-export const READ_DEPTH_VALUES = [
-  "atlas_checked", "full_text_audited", "full_text_read", "partial_text", "abstract_only", "conference_abstract",
-  "secondary_only", "metadata_only", "inaccessible", "route_error"
-] as const;
 
 // One forum report count; a community's report_identity lists one per exposure.
 const reportIdentitySchema = z.object({
@@ -475,9 +503,6 @@ const reportIdentitySchema = z.object({
 // full_text_search and lab_preparation are one object each, not two alternatives: ChatGPT's app shows the model a
 // two-branch union only as "unknown" (read-only Codex probes, 2026-10-16), so the model invented their fields and
 // the connector rejected the call. The status names the field it needs, which the final check asks for.
-/** How a lead_only study was handled with this app's other full-text tools (owner answer 147a). */
-export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as const;
-
 export const finalizeResearchInputSchema = z.object({
   receipts: z.array(z.string().max(RESEARCH_RECEIPT_MAX_CHARACTERS)).max(300)
     .describe("Every research_receipt AskRigor tools returned during this research, copied exactly."),
@@ -606,7 +631,8 @@ export const finalizeResearchInputSchema = z.object({
   }).strict().optional()
     .describe("What the YouTube comments you read showed: benefit, no-effect and adverse reports with rough counts, " +
       "how creators differ from independent commenters, and what this changes in the answer. Records summaries without quotations or commenter names. Needed whenever a comment audit ran, even if the signal was weak or neutral; the answer " +
-      "must report it (must_report)."),
+      "must report it (must_report). For video audits, rough counts and direction come from the blind sample only; " +
+      "never add the separate targeted_comments list to these counts, community_reading or reading depth. A sought lead may be labelled separately in effect_on_answer."),
   principal_communities: z.array(z.object({
     name: z.string().trim().min(1).max(120).describe("As its users know it, such as r/trt, MESO-Rx or YouTube."),
     platform: communityPlatformSchema,
@@ -704,44 +730,7 @@ export const finalizeResearchInputSchema = z.object({
       .describe("true when the reports behind it come from people who used both sides.")
   }).strict()).max(12).optional()
     .describe("With answer_draft, when treatment_choice is compared and forum threads were read: each comparison the answer draws from community reports, with both sides' doses as numbers; an empty list means the answer draws none from them (HRP ScopeAxesBeforeSampling)."),
-  key_sources: z.array(z.object({
-    id: z.string().trim().min(1).max(300)
-      .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),
-    status: z.enum(["validated", "lead_only"]),
-    read_depth: z.enum(READ_DEPTH_VALUES).optional()
-      .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt."),
-    answer_marker: z.string().trim().min(3).max(80).optional()
-      .describe("Required with answer_draft: the visible label for this source, 3–80 characters, on the same line as its link."),
-    reason: z.string().trim().min(1).max(1_000).optional(),
-    // Owner answer 147a (2026-10-21, from UDA #411): AskRigor cannot see the app's other tools, so the model declares
-    // whether a lead was read through one.
-    other_route: z.enum(OTHER_ROUTE_VALUES).optional()
-      .describe("For a lead_only study, as you know it (AskRigor cannot see this app's other tools): read, its text " +
-        "was read through another full-text tool connected here; unavailable, one was tried without access; cost, " +
-        "one was not used because it costs the user credits; none, no such tool is connected. A study read that way " +
-        "is reported as read through another tool, not audited by AskRigor."),
-    // AskRigor#359: with named_target, how this study matches each of its fields, as the model judges it.
-    target_components: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: same when this study's components are named_target's, different when they differ, " +
-        "not_described when this study or named_target does not describe them."),
-    target_dose_or_intensity: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: as target_components, for the dose or intensity."),
-    target_frequency_and_duration: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: as target_components, for the frequency and duration."),
-    target_population: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: as target_components, for the population."),
-    target_outcome: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: as target_components, for the outcome."),
-    target_time_horizon: z.enum(TARGET_MATCHES).optional()
-      .describe("With named_target: as target_components, for the time horizon.")
-  }).strict()).max(60)
-    .describe("Lists each study the conclusions depend on: validated after a full-text method audit or from a checked Atlas finding (read_depth atlas_checked), or lead_only " +
-      "when the acquisition (or, for a PMID without a DOI, the PubMed record) receipt shows no open full text. " +
-      "The audit's validation checks that its findings cite the document's own blocks and that every domain is " +
-      "covered, not that each interpretation is right. " +
-      "With answer_draft, each study has a visible link with its DOI, PMID or PMCID, or to a page AskRigor's receipts " +
-      "tie to it: a copy read here, or the page resolve_doi found the DOI registered to. With named_target, each study " +
-      "also says how it matches each of its fields (target_components to target_time_horizon)."),
+  key_sources: keySourcesSchema,
   intervention_identity: z.object({
     status: z.enum(["not_applicable", "checked"]),
     reason: z.string().trim().min(1).max(1_000).optional(),
@@ -923,28 +912,30 @@ export const finalizeResearchInputSchema = z.object({
       "required, as it is whenever safety_claims lists a sentence or recommendations lists one for long-term use."),
   harm_screen: z.array(z.object({
     harm: z.string().trim().min(1).max(HARM_TEXT_MAX_CHARACTERS)
-      .describe(`One serious harm plausible for this exposure, in at most ${HARM_TEXT_MAX_CHARACTERS} characters, ` +
+      .describe(`One serious harm plausible or reported more often with this exposure, in at most ${HARM_TEXT_MAX_CHARACTERS} characters, ` +
         "named as the answer would name it: for example, severe allergic reactions after injections that were " +
         "tolerated before."),
     state: z.enum(HARM_SCREEN_STATES)
       .describe("label_warning: an official label or a regulator's safety warning names it; reported_signal: " +
-        "post-marketing reports, trials' serious adverse events, case reports or community reports describe it, " +
+        "post-marketing reports, serious events in clinical studies or reviews, case reports or community reports describe it, " +
         "with no such warning; not_found: searched by name and not found; not_checked: not searched by name."),
     sources_searched: z.array(z.enum(HARM_SCREEN_SOURCES)).max(HARM_SCREEN_SOURCES.length).optional()
-      .describe("The kinds of source searched for it: label, regulator_warning (a regulator's safety warnings), " +
-        "post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (trials' serious " +
-        "adverse events and withdrawals), case_reports and community (firsthand reports); needed for every state " +
+      .describe("The kinds of source read or searched for it: label, regulator_warning (a regulator's safety warnings), " +
+        "post_marketing (pharmacovigilance and post-marketing reports), trial_serious_events (serious events and withdrawals in clinical trials, observational studies or " +
+        "their reviews), case_reports and community (firsthand reports); needed for every state " +
         "except not_checked."),
     answer_quote: answerQuote.optional()
-      .describe("With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft."),
+      .describe("With label_warning or reported_signal: the answer's sentence reporting it, copied from answer_draft. For an excess reported in a study, give the comparison, population and uncertainty."),
     search_query: z.string().trim().min(1).max(LITERATURE_QUERY_MAX_CHARACTERS).optional()
       .describe("With not_found: the exact query it was searched with in search_pubmed, search_europe_pmc or " +
         "search_clinical_trials, whose research_receipt is passed in receipts.")
   }).strict()).max(HARM_SCREEN_MAX_ENTRIES).optional()
     .describe("With answer_draft, when safety_claims lists a sentence, safety_question is true or recommendations " +
       "lists one for long-term use: the serious harms plausible for this exposure, apart from its common side " +
-      "effects, each searched by name, with what the " +
-      `search found (at least one entry, at most ${HARM_SCREEN_MAX_ENTRIES}). Each state's own field is checked: ` +
+      "effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with " +
+      "the exposure in studies or reviews you read, including studies within reviews. Qualify indirect or uncertain " +
+      "findings rather than dropping them; omit unrelated findings. No new search is needed for a result already " +
+      `read. Record what was found (at least one entry, at most ${HARM_SCREEN_MAX_ENTRIES}). Each state's own field is checked: ` +
       "answer_quote is shown in the answer, search_query is the query of a literature search passed here, and a " +
       `harm not_checked adds the caveat "${HARM_NOT_CHECKED_CAVEAT_START} [harm]." Whether the list is complete ` +
       "stays the model's declaration."),
@@ -1074,8 +1065,8 @@ export const finalizeResearchInputSchema = z.object({
     .describe("With answer_draft, when a plain answer registered with manage_research_access before this research is " +
       "passed in receipts: for each of its claims, copied exactly, whether the research confirmed, corrected or " +
       "qualified it, or did not check it. A confirmation, correction or qualification gives the answer's sentence stating it and " +
-      "what backs it, checked against this call's receipts and declarations. From it the final check writes " +
-      "plain_answer_note, for the end of the answer."),
+      "what backs it, checked against this call's receipts and declarations. " +
+      "plain_answer_note is the full comparison of the two, for AskRigor's panel; the result says what the answer's end gives from it."),
   findings_card: findingsCardSchema.optional()
     .describe("With answer_draft, when the answer cites a study or video verified here: the answer's best findings " +
       "for AskRigor's findings library, never claims the user corrected and no personal details, checked against the " +
@@ -1112,15 +1103,23 @@ export const CLOSING_COMPARISON_LATER_INPUTS = Object.freeze({
 // sees them after the envelope is merged; the top-level schema used by tools/list is unchanged. The findings ledger's are
 // fields only for a call the ledger is active for (Codex's sixth review of 17 Nov 2026, finding 3), and the comparison's
 // later form only for a call owner answer 416a's switch holds for; for any other they are as before them.
-export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, closingComparison = false }:
-  { findingsLedger?: boolean; closingComparison?: boolean } = {}) {
+interface FinalizeResearchInputFeatures {
+  findingsLedger?: boolean;
+  closingComparison?: boolean;
+  evidenceMatch?: boolean;
+}
+
+export function finalizeResearchRuntimeInputSchema(
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}) {
   const later = laterInputShape("finalize_research");
   const schema = finalizeResearchInputSchema.extend({
     ...later,
     answer_draft: finalizeResearchInputSchema.shape.answer_draft.describe(
       "The exact answer to check. Only source provenance and links, declared reading depth (with each cited key " +
       "source's reading and the answer's words for it, in later_inputs.source_reading), binary arithmetic and " +
-      "shown figures, the named-harm screen for safety statements, and repeated retractions block. Other " +
+      "shown figures, the named-harm screen, whether a statement taken back earlier in this conversation is still in the answer, " +
+      "the quick-answer comparison and who paid for each key " +
+      "source (later_inputs.key_sources[].funding) can block. Other " +
       "diagnostics are notes. State in your own words the limits that change what the person should believe or do; " +
       "their exact wording is not checked."),
     caveat_renderings: finalizeResearchInputSchema.shape.caveat_renderings.describe(
@@ -1130,8 +1129,10 @@ export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, clo
   // The checked input's type has the later form's optional field, which no call the switch doesn't hold for can give.
   const laterComparison = schema.extend(CLOSING_COMPARISON_LATER_INPUTS);
   const compared = closingComparison ? laterComparison : schema as unknown as typeof laterComparison;
+  const withMatch = compared.extend(EVIDENCE_MATCH_LATER_INPUTS);
+  const enabled = evidenceMatch ? withMatch : compared as typeof withMatch;
   // Read from the raw call (findings-ledger.ts): accepted as given, and never part of the checked input's type.
-  return findingsLedger ? compared.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof compared : compared;
+  return findingsLedger ? enabled.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof enabled : enabled;
 }
 export type FinalizeResearchInput = z.output<ReturnType<typeof finalizeResearchRuntimeInputSchema>>;
 
@@ -1265,32 +1266,37 @@ export function normalizeFinalizeResearchInput(rawInput: unknown): unknown {
  * plain_answer_comparison takes its later form, at the top level or in later_inputs; otherwise it is as before the switch.
  */
 export function parseFinalizeResearchInput(rawInput: unknown,
-  { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
+  droppedCarriedState?: true; incompleteFundingRecommendations?: boolean;
+  readingConflicts?: { normalized: ReadonlyMap<string, Set<string>>; exact: ReadonlyMap<string, Set<string>> };
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
   /** Each accepted community_leads entry's place as given, in order (5 November 2026). */
   leadPlaces?: number[];
 } {
+  const warnings = withoutNewOfficialWarningsInCall(rawInput);
+  rawInput = warnings.input;
   const topLevel = new Set([...Object.keys(finalizeResearchInputSchema.shape), "later_inputs"]);
   // The usable later inputs are kept, each bad key dropped alone, and a key in both places takes its later form. Owner
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
-  const { input, problems } = mergeLaterInputs("finalize_research", splitBalance(rawInput).ordinary, topLevel,
-    closingComparison ? { ...finalizeResearchLaterShape(findingsLedger), ...CLOSING_COMPARISON_LATER_INPUTS }
-      : finalizeResearchLaterShape(findingsLedger), { keepUsable: true,
+  const later = finalizeResearchLaterShape(findingsLedger, evidenceMatch);
+  const { input, problems } = mergeLaterInputs("finalize_research", withoutRetiredBalance(rawInput), topLevel,
+    closingComparison ? { ...later, ...CLOSING_COMPARISON_LATER_INPUTS } : later, { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])
         : TOP_LEVEL_FALLBACK_INPUTS });
   const notes = problems.map(({ path, message, kind }) =>
     kind === "dropped" ? `${inputPath(path)}: dropped. ${message}` : `${inputPath(path)}: ${message}`);
   // The test marker, read from the raw call on its own: a value other than "off", or later_inputs sent as text, is read
   // as off, which a note says (the recheck of 5 Nov 2026).
+  if (warnings.omitted) notes.push(OFFICIAL_WARNINGS_OMITTED);
   const marker = findingsSaveMarker(rawInput).note;
   if (marker !== undefined) notes.push(marker);
-  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison });
+  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison, evidenceMatch });
   const object = input !== null && typeof input === "object" && !Array.isArray(input);
   const essential = object ? ["answer_draft", "research_target"].flatMap((key) => {
     const field = key as "answer_draft" | "research_target";
@@ -1305,6 +1311,12 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   let droppedCard: unknown;
   if (normalized.findings_card !== undefined) {
     // The card's later shape (owner answer 219b), which accepts each finding's YouTube-comments declaration.
+    const supplied = normalized.findings_card as { findings?: unknown[] };
+    if (Array.isArray(supplied?.findings)) supplied.findings.forEach((f, i) => {
+      if (f !== null && typeof f === "object" && "official_warnings" in f &&
+          !officialWarningsCardSchema.safeParse(f.official_warnings).success)
+        notes.push(`findings_card.findings[${i}].official_warnings: omitted; invalid or unsafe optional declaration. The finding can still be saved.`);
+    });
     const card = runtime.shape.findings_card.safeParse(normalized.findings_card);
     if (!card.success) {
       notes.push(...droppedInputNotes(card.error.issues, ["findings_card"]));
@@ -1346,10 +1358,52 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // So does a source_reading entry, with its three fields (owner answer 493 1c, later-inputs.ts).
   const readingShape = sourceReadingShapeNote(normalized.source_reading);
   if (readingShape !== undefined) notes.push(readingShape);
+  // Salvage can discard unrecognized keys. Do not let it pick a side when two accounts disagree,
+  // or let an honest second entry for the same study hide a conflicting one. Leave other studies intact.
+  const conflicts = new Map<string, Set<string>>();
+  const exact = new Map<string, Set<string>>();
+  const rememberConflict = (map: Map<string, Set<string>>, source: string, fields: string) => {
+    const pairs = map.get(source) ?? new Set<string>();
+    pairs.add(fields);
+    map.set(source, pairs);
+  };
+  if (readingShape !== undefined && Array.isArray(normalized.source_reading)) {
+    for (const [i, entry] of normalized.source_reading.entries()) {
+      if (typeof entry?.source !== "string") continue;
+      for (const [field, extra] of [["reading", "read_depth"], ["quote", "answer_quote"]] as const) {
+        if (Object.hasOwn(entry, field) && Object.hasOwn(entry, extra) && entry[field] !== entry[extra]) {
+          rememberConflict(conflicts, normalizeIdentifier(entry.source), `${field} and ${extra}`);
+          rememberConflict(exact, entry.source.trim(), `${field} and ${extra}`);
+          notes.push(`source_reading[${i}]: ${field} and ${extra} disagree. Left out all readings of this source. Check the source and draft, then give one account.`);
+        }
+      }
+    }
+    const clean = salvaged as { source_reading?: SourceReadingQuote[] } | undefined;
+    if (conflicts.size && clean?.source_reading) {
+      // Own-account links and markers are exact, including the fragment. Key studies use normalized IDs.
+      clean.source_reading = clean.source_reading.filter(line => isOwnReading(line.reading)
+        ? !exact.has(line.source.trim()) : !conflicts.has(normalizeIdentifier(line.source)));
+    }
+  }
   const parsed = runtime.safeParse(salvaged);
-  return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+  // The later list replaces the top-level list. Never let salvage turn a partial funding reply into a pass
+  // by dropping a key source, including when the later list is the only list supplied.
+  const rawLater = rawInput !== null && typeof rawInput === "object" && !Array.isArray(rawInput)
+    ? (rawInput as Record<string, unknown>).later_inputs : undefined;
+  if (parsed.success && rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources") &&
+      (!Array.isArray(normalized.key_sources) || parsed.data.key_sources.length < normalized.key_sources.length)) {
+    return { success: false, error: new z.ZodError([{ code: "custom", path: ["key_sources"],
+      message: `Give the complete later_inputs.key_sources list, including id, status (${KEY_SOURCE_STATUSES.join(", ")}), read_depth (${READ_DEPTH_VALUES.join(", ")}) and study funding (${FUNDING_STATUSES.join(", ")}; not_checked if unchecked). Match actual reading and receipts.` }]) as z.ZodError<FinalizeResearchInput>, notes, droppedFindingsCard: false };
+  }
+  return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard,
+    ...(conflicts.size === 0 ? {} : { readingConflicts: { normalized: conflicts, exact } }), ...(droppedFindingsCard ? { droppedCard } : {}),
+    ...(parsed.success && normalized.carried_state !== undefined && parsed.data.carried_state === undefined
+      ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
+    // A malformed recommendation may be dropped or shortened by salvage. Do not sign away any funding caution
+    // from the remaining recommendations unless the original effective list was readable.
+    incompleteFundingRecommendations: !fundingRecommendationsSchema.safeParse(normalized.funding_recommendations).success,
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
@@ -1392,22 +1446,32 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
     ...(bug_report === undefined ? {} : { bug_report }) };
 }
 
-function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
+function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[],
+  raw: unknown): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
+  const incompleteKeys = error.issues.find((issue) => issue.code === "custom" && issue.path[0] === "key_sources");
   const explanations: Readonly<Record<string, string>> = {
     answer_draft: "answer_draft is the actual answer to check (nonblank text, up to 60,000 characters)",
     research_target: "research_target is the question the research answered (nonblank text, up to 5,000 characters)",
   };
-  const message = options.legacyMalformedInput === true
+  const message = incompleteKeys?.message ?? (options.legacyMalformedInput === true
     ? fields.length === 0
       ? "The final check needs a call object with answer_draft and research_target."
       : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`
     : fields.length === 0
     ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
     : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
-      Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`;
+      Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`);
+  const prior = raw !== null && typeof raw === "object" && "round_token" in raw ? raw.round_token : undefined;
+  const retry = options.secret === undefined ? undefined : skipFollowUpOnRetry(prior, {
+    secret: options.secret, now: options.now?.() ?? new Date(), skipFollowUp: options.skipFollowUp,
+  });
+  if (retry) notes = [...notes, "Follow-up learning is off for this turn. Use this result's round_token and " +
+    "send later_inputs.follow_up = 'off' on every retry."];
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
+    ...(retry === undefined ? {} : { round_token: retry }),
+    repair_plan: repairPlan(["correct_call_inputs"], []),
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
     ...(notes.length === 0 ? {} : { notes }),
     limits: [], caveats: [], must_report: [], receipts_verified: 0, receipts_rejected: [], answer_checked: false,
@@ -1469,17 +1533,17 @@ function stepSink(addStep: (kind: NextStepKind, ...steps: RuleInput[]) => void, 
 // the user gets, so it cannot hold one back; the answer says itself that the check has not passed, and why, from the
 // kinds of step still open.
 export const UNCHECKED_LINE_START = "AskRigor's final check has not passed";
-const CHECK_LINE = "Checked with AskRigor's final check.";
+const CHECK_LINE = "AskRigor checked a draft of this answer.";
 /**
  * Owner answer 310a: what a passing check line adds when the caller made the AI readings, so the person reading the
  * answer knows which part ran where.
  */
-export const CALLER_READINGS_CHECK_LINE = " Its rule checks ran on AskRigor's server; the app that ran this " +
+export const CALLER_READINGS_CHECK_LINE = " The rule checks ran on AskRigor's server; the app that ran this " +
   "research made the check's AI readings.";
 /** The second reading's reason on a call that leaves the AI readings to its caller. */
 export const SECOND_READING_LEFT_TO_CALLER = "left_to_caller";
 // Owner answer 205a: the answer states only the limits that matter for the person, so the line points to none.
-const LIMITED_CHECK_LINE = "Checked with AskRigor's final check, with the limits it found.";
+const LIMITED_CHECK_LINE = "AskRigor checked a draft of this answer, with the limits it found.";
 const UNCHECKED_ANSWER_KINDS: ReadonlySet<NextStepKind> =
   new Set(["declaration", "answer_draft", "carried_state", "second_reading", "tool_list"]);
 
@@ -1573,10 +1637,9 @@ function checkCarriedState(input: FinalizeResearchInput, secret: string, turn: s
   if (input.carried_state !== undefined) {
     const verified = verifyCarriedState(input.carried_state, { secret });
     if (verified.ok) carried = verified.state;
-    else {
-      invalid = true;
-      nextSteps.push(joinRules("carried_state does not verify: pass exactly the carry_forward value from the last final check ", "in this conversation that gave one, or leave carried_state out if none has."));
-    }
+    // The result gives one continuity note below; the answer's advisory notes must not
+    // tell the caller to choose a different token or repeat that instruction.
+    else invalid = true;
   }
   const rejected = new Set((input.rejected_options ?? []).map(optionKey));
   const reopened = new Set((input.reopened ?? []).map(optionKey));
@@ -1862,13 +1925,16 @@ const finalizeResearchRetainedOutputSchema = z.object({
 }).strict();
 
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
+  study_funding_count: z.string().optional().describe("Panel-only count of declared interested-party and lesser-tie key sources."),
+  research_request_offer: researchRequestOfferSchema.optional(),
+  research_request_problems: z.array(z.string()).optional(),
   audit_limit_reasons: auditLimitReasonsSchema.optional(),
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
   next_steps: finalizeResearchRetainedOutputSchema.shape.next_steps.describe(
-    "Only failures of the five blocking integrity checks. Every other diagnostic is in notes."),
+    "Only failures of the seven blocking integrity checks. Every other diagnostic is in notes."),
   next_step_kinds: finalizeResearchRetainedOutputSchema.shape.next_step_kinds.describe(
-    "Each blocking step's kind, in the same order. Only the five blocking checks create steps; declaration, " +
+    "Each blocking step's kind, in the same order. Only the seven blocking checks create steps; declaration, " +
     "research, answer_draft and carried_state describe the action to resolve them. Other diagnostics are notes."),
   round: finalizeResearchRetainedOutputSchema.shape.round.describe(
     "This turn's blocking-check round and its limit. Only calls with blocking steps consume a round; advisory " +
@@ -1904,6 +1970,7 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("For a passing check with source_lines, in their order: whether each quote is in the text AskRigor " +
       "fetched, and where. Only a line with both found in a paper AskRigor fetched may be marked as found."),
   // The owner, 5 Nov 2026, runtime only (owner answer 189a): how each key source was read, said beside it in the answer.
+  user_file_readings: z.array(userFileReadingSchema).optional(),
   source_reading: z.array(sourceReadingCheckSchema).optional()
     .describe("For each key source whose reading this check knows: its id, how a limit names it, and how it was read, " +
       "from its verified receipts and accepted read_depth. The answer says it beside each study it cites, and the " +
@@ -1959,7 +2026,7 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("True when this turn's check had already passed before this call: give this checked answer now, with " +
       "no further check in this turn."),
   // AskRigor#477 stage 1 (owner answer 329a, 16 November 2026), runtime only (owner answer 189a): this research's
-  // dossier, saved privately for the owner's review. Never a blocking step: the six blocking checks stay six.
+  // dossier, saved privately for the owner's review. Never a blocking step: the seven blocking checks stay seven.
   research_dossier: researchDossierDispositionSchema.optional(),
   // Atlas news, stage 1, runtime only (owner answer 189a): whether this call's news card was staged for the day's call.
   news: newsStagingSchema.optional(),
@@ -1984,6 +2051,7 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("Whether the research target touches health or safety, as this call declared it; this check went by " +
       "that alone. reason: with false, the AI's reason, not checked. registered: what the registration of the plain " +
       "answer this check compares declared. Research declared outside them is asked for no health-only declarations."),
+  repair_plan: repairPlanSchema.optional(),
 });
 
 export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOutputSchema.omit({ research_plan: true, notes: true })
@@ -1992,9 +2060,18 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  /** W245 presentation hook; no gate or panel semantics depend on it. */
+  onPracticalFirstFailure?: (eligible: boolean) => void;
+  researchRequest?: unknown;
+  skipFollowUp?: boolean;
+  visualEvidence?: boolean;
   secret: string | undefined;
   /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
   legacyMalformedInput?: boolean;
+  /** C trial: every check counts toward the same turn limit; repeat passes may not authorize unchecked edits. */
+  /** Verified same-input card-only retry; it does not spend another panel answer round. */
+  cardOnlyRetry?: boolean;
+  checkedDraftPanelAnswer?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
@@ -2014,6 +2091,8 @@ export interface FinalizeResearchOptions {
   meaningJudgment?: MeaningJudgment;
   /** Each source line's quotes as looked up after this check's earlier pass (owner answer 237a), in the lines' order. */
   sourceLineLookups?: readonly SourceLineLookup[];
+  /** Funding quotes use only stored full text already tied to the key paper by receipts. */
+  fundingText?: (handle: string) => SourceLineDocument | undefined;
   /** The study map's texts and registry records as looked up after this check's earlier pass (owner answer 249a). */
   studyMapLookup?: StudyMapLookup;
   /**
@@ -2043,6 +2122,9 @@ export interface FinalizeResearchOptions {
   onDiscussionThreadsRead?: (threads: ReadonlySet<string>) => void;
   /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
   onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
+  /** Advisory only, public DOI identities already tied to a key source; never changes the check. */
+  onPublicationNoticeSources?: (dois: readonly string[], pubmedKeys: readonly string[],
+    cardDois: readonly string[], cardPubmedKeys: readonly string[]) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -2070,6 +2152,10 @@ export interface FinalizeResearchOptions {
   // is compared with the answer, and the note doing so is written unless the account turned it off. `account` is the
   // binding its plain-answer receipts sign (plainAnswerAccountBinding). Other callers' receipts count for nothing.
   plainAnswer?: { note: boolean; account: string };
+  /** The same account binding used to issue the caller's search coverage plan. */
+  researchCoverageAccount?: string;
+  /** Claim-level review is a developer trial (owner answer 449). */
+  evidenceMatch?: boolean;
   /** Development-only advisory list. Never participates in step admission or receipt decisions. */
   openWork?: boolean;
   /**
@@ -2080,8 +2166,6 @@ export interface FinalizeResearchOptions {
    * not find in a text it fetched. Without it, every result is as it was. It changes nothing the check stops.
    */
   closingComparison?: boolean;
-  /** Development account display only (owner answer 525.6a). */
-  sameDepth?: boolean;
   /**
    * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
    * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
@@ -2137,6 +2221,12 @@ export interface FinalizeResearchOptions {
 export const CORRECTION_REPORT_OFFER = "May AskRigor send a bug report about this correction, or would you like to " +
   "clarify something first?";
 
+// Exact generated offer identity for the passing panel trial. No extra wire field or persisted state.
+const FINDINGS_SAVE_OFFERS = new WeakMap<FinalizeResearchOutput, string>();
+export function findingsSaveOfferOf(result: FinalizeResearchOutput): string | undefined {
+  return FINDINGS_SAVE_OFFERS.get(result);
+}
+
 export const MOBILE_NOTICE = "Mobile responses may be shorter and less intelligent than desktop web/app, even with " +
   "the same model and thinking level selected.";
 
@@ -2159,17 +2249,38 @@ interface VideoAudit {
   records: number;
 }
 
+// Both the structured note and the rendered result give the same choice of state.
+export function carryForwardGuidance(mode: "omitted" | "supplied" | "no_replacement"): string {
+  const provenance = "An AI in the same signed-in chat uses the state returned in this chat, never from another. " +
+    "A client carrying state between requests must verify the signed-in account and conversation match. " +
+    "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified.";
+  if (mode === "omitted") return "If an earlier final check in this conversation returned " +
+    "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+    "finalize_research call, in this turn or a later one. " + provenance +
+    " If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.";
+  if (mode === "supplied") return provenance +
+    " If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state " +
+    "in this conversation's next permitted finalize_research call, in this turn or a later one.";
+  return provenance +
+    " No replacement state was returned. On the next permitted finalize_research call, pass the last verified state " +
+    "from this conversation if there is one; otherwise omit carried_state.";
+}
+
 export function finalizeResearch(
   request: unknown,
   options: FinalizeResearchOptions
 ): FinalizeResearchOutput {
-  const { ordinary: rawInput, declaration } = splitBalance(request);
+  const rawInput = withoutRetiredBalance(request);
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
-    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
-  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
+    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true,
+      evidenceMatch: options.evidenceMatch === true });
+  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
   const input = parsed.data;
+  const rawLater = rawInput !== null && typeof rawInput === "object"
+    ? (rawInput as Record<string, unknown>).later_inputs : undefined;
+  const suppliedLaterKeySources = rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources");
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -2248,7 +2359,7 @@ export function finalizeResearch(
   const nextSteps: string[] = [];
   // Each step's kind, in the same order (AskRigor#354).
   const stepKinds: NextStepKind[] = [];
-  const checkSteps: CheckStep[] = [];
+  const checkSteps: Array<CheckStep & { repair: RepairAction }> = [];
   const notes = [...new Set(parsed.notes)];
   // Notes on the call's own input or continuity, which repeat at every check (see ALWAYS_REPEATED_NOTE_KINDS).
   const repeatedNotes = new Set(notes);
@@ -2315,13 +2426,19 @@ export function finalizeResearch(
     }
     nextSteps.push(step.text);
     stepKinds.push(step.kind);
-    checkSteps.push(step);
+    checkSteps.push({ ...step, repair: requiredRepair(blockingRule, step.kind) });
   };
   const addStep = (kind: NextStepKind, ...steps: RuleInput[]): void => {
     for (const value of steps) addCheckStep({ kind, text: ruleText(value), rule: ruleParts(value) });
   };
   const addBlockingStep = (blockingRule: FinalCheckBlockingRule, kind: NextStepKind, ...steps: RuleInput[]): void => {
     for (const value of steps) addCheckStep({ kind, text: ruleText(value), rule: ruleParts(value) }, blockingRule);
+  };
+  // Index only the original notes that survive this turn's suppression. Never search their prose for a tool name.
+  const advisory = new Map<string, AdvisoryAction>();
+  const advise = (action: AdvisoryAction | undefined, kind: NextStepKind, value: RuleInput): void => {
+    if (action !== undefined) advisory.set(ruleText(value), action);
+    addStep(kind, value);
   };
   let missingDeclaration = false;
   // Codex's review of 17 Nov 2026, finding 5: whether this check asked for a findings card that did not come, kept apart
@@ -2701,7 +2818,7 @@ export function finalizeResearch(
       const matches = verified.filter(({ kind, claims }) => kind === "literature_search" &&
         claims.src === "europepmc" && claims.q === discoveryQueryDigest([query]));
       if (!matches.some(({ claims }) => Array.isArray(claims.ft) && claims.ft.length > 0)) {
-        addStep("research", joinRules(joinRules(rule`full_text_search query ${JSON.stringify(query)} has no verified Europe PMC section-search receipt`, (matches.length === 0 ? ". " : " (the matching receipt has no section fields). ")), "Search that query with section fields using search_europe_pmc and pass its research_receipt in receipts."));
+        advise("recover_section_search_receipt", "research", joinRules(joinRules(rule`full_text_search query ${JSON.stringify(query)} has no verified Europe PMC section-search receipt`, (matches.length === 0 ? ". " : " (the matching receipt has no section fields). ")), "Search that query with section fields using search_europe_pmc and pass its research_receipt in receipts."));
       }
     }
   }
@@ -2979,7 +3096,6 @@ export function finalizeResearch(
           continue;
         }
         if (audit.state === "completed_with_access_boundary") {
-          requireLimit(rule`Comments on video ${video} were only partly accessible; treat its community signal as bounded.`);
           if (audit.identifierBoundaryRecords !== undefined) {
             caveats.push(`The audit of ${videoLink(video, "this video")} stopped at ${audit.identifierBoundaryRecords} ` +
               "comments, before the end of its comments, so no complete-corpus claim is made.");
@@ -2995,9 +3111,8 @@ export function finalizeResearch(
       }
       if (partlyRead.length > 0) {
         caveats.push(partlyRead.length === 1
-          ? `Some comments on ${videoLink(partlyRead[0]!, "this video")} could not be read, so its comment evidence is incomplete.`
-          : "Some comments could not be read on these videos, so their comment evidence is incomplete: " +
-            `${partlyRead.map((video, index) => videoLink(video, `video ${index + 1}`)).join(", ")}.`);
+          ? `Some comments on ${videoLink(partlyRead[0]!, "this video")} couldn't be read, so its comments show only part of what people wrote.`
+          : `Some comments on ${partlyRead.map((video, index) => videoLink(video, `video ${index + 1}`)).join(", ")} couldn't be read, so their comments show only part of what people wrote.`);
       }
       if (unfinished.length > 0) {
         caveats.push(unfinished.length === 1
@@ -3182,15 +3297,18 @@ export function finalizeResearch(
     return communityReadUrls.has(thread) || declaredLinks.has(thread);
   };
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
-  // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the six blocking checks
-  // stay six (owner answers 193a, 195a and 217b).
-  for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) addStep("declaration", note);
+  // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the blocking checks
+  // do not include these notes.
+  for (const limit of videoReadingLimits(verified, videoLink)) caveatOnce(rule`${limit}`, limit);
+  for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) advise("review_claim_coverage", "declaration", note);
+  // Documentary relationship mismatch is an advisory exact check, not a seventh blocking or semantic check.
+  for (const note of documentaryEvidenceNotes(input.documentary_evidence, input.answer_draft)) addStep("declaration", note);
   // Promise P69 (the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
   // considering something at your max intelligence"), with the switch on: each research step the AI declares a model's
   // or app's own safety rules limited becomes a limit in AskRigor's fixed words saying who reports it, and its sentence
   // in the answer is looked up with the other declared quotes (below). Whether a safety rule did it stays the
   // reporter's judgment, which AskRigor doesn't confirm; nothing asks for a declaration of none. Notes and limits only:
-  // the six blocking checks stay six.
+  // the seven blocking checks stay seven.
   const safetyLimits = options.safetyLimits === true ? reviewSafetyLimits(input.safety_limits) : undefined;
   for (const note of safetyLimits?.notes ?? []) addStep("declaration", rule`${note}`);
   for (const limit of safetyLimits?.limits ?? []) caveatOnce(rule`${limit}`, limit);
@@ -3299,13 +3417,43 @@ export function finalizeResearch(
   }
   // AskRigor#527 (owner answer 424a; HRP OpenDiscoveryBeforeShortlist): the open discovery search and the families of
   // treatments it turned up, declared in later_inputs.open_discovery and checked exactly against this call's receipts
-  // (open-discovery.ts). Whether the question was open stays the AI's declaration. Notes and limits only: the six
-  // blocking checks stay six.
+  // (open-discovery.ts). Whether the question was open stays the AI's declaration. Notes and limits only: the seven
+  // blocking checks stay seven.
   const openDiscovery = reviewOpenDiscovery(input.open_discovery, { receipts: verified,
     treatmentChoice: input.treatment_choice, communityResearched: input.community_evidence === "researched",
     internalLabels: (text) => internalLabels(text, options.protocolNames ?? new Set()) });
   for (const { kind, note } of openDiscovery.notes) addStep(kind, note);
   for (const limit of openDiscovery.limits) caveatOnce(rule`${limit}`, limit);
+  if (input.research_coverage !== undefined) {
+    const draftQuotes = quoteLocator(displayedProse(input.answer_draft ?? ""));
+    const coverage = reviewResearchCoverage(input.research_coverage, {
+      target: input.research_target, account: options.researchCoverageAccount ?? "", secret: options.secret,
+      receipts: verified,
+      forums: (input.community_searches ?? []).map((search) => ({
+        community: search.community, platform: search.platform, queries: search.queries, read: search.threads_read.length,
+        empty: search.access_boundary === "no_relevant_results",
+      })),
+      communityKey,
+      quoteShown: (quote) => draftQuotes(quote).length > 0,
+    });
+    for (const note of coverage.notes) advise("review_research_coverage", "declaration", rule`${note}`);
+    for (const limit of coverage.limits) caveatOnce(rule`${limit}`, limit);
+  } else if (options.researchCoverageAccount !== undefined && verified.some(({ kind, claims }) =>
+    kind === "research_coverage" && claims.acct === options.researchCoverageAccount && claims.target === targetDigest)) {
+    advise("review_research_coverage", "declaration", "plan_research issued a coverage plan. Pass it unchanged in " +
+      "later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.");
+  }
+  if (options.evidenceMatch === true && input.evidence_match !== undefined) {
+    const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));
+    const matchNotes = evidenceMatchNotes(input.evidence_match, {
+      blocksWith: quoteLocator(displayedProse(input.answer_draft ?? ""), { wholeWords: true }),
+      keySource: (id) => keyIds.has(normalizeIdentifier(id)),
+    });
+    for (const note of matchNotes) addStep("declaration", rule`${note}`);
+    if (matchNotes.length > 0) addStep("declaration",
+      "Claim-level declaration feedback only: use these notes with an ordinary review or correction already needed, " +
+      "or for a later answer. They do not by themselves justify changing a passing draft or another finalize_research call.");
+  }
 
   // Key studies.
   const validatedIds = new Set<string>();
@@ -3342,6 +3490,12 @@ export function finalizeResearch(
     comparisonQuotes: [] as EvidenceQuote[],
   };
   const threadReadings = new Map<string, AnswerReading>();
+  // Preserve legacy arithmetic and its cautions, without upgrading a reading to a visual audit.
+  const numericOnly = (receipt: VerifiedReceipt) => receipt.kind === "study_audit" &&
+    (receipt.claims.fig !== undefined || receipt.claims.numbers !== undefined || receipt.claims.vis !== undefined) &&
+    visualDepth([receipt]).missing;
+  const historical = new Set(options.visualEvidence ? verified.filter(numericOnly) : []);
+  const pendingVisualReadings = new Set<number>();
   for (const receipt of verified) {
     const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
@@ -3370,7 +3524,7 @@ export function finalizeResearch(
         const caveat = rule`The full text of ${study} came from the AI's search-index copy of ${claims.host}; AskRigor did not fetch it.`;
         searchCopyCaveats.set(caveat.text, caveat);
       }
-      for (const key of ["id", "doi", "pmid", "pmcid"]) {
+      if (!historical.has(receipt)) for (const key of ["id", "doi", "pmid", "pmcid"]) {
         const value = claims[key];
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
@@ -3403,14 +3557,25 @@ export function finalizeResearch(
   // two audits that have no identifier in common. A page shared by two papers does not link their IDs.
   const auditKey = (id: string) => linkedPapers.identity(id);
   const studyAuditLimits = new AuditLimitsByStudy(auditKey);
+  const attributed = linkedPapers.attributedReceipts(verified);
+  const receiptsFor = (id: string) => attributed.get(auditKey(id)) ?? [];
+  const restrictVisuals = (id: string, marker: string | CheckRule) => {
+    const depth = visualDepth(options.visualEvidence ? receiptsFor(id) : []);
+    for (const restriction of depth.restrictions) {
+      const limit = rule`Study ${marker}: ${restriction}`;
+      requireLimit(limit,limit.text);
+    }
+    return depth;
+  };
   for (const receipt of verified) {
     if (receipt.kind !== "study_audit") continue;
     const { claims } = receipt;
     const order = receiptOrder(receipt);
     studyAuditLimits.add(claims, order);
-    if (typeof claims.fig === "string") {
+    const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig; // Before visual audits, fig meant arithmetic only.
+    if (typeof numbers === "string") {
       const figures = {
-        status: claims.fig,
+        status: numbers,
         values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
         impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
         order
@@ -3432,12 +3597,12 @@ export function finalizeResearch(
     return pmid === undefined ? undefined : pubmedPmcids.get(pmid);
   };
   const needsPubmedCopyAttempt = (
-    sourceId: string, id: string, pubmedDoi: string | undefined, attempts: ReadonlyMap<string, ReadonlySet<string>>
+    sourceId: string, id: string, pubmedDoi: string | undefined, attempts: ReadonlyMap<string, ReadonlySet<string>>, read: boolean
   ): boolean => {
     const doi = isDoi(id) ? id : pubmedDoi !== undefined && pubmedDoi !== "" ? pubmedDoi : undefined;
     const openCopy = pmcidFor(id);
     if (doi === undefined || openCopy === undefined || attempts.get(doi)?.has(openCopy)) return false;
-    addStep("research", 
+    advise(read ? undefined : "try_listed_pmc_copy", "research",
       // A DOI with "<" or ">" is named escaped, the form the published doi pattern takes (the review of #421).
       joinRules(joinRules(rule`PubMed lists an open copy of ${sourceId} in PubMed Central (${openCopy}) that the full-text attempt did not `, rule`try: call acquire_open_full_text with DOI ${escapedDoi(doi)} and pmcid ${openCopy}, then audit it, or pass the new `), rule`research_receipt if it still finds no full text. ${LEAD_RECEIPT_SEARCH_RULE}`)
     );
@@ -3477,15 +3642,23 @@ export function finalizeResearch(
     return { id, pubmedDoi, ids, linkIds, linkPages: papers.pages(linkIds) };
   };
   // The search-result, record, full-text, audit, lead and route-failure receipts naming a source's identifiers or pages.
-  const paperReceipts = ({ linkIds, linkPages }: { linkIds: readonly string[];
+  // Quote searches may need to look inside several copies from a shared
+  // landing page. Locating a sentence does not confer reading or audit credit.
+  const quoteCandidates = ({ linkIds, linkPages }: { linkIds: readonly string[];
     linkPages?: ReadonlyMap<string, string> }): VerifiedReceipt[] => {
     const receiptIds = new Set([...linkIds, ...(linkPages?.values() ?? [])].map(normalizeIdentifier));
     const fields = linkPages === undefined ? PAPER_ID_FIELDS : PAPER_LINK_FIELDS;
-    return verified.filter(({ kind, claims }) =>
+    return verified.filter(({kind, claims}) =>
       (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
         kind === "full_text_route_failure") &&
       [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
         .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
+  };
+  const paperReceipts = (links: Parameters<typeof quoteCandidates>[0], provenanceOnly = false): VerifiedReceipt[] => {
+    if (!options.visualEvidence) return quoteCandidates(links);
+    const exact = new Set(receiptsFor(links.linkIds[0] ?? ""));
+    return quoteCandidates(links).filter(receipt => !SOURCE_TEXT_KINDS.has(receipt.kind) ||
+      (exact.has(receipt) && (provenanceOnly || !historical.has(receipt))));
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -3493,9 +3666,28 @@ export function finalizeResearch(
   const threadReadHere = (sourceId: string): boolean =>
     /^https?:\/\//iu.test(sourceId.trim()) && forumReadUrls.has(forumThreadDigest(sourceId));
   // What the sources check accepts as a key source's provenance, so no note asks for a source it would refuse.
-  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId)).length > 0 ||
+  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId), true).length > 0 ||
     checkedInAtlas(sourceId) || threadReadHere(sourceId);
   const keyLinks = input.key_sources.map((source) => sourceLinks(source.id));
+  if (options.onPublicationNoticeSources !== undefined && input.answer_draft !== undefined) {
+    // Bind card papers to the same receipt-linked identities the answer uses. This does not expand the lookup.
+    const cardIds = new Set((input.findings_card?.findings ?? []).flatMap(finding =>
+      finding.sources.map(source => linkedPapers.identity(source))));
+    const targets = input.key_sources.flatMap((source, index) => {
+      if (!foundHere(source.id) || threadReadHere(source.id)) return [];
+      const {id, pubmedDoi, linkIds} = keyLinks[index]!;
+      const doi = isDoi(id) ? id : pubmedDoi || linkIds.find(isDoi);
+      const pmid = isPmid(id) ? id : linkIds.find(isPmid);
+      return [{doi, pubmed: pmid === undefined ? doi : "pmid:" + pmid,
+        cardDoi: doi !== undefined && cardIds.has(linkedPapers.identity(doi)),
+        cardPubmed: (pmid ?? doi) !== undefined && cardIds.has(linkedPapers.identity((pmid ?? doi)!))}];
+    });
+    options.onPublicationNoticeSources(
+      [...new Set(targets.flatMap(target => target.doi ?? []))],
+      [...new Set(targets.flatMap(target => target.pubmed ?? []))],
+      [...new Set(targets.filter(target => target.cardDoi).flatMap(target => target.doi ?? []))],
+      [...new Set(targets.filter(target => target.cardPubmed).flatMap(target => target.pubmed ?? []))]);
+  }
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
   const readings: Array<AnswerReading | undefined> = [];
@@ -3505,9 +3697,21 @@ export function finalizeResearch(
   // What each key source's receipts show of it, a forum thread's read among them.
   const shownReadings: Array<ReadonlySet<ShownReading>> = [];
   const citedSources = new Set<number>();
+  const userFileReadings = new Map<number, UserFileReading>();
+  const fileOnlySources = new Set<string>();
+  const fileEntries = (input.source_reading ?? []).filter(entry => entry.reading === USER_FILE_READING);
+  const rejectedFileSources = new Set<string>();
   // The displayed blocks (paragraphs, list items, headings), where a declared quote is looked up.
   const shownBlocks = input.answer_draft === undefined ? [] : displayedProse(input.answer_draft);
   const shownProse = shownBlocks.map(visibleText).join("\n");
+  const fileQuoteShown = fileEntries.length > 0 ? quoteLocator(shownBlocks) : undefined;
+  for (const entry of fileEntries) {
+    const id = normalizeIdentifier(entry.source);
+    if (input.key_sources.filter(source => normalizeIdentifier(source.id) === id).length !== 1) {
+      rejectedFileSources.add(id);
+      addBlockingStep("read_depth", "declaration", rule`A user_file reading must name exactly one key source by its public DOI; give the public DOI of the work the person supplied, or leave this reading out of the check.`);
+    }
+  }
   // The latest signed registration for this account and target is the only authority for this advice.
   const suppliedRegistration = options.plainAnswer === undefined ? undefined : verified
     .filter(({ kind, claims }) => kind === "plain_answer" && claims.acct === options.plainAnswer!.account &&
@@ -3519,7 +3723,16 @@ export function finalizeResearch(
     const linked = (link: string): boolean => keyStudyLinked(link, linkIds, linkPages) ||
       (threadRead && comparableUrl(link) === comparableUrl(source.id));
     const sourceReceipts = paperReceipts(keyLinks[index]!);
-    if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
+    const depth = restrictVisuals(id,keySourceName(source));
+    // An old signed audit proves provenance, not current visual-audit depth.
+    const historicalOnly = depth.missing && receiptsFor(id).some(r => historical.has(r));
+    const needsCurrentAudit = historicalOnly && !sourceReceipts.some(r => r.kind === "review_audit") &&
+        (source.status === "validated" || source.read_depth === "full_text_audited");
+    if (needsCurrentAudit) {
+      pendingVisualReadings.add(index);
+      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Say how it was read beside its link in the answer’s language, and copy those exact words into later_inputs.source_reading for the resulting reading.`);
+    }
+    if (paperReceipts(keyLinks[index]!, true).length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
       const digest = sourceFirstIdDigest(source.id);
       const named = digest !== undefined && suppliedRegistration?.claims.source_before === "supplied" &&
@@ -3540,11 +3753,40 @@ export function finalizeResearch(
       : threadReadToEnd.has(readThreadOf(source.id) ?? forumThreadDigest(source.id)) ? "full_text_read"
         : "partial_text";
     const read = audited || fullReads.length > 0 || threadReading === "full_text_read";
+    const declaredFiles = fileEntries.filter(entry => normalizeIdentifier(entry.source) === id);
+    let userFile: UserFileReading | undefined;
+    if (declaredFiles.length > 0 && !rejectedFileSources.has(id)) {
+      const exact = verified.filter(({ claims }) => typeof claims.doi === "string" && normalizeIdentifier(claims.doi) === id);
+      const titles = [...new Set(exact.filter(({ kind }) => kind === "doi_resolution")
+        .flatMap(({ claims }) => typeof claims.published_title === "string" && claims.published_title.trim() !== "" ? [claims.published_title] : []))];
+      // A matched public acquisition receipt must actually be from a public route, not the caller's purported search copy.
+      const attempted = exact.some(({ kind, claims }) =>
+        (kind === "full_text_read" || kind === "study_audit" || kind === "review_audit" ||
+         kind === "full_text_lead" || kind === "full_text_route_failure") && claims.retrieval_provider !== "client_search_index");
+      const declaredDepth = userFileDepthSchema.safeParse(source.read_depth);
+      const quote = declaredFiles[0]!.quote;
+      if (declaredFiles.length !== 1 || parsed.readingConflicts?.normalized.has(id) ||
+          !fileQuoteShown?.(quote).length) {
+        addBlockingStep("read_depth", "answer_draft", rule`Give one user_file reading for ${source.id} with the words from the draft saying how much you read in this chat from the person's file; copy those words into its quote.`);
+      } else if (!isDoi(id) || titles.length !== 1) {
+        addBlockingStep("read_depth", "research", rule`If the person gave you this work in this chat, resolve its public DOI with later_inputs.user_file: true and pass the resulting registered-title receipt. If it has no confirmed public DOI, keep the reading in the chat, outside this check.`);
+      } else if (!attempted) {
+        addBlockingStep("read_depth", "research", rule`If the person gave you ${source.id} in this chat, try acquire_open_full_text for that DOI once and pass its matching public-route reading, lead or failure receipt. A file reading is not a substitute for that attempt.`);
+      } else if (!declaredDepth.success || (source.status !== "lead_only" && !audited) || source.other_route === "read") {
+        addBlockingStep("read_depth", "declaration", rule`For a user_file reading of ${source.id}, give lead_only and the actual depth read (full_text_read, partial_text or abstract_only), not an audited reading or another-tool declaration.`);
+      } else {
+        userFile = { source: source.id, name: keySourceName(source).text, depth: declaredDepth.data,
+          registered_title: titles[0]!, shown: false };
+        userFileReadings.set(index, userFile);
+        if (!read) fileOnlySources.add(linkedPapers.identity(id));
+        requireLimit(rule`${userFileReadingWords(userFile)}`);
+      }
+    }
     // The review of 5 Nov 2026: every full reading was of a copy the AI found, which reads so, as an audit's does.
     const readSearchCopy = fullReads.length > 0 &&
       fullReads.every(({ claims }) => claims.retrieval_provider === "client_search_index");
     // Acquisition is now advisory, so a record alone must not erase the declared reading boundary.
-    if (!read && sourceReceipts.length > 0 && !sourceReceipts.some(({ kind }) =>
+    if (!userFile && !read && sourceReceipts.length > 0 && !sourceReceipts.some(({ kind }) =>
       kind === "full_text_lead" || kind === "full_text_route_failure")) {
       if (source.read_depth === "abstract_only" || source.read_depth === "conference_abstract") {
         requireLimit(rule`Only the abstract of ${keySourceName(source)} was read for this answer; its methods were not audited.`);
@@ -3555,6 +3797,19 @@ export function finalizeResearch(
     if (source.read_depth === "atlas_checked" && !checkedInAtlas(source.id)) {
       addBlockingStep("read_depth", "declaration", rule`Key source ${source.id} has no checked Atlas finding used in atlas_reuse whose lookup receipt names it; pass that lookup and declaration, or give the depth read here.`);
     }
+    const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
+      source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
+    if (!threadRead && (source.funding === undefined || fundingNeedsFullRead)) {
+      // A connector without later_inputs cannot supply the missing declaration; use the existing version-aware refresh note.
+      if (source.funding === undefined && !suppliedLaterKeySources) missingDeclaration = true;
+      const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
+        rule` Send the complete list in later_inputs.key_sources, with id and status (${KEY_SOURCE_STATUSES.join(", ")}) for each source. Match receipts.`);
+      addBlockingStep("funding", "declaration", fundingNeedsFullRead
+        ? joinRules(guidance, rule` ${source.funding} requires read_depth full_text_read or full_text_audited.`) : guidance);
+    }
+    if (userFile && !read && (source.funding !== "not_checked" || source.funding_quote !== undefined)) {
+      addBlockingStep("funding", "declaration", rule`For ${source.id}, funding from the person's file is the AI's own account: give funding not_checked and omit funding_quote. Report funding in the answer in your own words if it matters.`);
+    }
     if (source.read_depth === undefined) {
       requireDeclaration(rule`Give key_sources.read_depth for ${source.id}: ${READ_DEPTH_VALUES.join(", ")}.`);
     } else if (source.read_depth === "full_text_read" && !read && threadRead &&
@@ -3563,21 +3818,26 @@ export function finalizeResearch(
       // guess (the review of #421; such marks may be a pager's or a link to an adjacent topic, so the step names neither).
       addBlockingStep("read_depth", "declaration", joinRules(rule`Key source ${source.id}'s page marks a page before or `,
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
-    } else if ((source.read_depth === "full_text_audited" && !audited) ||
-               (source.read_depth === "full_text_read" && !read)) {
-      const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+    } else if (!userFile && !needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
+               (source.read_depth === "full_text_read" && !read))) {
+      let step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      const fileHint = source.read_depth === "full_text_read" && !read && isDoi(id)
+        ? " If the person gave you this paper as a file in this chat, call resolve_doi for its DOI with later_inputs.user_file: true and follow its result." : "";
+      if (fileHint !== "") step = joinRules(step, fileHint);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
         outsideDepthChecks.set(index, joinRules(
           rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
-          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));
+          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`, fileHint));
       } else {
-        addBlockingStep("read_depth", "declaration", step);
+        addBlockingStep("read_depth", "declaration", !read && !threadRead && needsFullFundingRead(source.funding)
+          ? joinRules(step, " If you choose a lower depth for this source, set its funding to not_checked; keep both only by supplying the matching receipt.")
+          : step);
       }
     }
-    readings[index] = threadReading ?? verifiedAnswerReading(source.read_depth,
-      { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
     const receiptsShow = receiptReadings(sourceReceipts, checkedInAtlas(source.id));
+    readings[index] = threadReading ?? verifiedAnswerReading(userFile ? deepestRead(receiptsShow) : source.read_depth,
+      { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
     if (threadReading !== undefined) {
       receiptsShow.add(threadReading);
       if (explorer !== undefined) threadReadings.set(source.id, threadReading);
@@ -3622,9 +3882,23 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    if (needsCurrentAudit) continue; // The single step above already gives the two ways to proceed.
+    if (userFile) {
+      leadSources.push(source.id);
+      // No second transient attempt is needed to report the private file; retain public evidence separately.
+      if (read) unreadStudies.set(id, FULL_READ_UNAUDITED);
+      continue;
+    }
+    if (source.status === "lead_only" && source.read_depth === "full_text_read" && fullReads.length > 0 &&
+        depth.missing && receiptsFor(id).some(r => historical.has(r))) {
+      leadSources.push(source.id);
+      unreadStudies.set(id,FULL_READ_UNAUDITED);
+      requireLimit(rule`Only the full text of ${keySourceName(source)} was read. Its figures have no verified visual evidence.`);
+      continue;
+    }
     const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
-      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
+      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts, read)) continue;
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
         NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy they could read in full`,
@@ -3649,30 +3923,38 @@ export function finalizeResearch(
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
       const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
       const note = rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`;
-      addStep("declaration", joinRules(note, " ", leadSearchReminder));
+      advise("report_as_unaudited_lead", "declaration", joinRules(note, " ", leadSearchReminder));
       unreadStudies.set(id, state);
       continue;
     }
     const failedForSource = [...routeFailures].flatMap(([doi, failures]) =>
       ids.includes(doi) ? failures : failures.filter(({ pmcid }) => pmcid !== "" && ids.includes(normalizeIdentifier(pmcid))));
     if (source.status === "lead_only" && failedForSource.length > 0) {
+      // A matching completed reading supersedes failed acquisitions, even before the retry interval.
+      // Keep the existing PubMed-copy and other-route checks.
+      const completedReading = fullReads.length > 0 && source.other_route !== "read";
       const times = failedForSource.map(({ issued }) => issued);
-      if (Math.max(...times) - Math.min(...times) < 60_000) {
-        addStep("research", joinRules(rule`A full-text service failed for ${source.id}: call acquire_open_full_text again at least a minute `, "after the first attempt; if it fails again, pass the research_receipt from each attempt and cite it as a lead."));
+      if (!completedReading && Math.max(...times) - Math.min(...times) < 60_000) {
+        advise(read ? undefined : "retry_full_text_after_minute", "research", joinRules(rule`A full-text service failed for ${source.id}: call acquire_open_full_text again at least a minute `, "after the first attempt; if it fails again, pass the research_receipt from each attempt and cite it as a lead."));
         continue;
       }
       const failedAttempts = new Map([...routeFailures].map(([doi, failures]) =>
         [doi, new Set(failures.map(({ pmcid }) => pmcid))]));
-      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, failedAttempts)) continue;
+      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, failedAttempts, read)) continue;
       leadSources.push(source.id);
       if (source.other_route === "read") {
         readThroughOtherTool(source.id, id);
         readings[index] = "other_tool";
         continue;
       }
+      if (completedReading) {
+        addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: its full text was read, but its methods were not audited by AskRigor.`);
+        unreadStudies.set(id, FULL_READ_UNAUDITED);
+        continue;
+      }
       const note = joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `,
         "so its methods were not audited.");
-      addStep("declaration", read ? note : joinRules(note, " ", LEAD_SEARCH_REMINDER));
+      advise(read ? undefined : "report_as_unaudited_lead", "declaration", read ? note : joinRules(note, " ", LEAD_SEARCH_REMINDER));
       unreadStudies.set(id, "ROUTE_FAILED");
       continue;
     }
@@ -3683,7 +3965,7 @@ export function finalizeResearch(
       continue;
     }
     if (isPmid(id) && pubmedDoi === undefined) {
-      addStep("research", joinRules(rule`Fetch PMID ${id} with fetch_pubmed_record and pass its research_receipt, then try `,
+      advise(read ? undefined : "fetch_pubmed_record", "research", joinRules(rule`Fetch PMID ${id} with fetch_pubmed_record and pass its research_receipt, then try `,
         "acquire_open_full_text: with its DOI when PubMed lists one, and otherwise with the PMID and any PMCID it lists."));
       continue;
     }
@@ -3695,11 +3977,11 @@ export function finalizeResearch(
       // (o355-scoped-list). Only identifiers the receipts give are asked for.
       const pmcid = isPmcid(id) ? id : pmcidFor(id);
       const by = [...isPmid(id) ? [`pmid ${id}`] : [], ...pmcid === undefined ? [] : [`pmcid ${pmcid}`]].join(" and ");
-      addStep("research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text with ${by}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_ID_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id} with ${by} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_ID_SEARCH_RULE}`));
+      advise(read ? undefined : "acquire_open_full_text", "research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text with ${by}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_ID_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id} with ${by} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_ID_SEARCH_RULE}`));
       continue;
     }
     const target = isDoi(id) ? source.id : knownDoi;
-    addStep("research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text${target === source.id ? rule`` : rule` (DOI ${target})`}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id}${target === source.id ? rule`` : rule` (DOI ${target})`} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_SEARCH_RULE}`));
+    advise(read ? undefined : "acquire_open_full_text", "research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text${target === source.id ? rule`` : rule` (DOI ${target})`}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id}${target === source.id ? rule`` : rule` (DOI ${target})`} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_SEARCH_RULE}`));
   }
   for (const [index, step] of outsideDepthChecks) {
     if (readings[index] !== "other_tool") addBlockingStep("read_depth", "declaration", step);
@@ -3718,16 +4000,18 @@ export function finalizeResearch(
   // claiming less among them, is a note. Each key source's reading goes back in the result, for the answer to say
   // before a check blocks, and for the panel to list under a passing one, apart when AskRigor's receipts don't show it.
   const sourceReadings: SourceReadingCheck[] = [];
+  const nonKeyReadingSources: string[] = [];
   {
     const keyIds = input.key_sources.map(({ id }) => normalizeIdentifier(id));
     const entries = new Map<string, Array<SourceReadingQuote & { reading: AnswerReading }>>();
     for (const given of input.source_reading ?? []) {
       // The AI's own account of a source AskRigor has no record of is 1c's (own-account-readings.ts, below).
-      if (isOwnReading(given.reading)) continue;
+      if (isOwnReading(given.reading) || given.reading === USER_FILE_READING) continue;
       const entry = given as SourceReadingQuote & { reading: AnswerReading };
       const key = normalizeIdentifier(entry.source);
       if (!keyIds.includes(key)) {
-        addStep("declaration", rule`source_reading names ${entry.source}, which key_sources does not list: give each key source's id as key_sources gives it, or leave the entry out.`);
+        // Only the separate own-account check can tell whether this exact non-key source needs an own_* entry.
+        nonKeyReadingSources.push(entry.source);
       } else {
         entries.set(key, [...(entries.get(key) ?? []), entry]);
       }
@@ -3751,7 +4035,7 @@ export function finalizeResearch(
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
           ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
       }
-      if (!citedSources.has(index)) continue;
+      if (!citedSources.has(index) || pendingVisualReadings.has(index)) continue;
       const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead, shown)})`;
       const given = entries.get(key) ?? [];
       // What each entry's reading is held to: the reading the check verifies, or with none, what the receipts show.
@@ -3777,8 +4061,16 @@ export function finalizeResearch(
         }
       }
       const claimsMore = shownEntries.find(({ verdict }) => verdict === "more");
+      if (given.length === 0 && userFileReadings.has(index)) continue;
       if (given.length === 0) {
-        addBlockingStep("read_depth", "answer_draft", reading === undefined
+        const fields = parsed.readingConflicts?.normalized.get(key);
+        if (fields !== undefined) {
+          addBlockingStep("read_depth", "answer_draft", joinRules(
+            rule`source_reading for ${source.id}: ${[...fields].sort().join("; ")} disagree. `,
+            "All its entries were set aside. Check which reading and quote are accurate, then give one account in ",
+            "later_inputs.source_reading with source, reading and quote, using words copied from answer_draft; ",
+            "correct the draft if necessary."));
+        } else addBlockingStep("read_depth", "answer_draft", reading === undefined
           ? joinRules(rule`Key source ${source.id} is cited in the answer without saying how it was read: give it a `,
             rule`read_depth its receipts support, say beside it how it was read, in the answer's language, and give `,
             rule`later_inputs.source_reading an entry for it, with source ${source.id}, that reading, and quote those `,
@@ -3863,13 +4155,14 @@ export function finalizeResearch(
   // deepest reading its verified receipts show, in the words an answer gives it, or "not looked up by AskRigor" when no
   // receipt names it. A link that holds a DOI in any other address (a publisher's, a preprint server's) gets one note
   // instead, since a version, a view or a longer DOI can follow the DOI there; any other link gets nothing. Exact, in
-  // any language: links and identifiers are forms, not meanings. Everything about them is a note: the six blocking
+  // any language: links and identifiers are forms, not meanings. Everything about them is a note: the seven blocking
   // checks don't name them. A link to a key source's own paper is that source's, checked above, and so is a link rule 1
   // gives a key source that names no paper exactly.
   const linkedReadings: LinkedReadingCheck[] = [];
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
+    const visualPapers = new Set(keyLinks.map(({id})=>auditKey(id)));
     const keyPapers = new Set<string>();
     for (const { ids, linkIds } of keyLinks) {
       for (const id of [...ids, ...linkIds]) {
@@ -3894,6 +4187,10 @@ export function finalizeResearch(
       if (paper === undefined) {
         if (linkHoldsDoi(url) && !keyLinked(url)) noteInexact(label, url);
         continue;
+      }
+      if (!visualPapers.has(auditKey(paper))) {
+        restrictVisuals(paper,linkedStudyName(label,paper));
+        visualPapers.add(auditKey(paper));
       }
       if (keyPapers.has(paper) || linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
       const linkIds = linkedPapers.identifiers(paper);
@@ -3937,6 +4234,7 @@ export function finalizeResearch(
   // finding; a forum thread read or found here; a YouTube video a receipt names; a ClinicalTrials.gov trial a search
   // listed or an individually fetched registration. Everything else is the module's.
   let ownReading: OwnReadingOutput | undefined;
+  const unrecordedReadingSources = new Set<string>();
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     const videoReceipts = (video: string) => verified.filter(({ kind, claims }) => kind.startsWith("youtube_") &&
@@ -3982,12 +4280,20 @@ export function finalizeResearch(
     const check = checkOwnAccountReadings({
       draft: input.answer_draft, lines: ownLines, recordOf,
       shown: (quote) => (showing ??= quoteLocator(ownLines))(quote).length > 0,
-      entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
+      entries: input.source_reading ?? [],
+      readingConflict: (source) => parsed.readingConflicts?.exact.get(source),
+      atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
       keySource: (source) => input.key_sources.some(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source))
     });
     if (check.step !== undefined) addBlockingStep("read_depth", "answer_draft", check.step);
     for (const note of check.notes) addStep("declaration", note);
     ownReading = check.output;
+    for (const { source } of check.unrecorded) unrecordedReadingSources.add(source);
+  }
+  for (const source of nonKeyReadingSources) {
+    addStep("declaration", unrecordedReadingSources.has(source.trim())
+      ? rule`source_reading names ${source}, an unrecorded link or source marker: use only an own_* reading for this source, with the exact link or marker and the answer's words about its reading.`
+      : rule`source_reading names ${source}, which key_sources does not list: give each key source's id as key_sources gives it, or leave the entry out.`);
   }
   // A key study's headline figures, as its audit recomputed them (owner
   // questions 87 and 89, issues #329 and #331): a study whose own data
@@ -4059,7 +4365,15 @@ export function finalizeResearch(
   // An unread video's caveat says where the answer's account of it comes from: its entry, else a named target
   // described from what the person said about that video, else its title and description.
   for (const video of [...videosUnread].filter((video) => !videosRead.has(video)).sort()) {
-    const from = unwatched.get(video)?.from ??
+    const explicit = unwatched.get(video)?.from;
+    // The AI may have read a separate text (e.g. the same-cut captions) rather than watched the video.
+    // Do not attest that text, or falsely say that it used only the title and description.
+    if (target?.video_id === video && target.described_from === "source_text") {
+      const limit = `AskRigor did not watch ${videoLink(video, "this video")}; the AI describes the target from text it reports reading, not from an AskRigor video reading.`;
+      caveatOnce(rule`${limit}`, limit);
+      continue;
+    }
+    const from = explicit ??
       (target?.video_id === video && target.described_from === "person" ? "person" : "description_only");
     const account = from === "person" ? "from what the person said about it" : "only from its title and description";
     caveatOnce(unfinishedReadings.has(video) ? joinRules(joinRules(joinRules(rule`extract_youtube_video_claims was still reading video ${video} when it last returned, and no research_receipt `, "passed here shows the reading finished: finish it with its continuation_token and pass the research_receipt "), rule`it returns, or say that the video was not watched and that what the answer says about it comes ${account}, `), "as the caveat does.") : rule`Video ${video} was not watched, so what the answer says about it comes ${account}: say so, as the caveat does.`,
@@ -4080,7 +4394,7 @@ export function finalizeResearch(
     if (video === undefined && (describedFrom === "video_read" || describedFrom === "description_only")) {
       addStep("declaration", joinRules(rule`named_target is described_from ${describedFrom} without video_id: give the video's `, "11-character ID."));
     } else if (describedFrom === "video_read" && video !== undefined && !videosRead.has(video)) {
-      addStep("declaration", unfinishedReadings.has(video) ? joinRules(joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video `, rule`${video}: finish the reading with its continuation_token and pass the research_receipt it returns, or give `), "described_from as the case is, description_only or person.") : videosUnread.has(video) ? joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims could not read video `, rule`${video}: give described_from as the case is, description_only or person.`) : joinRules(joinRules(rule`named_target is described_from video_read, but no research_receipt passed here shows that `, rule`extract_youtube_video_claims read video ${video}: read it and pass the research_receipt it returns, or `), "give described_from as the case is."));
+      addStep("declaration", unfinishedReadings.has(video) ? joinRules(joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video `, rule`${video}: finish the reading with its continuation_token and pass the research_receipt it returns, or give `), "described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself).") : videosUnread.has(video) ? joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims could not read video `, rule`${video}: give described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself).`) : joinRules(joinRules(rule`named_target is described_from video_read, but no research_receipt passed here shows that `, rule`extract_youtube_video_claims read video ${video}: read it and pass the research_receipt it returns, or `), "give described_from as the case is."));
     }
     const entry = video === undefined ? undefined : unwatched.get(video);
     const declared = describedFrom === "person" ? "person" : describedFrom === "description_only"
@@ -4127,8 +4441,7 @@ export function finalizeResearch(
   // Planning stays in the result and carried state; the answer needs only the first-pass limit.
   const researched = input.community_evidence === "researched" || input.key_sources.length > 0;
   if (input.research_depth === "first_pass" && researched && !discoveryContinues) {
-    requireLimit("This was a first pass: some studies and communities were not reached yet.",
-      "This was a first pass: some studies and communities were not reached yet.");
+    requireLimit(FIRST_PASS_LIMIT, FIRST_PASS_LIMIT);
   }
 
   if (firstPassDeferredStep !== undefined) addCheckStep(firstPassDeferredStep);
@@ -4382,7 +4695,7 @@ export function finalizeResearch(
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
       // With safety statements, at least one harm must be searched (the next step), so this step says so: on 30 Oct
       // o356-short-monitoring sent only not_checked, as this step allowed, and the next round refused it.
-      joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each `), rule`searched by name, with what the search found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote, not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`)
+      joinRules(joinRules(joinRules(joinRules(joinRules(rule`harm_screen ${input.harm_screen === undefined ? rule`is missing` : rule`lists no harm`}: ${harmScreenTrigger}, so `, rule`harm_screen lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews you read, including studies within reviews. `), rule`Qualify indirect or uncertain findings rather than dropping them; omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning or reported_signal with the answer's sentence `), rule`as answer_quote (comparison, population and uncertainty for a study's excess), not_found with the exact search_query of a literature search passed here, or not_checked `), (input.safety_claims ?? []).length > 0 ? rule`(at least one entry, and at least one harm searched).` : rule`(at least one entry).`), rule` ${HARM_SOURCE_DECLARATION}`)
     );
   }
   if ((input.safety_claims ?? []).length > 0 && harmScreen.length > 0 &&
@@ -4390,13 +4703,13 @@ export function finalizeResearch(
     // A product known only by its kind (the user's unnamed supplement, a hypothetical drug) has the serious harms of
     // that kind: on 30 Oct o356-short-monitoring searched a parsley case report and o356-dropout-nausea imported
     // another drug's label to meet this step.
-    addBlockingStep("harm_screen", "declaration", rule`harm_screen names no harm searched: search at least one named serious harm (for a product known only by its kind, one plausible for that kind) and record it in harm_screen.`);
+    addBlockingStep("harm_screen", "declaration", rule`harm_screen names no harm searched: search at least one named serious harm (for a product known only by its kind, one plausible for that kind) and record it in harm_screen: state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}. ${HARM_SOURCE_DECLARATION}`);
   }
   const searchedHarms = harmScreen.filter(({ state }) => state !== "not_checked");
   if (searchedHarms.length > 0) {
     const sourceNames: Record<string, string> = {
       label: "product labels", regulator_warning: "regulator warnings", case_reports: "case reports",
-      trial_serious_events: "serious events in trials", post_marketing: "post-marketing reports", community: "community reports"
+      trial_serious_events: "serious events in studies", post_marketing: "post-marketing reports", community: "community reports"
     };
     requireLimit(rule`The serious-harm screen covered ${searchedHarms.map(({ harm, sources_searched }) =>
       `${plainPhrase(harm)} (${(sources_searched ?? []).map((source) => sourceNames[source] ?? source.replaceAll("_", " ")).join(", ") || "sources not recorded"})`).join("; ")}. Other serious harms may not have been checked.`);
@@ -4412,7 +4725,7 @@ export function finalizeResearch(
     else addStep("declaration", rule`${at} names the same harm as harm_screen[${first}]: give each harm one entry.`);
     const sources = new Set(entry.sources_searched ?? []);
     if (entry.state !== "not_checked" && sources.size === 0) {
-      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source searched for ${harm}.`);
+      addStep("declaration", rule`${at} is ${entry.state} without sources_searched: give the kinds of source read or searched for ${harm}. ${HARM_SOURCE_DECLARATION}`);
     }
     if (entry.state === "label_warning" && sources.size > 0 && !sources.has("label") && !sources.has("regulator_warning")) {
       addStep("declaration", joinRules(rule`${at} is label_warning, but sources_searched lists neither label nor regulator_warning: add the `, rule`one whose warning names ${harm}, or declare it reported_signal.`));
@@ -4425,9 +4738,9 @@ export function finalizeResearch(
       // digest as full_text_search queries are; nothing else shows that the search ran.
       const query = entry.search_query === undefined ? undefined : discoveryQueryDigest([entry.search_query]);
       if (query === undefined) {
-        addStep("declaration", joinRules(rule`${at} is not_found without search_query: give the exact query ${harm} was searched with, and `, "pass that search's research_receipt, or declare it not_checked."));
+        advise("supply_harm_search_query", "declaration", joinRules(rule`${at} is not_found without search_query: give the exact query ${harm} was searched with, and `, "pass that search's research_receipt, or declare it not_checked."));
       } else if (!verified.some(({ kind, claims }) => kind === "literature_search" && text(claims.q) === query)) {
-        addStep("research", joinRules(joinRules(rule`${at}.search_query is not the query of any literature search passed here: search ${harm} by `, "name with search_pubmed, search_europe_pmc or search_clinical_trials, give that exact query, and pass its "), "research_receipt, or declare it not_checked."));
+        advise("recover_harm_search_receipt", "research", joinRules(joinRules(rule`${at}.search_query is not the query of any literature search passed here: search ${harm} by `, "name with search_pubmed, search_europe_pmc or search_clinical_trials, give that exact query, and pass its "), "research_receipt, or declare it not_checked."));
       }
     }
     if (entry.state === "not_checked") {
@@ -4560,6 +4873,7 @@ export function finalizeResearch(
     addStep("declaration", rule`later_inputs.key_name is not in the answer: give the key name exactly as the answer writes it, copied from answer_draft.`);
   }
   let nameFormsSearched = 0;
+  const verifiedNameFormQueries: string[] = [];
   // Forms searched here that wait only for the key name the answer shows (the recheck of 5 Nov 2026: ask just for it).
   let formsAwaitingKeyName = 0;
   for (const [index, entry] of (input.name_forms ?? []).entries()) {
@@ -4573,6 +4887,7 @@ export function finalizeResearch(
       addStep("declaration", rule`name_forms[${index}].form is the key name as the answer writes it: give the other spellings, older names and synonyms searched.`);
     } else if (keyNameShown) {
       nameFormsSearched += 1;
+      verifiedNameFormQueries.push(entry.query);
     } else {
       formsAwaitingKeyName += 1;
     }
@@ -4664,7 +4979,7 @@ export function finalizeResearch(
   }
   // Fixed sentences, or one holding a public Atlas number its schema checked: shown whole in bug reports.
   for (const caveat of atlasReuse.caveats) requireLimit(joinRules(caveat), caveat);
-  // Preserve the submitted draft for checked_answer; checks and the receipt keep their existing trimmed form.
+  // The check and receipt use this canonical trimmed draft. C displays those same bytes; legacy returns the submitted text.
   // Some reading boundaries predate requireLimit and were carried only as answer caveats.
   for (const caveat of [...caveats]) {
     if (caveat !== MOBILE_NOTICE && !limits.includes(caveat)) requireLimit(caveat);
@@ -4831,6 +5146,7 @@ export function finalizeResearch(
   }
   // Each registered claim with what the research found, for the note.
   let compared: ComparedClaim[] | undefined;
+  let comparisonClosing: ComparisonClosing | undefined;
   // The comparison entries the note shows with what backs them, by their place in plain_answer_comparison, which the
   // meaning judge reads (owner answer 221); an entry the note gives as not checked is not its question.
   const creditedComparison = new Set<number>();
@@ -4863,7 +5179,7 @@ export function finalizeResearch(
         text(claims.src) === text(candidate.claims.src) && text(claims.q) === text(candidate.claims.q) &&
         text(claims.dr) === text(candidate.claims.dr) &&
         (Number(text(claims.n)) > 0 || Number(text(claims.ret)) > 0 || list(claims.ids).length > 0));
-    const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
+    const citable = validatedIds.size > 0 || leadSources.some(id => !fileOnlySources.has(linkedPapers.identity(id))) || auditedAtAll.size > 0 ||
       materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
       (notLocated && verified.some(uncontradictedZeroSearch));
     if (!fullResearchPending && findingsOpen(options) && options.undeclaredDevReadings !== true &&
@@ -4871,7 +5187,8 @@ export function finalizeResearch(
       cardRequested = true;
       requireDeclaration(
         joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
-          options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "",
+          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + (officialWarningsEnabledFromEnv() ? ` ${OFFICIAL_WARNINGS_REQUEST}` : "") +
+            (fileEntries.length > 0 ? " " + FILE_ONLY_FINDINGS_GUIDANCE : ""),
           // Owner answer 219b: once comments were read, each finding says whether it draws on them.
           !commentsRead ? "" : joinRules(" This research read YouTube comments, so each finding also gives ",
             "draws_on_youtube_comments: true when any part of it rests on what commenters wrote, false when none does; ",
@@ -4886,6 +5203,7 @@ export function finalizeResearch(
       const cardStudies = new Set<string>();
       for (const id of [...validatedSources, ...leadSources]) {
         const normalized = normalizeIdentifier(id);
+        if (fileOnlySources.has(linkedPapers.identity(normalized))) continue;
         cardStudies.add(normalized);
         const doi = isPmid(normalized) ? pubmedDois.get(normalized) : undefined;
         if (doi !== undefined && doi !== "") cardStudies.add(doi);
@@ -5054,9 +5372,9 @@ export function finalizeResearch(
       if (comparison === undefined) {
         missingDeclaration = true;
         if (noteOn) {
-          addBlockingStep("plain_answer_comparison", "declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, "before this research, copied exactly as manage_research_access listed it, whether the research confirmed, "), "corrected or qualified it, or did not check it (outcome); a confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). The answer then ends with the note "), "comparing the two, which the panel also shows."));
+          addBlockingStep("plain_answer_comparison", "declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, rule`before this research, copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `), "A confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). The answer then ends with the note "), "comparing the two, which the panel also shows."));
         } else {
-          addStep("declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, "before this research, copied exactly as manage_research_access listed it, whether the research confirmed, "), "corrected or qualified it, or did not check it (outcome); a confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). Without that field, leave the "), "plain answer's research_receipt out of receipts: the answer then ends without the note."));
+          addStep("declaration", joinRules(joinRules(joinRules(joinRules(rule`Give plain_answer_comparison: for each of the ${count} of the plain answer registered `, rule`before this research, copied exactly as manage_research_access listed it, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `), "A confirmation, correction or qualification also gives the "), "answer's sentence stating it (answer_quote) and what backs it (sources). Without that field, leave the "), "plain answer's research_receipt out of receipts: the answer then ends without the note."));
         }
       } else {
         // Registered claim number -> the entry giving it, and what the research found for it.
@@ -5101,14 +5419,15 @@ export function finalizeResearch(
           for (const source of sources) {
             const id = normalizeIdentifier(source);
             if (!isDoi(id) && !isPmid(id) && !isPmcid(id)) continue;
-            const receipts = paperReceipts(sourceLinks(source));
-            const shown = receiptReadings(receipts, false);
+            const links = sourceLinks(source);
+            const shown = receiptReadings(paperReceipts(links), false);
             if (!auditedStudy(source) && !shown.has("full_text_read") && !shown.has("search_copy_read") &&
               !shown.has("abstract_only")) continue;
             counted.add(source);
             const key = paperKey(source);
             if (seen.has(key)) continue;
             seen.add(key);
+            const receipts = quoteCandidates(links);
             paperList.push({ source,
               handles: [...new Set(receipts.flatMap(({ kind, claims }) =>
                 SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))],
@@ -5228,6 +5547,9 @@ export function finalizeResearch(
           const auditCount = read?.studies ?? new Set(sources.filter(auditedStudy).map((source) => comparisonIds(source)[0]!)).size;
           found.set(number, !shown ? { claim: entry.claim, outcome: "not_checked", saidChecked: true } : {
             claim: entry.claim, outcome: entry.outcome,
+            ...(options.meaningJudgment?.status === "ran" &&
+              options.meaningJudgment.comparison.some(({ item, backed }) => item === index + 1 && !backed)
+              ? { judgeDoubted: true } : {}),
             ...(entry.answer_quote === undefined ? {} : { quote: entry.answer_quote }),
             ...(workBacked || auditCount > 0 ? { work: { ...countWork([work]), studies: auditCount } } : {}),
             ...(threads.length > 0 ? { threads } : {}),
@@ -5242,7 +5564,7 @@ export function finalizeResearch(
         if (noteOn && withoutSentence.length > 0) notes.push(inputNote(sentenceMissingNote(withoutSentence)));
         const left = registered.flatMap((_, number) => entryFor.has(number) ? [] : [number + plainAnswer.first]);
         if (left.length > 0) {
-          const leftOut = joinRules(joinRules(joinRules(rule`plain_answer_comparison leaves out ${left.length === 1 ? rule`claim` : rule`claims`} `, rule`${joinNames(left.map(String))} of the plain answer registered before this research, as `), "manage_research_access numbered them: give each, copied exactly, with whether the research confirmed, "), "corrected or qualified it, or did not check it.");
+          const leftOut = joinRules(joinRules(joinRules(rule`plain_answer_comparison leaves out ${left.length === 1 ? rule`claim` : rule`claims`} `, rule`${joinNames(left.map(String))} of the plain answer registered before this research, as `), "manage_research_access numbered them: give each, copied exactly, "), rule`with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`);
           if (noteOn) addBlockingStep("plain_answer_comparison", "declaration", leftOut);
           else addStep("declaration", leftOut);
         } else {
@@ -5351,7 +5673,9 @@ export function finalizeResearch(
     options.findingsLedger === undefined ? undefined : (step, reason) => observedSteps.push({ kind: "second_reading",
       text: ruleText(step), rule: step, disputed: reason }));
 
-  const evidenceReceipts = verified.filter(({ kind }) => kind !== "finalization" && kind !== "research_map");
+  // A coverage receipt records intended searches, not a change in the research records.
+  const evidenceReceipts = verified.filter(({ kind }) => kind !== "finalization" && kind !== "research_map" &&
+    kind !== "research_coverage");
   const receiptValue = ({ kind, claims }: VerifiedReceipt): string => JSON.stringify([kind,
     Object.fromEntries(Object.entries(claims).filter(([field]) => field !== "t" && field !== "handle"))]);
   const accessRecords = evidenceReceipts.filter(({ kind, claims }) =>
@@ -5359,6 +5683,13 @@ export function finalizeResearch(
     kind === "youtube_video_unread" || claims.h === "format_changed" || claims.access === "rate_limited" ||
     Number(text(claims.rl)) > 0 || claims.state === "completed_with_access_boundary");
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
+  // The trial must not create unlimited passing rewrites. A subsequent check after round ten cannot present a new
+  // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
+  if (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
+    const stop = rule`The panel trial reached the check-round limit: this later draft is not checked.`;
+    // At the round limit the tracker always stops, so this internal repair label is never returned.
+    checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop), repair: "correct_call_inputs" });
+  }
   // Caller-declared advisory feedback is not a research input to the stopping check.
   const comparison = compareCheckRound(callRound, options.secret, checkSteps, {
     ...(options.plainAnswer === undefined ? {} : { account: options.plainAnswer.account }),
@@ -5378,8 +5709,10 @@ export function finalizeResearch(
     checkSteps,
     {
       ...roundOptions,
+      skipFollowUp: options.skipFollowUp,
       call: callRound,
-      countRound: checkSteps.length > 0,
+      countRound: (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0,
+      ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
     }
@@ -5398,19 +5731,40 @@ export function finalizeResearch(
     nextSteps.splice(0, nextSteps.length, ...roundOpen.map(({ text }) => text));
     stepKinds.splice(0, stepKinds.length, ...roundOpen.map(({ kind }) => kind));
   }
-  // Keep trial text separate from ordinary signed limits, carried notes and the judge snapshot.
-  const balance = options.sameDepth === true ? balanceLimits(declaration, input.key_sources, sourceReadings)
-    : { limits: [], notes: [] };
+  const funding = checkStudyFunding({
+    sources: input.key_sources.map((source, index) => {
+        // Use exact paper identifiers: a page can host more than one paper.
+        const receipts = paperReceipts({ linkIds: keyLinks[index]!.linkIds });
+        const reads = receipts.filter(({ kind }) => SOURCE_TEXT_KINDS.has(kind));
+        return { id: source.id, name: keySourceName(source).text, status: source.funding, quote: source.funding_quote,
+          userFile: userFileReadings.has(index),
+          fullRead: !fileOnlySources.has(linkedPapers.identity(source.id)) &&
+            (source.read_depth === "full_text_read" || source.read_depth === "full_text_audited"),
+          handles: [...new Set(reads.map(({ claims }) => text(claims.handle)).filter(Boolean))] };
+      }),
+    recommendations: input.funding_recommendations,
+    isForumThread: threadReadHere,
+    normalizeId: normalizeIdentifier,
+    textOf: options.fundingText,
+    registrySearchPassed: (registry, query) => {
+      const digest = trialRegistryQueryDigest(query);
+      return verified.some(({ kind, claims }) =>
+        kind === "literature_search" && claims.src === registry && claims.qe === digest);
+    },
+  });
+  for (const note of funding.notes) notes.push(inputNote(note));
+  for (const limit of funding.limits) requireLimit(limit);
+
   const status = checkRound?.status === "stopped"
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0 || balance.limits.length > 0
+      : limits.length > 0
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
   // Limits stay in limits under every status; caveats holds only sentences the answer shows as written.
-  const materialLimits = limits.filter((limit) => !asWritten.has(limit));
+  const materialLimits = limits.filter((limit) => !asWritten.has(limit) && !isFundingLimit(limit));
   if (passed && draft !== undefined && materialLimits.length >= 3) {
     // Exact copying only: retain wording, case and punctuation apart from straight/curly quotes and whitespace.
     const normalizeCopy = (text: string): string => text.replace(/[\u2018\u2019]/gu, "'")
@@ -5421,8 +5775,8 @@ export function finalizeResearch(
     // regression run on #389's build: o356-dropout-nausea and q136-weak-lead edited after the check instead).
     // After a pass that followed a pass in this turn, the turn's last check, the change asks for no further call.
     if (repeated >= 3) notes.push(checkedBy("passing", `The draft repeats ${repeated} of the panel's limits word ` +
-      "for word; the panel already lists every limit beneath the answer. Keep only those that change what this person " +
-      `should believe or do, in your own words, ${passedEarlierThisTurn ? "with no further check in this turn"
+      "for word; in apps that show AskRigor's panel, it lists every limit beneath the answer. Keep only those that change what this person " +
+      `should believe or do, in your own words, ${passedEarlierThisTurn && options.checkedDraftPanelAnswer !== true ? "with no further check in this turn"
         : "and call finalize_research again with the changed draft"}.`));
   }
   // Owner answer 237a: each line's quotes are looked up once the check passes, in the text its key source's verified
@@ -5443,7 +5797,7 @@ export function finalizeResearch(
   // of a paper names it.
   const quoteRequest = (source: string, line: number, webPages = false): NewsLineRequest => {
     const key = input.key_sources.find(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source));
-    const receipts = key === undefined ? [] : paperReceipts(sourceLinks(key.id));
+    const receipts = key === undefined ? [] : quoteCandidates(sourceLinks(key.id));
     const handles = [...new Set(receipts.flatMap(({ kind, claims }) =>
       SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))];
     const pmids = [...new Set([...(key !== undefined && isPmid(normalizeIdentifier(key.id)) ? [normalizeIdentifier(key.id)] : []),
@@ -5589,8 +5943,8 @@ export function finalizeResearch(
       }
       for (const { limit, why } of judgment.limits) {
         const text = limits[limit - 1];
-        // A safety limit is the AI's report, which the judge never reads (promise P69): no verdict on it counts.
-        if (text === undefined || isSafetyLimit(text)) continue;
+        // The judge gets placeholders for these limits, so no verdict on them counts.
+        if (text === undefined || isSafetyLimit(text) || isFundingLimit(text)) continue;
         judgeNotes.push(`The meaning judge reads limits[${limit - 1}] (${JSON.stringify(limitOpening(text))}) as not ` +
           `applying to this answer${because(why)}. Leave it out of the answer's own words; the panel still lists it.`);
       }
@@ -5679,7 +6033,12 @@ export function finalizeResearch(
   // notes asks for the check again, whichever module wrote them and whether or not an earlier check gave them (on a
   // dev account the meaning judge can raise a new concern at every pass). The notes are compared and carried as a
   // first pass words them, so the turn still gives each once.
-  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending;
+  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
+  options.onPracticalFirstFailure?.(!passed && !passedEarlierThisTurn && !options.cardOnlyRetry &&
+    checkRound?.status === "open" && checkRound.round === 1 && input.round_token === undefined &&
+    carried === undefined && !carriedInvalid && suppliedRegistration?.claims.al === "practical" &&
+    !verified.some(receipt => receipt.kind === "finalization" && receipt.claims.target === targetDigest &&
+      receiptOrder(receipt) > receiptOrder(suppliedRegistration)));
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",
@@ -5718,12 +6077,19 @@ export function finalizeResearch(
     ...(comparison.delta === undefined ? {} : { check_delta: { ...comparison.delta,
       summary: checkDeltaText(comparison.delta, { stopped: status === "stopped", stillChecking: status === "not_ready",
         researchPending: fullResearchPending }) } }),
+    ...(status === "not_ready" ? {
+      // All blocking steps are tagged at admission. The round tracker has already removed stuck and deferred steps.
+      repair_plan: repairPlan(roundOpen.map((step) => step.repair), shownNotes.map((note) => advisory.get(note)),
+        shownNotes.includes(SOURCE_READING_SHAPE_NOTE) && checkRound.status === "open" &&
+          !checkRound.stuck.some((step) => step.repair === "correct_source_reading"))
+    } : {}),
     ...(shownNotes.length === 0 ? {} : { notes: shownNotes }),
     ...(auditLimitReasons === undefined ? {} : { audit_limit_reasons: auditLimitReasons }),
     ...(researchPlan(input) === undefined ? {} : { research_plan: researchPlan(input) }),
     next_steps: nextSteps,
     next_step_kinds: stepKinds,
     limits,
+    ...(funding.declarationCount === undefined ? {} : { study_funding_count: funding.declarationCount }),
     caveats: caveats.filter((caveat) => asWritten.has(caveat)),
     must_report: mustReport,
     receipts_verified: verified.length,
@@ -5743,7 +6109,9 @@ export function finalizeResearch(
     },
     sources: { validated: validatedSources, lead_only: leadSources },
     answer_checked: draft !== undefined,
-    ...(passed && input.answer_draft !== undefined ? { checked_answer: input.answer_draft } : {}),
+    ...(passed && draft && input.answer_draft !== undefined ? {
+      checked_answer: options.checkedDraftPanelAnswer === true && !fullResearchPending ? draft : input.answer_draft
+    } : {}),
     ...(secondReading === undefined ? {} : { second_reading: secondReading }),
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.
@@ -5764,9 +6132,13 @@ export function finalizeResearch(
   output.round = { number: checkRound.round, limit: CHECK_ROUND_LIMIT };
   const readingsLine = callerReads ? CALLER_READINGS_CHECK_LINE : options.undeclaredDevReadings === true
     ? " Its rule checks ran on AskRigor's server; no AI readings were recorded for this check." : "";
-  if (status === "ready") output.check_line = CHECK_LINE + readingsLine;
-  else if (status === "ready_with_limits") {
-    output.check_line = LIMITED_CHECK_LINE + readingsLine;
+  if (passed) {
+    // parseFinalizeResearchInput rejects a missing or blank draft before any check can pass.
+    // Keep the closing line and checked_answer under the same nonblank condition as the panel verdict.
+    if (draft) {
+      output.check_line = (status === "ready" ? CHECK_LINE : LIMITED_CHECK_LINE) +
+        readingsLine;
+    }
   } else if (checkRound === undefined) output.unchecked_line = uncheckedLine(stepKinds);
   else {
     // A stopped check's research the next turn can do is unfinished; the research it could not do kept failing.
@@ -5806,14 +6178,16 @@ export function finalizeResearch(
         : { status: "note_off", claims: plainAnswer.claims.length, reason: plainAnswerReason("note_off", lastCheck) };
     // The account's setting removes the note only: the plain answer is still compared with the answer.
     if (passed && note && compared !== undefined) {
-      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true,
-        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true) +
-        researchTimeSentence(verified, options.now?.() ?? new Date());
+      const rendered = plainAnswerNote(compared, draft!, options.closingComparison === true,
+        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true);
+      output.plain_answer_note = rendered.note + researchTimeSentence(verified, options.now?.() ?? new Date());
+      comparisonClosing = rendered.closing;
     }
   }
   if (sourceLineChecks.length > 0) output.source_lines = sourceLineChecks;
   if (studyMapCheck !== undefined) output.study_map = studyMapCheck;
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
+  if (userFileReadings.size > 0) output.user_file_readings = [...userFileReadings.values()];
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
   if (ownReading !== undefined) output.own_reading = ownReading;
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
@@ -5852,8 +6226,11 @@ export function finalizeResearch(
     const links = sourceLinks(source);
     const receipts = paperReceipts(links);
     const audits = receipts.filter(({ kind }) => kind === "study_audit" || kind === "review_audit");
-    const figures = audits.flatMap(({ kind, claims }) => kind === "study_audit" &&
-      (claims.fig === "consistent" || claims.fig === "internally_inconsistent") ? [claims.fig as SourceFigures] : []);
+    const figures = audits.flatMap(({ kind, claims }) => {
+      const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig;
+      return kind === "study_audit" && (numbers === "consistent" || numbers === "internally_inconsistent")
+        ? [numbers as SourceFigures] : [];
+    });
     const shown = figures.includes("internally_inconsistent") ? "internally_inconsistent" as const
       : figures.length > 0 ? "consistent" as const : undefined;
     const withFigures = (read: SourceReading) => ({ read, ...(shown === undefined ? {} : { figures: shown }) });
@@ -5913,13 +6290,45 @@ export function finalizeResearch(
   // read's receipt signed it (`l`): the save publishes no other page's link.
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
+  const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor,
+      (ids) => !parsed.incompleteFundingRecommendations && funding.allAgainstInterest(ids)) : [];
+  let requestDigest: string | undefined;
+  // Owner review of W136: no research-request offer or ineligibility note in a declared
+  // pre-triage emergency or beside the correction question. The existing save priority
+  // remains; the connector checks sharing before reservation. Do not sign a suppressed offer.
+  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined &&
+      !emergency && !output.caveats.includes(CORRECTION_REPORT_OFFER) && saveOfferCaveat === undefined) {
+    const candidate = researchRequestCandidateSchema.safeParse(options.researchRequest);
+    if (!candidate.success) output.research_request_problems = ["The proposal is incomplete."];
+    else {
+      const request = checkResearchRequest(candidate.data, {
+        receipts: verified,
+        gapQuotes: absenceClaims.filter((claim, index) => claim.state === "support_not_located" && acceptedAbsences.has(index)).map(claim => claim.quote),
+        draft: draft ?? "",
+        registered: plainAnswer?.status === "registered",
+        rejected: output.receipts_rejected.length,
+        nameFormsSearched,
+        nameFormQueries: verifiedNameFormQueries,
+        audited: auditedStudy,
+        now: options.now?.() ?? new Date(),
+      });
+      if (request.ok) {
+        requestDigest = researchRequestDigest(request.proposal);
+        output.research_request_offer = { proposal: request.proposal, instructions: RESEARCH_REQUEST_CONSENT };
+      } else output.research_request_problems = request.problems;
+    }
+    if (output.research_request_problems) output.research_request_problems.push(
+      "The checked answer stands; no further check is needed for this research request. Do not offer it.");
+  }
   if (passed && !fullResearchPending) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
+      ...(requestDigest === undefined ? {} : { rqd: requestDigest, rqa: options.plainAnswer!.account }),
       status,
       community: input.community_evidence,
-      // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.
+      // A saved card's stamp counts research receipts. Plain answers, filed maps, HRP's core and coverage plans are excluded.
       receipts: verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "research_map" &&
-        kind !== "protocol_core").length,
+        kind !== "protocol_core" && kind !== "research_coverage").length,
       videos: materialVideos.length,
       depth: input.research_depth,
       target: targetDigest,
@@ -5932,6 +6341,7 @@ export function finalizeResearch(
       // The SHA-256 of the answer draft this check read, without leading and trailing white space (AskRigor#354):
       // whoever holds the receipt and the answer the user saw can tell whether that answer is the checked one.
       ...(draft === undefined ? {} : { answer: createHash("sha256").update(draft, "utf8").digest("hex") }),
+      ...(options.checkedDraftPanelAnswer === true && draft ? { pa: "panel" } : {}),
       // The findings library saves only the card whose digest this signs, and stamps each finding's bases with it.
       ...(findingsCard.status === "checked" && input.findings_card !== undefined
         ? {
@@ -5946,6 +6356,7 @@ export function finalizeResearch(
             ...(atlasReuse.basis.length === 0 ? {} : { atlas: atlasReuse.basis.map(({ number, relation }) => `${number}:${relation}`) }),
             // Owner answer 252a: how each source was read, and what the backing lines' lookups found and where.
             ...(cardReadings.length === 0 ? {} : { rd: cardReadings }),
+            ...(fundingFlags.length === 0 ? {} : { ff: fundingFlags }),
             ...(backingClaims === undefined || backingClaims.bl.length === 0 ? {} : { bl: backingClaims.bl }),
             ...(backingClaims === undefined || backingClaims.bs.length === 0 ? {} : { bs: backingClaims.bs }),
             ...(threadCommunities.length === 0 ? {} : { ft: threadCommunities }),
@@ -5973,14 +6384,27 @@ export function finalizeResearch(
   }
   // A carried state that does not verify gets no replacement: the model passes the last good one again.
   // A stopped check is carried as one that did not pass, with every kind it left open, asked for or not.
-  const carry = carriedInvalid ? undefined : buildCarriedState(input, carried, options, {
+  const carry = carriedInvalid || parsed.droppedCarriedState ? undefined : buildCarriedState(input, carried, options, {
     status: status === "stopped" ? "not_ready" : status,
     open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
     caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
-  if (carry === "too_large") output.carry_forward_note = CARRIED_STATE_TOO_LARGE;
-  else if (carry !== undefined) Object.assign(output, carry);
+  // A signature proves the state was issued by AskRigor, not its conversation provenance.
+  const stateInputNote = carriedInvalid || parsed.droppedCarriedState
+    ? "AskRigor could not verify the information supplied to carry the conversation forward."
+    : input.carried_state !== undefined ? "The information supplied to carry the conversation forward has a valid AskRigor signature."
+    : input.round_token === undefined ? undefined : "This retry did not include information about the earlier conversation for carrying it forward.";
+  const hasReplacement = carry !== undefined && carry !== "too_large";
+  if (stateInputNote !== undefined || carry === "too_large") {
+    output.carry_forward_note = [
+      stateInputNote,
+      carry === "too_large" ? CARRIED_STATE_TOO_LARGE : undefined,
+      carryForwardGuidance(hasReplacement ? (input.carried_state === undefined ? "omitted" : "supplied") : "no_replacement"),
+      "An answer check and a continuation check each report their own result.",
+    ].filter(Boolean).join(" ");
+  }
+  if (hasReplacement) Object.assign(output, carry);
   // Codex's re-review of 17 Nov 2026, finding 7: the ledger's notes, given once every note of the call is, are given
   // once in a turn as the check's own are. settleFindingsLedger leaves out one an earlier check of this turn gave, and
   // gives the carried state again with the ledger's notes among those this turn has given.
@@ -5997,6 +6421,10 @@ export function finalizeResearch(
     output.round_token = checkRound.token;
   }
   const parsedOutput = finalizeResearchOutputSchema.parse(output);
+  if (options.checkedDraftPanelAnswer === true && saveOfferCaveat !== undefined && parsedOutput.caveats.includes(saveOfferCaveat)) {
+    FINDINGS_SAVE_OFFERS.set(parsedOutput, saveOfferCaveat);
+  }
+  if (comparisonClosing !== undefined) COMPARISON_CLOSINGS.set(parsedOutput, comparisonClosing);
   if (passed && draft !== undefined && explorer !== undefined && options.evidenceExplorer !== undefined) {
     const showComparison = output.plain_answer_note !== undefined;
     const sources = [
@@ -6006,6 +6434,7 @@ export function finalizeResearch(
     ];
     RESOLVED_EVIDENCE.set(parsedOutput, resolveEvidencePapers(sources, linkedPapers, verified, {
       declarations: explorer.declarations,
+      userFiles: [...userFileReadings.values()],
       otherToolReadings: new Map(sourceReadings.flatMap(({ source, tool_read }) => tool_read === undefined ? [] : [[source, tool_read] as const])),
       quotes: [...explorer.sourceQuotes, ...(showComparison ? explorer.comparisonQuotes : [])],
       threadReadings, checkedInAtlas, quoteEvidence: options.evidenceExplorer,
@@ -6013,6 +6442,7 @@ export function finalizeResearch(
   }
   if (fullResearchPending) FULL_RESEARCH_PENDING.add(parsedOutput);
   if (cardRequested) FINDINGS_CARD_REQUESTED.add(parsedOutput);
+  if (fileOnlySources.size > 0) FILE_ONLY_SOURCES.set(parsedOutput, new Set([...fileOnlySources].flatMap(id => linkedPapers.identifiers(id))));
   if (passed && draft !== undefined && sourceLines.length > 0 && options.sourceLineLookups === undefined) {
     SOURCE_LINE_REQUESTS.set(parsedOutput, sourceLineRequests);
   }
@@ -6070,65 +6500,15 @@ export function finalizeResearch(
                   ? "correction" as const : undefined;
             return [{ ...entry, number: place + 1, ...(result === undefined ? {} : { researchResult: result }) }];
           }) } : {}),
-      keySources: input.key_sources,
+      keySources: input.key_sources.map(({ funding: _funding, funding_quote: _quote, ...source }) => source),
       // A safety limit holds the AI's own words about its research, which stay in this result (promise P69; Codex's
       // review of 21 Nov 2026): the judge reads the answer, which says it, and a fixed line in the limit's place, so the
       // list keeps the numbering the check reads its verdicts by (Codex's recheck).
-      limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE : limit)
+      limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE
+        : isFundingLimit(limit) ? "A study funding limit." : limit)
     });
   }
-  // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.
-  parsedOutput.limits.push(...balance.limits);
-  if (balance.notes.length > 0) parsedOutput.notes = [...parsedOutput.notes ?? [], ...balance.notes];
   return parsedOutput;
-}
-
-/** Owner answer 525.6a. Read only declared sides and the existing reading check's result.
- * Keep all trial text out of rule checks, carry-forward, reports, receipts and the judge. */
-export function balanceLimits(declaration: unknown,
-  keys: readonly { id: string; read_depth?: string | undefined }[],
-  readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
-): { limits: string[]; notes: string[] } {
-  if (declaration === undefined) return { limits: [], notes: balanceFormNotes() };
-  const parsed = balanceSchema.safeParse(declaration);
-  if (!parsed.success) return { limits: [], notes: balanceFormNotes(parsed.error.issues) };
-  const balance = parsed.data;
-  if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
-  const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
-  const full = new Set(["full_text_audited", "full_text_read", "atlas_checked"]);
-  const sources = new Map<string, boolean>();
-  for (const source of keys) {
-    const key = normalizeIdentifier(source.id);
-    if (sources.has(key)) continue;
-    const reading = checked.get(key);
-    sources.set(key, reading === "other_tool" ? full.has(source.read_depth ?? "") : full.has(reading ?? ""));
-  }
-  const benefits = new Set<string>();
-  const harms = new Set<string>();
-  const notes: string[] = [];
-  for (const { id, side } of balance.sources) {
-    const key = normalizeIdentifier(id);
-    if (!sources.has(key)) {
-      notes.push(`later_inputs.balance.sources names ${id}, which key_sources does not list.`);
-      continue;
-    }
-    if (side !== "harm") benefits.add(key);
-    if (side !== "benefit") harms.add(key);
-  }
-  const b = [...benefits].filter((key) => sources.get(key)).length;
-  const h = [...harms].filter((key) => sources.get(key)).length;
-  const count = `Reading behind each side: benefits, ${b} of ${benefits.size} sources read in full; harms, ${h} of ${harms.size} read in full.`;
-  const limits = [count];
-  if (!harms.size) limits.push("No source in this answer is listed as evidence on harms.");
-  if (!benefits.size) limits.push("No source in this answer is listed as evidence on benefits.");
-  if (h < b) limits.push(`The harm side rests on fewer sources read in full (${h}) than the benefit side (${b}).`);
-  if (b < h) limits.push(`The benefit side rests on fewer sources read in full (${b}) than the harm side (${h}).`);
-  for (const { outcome, state } of balance.outcomes) {
-    if (state === "not_searched") limits.push(`Not searched: ${outcome}.`);
-  }
-  if (balance.nonaction === "not_searched") limits.push("Doing nothing was not searched as an option.");
-  if (balance.same_group === "not_available") limits.push("The answer has no benefit and harm figures for the same group and period.");
-  return { limits, notes };
 }
 
 /** What the card's later shape adds for a video the person named (owner answer 307b), as a note. */
@@ -6259,6 +6639,7 @@ export interface ResolvedEvidencePaper {
   declarations: readonly AnswerReading[];
   unseenReadings: readonly AnswerReading[];
   otherToolReadings?: readonly AnswerReading[];
+  userFiles?: readonly UserFileReading[];
   matches: readonly VerifiedQuoteMatch[];
 }
 
@@ -6274,6 +6655,7 @@ function resolveEvidencePapers(
   receipts: readonly VerifiedReceipt[],
   observations: {
     declarations: ReadonlyMap<string, readonly AnswerReading[]>;
+    userFiles: readonly UserFileReading[];
     otherToolReadings: ReadonlyMap<string, AnswerReading>;
     threadReadings: ReadonlyMap<string, AnswerReading>;
     checkedInAtlas: (source: string) => boolean;
@@ -6290,6 +6672,7 @@ function resolveEvidencePapers(
     shown: Set<ShownReading>;
     declarations: Set<AnswerReading>;
     otherToolReadings: Set<AnswerReading>;
+    userFiles: UserFileReading[];
     matches: VerifiedQuoteMatch[];
     linked: boolean;
     atlasChecked: boolean;
@@ -6298,7 +6681,7 @@ function resolveEvidencePapers(
     let row = rows.get(id);
     if (row === undefined) {
       row = { name, shown: receiptReadings(receiptsByPaper.get(id) ?? [], false),
-        declarations: new Set(), otherToolReadings: new Set(), matches: [], linked, atlasChecked: false };
+        declarations: new Set(), otherToolReadings: new Set(), userFiles: [], matches: [], linked, atlasChecked: false };
       rows.set(id, row);
     }
     return row;
@@ -6314,6 +6697,9 @@ function resolveEvidencePapers(
     for (const reading of observations.declarations.get(source) ?? []) row.declarations.add(reading);
     const otherTool = observations.otherToolReadings.get(source);
     if (otherTool !== undefined) row.otherToolReadings.add(otherTool);
+    for (const file of observations.userFiles.filter(file => file.source === source)) {
+      if (!row.userFiles.some(previous => previous.source === file.source)) row.userFiles.push(file);
+    }
   }
 
   const handlePapers = new Map<string, Set<string>>();
@@ -6353,6 +6739,7 @@ function resolveEvidencePapers(
   return [...rows].map(([id, row]) => ({
     id, name: row.name, ambiguous: ambiguous.has(id), declarations: [...row.declarations], matches: row.matches,
     ...(row.otherToolReadings.size === 0 ? {} : { otherToolReadings: [...row.otherToolReadings] }),
+    ...(row.userFiles.length === 0 ? {} : { userFiles: row.userFiles }),
     unseenReadings: [...row.declarations].filter((reading) =>
       !(reading === "atlas_checked" && row.atlasChecked) && !readingShown(reading, row.shown)),
     reading: deepestRead(row.shown) ?? (row.shown.has("partial_text") ? "partial_text" : undefined) ??
@@ -6373,6 +6760,12 @@ const MEANING_JUDGE_SOURCES = new WeakMap<FinalizeResearchOutput, MeaningJudgeSo
 
 // The results whose check asked for a findings card that did not come (Codex's review of 17 Nov 2026, finding 5).
 const FINDINGS_CARD_REQUESTED = new WeakSet<FinalizeResearchOutput>();
+const FILE_ONLY_SOURCES = new WeakMap<FinalizeResearchOutput, ReadonlySet<string>>();
+
+/** Request-local file-only papers and their signed bibliographic aliases; never the uploaded file. */
+export function fileOnlySourcesOf(result: FinalizeResearchOutput): ReadonlySet<string> | undefined {
+  return FILE_ONLY_SOURCES.get(result);
+}
 const FULL_RESEARCH_PENDING = new WeakSet<FinalizeResearchOutput>();
 
 /** Publishing or additional optional review waits while verified full-research actions remain. */
@@ -6399,6 +6792,50 @@ const SOURCE_LINE_REQUESTS = new WeakMap<FinalizeResearchOutput, SourceLineReque
 /** Where this result's source lines may be looked up: a passing check whose lines haven't been yet. */
 export function sourceLineRequestsOf(result: FinalizeResearchOutput): readonly SourceLineRequest[] | undefined {
   return SOURCE_LINE_REQUESTS.get(result);
+}
+
+// W173 proposal: keep only the renderer's choice in memory, by the exact final result object.
+interface ComparisonClosing {
+  // One-based positions of the checked points in the note, NOT their registration or input order.
+  changed: number[];
+  limited: number[];
+  confirmed: number[];
+  allConfirmed: boolean;
+}
+const COMPARISON_CLOSINGS = new WeakMap<FinalizeResearchOutput, ComparisonClosing>();
+
+/** One instruction for both delivery halves, without changing the note, incoming declarations or published tool list. */
+export function comparisonClosingGuidanceOf(result: FinalizeResearchOutput): string | undefined {
+  if (result.plain_answer_note === undefined) return undefined;
+  if (result.full_research_next !== undefined) {
+    return "The full comparison is in `plain_answer_note`; no closing comparison while research continues.";
+  }
+  const closing = COMPARISON_CLOSINGS.get(result);
+  // If no credited comparison was classified, fail closed instead of implying confirmation.
+  if (closing === undefined) return "The full comparison is in `plain_answer_note`; no closing comparison.";
+  const list = (points: number[]) => points.length < 2 ? points.join("") :
+    points.slice(0, -1).join(", ") + " and " + points.at(-1);
+  const changes = [...(closing.changed.length ? ["corrected " + list(closing.changed)] : []),
+    ...(closing.limited.length ? ["limited " + list(closing.limited)] : [])];
+  const selected = changes.length > 0 ? changes.join("; ")
+    : closing.confirmed.length > 0 ? "confirmed " + list(closing.confirmed) : undefined;
+  if (selected === undefined) {
+    return "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+      "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+      "No new check is needed.";
+  }
+  // Positions identify precisely which points to use without repeating arbitrarily long claims or quotes.
+  const opening = `Before ${result.saved_line === undefined ? "the check line" : "the saved and check lines"}, ` +
+    "say in one or two short, plain sentences in the answer's language ";
+  const what = changes.length > 0 ? "what this research changed compared with the registered quick answer"
+    : closing.allConfirmed ? "that this research confirmed all registered points of the quick answer"
+    : "that this research confirmed the following points of the registered quick answer";
+  return opening + what + ". Use only these points of `plain_answer_note`, in its order: " + selected + ". " +
+    (closing.allConfirmed ? "Don't copy the note or its quotations. " :
+      "Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. ") +
+    "This needs no new final check.";
 }
 
 // The comparison's sentences a passing check asks to have looked up, by the result it returned (owner answer 416a).
@@ -6475,7 +6912,7 @@ const MEANING_JUDGE_SKIP_REASONS: Readonly<Record<string, string>> = {
 
 /** The meaning judge's reason, as its note gives it: " (reason)", or nothing when it gave none. */
 function because(why: string): string {
-  const reason = why.replace(/[.\s]+$/u, "");
+  const reason = why.replace(/(?<![.\s])[.\s]+$/u, "");
   return reason === "" ? "" : ` (${reason})`;
 }
 
@@ -7182,9 +7619,21 @@ function findingsCardCheck(
     }
     const unverified = finding.sources.filter((source) => !context.verified(source));
     if (unverified.length > 0) {
-      problems.push(
-        joinRules(rule`${at}.sources lists ${unverified.join(", ")}, which this call did not verify: cite key sources validated or `, "read as leads here, by DOI, PMID or PMCID, and videos audited here, by video ID.")
+      const identifiers = unverified.filter(isSourceIdentifier);
+      if (identifiers.length > 0) problems.push(
+        joinRules(rule`${at}.sources lists ${identifiers.join(", ")}, which this call did not verify: cite key sources validated or `, "read as leads here, by DOI, PMID or PMCID, and videos audited here, by video ID.")
       );
+      finding.sources.forEach((source, place) => {
+        if (isSourceIdentifier(source)) return;
+        if (invalidSourceIsPrivate(source) || terminalFindingsPrivacyReason(source) !== undefined) {
+          const terminal = terminalFindingsPrivacyReason(source);
+          const reason = terminal ?? screenFindingsText(source);
+          problems.push(joinRules(rule`${at}.sources[${place}] looks like it holds ${reason === undefined ? "private material" : FINDINGS_PRIVACY_PROBLEMS[reason]}: the card is refused for privacy. `,
+            terminal === undefined ? PRIVACY_OMISSION_GUIDANCE : TERMINAL_PRIVACY_GUIDANCE));
+          return;
+        }
+        problems.push(rule`${at}.sources[${place}] is not a verified source identifier. For a public official report, book or archival record, use record_citations (kind, identifier, edition_or_version, issuer if known, locator, exact passage, claim; for a public page actually read here, url and exact read_receipt). The link goes in url, not sources or identifier. Never move private links or invent a citation.`);
+      });
     }
     if (finding.tags.includes("full_text_read") && !finding.sources.some(context.studyAudited)) {
       problems.push(rule`${at} is tagged full_text_read, but none of its sources was read with a full-text method audit here.`);
@@ -7222,11 +7671,28 @@ function findingsCardCheck(
   // Owner answer 252a: the backing lines, the figures' sources and the forum signals (findings/research-behind.ts).
   problems.push(...researchBehindProblems(card, context.researchBehind));
   // A source that is not an identifier is already unverified above.
-  for (const { field, reasonCode } of screenFindingsCard(card)) {
+  for (const problem of screenFindingsCard(card)) {
+    const { field, reasonCode } = problem;
     if (reasonCode === "not_a_source_identifier") continue;
-    problems.push(
-      joinRules(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: rewrite it in general `, "terms. The check is automatic and reads English, so if a numeral or an abbreviation tripped it, word that "), "differently (for answer_quote, in the answer too).")
-    );
+    if (recordIdentifierLinkProblem(card, problem)) {
+      problems.push(rule`findings_card.${field} holds the record's page link: the link goes in url with its exact read_receipt; identifier takes the name or number the issuer gives the record. Do not invent an identifier or use a private link.`);
+      continue;
+    }
+    if (cardAmbiguousCountProblem(card, problem)) {
+      problems.push(joinRules(rule`findings_card.${field} looks like a phone number or grouped count; the field is refused. `, COUNT_FORM_GUIDANCE));
+      continue;
+    }
+    if (reasonCode === "record_video_link") {
+      problems.push(joinRules(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is refused. `,
+        PRIVACY_OMISSION_GUIDANCE));
+      continue;
+    }
+    const terminal = reasonCode === "secret_like_data" || (reasonCode === "prompt_injection_like_text" &&
+      cardTexts(card).some(([at, value]) => at === field && terminalFindingsPrivacyReason(value) !== undefined));
+    problems.push(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: the card is refused for privacy. `,
+      terminal ? TERMINAL_PRIVACY_GUIDANCE
+        : reasonCode === "direct_identifier" && !field.includes(".record_citations[") ? STUDY_FIGURE_GUIDANCE
+        : PRIVACY_OMISSION_GUIDANCE));
   }
   return problems.length === 0 ? { status: "checked", problems: [] } : { status: "rejected", problems: problems.map(ruleText) };
 }
@@ -7244,6 +7710,8 @@ interface ComparedClaim {
    * note counts it as not checked and says the research claims to have checked it (owner answer 413a).
    */
   saidChecked?: true;
+  /** The existing meaning-judge note asks for this credit to be taken out or substantiated. */
+  judgeDoubted?: true;
   /**
    * Owner answer 416a, where its switch holds: the studies behind it read without an audit, how many papers back it in
    * all (audited or not), and the paper's sentence AskRigor found, which the note shows.
@@ -7279,7 +7747,7 @@ function registeredPlainAnswer(
   // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
   // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
   const research = verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core");
+    kind !== "protocol_core" && kind !== "research_coverage");
   // The named video is the person's source, not research elsewhere. Only these exact signed reading kinds
   // qualify and only for the video IDs the candidate registration signed from the person's words.
   const namedReading = (plain: VerifiedReceipt, receipt: VerifiedReceipt): boolean =>
@@ -7332,10 +7800,10 @@ export function shortLookupDeclared(input: FinalizeResearchInput): boolean {
     input.shopping?.status !== "buy_options" && input.shopping?.status !== "no_live_option_found";
 }
 
-// Receipts that are no part of the research a map maps (owner answer 143a): a plain answer written before it, a final
-// check of it, a map filed after it, and HRP's core loaded for it (owner answer 412a).
+// These receipts track the plain answer, final check, research map (owner answer 143a), HRP's core (owner answer 412a)
+// and the coverage plan. They do not record research work.
 const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_answer", "finalization", "research_map",
-  "protocol_core"]);
+  "protocol_core", "research_coverage"]);
 
 /**
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this
@@ -7367,7 +7835,7 @@ export function researchMapReminder(work: VerifiedWork): string {
   return `This research includes ${verifiedWorkPhrase(work)}, work a quick answer does not do, and no map of it was ` +
     `filed after it began. File it with ${RESEARCH_MAP_FILING}; the free contributor agreement covers it, so the user ` +
     "is not asked. Its result says how the answer shows the map was filed; filing needs no new final check of its " +
-    "own. Nothing here holds back the answer.";
+    "own. Nothing here holds back the answer. " + LIBRARY_HOUSEKEEPING_GUIDANCE;
 }
 
 // Why an active research account's answer ends without the plain-answer note; nothing is held back for it. Each reason
@@ -7477,7 +7945,8 @@ function quotations(claims: readonly string[]): string {
  * a text it fetched, which the note then shows ("In the study's abstract, AskRigor found: “Z.”"), and otherwise "The AI
  * says this research confirmed that"; and a note that shows a sentence ends by saying what finding one shows.
  */
-function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false): string {
+function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false):
+  { note: string; closing: ComparisonClosing } {
   const numbers = extractUnsignedNumbers(displayedProse(draft).map(visibleText).join("\n"));
   // Array.prototype.sort is stable, so claims with one outcome keep the order registered.
   const checked = compared.filter(({ outcome }) => outcome !== "not_checked")
@@ -7487,12 +7956,23 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
   const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
     "Without AskRigor, a quick answer would have";
-  const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
+  // The full note still shows the original comparison. Its closing instruction cannot re-credit a point
+  // that the existing meaning-judge notes ask the answer to take back.
+  const selected: ComparisonClosing = { changed: [], limited: [], confirmed: [], allConfirmed: false };
+  const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence, judgeDoubted }, index) => {
     const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";
     // Each reaches a passing note only with its checked quote. A confirmed or qualified claim whose figures the
     // checked draft does not show says so, rather than seeming to confirm them (31 Oct).
     const figuresUnchecked = outcome !== "corrected" &&
       extractUnsignedNumbers(claim).some((value) => !includesAbsoluteNumber(numbers, value));
+    const onPaper = (papers ?? 0) > 0;
+    // A development-variant point attributed only to the AI is not independently backed here.
+    // A confirmed point with unchecked figures is limited, not a complete confirmation.
+    if (!judgeDoubted && (!closing || !onPaper || ownTextSentence(sentence))) {
+      if (outcome === "corrected") selected.changed.push(index + 1);
+      else if (outcome === "qualified" || figuresUnchecked) selected.limited.push(index + 1);
+      else selected.confirmed.push(index + 1);
+    }
     if (!closing) {
       const bases = [...(work === undefined ? [] : [verifiedWorkPhrase(work)]), ...(threads === undefined ? [] : [readThreadsPhrase(threads)])];
       const from = bases.length === 0 ? "" : `, from ${bases.join(" and ")}`;
@@ -7501,7 +7981,6 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
     const parts = [...comparisonWorkParts(work ?? NO_VERIFIED_WORK, read ?? { fullTexts: 0, abstracts: 0 }),
       ...(threads === undefined ? [] : [readThreadsPhrase(threads)])];
     const from = parts.length === 0 ? "" : `, from ${joinedParts(parts)}`;
-    const onPaper = (papers ?? 0) > 0;
     const shown = sentence === undefined ? "" : ` ${shownSentenceLine(sentence, papers === 1, quotation)}`;
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
@@ -7524,7 +8003,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   }
   // Owner answer 416a: a sentence found shows that its words are in the paper, never that they prove the point.
   if (closing && checked.some(({ sentence }) => sentence !== undefined)) lines.push(SHOWN_SENTENCES_SAY);
-  return lines.join(" ");
+  selected.allConfirmed = selected.confirmed.length === compared.length && compared.length > 0;
+  return { note: lines.join(" "), closing: selected };
 }
 
 /** No work of the kinds a findings card counts, for a point whose note names only other readings (owner answer 416a). */
@@ -8441,6 +8921,45 @@ function commercialReviewCoverage(input: FinalizeResearchInput, out: Declaration
   // and requires the existing boundary and partial-selection limits, including for review_site.
 }
 
+type ReviewSearch = NonNullable<FinalizeResearchInput["community_searches"]>[number];
+type ReviewCorpus = NonNullable<ReviewSearch["review_corpora"]>[number];
+
+function writtenReviewCountFits({ reviews_shown, reviews_read, selection }: ReviewCorpus): boolean {
+  return reviews_shown === undefined ||
+    (reviews_read <= reviews_shown && (selection !== "all" || reviews_read === reviews_shown));
+}
+
+/** One count rule shared by the target, product and community report paths. */
+function reviewTargetCounts(input: FinalizeResearchInput) {
+  const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
+  const reviewKey = (community: string, product: string) =>
+    JSON.stringify([communityKey(community, "review_site"), normalizeProductName(product)]);
+  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
+  for (const entry of input.review_reading_targets ?? []) {
+    const key = reviewKey(entry.community, entry.product);
+    const group = readingTargets.get(key) ?? [];
+    group.push(entry);
+    readingTargets.set(key, group);
+  }
+  const matchingCounts = new Map<string, ReviewCorpus[]>();
+  for (const search of reviewSearches) {
+    if (search.threads_read.length === 0) continue;
+    for (const corpus of search.review_corpora ?? []) {
+      if (!writtenReviewCountFits(corpus)) continue;
+      const key = reviewKey(search.community, corpus.product);
+      const group = matchingCounts.get(key) ?? [];
+      group.push(corpus);
+      matchingCounts.set(key, group);
+    }
+  }
+  const mayReport = (search: ReviewSearch, corpus: ReviewCorpus): boolean => {
+    const key = reviewKey(search.community, corpus.product);
+    return writtenReviewCountFits(corpus) && (!readingTargets.has(key) ||
+      (search.threads_read.length > 0 && (matchingCounts.get(key)?.length ?? 0) <= 1));
+  };
+  return { reviewSearches, readingTargets, matchingCounts, mayReport };
+}
+
 /** Exact consistency checks of declarations; no web or semantic inference occurs here. */
 function productIdentityDeclarations(
   input: FinalizeResearchInput,
@@ -8482,8 +9001,11 @@ function productIdentityDeclarations(
       }
     }
   }
-  for (const search of input.community_searches ?? []) {
+  const { reviewSearches, readingTargets, matchingCounts, mayReport } = reviewTargetCounts(input);
+  for (const search of reviewSearches) {
     for (const corpus of search.review_corpora ?? []) {
+      // The target check below names the gap when there is no read entry or several possible counts.
+      if (!mayReport(search, corpus)) continue;
       const counts = corpus.item_identity;
       if (counts === undefined) {
         out.requireDeclaration(rule`Give item_identity for ${corpus.product} in ${search.community}: exact_product, variant_unresolved and other_variant_excluded counts, adding up to reviews_read.`);
@@ -8523,6 +9045,34 @@ function productIdentityDeclarations(
         `${corpus.reviews_read} reviews read; selection ${corpus.selection}; ` +
         (outcomeSearch === undefined ? `outcome-search boundary: ${boundary ?? "not given"}.`
           : `outcome-search directions: ${outcomeSearch.directions.join(", ")}.`));
+    }
+  }
+  for (const [key, group] of readingTargets) {
+    const { community, product, target, shortfall } = group[0]!;
+    if (group.some((entry) => entry.target !== target || entry.shortfall !== shortfall)) {
+      out.addStep("declaration", rule`Give one written-review reading target and shortfall for ${product} in ${community}.`);
+      const limit = `The AI gave conflicting information about how many written reviews of ${product} in ${community} it planned to read or why it read fewer. AskRigor cannot confirm how many it intended to cover.`;
+      out.requireLimit(rule`${limit}`, limit);
+      continue;
+    }
+    const matching = matchingCounts.get(key) ?? [];
+    if (matching.length > 1) {
+      out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community}, but AskRigor cannot confirm how many different reviews it reached.`;
+      out.requireLimit(rule`${limit}`, limit);
+      continue;
+    }
+    const read = matching[0]?.reviews_read;
+    if (read === undefined || read < target) {
+      if (shortfall === undefined) {
+        out.requireDeclaration(rule`Explain the written-review reading shortfall for ${product} in ${community} in review_reading_targets.`);
+      }
+      const progress = read === undefined ? "the number reached is unconfirmed" : `${read} were reported read`;
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community} and ${progress}.` +
+        (shortfall === undefined ? "" : ` ${shortfall}`);
+      out.requireLimit(rule`${limit}`, limit);
+    } else {
+      out.mustReport.push(`The research aimed to read ${target} written reviews of ${product} in ${community} and reported reading ${read}.`);
     }
   }
   const intervention = input.intervention_identity;
@@ -8654,10 +9204,17 @@ function pagesLeftCaveat(name: string, boundary: NonNullable<CommunitySearch["ac
   return start === undefined ? undefined : `${completedCaveat(start, name)} Reports on those pages are not included.`;
 }
 
-function forumLane(search: CommunitySearch): string {
+function forumLane(search: CommunitySearch, mayReport: (corpus: ReviewCorpus) => boolean = () => true): string {
+  const unconfirmed = new Set<string>();
   const read = search.review_corpora === undefined
     ? `${search.threads_read.length} thread(s) read`
-    : search.review_corpora.map(({ product, reviews_read }) => `${reviews_read} review(s) of ${product} read`).join("; ");
+    : search.review_corpora.flatMap((corpus) => {
+      if (mayReport(corpus)) return [`${corpus.reviews_read} review(s) of ${corpus.product} read`];
+      const note = `written-review count unconfirmed for ${corpus.product}`;
+      if (unconfirmed.has(note)) return [];
+      unconfirmed.add(note);
+      return [note];
+    }).join("; ");
   return `${search.community} (${read}): Benefits: ${search.benefit_reports} ` +
     `No effect: ${search.no_effect_reports} Adverse: ${search.adverse_reports} Effect on the answer: ` +
     `${search.effect_on_answer} ${forumLaneInstruction(search.community)}`;
@@ -8731,8 +9288,9 @@ function communityCoverage(
     threads_read.some(({ url }) => forumReadUrls.has(forumThreadDigest(url))))
     .map(({ community, platform }) => communityKey(community, platform)));
   // Buyer-review corpora are declared by the caller. Match them by site even when the failed page has its own entry.
+  const targetedCounts = reviewTargetCounts(input);
   const reviewSitesWithReads = new Set((input.community_searches ?? []).flatMap(({ platform, review_corpora, threads_read, url }) => {
-    if (platform !== "review_site" || !review_corpora?.length) return [];
+    if (platform !== "review_site" || !review_corpora?.some(writtenReviewCountFits)) return [];
     const reviewPage = threads_read[0]?.url ?? url;
     return reviewPage === undefined ? [] : [siteOf(reviewPage)];
   }));
@@ -8864,12 +9422,14 @@ function communityCoverage(
     }
     if (search.platform === "review_site" && search.threads_read.length > 0 && corpora.length === 0) {
       out.requireDeclaration(
-        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them.")
+        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them. " +
+          "When rare experiences matter, give later_inputs.review_reading_targets as a list of " +
+          "{community, product, target, shortfall}: name the review site and exact product, give the number of written " +
+          "reviews you aimed to read, and explain any shortfall.")
       );
       continue;
     }
-    const miscounted = corpora.filter(({ reviews_shown: shown, reviews_read: read, selection }) =>
-      shown !== undefined && (read > shown || (selection === "all" && read < shown)));
+    const miscounted = corpora.filter((corpus) => !writtenReviewCountFits(corpus));
     if (miscounted.length > 0) {
       out.addStep("declaration", 
         rule`community_searches for ${name} gives review counts that do not fit (${miscounted.map(({ product }) => product)
@@ -8983,7 +9543,8 @@ function communityCoverage(
         );
       }
     }
-    for (const { product, reviews_shown: shown, reviews_read: read, selection } of corpora) {
+    const mayReport = (corpus: ReviewCorpus) => targetedCounts.mayReport(search, corpus);
+    for (const { product, reviews_shown: shown, reviews_read: read, selection } of corpora.filter(mayReport)) {
       const chosen = PARTIAL_REVIEW_SELECTIONS.get(selection);
       if (chosen === undefined) continue;
       out.requireLimit(
@@ -8998,7 +9559,7 @@ function communityCoverage(
         joinRules(rule`Say what ${name} showed: give ${missing.join(", ")} in its community_searches entry, even if the signal is `, "weak or neutral.")
       );
     } else {
-      out.lanes.push(forumLane(search));
+      out.lanes.push(forumLane(search, mayReport));
       const urls = search.threads_read.map(({ url }) => url);
       const quotes = search.answer_quotes === undefined ? [] : [search.answer_quotes];
       const supplied = search.access_boundary === "supplied_by_user";

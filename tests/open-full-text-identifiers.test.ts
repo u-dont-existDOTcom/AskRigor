@@ -28,6 +28,7 @@ async function runtime(): Promise<AcquireOpenFullTextRuntime> {
     searchEuropePmc: vi.fn(async () => metadata([{ source: "MED", id: PMID, pmid: PMID, pmcid: PMCID, title: TITLE, year: "2026" }])),
     fetchEuropePmcFullText: vi.fn(async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
       pagination: { exhausted: true }, returned: 1, accessStatus: "complete", data: article })),
+    fetchNcbiPmcFullText: vi.fn(async () => absent()),
     acquireUnpaywallFullText: vi.fn(), ownerLibrary: { access: "owner", fetchPdf: vi.fn() }
   };
 }
@@ -44,7 +45,7 @@ describe("open full text without a DOI", () => {
     expect(result.data.document_index?.source.doi).toBeUndefined();
     expect(routes.searchEuropePmc).toHaveBeenCalledWith({ query: "pmcid" in input
       ? `EXT_ID:"${PMCID}" AND SRC:PMC` : `EXT_ID:"${PMID}" AND SRC:MED`, pageSize: 10 });
-    expect(routes.fetchEuropePmcFullText).toHaveBeenCalledWith(PMCID);
+    expect(routes.fetchEuropePmcFullText).toHaveBeenCalledWith(PMCID, { signal: expect.any(AbortSignal), maxRetries: 0 });
     expect(routes.acquireUnpaywallFullText).not.toHaveBeenCalled();
     expect(routes.ownerLibrary!.fetchPdf).not.toHaveBeenCalled();
   });

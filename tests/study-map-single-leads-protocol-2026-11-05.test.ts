@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { coreSectionNames, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
+import { undoW230 } from "./helpers/undo-w230-protocol-currency.js";
 import { undoResponseSpreadHrp, undoStudyMapSingleLeadsHrp, undoWordsAreNotSizesHrp } from "./helpers/undo-read-depth.js";
 
 const FIXTURE = "./fixtures/protocol-edits/2026-11-05-study-map-single-leads-hrp.json";
@@ -78,7 +79,16 @@ describe("owner answers 249a, 250a and 251a: HRP 20.6.40", () => {
   });
 
   it("keeps the studies behind a combined conclusion as a study map, right after DuplicateAndDataLineageAudit", async () => {
-    const text = await loadProtocol("hrp");
+    const live = await loadProtocol("hrp");
+    const text = undoW230(live, "hrp");
+    // W230 changes only the delivery clause. Keep the original approval assertion
+    // below on the verified rewind, and pin the proposed wording on the live draft.
+    const proposed = APPROVED.studyMap.replace(
+      "keep the DuplicateAndDataLineageAudit as a small study map in finalize_research's later_inputs.study_map, from what the research read.",
+      "keep the DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it in finalize_research's later_inputs.study_map where offered.");
+    expect(proposed).not.toBe(APPROVED.studyMap);
+    expect(normalize(element(live, "StudyMapForCombinedEvidence").body)).toBe(
+      `<Rule name="StudyMapForCombinedEvidence" priority="High"> ${proposed} </Rule>`);
     const rule = element(text, "StudyMapForCombinedEvidence");
     expect(rule.section).toBe("ExtendedHumanEvidenceAndGreyLiteratureSweep");
     expect(normalize(rule.body)).toBe(`<Rule name="StudyMapForCombinedEvidence" priority="High"> ${APPROVED.studyMap} </Rule>`);

@@ -1,6 +1,6 @@
 # What the final check can stop
 
-Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to five blocking checks, and owner answer 217b (2 November 2026) adds a sixth:
+Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to five blocking checks, and owner answer 217b (2 November 2026) added a sixth. Owner answer 467b (3 December 2026) adds a seventh.
 
 1. Each declared key source has a verified receipt from this research tying its identity to a search result,
    record, full-text acquisition, audit, lead or route failure. Its answer link must lead to that source.
@@ -17,11 +17,25 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
 2. A study's declared `read_depth` matches its receipts, except a `lead_only` study with an accepted matching lead
    and `other_route: read` may declare `full_text_read` as the AI's own outside reading, not an AskRigor receipt.
+   W246 adds one separate caller declaration for a work given as a file in this chat, with a registered public DOI:
+   `later_inputs.source_reading` reading `user_file`, its answer note and the actual depth in `key_sources`.
+   The registry's matching DOI/title receipt and a matching public-copy attempt receipt (successful or failed) are
+   required; neither certifies the file. The actual independent receipt reading is still counted in the ordinary way.
+   The file-only declaration is not an audit, reading receipt, or findings-card basis.
+   With the draft material-visual switch on (not released), a signed study audit from before material-visual checks that carries only the printed-number check retains lookup
+   provenance, but no longer supports `full_text_audited`. The check gives one way forward: repeat the study audit
+   with `later_inputs.visual_audit`, or pass the matching full-reading receipt and declare `lead_only` and
+   `full_text_read` for text-only work. Older audits with no numbers claim retain their earlier treatment.
+   New audits sign material figure/panel status separately from printed arithmetic, including panels the reader
+   excluded without inspection. The final check and the shorter Gemini check keep the visual limits beside the
+   affected study, identifying its answer label and identifier and what was inaccessible, unclear, discrepant,
+   aggregate-only or excluded. Group summaries do not establish individual responses or responder counts; withhold
+   contradicted interpretations. A delivered image does not prove that a model perceived or correctly interpreted it.
    An answer citing a key source says beside it how it was
    read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below). Since owner
    answer 493 1c (10 December 2026, not released), each link no verified receipt ties to a source, and each ChatGPT
    source marker, needs a declared reading marked “unseen by AskRigor” in the answer's language; one blocking step under this rule
-   names each, so the six checks stay six (below, "How each source was read, said beside the source").
+   names each, so this reading rule adds no separate blocking check (below, "How each source was read, said beside the source").
 3. Declared `binary_results` arithmetic is correct, and a figure shown in the answer agrees with its declared counts.
 4. Declared `safety_claims` have a `harm_screen` naming at least one harm actually searched. Duplicates, other
    values, quotes and a `not_found` query without a receipt produce notes. The harms and source types searched
@@ -51,6 +65,23 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    registered for other words or after the research began, or one from another account), unless the person turned the
    note off.
 
+7. Every key study declares who paid in `key_sources[].funding` at the top level or in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
+   `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
+   the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
+   `full_text_audited`. Declare a known interested party or lesser tie even if another funder's stake is unclear.
+   Use `funder_stake_unclear` only when a named funder's link to the question is unresolved and no other tie determines
+   the study's classification. State the unresolved link beside the source in either case. A study with an unresolved
+   link cannot count as one without a stake or confirm a lead.
+
+The harm screen also asks for serious outcomes, including deaths from any cause, reported more often
+with the exposure in studies or reviews read, including studies within reviews. Such findings need
+no new named search; give the existing reported_signal or label_warning state and copy the answer
+sentence with the comparison, population and uncertainty. Indirect or uncertain findings are
+qualified, unrelated findings omitted. The existing sources_searched value trial_serious_events
+covers serious events in clinical trials, observational studies and their reviews; the display calls
+these serious events in studies. The named search and not_found receipt requirements are unchanged.
+An absent or nonmatching answer quote remains a note, not a new blocking check.
+
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:
 missing declarations, wording and quote guidance, key terms, unfinished research or leads, discovery and
@@ -67,8 +98,57 @@ on one community (each thread once by its comparable link, counting those the re
 as well as those declared); no study search issued after the first YouTube community receipt (the loop); and the emergency
 exemption declared while key sources show the research went on. These notes never become next steps or consume check
 rounds. The round limit, stuck-step logic and
-stopped-check report apply only to the six blocking checks. A usable draft and research target are still needed
+stopped-check report apply only to the seven blocking checks. A usable draft and research target are still needed
 to run a check; an unusable call is reported as such.
+
+Publication notices are a nonblocking advisory for the submitted sources whose exact identifiers can be
+verified. Crossref and PubMed use separate two-second lookup budgets and separate caps. Crossref's final batch
+takes at most 20 new DOI records (unchecked paper DOIs first, then linked notice DOIs needing confirmation).
+PubMed checks exact PMID or DOI keys, reusing notice metadata from already read records (up to 1,000 entries, for ten minutes), and attempts at most
+20 unresolved keys per final check. With a PMID it can use one EFetch; with a DOI it uses an IDs-only ESearch
+restricted to the DOI field (at most 100 results), then one EFetch of the returned records and exact identity
+matching. ESearch must have an immediately free shared NCBI slot; EFetch may poll for a free slot inside the
+remaining deadline. Neither reserves a future slot or displaces a foreground reservation; requests starting in
+a free slot still share normal spacing. There is no request retry or ESummary for this supplementary lookup.
+A complete zero-result DOI search or a quoted-phrase warning exactly matching a submitted DOI term identifies
+an unlisted DOI; other diagnostics, incomplete or ambiguous identity, failure and timeout do not establish absence.
+If PubMed is configured, the final check counts keys not checked, including the ones beyond the cap; not-listed
+keys are distinct. It reports the count, not the identifiers, if the advisory fits. The result never displaces
+ordinary evidence to make room: each added copy is capped at 2,048 bytes and must fit the existing client/relay
+result limits; notices and the count may be omitted. Serious
+notices include partial retractions; up to three correction-only rows follow, with a count of additional
+corrections if it fits. A registry having no mark does not establish that no notice exists, and a notice does not
+itself settle a claim. See `publication-notices.ts` for the fit limits and `pubmed.ts` for the lookup.
+
+On an open check, the runtime result includes a `repair_plan`. For each required action,
+`next_step_indexes` points into this response's `next_steps`, starting at zero. An advisory action's
+`note_indexes` points into `notes` in the same way. The same short guidance is present in the text and in `repair_plan.guidance`; it points to the exact existing steps, without repeating their instructions. The funding step has its own label and asks for the complete key-source list. Coverage and rule reports, card record-citation problems, panel funding limits and research-request problems remain nonblocking. For example, recover a missing study receipt first.
+An additional full-text attempt may be advisable without being the reason the check failed. Review the exact
+instructions for that source. A retry after a service failure follows the existing one-minute rule. An
+unavailable copy does not justify claiming an audit. A stopped check has no repair plan for this turn.
+
+Correct `later_inputs.source_reading` with one source identifier, a `reading` value and a `quote` from the
+draft in its own language. Its field names are `source`, `reading` and `quote`. If an entry also gives
+`read_depth` or `answer_quote` with a conflicting value, the check sets aside readings for that source.
+Correct the conflict before continuing. The check does not infer which account is true.
+
+Recheck the same target with the corrected declarations and the earlier and newly obtained applicable
+receipts. Remove duplicates before the 300-receipt limit. Use a round token only in the same turn. If a
+retry omitted conversation state, keep the last verified state from before that retry. A research ID does
+not let another chat read an account. A private download of one research can point to an unfinished check
+and up to 16 later steps with receipt candidates absent from that submission. Review the complete data
+and any later corrections. An omitted, malformed or cut receipt list does not establish what was
+submitted (unlike an explicit empty list), so no later receipt candidates are claimed automatically.
+Use the complete data to establish that boundary. The pointers do not establish relevance, validity
+or permission to save.
+
+A failed or interrupted check cannot authorize saving. Inspect any earlier save before repeating a write.
+Follow `full_research_next` when present. Respect the account setting, any saving-off instruction and the
+permission for the specific card. A checked card alone does not show that it was saved or made public. A check that passed without a
+findings card may be checked once more with the card included: a new input, not an unchanged repeat.
+For a changed card, restore the exact checked one or check the intended card and obtain permission
+for it. Recover a valid receipt for an invalid or absent one; a later authorized save with an expired
+receipt needs a fresh check now, not another user request. A refused save returns its cause-specific recovery text and the same guidance in the structured result.
 
 A field the check cannot use is dropped, with a note naming it and why. An object goes as a whole when a field it
 requires is unusable (an open lead goes with any field it loses), and a second note says so: the AI then sends the
@@ -82,7 +162,7 @@ with a stale list. `acquire_open_full_text` accepts a DOI, PMCID or PMID. Withou
 or resolves a PMID to one there, and does not try Unpaywall or the owner library. No identifier returns an ordinary
 refusal rather than a hidden tool error.
 
-For a usable call, `not_ready` means at least one of the six fails. With none failing, a nonempty `limits`
+For a usable call, `not_ready` means at least one of the seven fails. With none failing, a nonempty `limits`
 list gives `ready_with_limits`; otherwise the result is `ready`. Material boundaries remain in `limits`,
 including abstract-only reading, a search stopped by quota and a case-report basis. A limit about a key source names
 it by the answer's label, then its identifier (`"Cervicogenic dizziness review" (29340206)`), so a reader can tell
@@ -91,7 +171,10 @@ line and folds the rest under closed lines that open on a click (owner answer 21
 folded, people can unfold if they want to see how the answer is different"): first the plain-answer note, how the
 answer differs from the quick answer written before the research and what backs each change; then what the check
 covers, with the counts of audited key studies, leads and communities searched, the figures of the checked answer,
-and every limit, even one the draft omitted. It no longer repeats the checked answer. AskRigor never sees the answer
+and every limit, even one the draft omitted. The checked answer is not repeated by default. The owner on 21 December
+2026 approved a closed “The draft AskRigor checked, word for word” section, displayed only when a passing result includes a nonempty
+checked draft. Expanding it shows the exact checked draft returned by the check as selectable plain text (not rendered Markdown or HTML),
+using the existing `checked_answer` in the result without another call or store. AskRigor never sees the answer
 the AI writes after the check, so the figures make a change visible (owner answer 220a, 2 November 2026): any other
 figure in the answer, apart from those the plain-answer note quotes, was added or changed after the check. A figure is
 a number in digits of any script, as written, with its decimal or group separators, a fraction's slash and a percent
@@ -122,8 +205,55 @@ repeats three or more verbatim
 (whitespace and straight/curly quotes normalized), and asks the AI to add any omitted limit that matters and check
 the draft again. Under a check that has not passed, the panel shows no limits, so each
 stays a `Limit to include in your own words` line and the answer states them all. Their absence, translation or
-rewording in the draft does not create a step either way. A passing check's line with limits reads "Checked with
-AskRigor's final check, with the limits it found.", since the answer may state only some of them.
+rewording in the draft does not create a step either way. After a pass with a draft the answer's closing line is
+"AskRigor checked a draft of this answer." or "AskRigor checked a draft of this answer, with the limits it found.".
+The panel's verdict is "✓ AskRigor checked a draft of this answer." or "✓ AskRigor checked a draft of this answer,
+with N limits below." In both cases the panel adds "The answer in the chat may be worded differently." Only a
+passing result with a draft gets that verdict and closing line; a result with no checked draft to display makes no
+claim about the chat answer. The caller-readings sentence still follows the closing line when applicable.
+
+### Dormant panel-as-answer trial (C)
+
+This is an offline-built trial, not released or enabled. It requires a signed-in development account, the ordinary
+ChatGPT connector (not the lean catalog or action route), the server setting `ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER=trial`
+and that account's own active `panelAnswer` test window. The owner opens it by asking in chat using the existing
+`manage_research_access` action `set_research_trial`, with `later_inputs.researchTrial.panelAnswer: true` for at most
+120 minutes; 0 minutes ends the window. The setting is off when unset or unknown. The window is read once per
+final check. When it expires, is ended by the person, or a server restart clears it, the next check returns the
+ordinary full answer in chat, with no added sentence. No per-call panel availability signal is used: if no panel
+shows, the full answer comes on request.
+
+In the trial only, each passing result refers to a single canonical, trimmed checked_answer whose UTF-8 SHA-256
+equals the finalization receipt's answer claim; both display and copy use that string, not the submitted version
+with outer whitespace. Each result identifies its UTC check time and first 12 hex digits of its draft fingerprint
+(or no fingerprint if no draft was supplied); a failed result labels the submitted fingerprint as not passed.
+A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
+When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
+Even after the window ends or the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
+Without evidence of an earlier panel, the chat instruction begins “If you answer without a pass, say this:” and the
+warning is conditional; an ordinary first failed check does not instruct the AI to speak before continuing. An earlier panel in the chat cannot be withdrawn
+or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
+requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
+The at-most-three chat sentences must always carry the checked conclusion and any urgent action, even when the panel
+is collapsed; add no finding, number, caution or source absent from the panel. If the person says they cannot see or
+open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
+urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
+check cannot pass. Required fixed disclosures are visible directly under the checked answer, not behind a fold.
+The run provenance line is also there, with protocol versions, server build and the accepted, missing or
+rejected model, runner and reasoning details; do not add it to chat or the draft, or recheck for it.
+Ask each returned findings save offer (including a combined map offer), correction-report question and
+share question as written at the end of chat, after the three sentences and outside their count (or after
+the word-for-word fallback). Show the proposed correction report from the checked draft and its preventing
+or missing rule in chat before its question, outside that count. If present, the share question comes last.
+Never put these consent lines in the disclosure or folded limits list; the existing consent procedures are unchanged.
+
+The formatted checked draft uses automatic direction on each outer block, including lists and table scroll boxes,
+with all their draft text participating in that direction. List items and table cells use plaintext bidi layout and
+start alignment for their own text, including link labels. Link labels elsewhere are visually isolated; the generated
+parsed host labels stay left to right without deciding the outer block's direction. Text wraps and tables scroll horizontally. The raw fold
+keeps the exact original checked text, including mixed-language text.
+
+The self-contained panel resource declares `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'`. Both host CSP metadata forms retain only the existing empty connection and resource domain lists; neither declares a frame domain key. The page itself explicitly denies nested frames. No image, frame or connection is loaded; raw HTML, Markdown images and unsupported URL schemes remain literal. Only user-initiated navigation to an HTTP(S) link is possible, with the parsed host shown and no opener or referrer. This is a resource policy, not proof of a host sandbox's behavior; the live trial is still held.
 
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner
@@ -161,21 +291,55 @@ fault in a conversation. The same guidance appears right after the closing-quest
 on to full research first. When the check stops, its own report is the one offered. After a first pass, adding the
 sentence and the offer is a change that takes the one further check, like closing questions. Whether a step fits is
 the AI's judgment, in any language: no word list or check reads it, so it creates no step, no note and no limit, and
-the six checks are unchanged.
+the blocking checks are unchanged.
 
 The check line, unchecked line, checked-draft digest, second reading and stopped-check report still operate.
 When the server keeps shared answers and the caller has a research account, the result also carries a runtime-only
-`share_offer` (owner answer 200a): its `line`, the owner's sentence word for word, ends the delivered answer after the
+`share_offer` (owner answer 200a): its `line`, the sharing sentence approved 30 December 2026 (owner answer 605 2a), ends the delivered answer word for word after the
 check line or the unchecked line, and its `on_yes` says how to share a de-identified copy, only after the person
 confirms it ([the data map](privacy-data-map.md#shared-questions-and-answers-owner-answer-200a-30-october-2026)).
 The [strict runner](askrigor-strict-runner.md) still compares the delivered answer to the exact checked draft;
 that integrity check is separate from wording a limit. A passing check does not certify that the AI acted
 on every note or completed the research method: the AI remains responsible for that work and its limits.
 
+For each study in `key_sources`, whether at the top level or in `later_inputs.key_sources`, give its normal source
+details, its `funding`, and any verbatim `funding_quote`. If both forms are given, the later list replaces the
+top-level list; give the complete list, including each source's id and status, rather than funding alone. An
+incomplete replacement that would drop a study holds the check back. The server compares copied wording with stored text for that paper in any language.
+A forum thread whose read receipt is verified here needs no funding declaration and is excluded from study funding assessments.
+The AI declares the funding relationship. A quote mismatch is a note. If at least one key study is declared as
+`interested_party` or `lesser_tie`, the panel always shows how many of the key studies have each of these two
+declared values, independently of the recommendations, search and direction declarations. This count is not a judgment
+of independence or a material limit, and needs no further check.
+
+In `later_inputs.funding_recommendations`, give each recommendation or main conclusion that rests on a key study as `recommendation` and
+list its key `sources`; an entry with no sources is omitted with a note. Name any of those cited sources declared
+`interested_party` or `lesser_tie` whose result goes against its backer's stake in `against_interest`
+(left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
+an entry without it is dropped with a note. Give `registry_count` as `not_counted` (the default when left out) or
+an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
+`ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
+in `receipts`. When none of the cited studies is declared free of a stake and none is declared against interest, the
+panel names the recommendation and reports the declared search outcome. A study that received the product free can
+still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
+the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
+which assessment it left out. It reports when the count lacks a matching receipt, gives the remainder outside the three named groups, and reports inconsistent numbers only when those groups exceed the declared total. The model judges the stake and declares the counts.
+These limits need no extra check on their own; in the full checked-answer panel, check the draft again if its text changes. An Atlas finding loses the `interested_party_only` or
+`independence_unconfirmed` flag only if every source it cites declared `interested_party` or `lesser_tie` is
+cited by at least one readable recommendation, and every recommendation citing that source is readable and
+names it in `against_interest`. Funding-not-checked or funding-not-reported flags can still apply.
+
+Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
+recommendation they belong to. A favourable finding that the declaration does not name at all can still lose
+its caution if every recommendation naming its interested sources declares them against interest. Contradictory,
+unreadable or absent directions for an interested source keep the caution. If the recommendation list itself needs salvage,
+the caution stays rather than relying on an incomplete list. The panel's notes are worked out per
+recommendation and are not affected.
+
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything
 in it, call finalize_research again" on every pass and by notes about later inputs; HRP asks for another call only on
-`not_ready`. A passing result now says what a pass covers, the six checks, not whether the search was complete (lesson
+`not_ready`. A passing result now says what a pass covers, the seven checks, not whether the search was complete (lesson
 56: a research lane read a pass as the end of discovery), and to give the checked draft now, word for word, followed
 only by the lines it gives for the answer's end; adding the sentences the result gives word for word is not a change
 to the draft, but closing questions, which the AI writes and which can bring claims no check read, are (after a first
@@ -253,7 +417,7 @@ the research) is used only to show a change, and to ask for a declaration when i
 Declared false, the check does not ask for `lab_preparation`, `mechanism_claims` or `recommendations`, nor for
 `full_text_search` or `intervention_identity` unless a key source has a PMID or PMCID or was listed by a PubMed, Europe
 PMC or ClinicalTrials.gov receipt passed here. A declaration given anyway is checked as before, and `option_classes` is
-still asked when the call declares `treatment_choice` compared. The six blocking checks, `safety_question`,
+still asked when the call declares `treatment_choice` compared. The seven blocking checks, `safety_question`,
 `safety_claims`, `key_terms`, the community evidence and the plain-answer comparison are asked as before.
 The harm screen still triggers on safety statements and a true safety question. The long-term-medicine trigger
 depends on supplied `recommendations`; with that declaration no longer requested outside health, the trigger is
@@ -334,7 +498,7 @@ full-text admission's section-name list knows ("Conclusions:") starts one. A cit
 before the sentence's end, linked or not ("( Smith et al., 2020 )", "[ 12 ]"). The result's runtime `source_lines` and the panel say which quotes were
 found and in which section. Only a line with both found in a paper AskRigor fetched may carry "✓ AskRigor found both
 in the paper"; a copy the AI supplied is named as one and gets no tick. A quote not found is a note and a line in the
-panel, not a step, since the six blocking checks don't name it. Finding a quote shows the words exist, not that they
+panel, not a step, since the seven blocking checks don't name it. Finding a quote shows the words exist, not that they
 are fair, which is why the conclusion and the strongest thing against the claim sit beside it; whether they back the
 claim is meaning, and the meaning judge reads it where it is on (its job 5). Limits: AskRigor holds a full text for an
 hour after its last read, so a later check leaves those quotes unchecked and says so; a source with no full text held
@@ -447,6 +611,49 @@ a limit ("AskRigor recorded no open discovery search of people's reports for thi
 how to search them; the families the reports discuss go in `community_leads`, whose leads not searched in studies are
 the limit described above. The mark itself goes to no provider. No HRP rule's words changed for this.
 
+### Planned search coverage, written-review targets and claim matching (draft, owner answer 449)
+
+These three later inputs add advisory notes, reporting and reader-facing limits only; none adds a blocking rule,
+and none establishes the truth of a claim.
+
+- `research_coverage`: pass the unchanged signed `researchMenu.coverage_plan` in `plan` and its
+  `coverage_receipt` among the research receipts. The proof binds the account, exact research question and plan rows.
+  Any valid issued plan for that question and account is accepted: the final check does not compare its rows with a
+  newer coverage receipt or require the latest plan. A matching coverage receipt without a declaration prompts a note.
+  The proof has no expiry or binding to a particular menu, and passing neither the plan nor its receipt leaves no
+  coverage trace in the final check. The receipt is a plan record, excluded from the research-record comparison
+  between final-check rounds as well as the signed research receipt count. It does not attest to work done.
+  For each planned source, give a `results` entry with `task`, `source` and `state` (searched, limited or pending).
+  A searched entry needs its actual `query` and `answer_quote` found in the displayed draft. A single-character
+  `answer_quote` can satisfy the presence check if it occurs in the draft; this is not proof that the quote describes
+  the search result or that the work was complete. A historical-route task
+  covers older terms, primary books, citation trails and specialist studies; a regional-product task covers local
+  names, makers, studies, trial registrations and official records. A matching signed literature search or a
+  declared external `link` can support these searches, except trial registrations, which need a matching
+  ClinicalTrials.gov search receipt even if a link is given. An external link is the AI's declaration, not verified
+  retrieval or evidence of the search's completeness. A principal-community task requires the same community and
+  query in `community_searches`, a thread read or a declared empty search with zero matching reports, and
+  `matching_reports`. For limited or pending work, give the specific `reason`. An absent entry gets an open-source
+  limit, not a separate declaration note; malformed, mismatched or incomplete entries can also prompt notes.
+- `review_reading_targets`: when rare experiences matter, give one `community`, exact `product`, positive
+  written-review `target` and `shortfall` reason if applicable. The check compares the target with the matching
+  declared written reviews read in `community_searches.review_corpora` (not star ratings). A shortfall or unconfirmed
+  count is a limit; a missing explanation or multiple matching counts gives a note. Identical targets are counted
+  once; conflicting target declarations or multiple counts leave intended coverage or the distinct count unconfirmed.
+  Targeted counts with no read entry or several candidate corpora are omitted from the answer instructions until
+  reconciled. A reached target is reported, not treated as verified coverage or as a frequency estimate.
+- `evidence_match` (development account and enabled experiment or active trial window only): one declaration per
+  material result, containing `claim_quote`, `scope_quote`, cited `source_ids` when applicable, `fit`
+  (direct, indirect or unknown) with `fit_quote` for limited fit, and evidence `layer` (human, animal, laboratory
+  or community). For animal and laboratory results give `human_quote`; for an explanation by chance give
+  `chance` with state matched or unknown, a draft quote and source ids when matched. The check verifies the
+  presence of the declared passages in the same displayed prose block as the result, and membership of cited ids
+  in `key_sources`. It does not assess scientific meaning or applicability. Missing or mismatched passages and ids
+  produce advisory notes once per identical declaration. The AI reuses applicable passages from existing checks, not
+  another AI reading or another final-check round. The result explicitly says the declaration feedback alone does not
+  justify changing a passing draft or calling again. If the result quote itself cannot be located, the note asks for its exact words and independently checks
+  declared source ids before checking the other passages. Outside the experiment, this input is not offered or processed.
+
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:
@@ -463,6 +670,41 @@ no entry whose quote the draft shows may give a reading claiming more than the c
 quote shown or a reading claiming more is a blocking step under `read_depth`, and the last names the verified reading
 and the entry exactly ("remove the source_reading entry claiming X for the source, or change its reading to Y"), so a
 round isn't lost.
+
+### A work the person gave the AI as a file (W246, draft)
+
+The ordinary missing-receipt refusal of an unsupported full reading for any DOI adds one conditional way forward:
+“If the person gave you this paper as a file in this chat, call resolve_doi for its DOI with later_inputs.user_file: true
+and follow its result.” The source-first screen names that route briefly; the opted-in DOI lookup gives the full
+directions only if its actual signed receipt holds a matching title. Any titled work with the exact registered public
+DOI qualifies, including a preprint, book chapter or report. The receipt signs the registered title (shortened with
+“…” if necessary), not the file identity or its reading. If no title can be signed, the lookup tells the caller to keep
+the file reading in the chat only. One matching actual public-copy attempt via `acquire_open_full_text` suffices for
+the file declaration even if it failed; ordinary public retrieval and auditing rules remain unchanged for public copies.
+
+The AI compares the local file against the registered title and identity, checks what parts, tables and supplement it
+actually saw, and says how much it read from the person's file at first use in the answer's language. It passes
+`lead_only` and actual depth (`full_text_read`, `partial_text`, or `abstract_only`), one
+`later_inputs.source_reading` entry with source the public DOI, reading `user_file`, quote the answer's own reading
+note copied from its draft, and matching registry and public-route receipts. No `other_route: read` for the file.
+With an independent actual audit the existing verified basis stays distinct. Duplicate/conflicting or unsupported
+declarations, a missing note, title or attempt, or an audit overclaim do not pass this reading check. No file reading
+earns source-line lookup, full-reading/audit or Atlas verification credit; the server only checks the declaration,
+registry and public attempt, never whether the file is really the registered work or how much the AI actually read.
+
+The passing checked draft about such a public work includes the answer's own sentences and figures and only a short
+quotation that it shows. Never send the file, its name/address, attachment ID, images, copied passages beyond that
+quotation, or a digest of the file, including as source-first identifier, search candidate text, source-line or
+funding quote. Without a confirmed public DOI/title, or with a mismatched file, keep that reading in the chat only
+and do not claim a checked file reading. The panel (also when the check is open) and the explorer distinguish the
+actual receipt reading first from the AI's file report in `user_file_readings`, depth and registered title, marked
+`shown: false`: “Full article read in this chat from your file (the AI's own account; AskRigor didn't see the file).
+For your file, AskRigor confirmed only that this DOI exists: [registered title].” Part of the text and abstract are
+named as such. The counts and explorer filters still use actual receipts. For a file reading the AI gives
+`not_checked` unless funding is independently verified; whether or not the answer discusses funding, the panel says
+“AskRigor didn't check who paid for [source name]. Anything the answer says about it is the AI's own reading of your file.” No findings card resting only on the file is offered or accepted;
+a refused card from a file-declaring turn is not retained for private second look. An independently supported
+checked card follows ordinary saving rules. Existing protocol, app lists and Gemini's compact final check are unchanged.
 
 The mechanism (the fourth check of 5 November 2026): AskRigor checks each declared reading exactly against the
 receipts of the source the entry names, and which words are about which study is the AI's declaration, as for every
@@ -632,9 +874,9 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without
   a validated audit. The note carries “unseen by AskRigor” in the answer's language. The panel lists these readings
   separately. A key source takes a key-source reading. The panel
-  also says "AskRigor read part or all of the sources at N of this answer's M links", or "AskRigor has no record of
-  reading the sources at this answer's N links" when none were read (singular: "AskRigor read part or all of the
-  source at this answer's only link" or "AskRigor has no record of reading the source at this answer's only link"),
+  also says "AskRigor read part or all of the sources at N of the checked draft's M links", or "AskRigor has no record of
+  reading the sources at the checked draft's N links" when none were read (singular: "AskRigor read part or all of the
+  source at the checked draft's only link" or "AskRigor has no record of reading the source at the checked draft's only link"),
   from the runtime `own_reading`. A linked paper contributes to N when receipts show its abstract or deeper reading.
   A forum thread, a video (including a moment), comments returned for that video, and a fetched individual trial
   registration also count. A checked Atlas finding counts: the reading happened in the earlier Atlas research, not
@@ -714,7 +956,7 @@ identifiers and links are forms, not meanings.
   resolve_doi for a DOI) and pass its research_receipt. Only if you don't, say beside it that AskRigor did not look it
   up." (The review of #422, fourth round: a PubMed page of a study read by its DOI, with nothing tying the two, is "not
   looked up" only until its record is fetched.) Under a passing check the panel lists them apart from the key studies:
-  "Other studies the answer links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
+  "Other studies the checked draft links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
   …". A link that holds a DOI but names no paper exactly (a publisher's or a preprint server's address, where a
   version, a view or a longer DOI can follow the DOI, an unclear bare address, or a bare address whose DOI no receipt
   names) gets no reading, so never a wrong "not looked up": one note lists those links and says each holds a DOI
@@ -838,7 +1080,7 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   `ai_readings` (`by` `caller`, and `declared`, the count of what the call declared for the rule checks, since a pass
   tests the answer's safety statements, harms and figures only as far as they are declared; `declared` is left out
   when the call could not be read), `second_reading` `skipped` with reason
-  `left_to_caller` on a pass, one note, and a check line that ends "Its rule checks ran on AskRigor's server; the app
+  `left_to_caller` on a pass, one note, and a check line that ends "The rule checks ran on AskRigor's server; the app
   that ran this research made the check's AI readings." The finalization receipt signs the mark (`ar` `caller`). Its
   findings card is asked for, checked, saved, kept for review when it doesn't read, and offered to a paid account as
   any call's is (owner answer 311a, 15 November 2026). The save reads the receipt's signed `ar` into the saved card's
@@ -950,6 +1192,14 @@ markers no reader could follow and never called `finalize_research`:
   answer must call itself partial at its start and name the claims it did not assess; an id no receipt lists, and a
   `limited` entry without a reason, are notes too. Limit: whether the answer really assesses a claim is meaning, which
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
+  Separately, every passed video receipt reporting an incomplete claim list or a moment adds a limit to the panel
+  and the answer guidance. A whole-video reading in either domain supersedes the moment-only limit for the same
+  video, but does not remove an earlier claim-list limit.
+  Old claim receipts leave the state of the list unknown. None of these limits is a new blocking check.
+  When a video is not read, its same-cut public player captions or a supplied time-coded transcript can be the AI's
+  own reading. The AI names the video, span, language, pictures and remaining span not read, and uses the existing
+  named_target source_text declaration if the target comes from that reading. The limit says the AI reports reading
+  text, not that AskRigor watched the video; an explicit unwatched_videos entry still takes precedence.
 - **The app's own citation markers.** A draft holding ChatGPT's tool-citation markers (exact tokens such as
   `turn0search3` or `turn2view1`, which render as chips inside ChatGPT and never resolve for a reader elsewhere) gets a
   note to replace each with its source's link and give the entry for that link when requested. Exact token pattern only (`citation-markers.ts`): "turn",
@@ -1029,21 +1279,6 @@ threads exist." These remain advisory notes and consume no rounds. Search and re
 relevant threads in full, continue when `more` or `next_page` is present, count people rather than comments, and
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
-
-## Reading depth on benefits and harms
-
-Owner answer 525.6a adds a development-account trial. The server setting `ASKRIGOR_SAME_DEPTH` defaults to off. In trial mode a development account can set `sameDepth` in its test window. Both dev and on remain confined to development accounts.
-
-The AI decides whether the rule applies. In `later_inputs.balance`, give `applies: false` and a one-line `reason` up to 200 characters, or `applies: true` with the following fields.
-
-- `outcomes` lists 1 to 20 entries with `outcome` up to 120 characters, `kind` wanted or unwanted and `state` found, none_found or not_searched.
-- `sources` lists up to 60 entries with a key source `id` and `side` benefit, harm or both.
-- `nonaction` is searched, not_searched or not_applicable.
-- `same_group` is given, not_available or not_applicable.
-
-A shared source counts once on each side. Each side counts distinct matched identifiers. The reading check must establish a full reading, audit or checked Atlas reuse. A reading through another tool counts only with a declared full reading. The comparison appears under the checked figures. The remaining limits say which outcomes were missed, whether doing nothing was searched, whether figures use the same group and period, and which side has fewer full readings. A lower count alone does not establish weaker evidence.
-
-The six stopping checks stay unchanged. Missing or malformed declarations, unknown ids and thin sides produce advisory limits only. No step or round is added. The ordinary receipt counts the ordinary limits. These trial lines reach only the current result after the check has prepared its input for the meaning judge.
 
 ## Sense check, read by the person's own AI
 

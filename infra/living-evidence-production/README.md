@@ -387,6 +387,29 @@ account's way of acceptance reads as "not recorded".
 real PostgreSQL in Docker, including v1 to v5 accounts, an account the standing
 instruction accepted, and what becomes of the acceptance record.
 
+### Candidate notice v7 (27 December 2026; built, not released; owner chose 593a on 28 December 2026 at 00:26 UTC)
+
+Migration 0092 admits v7 without adding public dossier consent. For a rollback
+to the preceding v6 image, stop research-mcp and any account writers first.
+Run `research-use-notice-v7-hold.sql` as the migrator with
+`psql -v schema=living_evidence -f` before the old image can serve. Then start
+the old image. The private hold table keeps the exact v7 acceptance (including
+who accepted it and when). The held account appears revoked so it may accept
+v6. Hold and restore lock the account table and temporarily disable only the
+named destructive account triggers within their transactions; they leave the
+acceptance validation and privacy-choice revision triggers on. Do not use
+these scripts as real revocation or on live traffic. The scripts fail if an
+expected trigger is not in its normal enabled state.
+
+To go forward, stop the old image, prepare the v7 image/migrations, run
+`research-use-notice-v7-restore.sql` as the migrator, and only then serve.
+The restore puts back only unchanged held accounts; a genuine newer choice
+wins. A repeated hold or restore is safe. The old v6 scripts are not changed;
+rollback further than v6 needs its own review of those older holds.
+`npm run contributor-access:notice-v7-rollback-acceptance` checks both scripts
+twice, including the person's and the owner's recorded acceptances, a newer
+choice, saved call-log content, settings, and other tables.
+
 Image rollback hazard of the same release, as for the release of 5 November
 below: an image from before it cannot parse a row that holds a named video's
 link (`named_videos`). Three kinds:
@@ -768,7 +791,7 @@ be made; the owner's `read_dossier_privacy` reads one at once. A copy held for t
 compared with the shown dossiers it could contradict (one more conflict reading on the same path when any shows) and
 shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. Nothing is published until both
 `ASKRIGOR_PUBLIC_DOSSIERS=enabled` (off by default; it also needs `ASKRIGOR_RESEARCH_DOSSIERS=enabled`) and the release of
-notice v7, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
+notice v8, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
 `PUBLIC_DOSSIER_NOTICE_VERSIONS`. Read-only, as the migrator:
 `SELECT state, count(*) FROM living_evidence.research_dossier_public_versions GROUP BY state;`. An earlier image never
 reads these tables. Undo no migration; to take everything off the pages at once, set `ASKRIGOR_PUBLIC_DOSSIERS` off
@@ -1323,6 +1346,19 @@ Rollback: remove the `ASKRIGOR_ATLAS_PAGES=enabled` line and recreate
 stay (it passes those 404s on with the pages' headers), or reinstall the
 previous public-site packet to drop it. The pages store nothing, so nothing
 else is undone.
+
+The reader layout (the owner's direction 350a of 18 Nov 2026, and his note of
+1 Dec 2026; plan `../../docs/superpowers/plans/2026-12-01-atlas-reader-pages.md`):
+with `ASKRIGOR_ATLAS_READER_PAGES=enabled` in `runtime.env` (off by default),
+findings are listed by the takeaways of their reader texts
+(`apps/research-mcp/src/atlas/reader-texts.ts`, reviewed in Git and shipped with
+the image), a finding's page leads with it at a glance (how much in people out
+of 100, how sure and why, whom it applies to, what was studied, what it shows
+and doesn't, what would change it) and keeps the research record below, and a
+topic's page links the sites that track its research
+(`apps/research-mcp/src/atlas/trackers.ts`). It reads and stores nothing new and
+needs no migration. A finding without a reader text keeps its claim as its
+title. Rollback: remove the line and recreate `research-mcp`.
 
 Decision 171, sections 4D and 4E (design
 `../../docs/superpowers/plans/2026-10-25-171-pages-sign-in-design.md`, sections
@@ -1919,3 +1955,50 @@ sizes or declarations, prepare a new checked revision before publication.
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
 points. Leave saved research intact. Remove a designation if consent ends.
+
+### Atlas placement migration 0052
+
+The existing `atlas_placements` relation remains the source of home placements. `atlas_also_in` holds up to two
+secondary rows per home in slots 1 and 2. `atlas_placements_with_also_in` exposes `item_number`, `category_key`,
+`subcategory_key`, `placed_at` and `also_in`. The default SELECT privileges let `askrigor_reader` read both
+`atlas_also_in` and `atlas_placements_with_also_in`. The review role keeps the two legacy functions and gains
+`set_atlas_placements_with_also_in(jsonb, timestamptz)` and `inspect_atlas_placements_with_also_in()`. The access role
+and PUBLIC receive neither.
+
+After running `migrate`, re-run `/usr/local/bin/provision-research-review-role` before the new image serves.
+`PostgresAtlasPlacementStore` always calls those two new functions. Until the script grants EXECUTE to the review
+role, `place_items` and `list_unplaced` fail with “permission denied”.
+
+Stage B2 can check the new columns and grants with the release kit's migration checks. In the acceptance database,
+the same checks use the actual role provisioning and exercise the old and new functions against the upgraded schema.
+
+An image-only rollback keeps every home and secondary row. The previous image reads the home table and uses the
+old review functions. Its public category tree shows the existing paths it recognizes. Secondary places and homes
+in newly added categories become visible again with the new reader pages. The attachment follows the home row's
+lifetime even during rollback, and the home's new place takes precedence if an old writer moves it to an existing
+secondary place.
+
+### Stored YouTube input fingerprints (W137, draft)
+Deploy the reviewed writer before cleaning any historical rows. Do not run this
+command as a schema migration. With the reviewed image and existing root-only
+environment files, inherit only the existing identity secret into the one-shot
+migrator container (do not pass the value as an argument):
+```sh
+export ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL="$(sed -n 's/^ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=//p' /opt/askrigor/runtime.env)"
+docker compose --project-name askrigor --file /opt/askrigor/compose.yaml \
+  --file /opt/askrigor/compose.living-evidence.yaml run --rm --no-deps \
+  -e ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL --entrypoint node living-evidence-admin \
+  apps/research-mcp/dist/research-input-cleanup-cli.js
+unset ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL
+```
+The command prints counts only. If interrupted, run it again; a second complete
+run must report zero changed steps/logs and zero removed results. Never enable
+a restored account until the same command has successfully cleaned its recovery
+database and current ownership, preferences and erasures have been reconciled.
+The restore script invokes that command with the separate database name. The
+existing daily export rotation is unchanged (14 UTC backup days while daily
+exports succeed; failure can extend that time). Do not delete older archives
+early. Rollback dumps, database WAL/snapshots and already downloaded files are
+not erased by rewriting these rows. Changing the identity secret also changes
+account derivation and new input fingerprints; existing fingerprints cannot be
+re-keyed.

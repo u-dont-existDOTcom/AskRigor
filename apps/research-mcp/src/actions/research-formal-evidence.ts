@@ -5,7 +5,7 @@ import type { ProvenanceEnvelope } from "@askrigor/contracts";
 import {
   doiUrl,
   publicBasisSchema,
-  acquisitionStateSchema, fullTextCandidateSchema, canSignFullTextLead, publicCopySearchResultSchema,
+  acquisitionStateSchema, fullTextCandidateSchema, canSignFullTextLead, isTerminalPmcAbstract, publicCopySearchResultSchema,
   fetchPubmedRecord,
   normalizeDoiIdentifier,
   searchEuropePmc,
@@ -182,13 +182,26 @@ const sourceOriginSchema = z.object({
 }).strict();
 
 const discoveryAttemptSchema = z.object({
-  route: z.enum(["europe_pmc", "unpaywall", "candidate", "owner_library"]),
-  result: z.enum(["indexed", "not_found", "inaccessible", "fetch_blocked", "error", "partial_text", "abstract_only", "identity_mismatch", "not_public"]),
+  route: z.enum(["europe_pmc", "ncbi_pmc", "unpaywall", "candidate", "owner_library"]),
+  result: z.enum(["indexed", "not_found", "inaccessible", "fetch_blocked", "error", "partial_text", "abstract_only", "identity_mismatch", "not_public", "cancelled"]),
   identifier: bounded(2_048).optional(),
   http_status: z.number().int().optional(),
   retryable: z.boolean().optional()
 }).strict();
 
+// Keep encrypted session checkpoints readable by the rollback build. Remove this
+// projection once the rollback build accepts ncbi_pmc, cancelled and failure_kind.
+// The live reply and receipt keep their complete diagnostics; the checkpoint has its access boundary.
+function checkpointDiscoveryAttempts(attempts: Array<z.output<typeof discoveryAttemptSchema> & { failure_kind?: "timeout" | "network" }>) {
+  return attempts.filter(({ route, result }) => route !== "ncbi_pmc" && result !== "cancelled")
+    .map(({ failure_kind: _failure, ...attempt }) => attempt);
+}
+
+const FULL_TEXT_ACCESS_BOUNDARY_MAX = 2_000;
+function checkpointAccessBoundary(note: string | undefined): string | undefined {
+  return note === undefined || note.length <= FULL_TEXT_ACCESS_BOUNDARY_MAX
+    ? note : `${note.slice(0, FULL_TEXT_ACCESS_BOUNDARY_MAX - 1).trimEnd()}…`;
+}
 const fullTextStateSchema = z.object({
   status: z.enum([
     "NOT_STARTED",
@@ -214,7 +227,7 @@ const fullTextStateSchema = z.object({
   source_segment_count: z.number().int().positive().optional(),
   source_segments_retrieved_cumulative: z.number().int().nonnegative(),
   synthesis_lock: z.enum(["pass", "fail"]),
-  access_boundary: bounded(2_000).optional(),
+  access_boundary: bounded(FULL_TEXT_ACCESS_BOUNDARY_MAX).optional(),
   unseen_content_used_as_evidence: z.literal(false)
 }).strict().superRefine((record, context) => {
   if (record.status === "EXHAUSTED") {
@@ -1011,19 +1024,19 @@ export function ingestOpenFullTextOutput(
     if (source.full_text.status === "IN_PROGRESS" || source.full_text.status === "EXHAUSTED") {
       throw new Error("An established full-text chain cannot be replaced by an unseen lead");
     }
-    const incomplete = !canSignFullTextLead(output);
+    const incomplete = !isTerminalPmcAbstract(output) && !canSignFullTextLead(output);
     return replaceSource(state, sourceId, {
       ...source,
       full_text: fullTextStateSchema.parse({
         status: incomplete ? "BLOCKED_RETRYABLE" : "LEAD_BOUNDARY",
         requested_doi: output.requested_doi,
-        discovery_attempts: output.discovery_attempts,
+        discovery_attempts: checkpointDiscoveryAttempts(output.discovery_attempts),
         acquisition_state: output.acquisition_state,
         public_copy_search: output.public_copy_search,
         candidates: output.candidates,
         source_segments_retrieved_cumulative: 0,
         synthesis_lock: "fail",
-        access_boundary: output.access_boundary,
+        access_boundary: checkpointAccessBoundary(output.access_boundary),
         unseen_content_used_as_evidence: false
       }),
       method_audit: incomplete ? initialMethodAudit(source.source_kind) : boundaryMethodAudit(source.source_kind),
@@ -1031,7 +1044,8 @@ export function ingestOpenFullTextOutput(
       claim_capability: unseenClaimCapability()
     });
   }
-  const page = availableOpenFullTextActionOutputSchema.parse(output);
+  // The union already checked the delivered page, including its optional access note.
+  const page = output;
   const receipt = page.coverage_receipt;
   if (
     page.source.doi !== undefined && page.source.doi !== source.identity.doi ||
@@ -1040,6 +1054,10 @@ export function ingestOpenFullTextOutput(
     throw new Error("Open full-text source identity or coverage is inconsistent");
   }
   const before = source.full_text;
+  // Later pages need not repeat the first page's note; a fresh acquisition must not
+  // inherit a prior failed acquisition's boundary.
+  const accessNote = page.access_boundary?.trim() ||
+    (before.status === "IN_PROGRESS" ? before.access_boundary : undefined);
   if (before.status === "IN_PROGRESS") {
     if (
       before.document_handle !== receipt.document_handle ||
@@ -1072,9 +1090,9 @@ export function ingestOpenFullTextOutput(
       status: exhausted ? "EXHAUSTED" : "IN_PROGRESS",
       document_handle: receipt.document_handle,
       requested_doi: output.requested_doi,
-      discovery_attempts: before.discovery_attempts.length === 0
+      discovery_attempts: checkpointDiscoveryAttempts(before.discovery_attempts.length === 0
         ? page.discovery_attempts
-        : before.discovery_attempts,
+        : before.discovery_attempts),
       acquisition_state: page.acquisition_state ?? before.acquisition_state,
       public_copy_search: page.public_copy_search ?? before.public_copy_search,
       candidates: page.candidates ?? before.candidates,
@@ -1088,6 +1106,7 @@ export function ingestOpenFullTextOutput(
       source_segment_count: receipt.source_segment_count,
       source_segments_retrieved_cumulative: receipt.source_segments_retrieved_cumulative,
       synthesis_lock: receipt.synthesis_lock,
+      access_boundary: checkpointAccessBoundary(accessNote),
       unseen_content_used_as_evidence: false
     }),
     method_audit: exhausted && !preserveCompletedAudit

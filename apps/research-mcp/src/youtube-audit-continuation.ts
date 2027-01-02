@@ -104,6 +104,15 @@ const replyMismatchSchema = z.object({
   retrieved: boundedInteger
 }).strict();
 
+// Optional, ID-only sought sample; counts use hashes, never literal caller words.
+export const MAX_TARGETED_IDENTIFIERS = 24;
+const targetedCountsSchema = z.object({
+  matched: boundedInteger,
+  words: z.array(z.object({
+    sha256: z.string().regex(SHA256_PATTERN), matched: boundedInteger, searched_steps: boundedInteger
+  }).strict()).max(8)
+}).strict();
+export type YoutubeTargetedCounts = z.output<typeof targetedCountsSchema>;
 const continuationStateSchema = z.object({
   version: z.literal(TOKEN_VERSION),
   video_id: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
@@ -125,6 +134,8 @@ const continuationStateSchema = z.object({
   records_retrieved_cumulative: boundedInteger,
   rolling_sha256: z.string().regex(SHA256_PATTERN),
   sample_identifiers: z.array(sampleIdentifierSchema).max(MAX_ANALYSIS_RECORDS),
+  targeted_identifiers: z.array(youtubeProviderIdentifierSchema).max(MAX_TARGETED_IDENTIFIERS).optional(),
+  targeted_counts: targetedCountsSchema.optional(),
   seen_identifier_membership: identifierMembershipSchema.optional(),
   reply_count_mismatches: z.array(replyMismatchSchema)
 }).strict().superRefine((state, context) => {
@@ -154,6 +165,18 @@ const continuationStateSchema = z.object({
   const identifiers = state.sample_identifiers;
   if (new Set(identifiers).size !== identifiers.length) {
     context.addIssue({ code: "custom", message: "Continuation sample identifiers are not unique" });
+  }
+  const targetedIds = state.targeted_identifiers ?? [];
+  const targetedCounts = state.targeted_counts;
+  if (new Set(targetedIds).size !== targetedIds.length ||
+      targetedIds.length > state.records_retrieved_cumulative ||
+      (targetedCounts !== undefined && (
+        targetedCounts.matched > state.records_retrieved_cumulative ||
+        targetedIds.length > targetedCounts.matched ||
+        new Set(targetedCounts.words.map(w => w.sha256)).size !== targetedCounts.words.length ||
+        targetedCounts.words.some(w => w.matched > targetedCounts.matched || w.searched_steps > state.segment_index)
+      ))) {
+    context.addIssue({ code: "custom", message: "Continuation targeted counts or identifiers do not reconcile" });
   }
   const mismatchParents = state.reply_count_mismatches.map(({ parent_comment_id }) =>
     parent_comment_id
@@ -237,6 +260,8 @@ export interface YoutubeVideoAuditContinuationState {
   records_retrieved_cumulative: number;
   rolling_sha256: string;
   sample_identifiers: string[];
+  targeted_identifiers?: string[];
+  targeted_counts?: YoutubeTargetedCounts;
   seen_identifier_membership: string;
   reply_count_mismatches: YoutubeReplyCountMismatch[];
 }
@@ -365,7 +390,8 @@ export function advanceYoutubeAuditState(
     reply_count_mismatches: YoutubeReplyCountMismatch[];
   },
   cursor: YoutubeCommentSegmentCursor,
-  classifyComment?: (comment: YoutubeComment) => CommentProductClass
+  classifyComment?: (comment: YoutubeComment) => CommentProductClass,
+  onAccepted?: (comments: readonly YoutubeComment[]) => void
 ): YoutubeVideoAuditContinuationState {
   const numericCounters = [
     counters.top_level_comments_retrieved,
@@ -466,7 +492,9 @@ export function advanceYoutubeAuditState(
     seen_identifier_membership: membership.toString("base64url"),
     reply_count_mismatches: [...mismatchByParent.values()]
   };
-  return parseState(candidate);
+  const parsed = parseState(candidate);
+  onAccepted?.(acceptedComments);
+  return parsed;
 }
 
 function parseState(value: unknown): YoutubeVideoAuditContinuationState {

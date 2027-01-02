@@ -11,7 +11,7 @@ import { z } from "zod";
 import { containsCardReference } from "../findings/acceptance-checks.js";
 import { contactDetailKinds, hasDirectionControl, linkKinds } from "./contact-check.js";
 import { healthPath, HEALTH } from "./health-tree.js";
-import { sourceIdentifierOf } from "./page-data.js";
+import { sourceIdentifierOf, type AtlasReaderPlacement } from "./page-data.js";
 import { opensYouTube, pageGuardProblems, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { displayNameProblem, normalizedDisplayName } from "./participation.js";
 import { ACCOUNT_PATH, html, page, sourceLink, type AtlasPageReader, type SafeHtml } from "./pages.js";
@@ -242,6 +242,7 @@ export interface AtlasReportPageView {
   /** Signed out while answers are on: where to sign in. */
   signInHref?: string;
   subcategory?: { key: string; label: string } | null;
+  readerPlacement?: AtlasReaderPlacement | undefined;
 }
 
 export function renderAtlasReport(report: AtlasPageReport, view: AtlasReportPageView = {}, reader?: AtlasPageReader): string {
@@ -261,6 +262,11 @@ export function renderAtlasReport(report: AtlasPageReport, view: AtlasReportPage
 <button type="submit" name="answer" value="did_not"${view.viewer.answer === "did_not" ? html` aria-pressed="true"` : ""}>It didn’t work for me</button>
 ${view.viewer.answer === null ? "" : html`<button type="submit" name="answer" value="clear">Take my answer back</button>`}
 </form>`;
+  const home = view.readerPlacement?.home;
+  const alsoIn = view.readerPlacement?.alsoIn ?? [];
+  const readerTrail = home === undefined ? "" : html`<p class="meta">${home.key === home.categoryKey ? "" : html`<a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a> · `}<a href="${home.path}">${home.label}</a></p>
+${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${alsoIn.map(({ path, label }, index) => html`${index === 0 ? "" : " · "}<a href="${path}">${label}</a>`)}</p>
+`}`;
   return page({
     path: reportPath(report.publicId),
     title: `${report.text.tried} for ${report.text.problem} | AskRigor Atlas`,
@@ -268,7 +274,7 @@ ${view.viewer.answer === null ? "" : html`<button type="submit" name="answer" va
     current: "health", reader,
     // A person's report is checked by an AI only: kept out of search engines, like an unreviewed finding.
     noindex: true,
-    body: html`${view.subcategory == null ? "" : html`<p class="meta"><a href="${healthPath()}">${HEALTH.label}</a> · <a href="${healthPath(view.subcategory.key)}">${view.subcategory.label}</a></p>
+    body: html`${readerTrail}${view.subcategory == null ? "" : html`<p class="meta"><a href="${healthPath()}">${HEALTH.label}</a> · <a href="${healthPath(view.subcategory.key)}">${view.subcategory.label}</a></p>
 `}<p class="badge badge-report">${REPORT_LABEL}</p>
 <h1>${text.tried} for ${text.problem}</h1>
 <p class="meta">${report.displayName === null ? "By someone who chose no name" : html`By <bdi>${report.displayName}</bdi>`} · published ${day(report.publishedAt)} · ${report.publicId}</p>

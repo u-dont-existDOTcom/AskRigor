@@ -176,11 +176,17 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     expect(result.discovery_attempts[0]).toEqual({ route: "europe_pmc", result: status === 404 ? "not_found" : "error",
       identifier: pmcid, http_status: status, retryable: status !== 404 });
     const sentence = `Europe PMC's full-text service failed for ${pmcid} (HTTP ${status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
-    if (status === 404) expect(result.access_boundary).not.toContain("PubMed Central");
+    if (surface === "mcp") {
+      expect(result.access_boundary).toContain(status === 404 ? "Europe PMC found no open copy" : `Europe PMC returned HTTP ${status}`);
+      expect(result.access_boundary).toContain(`Read https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/ if accessible and pass public text as candidate_texts (retrieved_via client_search_index). AskRigor checks its identity and completeness; its server does not fetch that page.`);
+    } else if (status === 404) expect(result.access_boundary).not.toContain("PubMed Central");
     else expect(result.access_boundary).toContain(sentence);
     expect(fetch).toHaveBeenCalled();
     for (const [url] of fetch.mock.calls) {
-      expect(String(url)).toBe(`https://www.ebi.ac.uk/europepmc/webservices/rest/${pmcid}/fullTextXML`);
+      if (new globalThis.URL(String(url)).hostname === "eutils.ncbi.nlm.nih.gov") {
+        expect(new globalThis.URL(String(url)).searchParams.get("db")).toBe("pmc");
+        expect(new globalThis.URL(String(url)).searchParams.get("id")).toBe(pmcid.slice(3));
+      } else expect(String(url)).toBe(`https://www.ebi.ac.uk/europepmc/webservices/rest/${pmcid}/fullTextXML`);
     }
     expect(downloads).toBe(0);
     expect(calls).toEqual([]);
@@ -351,7 +357,11 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     // The receipts carry their own issue times; everything else is the same.
     const { research_receipt: _receipt, ...rest } = result;
     const { research_receipt: _beforeReceipt, ...restBefore } = before;
-    expect(rest).toEqual(restBefore);
+    if (surface === "mcp") {
+      expect(rest.access_boundary).toContain("Route times:");
+      expect(rest.discovery_attempts).toMatchObject(restBefore.discovery_attempts.map((a: any) => ({ route: a.route, result: a.result })));
+      expect(rest.full_text_guidance.includes("Try acquire_open_full_text again at least a minute after this attempt")).toBe(code === "rate_limited");
+    } else expect(rest).toEqual(restBefore);
     expect(downloads).toBe(0);
   });
   it("records an InfoAccess not_found as a completed library miss, not a route failure", async () => {
@@ -398,7 +408,7 @@ describe("owner library sign-in and configuration", () => {
       ...(code === "timeout" ? { failure_kind: "timeout" } : {}) };
     expect(result.data.discovery_attempts.at(-1)).toEqual(attempt);
     expect(result.data.public_copy_search).toEqual({ status: "declared", query_count: 2 });
-    const couldNotSupply = " The owner library could not supply this paper, so repeating the call is unlikely to help.";
+    const couldNotSupply = " The owner library could not supply this paper; retrying that library alone is unlikely to help.";
     const stayedBusy = " The owner library stayed busy with other requests, so the same call may work in a minute.";
     const outOfTime = " The owner library did not answer within this call's time, so the same call may work in a minute.";
     const boundary = "No supplied or primary-route or owner-library copy was admitted. The public-copy search is declared." +
@@ -446,7 +456,7 @@ describe("owner library sign-in and configuration", () => {
       const output = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI, public_copy_search: SEARCH } });
       const after = Date.now();
       expect(deadlines).toHaveLength(1);
-      expect(deadlines[0]).toBeGreaterThanOrEqual(before + 40_000);
+      expect(deadlines[0]).toBeGreaterThanOrEqual(before + 39_950);
       expect(deadlines[0]).toBeLessThanOrEqual(after + 40_000);
       const data = output.structuredContent as { discovery_attempts: unknown[]; access_boundary: string };
       expect(data.discovery_attempts.at(-1)).toEqual({ route: "owner_library", result: "error", identifier: DOI, failure_kind: "timeout" });

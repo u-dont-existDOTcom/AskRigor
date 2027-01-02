@@ -356,7 +356,11 @@ describe("the participant key, the cookies and the tokens", () => {
     expect(sealed).toMatch(/^v1\.[A-Za-z0-9_-]+$/u);
     expect(sealed).not.toContain("a".repeat(16));
     expect(openSession(settings, sealed, now)).toEqual(session);
-    const tampered = `${sealed.slice(0, -2)}${sealed.endsWith("A") ? "B" : "A"}A`;
+    // Flip a bit in the GCM authentication tag (nonce: 12 bytes, then tag: 16).
+    // Changing encoded suffix characters can leave the cookie bytes unchanged.
+    const raw = Buffer.from(sealed.slice(3), "base64url");
+    raw.writeUInt8(raw.readUInt8(12) ^ 0x01, 12);
+    const tampered = `v1.${raw.toString("base64url")}`;
     expect(openSession(settings, tampered, now)).toBeUndefined();
     expect(openSession({ ...settings, sessionKey: bytes(6) }, sealed, now)).toBeUndefined();
     expect(openSession(settings, sealed, new Date(session.expiresAt + 1))).toBeUndefined();
@@ -630,7 +634,7 @@ describe("votes and comments on a finding page", () => {
       displayName: "Jane", body: "Write to me at jane.doe@example.org" }, { cookie: session });
     expect(refused.status).toBe(422);
     const body = await refused.text();
-    expect(body).toContain(`<p class="error-line" role="alert">${CONTACT_REFUSAL.replace("'", "&#39;")}</p>`);
+    expect(body).toContain(`<p class="error-line" role="alert">${CONTACT_REFUSAL.replaceAll("'", "&#39;")}</p>`);
     expect(body).toContain("Write to me at jane.doe@example.org</textarea>");
     expect(f.store.snapshot().comments).toEqual([]);
     const badName = await f.post("/atlas/findings/P-1001/comments", { csrf: tokenFor(page, "/atlas/findings/P-1001/comments"),

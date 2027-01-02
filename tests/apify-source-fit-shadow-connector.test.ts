@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -55,8 +56,8 @@ async function connector(params: { dev?: boolean; owner?: string; consent?: bool
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   vi.stubEnv("ASKRIGOR_OAUTH_ALLOWED_SUBJECT", params.owner ?? OWNER);
   vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", params.plain ? "dev" : "off");
-  vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
-  vi.stubEnv("ASKRIGOR_SAME_DEPTH", params.lane === undefined ? "off" : "dev");
+  // Exercise the still-existing lane lookup; the retired reading trial no longer asks for it.
+  vi.stubEnv("ASKRIGOR_HRP_CORE", params.lane === undefined ? "off" : "dev");
   const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-shadow-identity-secret-32-bytes") });
   if (params.consent !== false) await service.acceptFreeContributor(OWNER, AGREEMENT);
@@ -101,9 +102,9 @@ function stripAdvisory(result: CallToolResult): CallToolResult {
   const { source_fit_advisory: _advisory, ...structuredContent } = result.structuredContent!;
   const json = result.content.at(-1);
   expect(json?.type).toBe("text");
-  expect(JSON.parse((json as { text: string }).text)).toEqual(result.structuredContent);
+  expect(JSON.parse((json as { text: string }).text)).toEqual(withoutGuidanceField(result.structuredContent!));
   return { ...result, structuredContent, content: [
-    ...result.content.slice(0, -1), { type: "text", text: JSON.stringify(structuredContent) },
+    ...result.content.slice(0, -1), { type: "text", text: JSON.stringify(withoutGuidanceField(structuredContent)) },
   ] };
 }
 

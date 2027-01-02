@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mapFilesFrom, MAPS_VARIABLE } from "../scripts/check-private-map-leaks.mts";
 import {
   buildIndex,
+  DEFAULT_SCAN_OPTIONS,
   MAPS_JSON_SCHEMA,
   numbersIn,
   parsePrivateMaps,
@@ -14,6 +16,8 @@ import {
   redact,
   scanDiff,
 } from "../scripts/lib/private-map-leaks.mts";
+import { parseYearLines, readYearLines, YEAR_LINES_FILE, yearLineDigest, yearLineKey } from "../scripts/lib/private-map-year-lines.mts";
+import { compareYears, YEAR_INDEX, YEAR_MAPS_JSON, YEAR_VIDEO_ONE, yearDiff } from "../scripts/replay-private-map-years.mts";
 
 // Every figure and ID below is invented, and was compared with the owner's private pages and found on none of them.
 const VIDEO_ONE = "Aq7_Zv-Lm3k";
@@ -279,6 +283,156 @@ describe("finding the private maps", () => {
   });
 });
 
+
+const exactDigest = (bytes: string) => createHash("sha256").update(Buffer.from(bytes, "utf8")).digest("hex");
+const entryFor = (path: string, bytes: string) => ({ path, sha256: exactDigest(bytes), date: "2051-12-29", reader: "Invented reader" });
+const approvalsFor = (path: string, bytes: string) => parseYearLines(JSON.stringify([entryFor(path, bytes)]));
+
+describe("private year-line approvals (invented maps only)", () => {
+  const path = "docs/a.md";
+  const scan = async (files: Record<string, string[]>, approvedYearLines: ReadonlySet<string> = new Set(), message?: string) =>
+    scanDiff(yearDiff(files, message), YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines, collectYearLines: true });
+  const totals = (result: Awaited<ReturnType<typeof scan>>) =>
+    result.findings.filter((finding) => finding.kind === "comment-total").map((finding) => [finding.path, finding.line]);
+
+  it("compares strict and reviewed outcomes on the ordinary and leak cases, using the union of ordinary approvals", async () => {
+    const { rows } = await compareYears();
+    expect(rows.filter((row) => !row.leak)).toHaveLength(25);
+    expect(rows.filter((row) => row.leak)).toHaveLength(23);
+    expect(rows.filter((row) => !row.leak && row.strict)).toHaveLength(23);
+    expect(rows.filter((row) => !row.leak && row.reviewed).map((row) => row.label)).toEqual([
+      "ordinary commit message", "ordinary filename",
+    ]);
+    expect(rows.find((row) => row.label === "ordinary two year-shaped numbers")).toMatchObject({ reviewed: false, passed: 1 });
+    expect(rows.find((row) => row.label === "leak two distinct matched totals")).toMatchObject({ reviewed: true, passed: 0 });
+    expect(rows.filter((row) => row.leak && !row.strict)).toEqual([]);
+    expect(rows.filter((row) => row.leak && !row.reviewed)).toEqual([]);
+  });
+
+  it("requires the private digest, exact path and exact bytes, not citation syntax", async () => {
+    for (const line of [
+      "J Invent Med 1987;160:301–310", "Smith 1987 (note 2) used", "3 July 1987.",
+      "Compare 1987 and 1999.", "Compare 1999 and 1987.",
+      "<li>Study published 1987; declared", "山田（１９８７）による研究。", "الباحث (١٩٨٧) درس ذلك.",
+    ]) {
+      const strict = await scan({ [path]: [line] });
+      expect(totals(strict)).toEqual([[path, 1]]);
+      expect(strict.yearLineCandidates).toEqual([{ path, sha256: exactDigest(line + "\n") }]);
+      const approved = approvalsFor(path, line + "\n");
+      const result = await scan({ [path]: [line], "docs/b.md": [line], "Docs/a.md": [line] }, approved);
+      expect(totals(result)).toEqual([["docs/b.md", 1], ["Docs/a.md", 1]]);
+      expect(result.yearLinesPassed).toBe(1);
+      expect(totals(await scan({ [path]: [line + " "] }, approved))).toEqual([[path, 1]]);
+      expect(totals(await scan({ [path]: ["X" + line] }, approved))).toEqual([[path, 1]]);
+    }
+  });
+
+  it("preserves an exact Unicode path without normalizing unrelated digits", async () => {
+    const original = "docs/第２章.md";
+    const different = "docs/第2章.md";
+    const line = "Smith (1987)";
+    const approved = approvalsFor(original, line + "\n");
+    const result = await scan({ [original]: [line], [different]: [line] }, approved);
+    expect(result.yearLinesPassed).toBe(1);
+    expect(totals(result)).toEqual([[different, 1]]);
+  });
+
+  it("hashes LF, CRLF, no final newline, and Unicode spelling separately", async () => {
+    const line = "Étude (1987)";
+    const lf = exactDigest(line + "\n");
+    expect(yearLineDigest(line, true)).toBe(lf);
+    expect(yearLineDigest(line + "\r", true)).toBe(exactDigest(line + "\r\n"));
+    expect(yearLineDigest(line, false)).toBe(exactDigest(line));
+    expect(new Set([lf, yearLineDigest(line + "\r", true), yearLineDigest(line, false), yearLineDigest(line.normalize("NFD"), true)]).size).toBe(4);
+    const approved = approvalsFor(path, line + "\n");
+    expect(totals(await scan({ [path]: [line + "\r"] }, approved))).toEqual([[path, 1]]);
+    expect(totals(await scan({ [path]: [line.normalize("NFD")] }, approved))).toEqual([[path, 1]]);
+    const noNewline = [...yearDiff({ [path]: [line] }), "\\ No newline at end of file"];
+    const result = await scanDiff(noNewline, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approved, collectYearLines: true });
+    expect(totals(result)).toEqual([[path, 1]]);
+    expect(result.yearLineCandidates).toEqual([{ path, sha256: exactDigest(line) }]);
+    expect((await scanDiff(noNewline, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, line) })).findings).toEqual([]);
+    expect(yearLineDigest("1987\uFFFD", true)).toBeNull();
+    expect(yearLineDigest("\uD800", true)).toBeNull();
+  });
+
+  it("never excepts grouped, repeated or multiple matched totals", async () => {
+    for (const line of [
+      ...["1,987", "1.987", "1 987", "1_987", "1 987", "1 987", "1 987", "１,９８７", "١,٩٨٧"].map((value) => "Smith (" + value + ")"),
+      "Smith (1987); total 1987.", "Smith (1987); 2051 comments", "Smith (2051); 1987 comments", "Smith (1987); 1,987 comments",
+    ]) {
+      const result = await scan({ [path]: [line] }, approvalsFor(path, line + "\n"));
+      expect(totals(result).length, line).toBeGreaterThan(0);
+      expect(result.yearLinesPassed, line).toBe(0);
+      expect(result.yearLineCandidates, line).toEqual([]);
+    }
+    const outside = "Total 7413";
+    const result = await scanDiff(yearDiff({ [path]: [outside] }), index, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, outside + "\n") });
+    expect(totals(result)).toEqual([[path, 1]]);
+  });
+
+  it("keeps file-name, message, video and count matches independent of approval", async () => {
+    const line = "Smith (1987) " + YEAR_VIDEO_ONE + " 613; 97";
+    const result = await scan({ [path]: [line] }, approvalsFor(path, line + "\n"));
+    expect(result.yearLinesPassed).toBe(1);
+    expect(result.findings.map((finding) => finding.kind).sort()).toEqual(["counts", "video-id"]);
+    const known = await scanDiff(yearDiff({ [path]: [line] }), YEAR_INDEX,
+      { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, line + "\n") }, () => true);
+    expect(known.findings.map((finding) => finding.kind)).toEqual(["counts"]);
+    const privatePath = "docs/corpus-1987.md";
+    const filename = await scan({ [privatePath]: ["Smith (1987)"] }, approvalsFor(privatePath, "Smith (1987)\n"), "Smith (1987)");
+    expect(totals(filename)).toEqual([["(commit message)", 1], [privatePath, 0], [privatePath, 1]]);
+    expect(filename.yearLineCandidates).toEqual([]);
+    expect(filename.yearLinesPassed).toBe(0);
+    expect(() => approvalsFor("(commit message)", "Smith (1987)\n")).toThrow();
+    const quoted = yearDiff({ [path]: ["Smith (1987)"] }).map((row) => row.startsWith("+++ ") ? '+++ "b/docs/a.md"' : row);
+    expect((await scanDiff(quoted, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, "Smith (1987)\n") })).findings).toHaveLength(1);
+  });
+
+  it("makes the remaining trust boundary explicit: a wrongly approved lone total and exact same-file reuse pass", async () => {
+    const line = "1987 comments";
+    const approved = approvalsFor(path, line + "\n");
+    expect(totals(await scan({ [path]: [line] }))).toEqual([[path, 1]]);
+    expect((await scan({ [path]: [line] }, approved)).findings).toEqual([]);
+    const reused = await scan({ [path]: ["Different context", line, line] }, approved);
+    expect(reused.findings).toEqual([]);
+    expect(reused.yearLinesPassed).toBe(2);
+    expect(totals(await scan({ "docs/b.md": [line] }, approved))).toEqual([["docs/b.md", 1]]);
+    expect(redact(line, YEAR_INDEX)).toBe("[private total] comments");
+  });
+
+  it("rejects any unknown or malformed entry, with no partial parsing", () => {
+    const valid = entryFor(path, "Smith (1987)\n");
+    expect(parseYearLines(JSON.stringify([valid]))).toEqual(new Set([yearLineKey(path, valid.sha256)]));
+    for (const bad of [
+      { ...valid, total: "invented" }, { ...valid, sha256: "x" }, { ...valid, reader: "" },
+      { ...valid, date: "2051-02-29" }, { ...valid, path: "../docs/a.md" },
+      { ...valid, path: "/docs/a.md" }, { ...valid, path: "docs//a.md" }, { ...valid, path: "docs\\a.md" },
+      { path, sha256: valid.sha256, date: valid.date },
+    ]) expect(() => parseYearLines(JSON.stringify([valid, bad]))).toThrow();
+    expect(() => parseYearLines(JSON.stringify({ entries: [valid] }))).toThrow();
+    expect(() => parseYearLines("not JSON")).toThrow();
+  });
+
+  it("disables all approvals if a list beside any map is unreadable or malformed", () => {
+    const folder = mkdtempSync(join(tmpdir(), "askrigor-year-list-"));
+    try {
+      const a = join(folder, "a");
+      const b = join(folder, "b");
+      mkdirSync(a); mkdirSync(b);
+      const files = [join(a, "comment-maps.json"), join(b, "comment-maps.json")];
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: false });
+      const valid = entryFor(path, "Smith (1987)\n");
+      writeFileSync(join(a, YEAR_LINES_FILE), JSON.stringify([valid]));
+      expect(readYearLines(files)).toEqual({ approved: new Set([yearLineKey(path, valid.sha256)]), invalid: false });
+      writeFileSync(join(b, YEAR_LINES_FILE), JSON.stringify([{ ...valid, unknown: true }]));
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: true });
+      rmSync(join(b, YEAR_LINES_FILE)); mkdirSync(join(b, YEAR_LINES_FILE));
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: true });
+    } finally { rmSync(folder, { recursive: true, force: true }); }
+  });
+});
+
 describe("the check as a command and a pre-push hook", () => {
   const repoRoot = join(import.meta.dirname, "..");
   const script = join(repoRoot, "scripts", "check-private-map-leaks.mts");
@@ -386,6 +540,52 @@ describe("the check as a command and a pre-push hook", () => {
     }
   });
 
+
+  it("the helper is read-only, emits exact candidate digests, and the command rechecks line endings", () => {
+    const folder = join(work, "year-maps");
+    mkdirSync(folder);
+    writeFileSync(join(folder, "comment-maps.json"), YEAR_MAPS_JSON);
+    const list = join(folder, YEAR_LINES_FILE);
+    const path = "docs/study.md";
+    const line = "J Invent Med 1987;160:301–310";
+    const repo = repoWith("year-lines", { "README.md": "hello\n" });
+    git(repo, "config", "core.autocrlf", "false");
+    env[MAPS_VARIABLE] = folder;
+    try {
+      commit(repo, { [path]: line + "\n" });
+      const helper = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(helper.status).toBe(1);
+      expect(helper.stdout.trim(), helper.stderr).not.toBe("");
+      expect(JSON.parse(helper.stdout.trim())).toEqual({ path, sha256: exactDigest(line + "\n") });
+      expect(existsSync(list)).toBe(false);
+      expect(printed({ stdout: "", stderr: helper.stderr })).not.toContain("1987");
+      writeFileSync(list, JSON.stringify([entryFor(path, line + "\n")]));
+      const pass = check(repo, "range", "HEAD~1..HEAD");
+      expect(pass.status, pass.stderr).toBe(0);
+      expect(pass.stderr).toContain("1 listed year-line occurrence(s) excepted");
+      expect(check(repo, "year-lines", "HEAD~1..HEAD").stdout).toBe("");
+      commit(repo, { [path]: line + "\r\n" });
+      const crlf = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(crlf.status).toBe(1);
+      expect(crlf.stdout.trim(), crlf.stderr).not.toBe("");
+      expect(JSON.parse(crlf.stdout.trim())).toEqual({ path, sha256: exactDigest(line + "\r\n") });
+      writeFileSync(list, JSON.stringify([entryFor(path, line + "\r\n")]));
+      expect(check(repo, "range", "HEAD~1..HEAD").status).toBe(0);
+      commit(repo, { [path]: line });
+      const noLf = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(noLf.status).toBe(1);
+      expect(noLf.stdout.trim(), noLf.stderr).not.toBe("");
+      expect(JSON.parse(noLf.stdout.trim())).toEqual({ path, sha256: exactDigest(line) });
+      writeFileSync(list, JSON.stringify([entryFor(path, line)]));
+      expect(check(repo, "range", "HEAD~1..HEAD").status).toBe(0);
+      writeFileSync(list, JSON.stringify([{ ...entryFor(path, line), unknown: "x" }]));
+      const invalid = check(repo, "range", "HEAD~1..HEAD");
+      expect(invalid.status).toBe(1);
+      expect(invalid.stderr).toContain("invalid year-line list; no approvals used");
+      expect(check(repo, "year-lines", "--output=" + join(work, "not-written")).status).toBe(2);
+    } finally { env[MAPS_VARIABLE] = mapsFolder; }
+  });
+
   it("refuses when maps are present but none is recognized, because it could not protect them", () => {
     const repo = repoWith("unrecognized", { "README.md": "hello\n" });
     const empty = join(work, "empty-maps");
@@ -396,6 +596,160 @@ describe("the check as a command and a pre-push hook", () => {
     env[MAPS_VARIABLE] = mapsFolder;
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("none was recognized");
+  });
+
+  describe("merge resolution guard", () => {
+    const conflict = (name: string, theirs = "their line\n", path = "note.md") => {
+      const repo = repoWith(name, { [path]: "base line\n" });
+      git(repo, "branch", "side");
+      commit(repo, { [path]: "our line\n" }, "Our side");
+      git(repo, "switch", "-q", "side");
+      commit(repo, { [path]: theirs }, "Their side");
+      git(repo, "switch", "-q", "main");
+      const merged = run("git", ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "merge", "--no-commit", "side"], repo);
+      expect(merged.status, merged.stderr).toBe(1);
+      expect(git(repo, "ls-files", "-u")).not.toBe("");
+      return repo;
+    };
+    const cleanJoin = (name: string, side: Record<string, string> = { "side.md": "side\n" }, note = "unchanged\n") => {
+      const repo = repoWith(name, { "note.md": note });
+      git(repo, "branch", "side");
+      commit(repo, { "our.md": "ours\n" }, "Our side");
+      git(repo, "switch", "-q", "side");
+      commit(repo, side, "Their side");
+      git(repo, "switch", "-q", "main");
+      git(repo, "merge", "--no-ff", "--no-commit", "side");
+      return repo;
+    };
+    const checkMerge = (repo: string) => check(repo, "range", "HEAD^!");
+
+    it("refuses new totals, IDs and clusters written only during conflict resolution", () => {
+      const repo = conflict("merge-conflict");
+      commit(repo, { "note.md": `New total: 7,413\nVideo: ${VIDEO_ONE}\nSample: 350\nTried: 53\nBetter: 41\n` }, "Resolve");
+      const result = checkMerge(repo);
+      const text = printed(result);
+      expect(result.status, text).toBe(1);
+      expect(text).toContain("note.md:1: a comment total");
+      expect(text).toContain("note.md:2: a video ID");
+      expect(text).toContain("several counts");
+      for (const value of [VIDEO_ONE, "7,413", "7413", "350", "53", "41"]) expect(text).not.toContain(value);
+    });
+
+    it("does not report an inherited clean-merge line twice", () => {
+      const repo = cleanJoin("merge-clean", { "side.md": "Total: 7,413\n" });
+      git(repo, "commit", "-qm", "Join");
+      const only = checkMerge(repo);
+      expect(only.status, only.stderr).toBe(0);
+      const both = check(repo, "range", "HEAD^1..HEAD");
+      expect(both.status, both.stderr).toBe(1);
+      expect(printed(both).match(/side\.md:1: a comment total/g)).toHaveLength(1);
+    });
+
+    it("refuses an evil merge's hand-added line even though there was no conflict", () => {
+      const repo = cleanJoin("merge-evil");
+      commit(repo, { "note.md": "unchanged\nTotal: 7,413\n" }, "Join and edit");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(printed(result)).toContain("note.md:2: a comment total");
+    });
+
+    it("does not re-report a conflict resolution that merely takes the other side", () => {
+      const text = "Total: 7,413\n";
+      const repo = conflict("merge-one-side", text);
+      commit(repo, { "note.md": text }, "Take theirs");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(0);
+    });
+
+    it("refuses a three-parent merge, rather than treating its empty remerge diff as clean", () => {
+      const repo = repoWith("merge-octopus", { "note.md": "base\n" });
+      git(repo, "branch", "side");
+      git(repo, "branch", "third");
+      commit(repo, { "our.md": "ours\n" });
+      git(repo, "switch", "-q", "side");
+      commit(repo, { "side.md": "side\n" });
+      git(repo, "switch", "-q", "third");
+      commit(repo, { "third.md": "third\n" });
+      git(repo, "switch", "-q", "main");
+      git(repo, "merge", "--no-ff", "-m", "Three parents", "side", "third");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("more than two merge parents");
+    });
+
+    it("refuses a pure rename and empty-file name introduced by the merge", () => {
+      const repo = cleanJoin("merge-names");
+      git(repo, "mv", "note.md", `renamed ${VIDEO_ONE}.md`);
+      commit(repo, { [`empty-${VIDEO_TWO}.md`]: "" }, "Join and rename");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      const text = printed(result);
+      expect(text).toContain("renamed [private video ID].md (file name)");
+      expect(text).toContain("empty-[private video ID].md (file name)");
+      expect(text).not.toContain(VIDEO_ONE);
+      expect(text).not.toContain(VIDEO_TWO);
+    });
+
+    it("reads new lines under the destination of an edited rename", () => {
+      const base = "A long existing opening sentence.\nA long existing closing sentence.\n";
+      const repo = cleanJoin("merge-rename-content", undefined, base);
+      git(repo, "mv", "note.md", "moved note.md");
+      commit(repo, { "moved note.md": base + "Total: 7,413\n" }, "Join and edit rename");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(printed(result)).toContain("moved note.md:3: a comment total");
+    });
+
+    it("refuses a quoted merge path rather than silently missing its name", () => {
+      const repo = cleanJoin("merge-quoted-name");
+      commit(repo, { "ambiguous\tname.md": "small addition\n" }, "Join and create file");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("unrecognized or ambiguous merge path");
+    });
+
+    it("refuses an unreadable binary difference introduced by the merge", () => {
+      const repo = cleanJoin("merge-binary");
+      writeFileSync(join(repo, "data.bin"), Buffer.from("binary\0data"));
+      git(repo, "add", "data.bin");
+      git(repo, "commit", "-qm", "Join and add binary");
+      const result = checkMerge(repo);
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("binary merge difference");
+    });
+
+    it("refuses a shallow history whose hidden parents cannot be inspected", () => {
+      const repo = cleanJoin("merge-shallow-source");
+      git(repo, "commit", "-qm", "Join");
+      const shallow = join(work, "merge-shallow");
+      git(work, "clone", "--depth=1", `file://${repo}`, shallow);
+      const result = check(shallow, "range", "HEAD");
+      expect(result.status, result.stderr).toBe(1);
+      expect(result.stderr).toContain("non-shallow Git history");
+    });
+
+    it("uses the exact byte/path year approval for a merge-only added line", () => {
+      const folder = join(work, "merge-year-maps");
+      mkdirSync(folder);
+      writeFileSync(join(folder, "comment-maps.json"), YEAR_MAPS_JSON);
+      const path = "docs/study.md";
+      const line = "J Invent Med 1987;160:301–310";
+      const repo = conflict("merge-year", "their line\n", path);
+      env[MAPS_VARIABLE] = folder;
+      try {
+        commit(repo, { [path]: line + "\n" }, "Resolve");
+        const denied = checkMerge(repo);
+        expect(denied.status, denied.stderr).toBe(1);
+        expect(printed(denied)).toContain("docs/study.md:1");
+        expect(printed(denied)).not.toContain("1987");
+        writeFileSync(join(folder, YEAR_LINES_FILE), JSON.stringify([entryFor(path, line + "\n")]));
+        const accepted = checkMerge(repo);
+        expect(accepted.status, accepted.stderr).toBe(0);
+        expect(accepted.stderr).toContain("1 listed year-line occurrence(s) excepted");
+      } finally {
+        env[MAPS_VARIABLE] = mapsFolder;
+      }
+    });
   });
 
   describe("pushing through the hook", () => {

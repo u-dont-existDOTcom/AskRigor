@@ -31,6 +31,8 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
 
+*Addition, 26 Dec 2026 (port of #629):* The Add page and Gemini's sign-in explain that its tool set is smaller than ChatGPT's or Claude's, so research may be less thorough. This is supported by the current catalog and frozen tool lists. The sign-in guidance precedes, and does not change, the shared free-use notice. Historical limits and comparative search performance are not asserted without current evidence.
+
 <a id="chatgpt-guide-permissions"></a>
 
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
@@ -66,3 +68,18 @@ Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
 **Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
 Why: not recorded.\
 Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).
+
+<a id="account-preferences"></a>
+
+**Account preferences (owner answer 474 and W109, 26 December 2026).** One site editor first, common chat edits later. Plain words or more explanation; concise/standard/detailed; automatic/paragraphs/bullets; eight fixed subjects with five ordered example terms each, none ticked initially. Send both known and unknown examples, and let the AI judge other terms by their difficulty; a term the decision hangs on still gets a few words unless ticked. No dated expiry, no grade. Nothing saved or all defaults is exactly the existing result. The existing check-back number is its own form. No setting changes research obligations, checks, material limits, harms, money or safety. Leave folded notes and the quick-answer switch unchanged. Off until the owner enables `ASKRIGOR_ACCOUNT_PREFERENCES=dev`; trial only. A saved choice may be cleared even when inactive or off. No new published tool fields.
+
+
+<a id="testing-a-remedy-on-yourself"></a>
+
+**Testing a remedy on yourself** · 26 December 2026 (585a)
+
+The approved guide is a static page at `/test-it-yourself/`: the exact approved text, source notes and example table, each citation linked to its note and back. Home's trust section, How to research and Support's sharing section link to it as “Testing a remedy on yourself”. A short first-look answer links to the top only when the answer meets the guide's exclusions and fit criteria. The page is English; the answer line is in the reader's language. The approved words are fixture-tested, and hosted phone and wide captures check layout. No release is authorized by this source decision.
+
+Outcome, 29 Dec 2026: the separately approved static guide went live with #861. At that release, the first-look link was limited to eligible first-look accounts and answers.
+
+Decided, 30 December 2026 (owner answer 605 1a): the guide may also be linked as information, without a personal trial offer, under the supported safe, measurable time-course condition and the repaired exclusion rule. No plan, periods or doses in that case; known exclusions and possible interactions bar both, however learned. Condition for release: a real AI must show the requested link in the eligible unknown-history case, no link for known exclusions or unsafe assessment, the once-only old offer when fully eligible, and the information-only warning without a trial plan. The AI must have read the changed rule and the exclusions. No guide page change.

@@ -1,3 +1,4 @@
+import { liveFollowUpRuleNames } from "./conversation-learning.js";
 import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
@@ -11,6 +12,8 @@ import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-erro
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { candidateReferenceCatalog } from "./tool-reference-catalog.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { FINAL_CHECK_PANEL_URI, finalCheckPanelHtml, finalCheckPanelWidgetDomain } from "./final-check-panel.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -65,7 +68,7 @@ import {
   ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
-  SERVER_INSTRUCTIONS,
+  SERVER_INSTRUCTIONS, geminiServerInstructions,
   SERVICE_NAME,
   SERVICE_VERSION,
   validatePrivateResearchOrchestrationApiKey
@@ -98,16 +101,17 @@ import {
   type TokenBucketLimiter,
   type TrustedClientIpHeader
 } from "./rate-limit.js";
-import { createAccountKindCache, createAccountRequestLimiter, type AccountRequestLimiter,
+import { createAccountKindCache, createAccountRequestLimiter, requestLimitMessage, type AccountRequestLimiter,
   type AccountKind, type LimitRefusal } from "./account-request-limit.js";
-import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
+import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools, researchOperationsFor } from "./register-tools.js";
 import {
   type RunningVersions,
   VERSION_PATH,
   runningVersionsOf,
   versionPayload,
 } from "./version.js";
-import { installGeminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { geminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { appToolAvailability, registerWithAppToolAvailability } from "./app-tool-availability.js";
 import {
   createPrivateResearchOrchestrationHandler,
   type PrivateResearchOrchestrationHandler
@@ -148,8 +152,8 @@ import type { InfoAccessClient } from "./infoaccess-client.js";
 import type { LessonSubmissionResult } from "./lessons/contracts.js";
 import type { FindingsSaveResult } from "./findings/contracts.js";
 import type { FindingsSaveContext } from "./findings/service.js";
-import type { McpSurface } from "./register-tools.js";
-import { toolListVersionOf } from "./tool-list-currency.js";
+import type { McpSurface, RegisterToolsOptions } from "./register-tools.js";
+import { toolListFromServer, toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
@@ -168,13 +172,16 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
-export interface AskRigorMcpServerOptions {
+export interface AskRigorMcpServerOptions extends Pick<RegisterToolsOptions, "youtubeAuditAddressBucket" | "youtubeAuditHandleStore" | "publicationNotices"> {
   /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
   relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
   leanCatalog?: boolean;
+  /** W116: selected only after verified account admission; false/absent preserves the actual old catalog. */
+  plainReferenceCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
@@ -220,6 +227,12 @@ export function createAskRigorServer(
   options: AskRigorMcpServerOptions = {},
 ): McpServer {
   const running = options.runningVersions;
+  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
+  const registrationOptions = profile === "gemini"
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } as const : options;
+  const operations = researchOperationsFor(registrationOptions);
+  const geminiCatalog = profile === "gemini" ? geminiCompatibleToolCatalog(geminiFinalCheckEnabled, options.toolListVersion) : undefined;
+  const availability = appToolAvailability(operations, geminiCatalog ?? operations, profile === "gemini" && geminiFinalCheckEnabled);
   const server = new McpServer(
     {
       name: profile === "gemini" ? GEMINI_COMPATIBLE_SERVICE_NAME : SERVICE_NAME,
@@ -227,11 +240,9 @@ export function createAskRigorServer(
       version: running === undefined ? SERVICE_VERSION : `${SERVICE_VERSION}+${semverBuildMetadata(running)}`,
       ...(running === undefined ? {} : { title: "AskRigor" })
     },
-    { instructions: SERVER_INSTRUCTIONS }
+    { instructions: availability.opening(profile === "gemini" ? geminiServerInstructions(geminiFinalCheckEnabled) : SERVER_INSTRUCTIONS) }
   );
-  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
-  registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+  registerWithAppToolAvailability(server, availability, () => registerTools(server, registrationOptions, operations));
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -253,8 +264,18 @@ export function createAskRigorServer(
       }],
     }));
   }
-  if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
+  if (geminiCatalog !== undefined) {
+    server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: geminiCatalog }));
+  }
+  if (options.plainReferenceCatalog === true) {
+    const surface = profile === "gemini" ? "gemini" : options.leanCatalog ? "lean"
+      : options.mcpSurface === CLAUDE_MCP_PATH ? "claude" : "mcp";
+    // List only: obtain the exact old SDK publication from a separate, in-memory server.
+    // No tool is invoked and this request's original handlers and validators stay registered.
+    server.server.setRequestHandler(ListToolsRequestSchema, async () => {
+      const current = await toolListFromServer(createAskRigorServer(profile, { ...options, plainReferenceCatalog: false }));
+      return { tools: candidateReferenceCatalog(current, surface, geminiFinalCheckEnabled, options.toolListVersion) };
+    });
   }
   return server;
 }
@@ -269,6 +290,51 @@ function leanAccount(request: IncomingMessage, service: ResearchContributorAcces
   const accountKey = service.accountKeyForSubject(auth.subject);
   // switch: lean-chatgpt
   return isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
+/** The SDK's SSE response can replace an earlier Cache-Control header at writeHead.
+ * Keep its no-cache/no-transform behavior and forbid storage of the account-specific response.
+ * Only a selected candidate request installs this response-local wrapper.
+ */
+function protectReferenceCache(response: ServerResponse): void {
+  const value = "private, no-store, no-cache, no-transform";
+  const writeHead = response.writeHead;
+  response.setHeader("Cache-Control", value);
+  response.writeHead = function (this: ServerResponse, statusCode: number, ...args: unknown[]): ServerResponse {
+    // Node's two writeHead overloads accept a header object or a flat raw header array.
+    const position = typeof args[0] === "string" ? 1 : 0;
+    const headers = args[position];
+    if (Array.isArray(headers)) {
+      const filtered: unknown[] = [];
+      for (let i = 0; i < headers.length; i += 2) {
+        if (String(headers[i]).toLowerCase() !== "cache-control") filtered.push(headers[i], headers[i + 1]);
+      }
+      args[position] = [...filtered, "Cache-Control", value];
+    } else if (headers !== null && typeof headers === "object") {
+      args[position] = { ...Object.fromEntries(Object.entries(headers).filter(([key]) => key.toLowerCase() !== "cache-control")),
+        "Cache-Control": value };
+    }
+    this.setHeader("Cache-Control", value);
+    return Reflect.apply(writeHead, this, [statusCode, ...args]);
+  } as typeof response.writeHead;
+}
+
+/** W116: one exact full pseudonymous account key, never a reference prefix or caller header. */
+export function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
+  service: ResearchContributorAccessService | undefined): boolean {
+  if (process.env.ASKRIGOR_TOOL_REFERENCE_CATALOG !== "account" || signIn?.state !== "accepted" || service === undefined) return false;
+  const selected = process.env.ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY?.trim().toLowerCase();
+  if (selected === undefined || !/^[a-f0-9]{64}$/u.test(selected)) return false;
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  const auth = authorizedSubject({ authInfo }, undefined, signIn);
+  if ("error" in auth) return false;
+  try {
+    const accountKey = service.accountKeyForSubject(auth.subject);
+    // switch: tool-reference-catalog
+    return accountKey === selected && isDevAccount(accountKey, devAccountKeysFromEnv());
+  } catch {
+    return false;
+  }
 }
 
 function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
@@ -298,6 +364,7 @@ export interface AskRigorHttpServerOptions {
   researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** Replaces the research dossiers' store, for tests; otherwise ASKRIGOR_RESEARCH_DOSSIERS decides. */
   researchDossiers?: ResearchDossierStore;
@@ -469,6 +536,9 @@ export function createAskRigorHttpServer(
   const trustedClientIpHeader = options.trustedClientIpHeader ??
     parseTrustedClientIpHeader();
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  // Signed-out Atlas readers have the same anonymous policy, but cannot spend the connector's count or slots.
+  const atlasPublicRateLimiter = createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const atlasPublicConcurrencyLimiter = createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const accountRequestLimiter = options.accountRequestLimiter ?? createAccountRequestLimiter();
   const concurrencyLimiter = options.concurrencyLimiter ??
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
@@ -551,7 +621,8 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
+    : new PostgresResearchContributorAccessStore({ ...researchAccessPoolOptions(researchContributorAccessConfig),
+      storageFingerprintSecret: researchContributorAccessConfig.identitySecret });
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
@@ -559,6 +630,7 @@ export function createAskRigorHttpServer(
   const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
   const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
     failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
+    fingerprint: key => researchContributorAccessService?.storageFingerprint(key),
   });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
@@ -587,15 +659,29 @@ export function createAskRigorHttpServer(
     isDev: key => isDevAccount(key, devAccountKeysFromEnv()),
     readPaid: key => researchContributorAccessService?.hasActivePaidPrivateAccess(key) ?? Promise.resolve(false),
   });
-  const kindFor = (subject: string): { kind: AccountKind; confirmedFree: boolean } => {
-    try {
-      const key = researchContributorAccessService?.accountKeyForSubject(subject);
-      if (key !== undefined) {
-        const kind = accountKinds.kind(key);
-        return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
-      }
-    } catch { /* The free allowance is the fallback, not a known entitlement. */ }
+  const keyForSubject = (subject: string): string | undefined => {
+    try { return researchContributorAccessService?.accountKeyForSubject(subject); }
+    catch { return undefined; }
+  };
+  const kindFor = (key: string | undefined): { kind: AccountKind; confirmedFree: boolean } => {
+    if (key !== undefined) {
+      const kind = accountKinds.kind(key);
+      return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
+    }
     return { kind: "free", confirmedFree: false };
+  };
+  const atlasRequestLimits = {
+    authentication: () => bearerConcurrencyLimiter.tryAcquire(),
+    account: (key: string) => {
+      const classification = kindFor(key);
+      return { admission: accountRequestLimiter.admit(key, classification.kind), confirmedFree: classification.confirmedFree };
+    },
+    public: (key: string) => {
+      const wait = atlasPublicRateLimiter.consumeWithRetry!(key);
+      if (wait > 0) return { reason: "rate" as const, retryAfterSeconds: wait };
+      const release = atlasPublicConcurrencyLimiter.tryAcquire();
+      return release === undefined ? { reason: "concurrency" as const, retryAfterSeconds: 2 } : { release };
+    },
   };
   // The answers the free-use notice takes at sign-in, each token once (owner answer 419a, migration 0044): AskRigor's
   // terms page and Gemini's sign-in keep them in the same table.
@@ -604,12 +690,21 @@ export function createAskRigorHttpServer(
   // exists only beside the primary OAuth resource (its settings refuse to load without it). Gemini can't show the
   // free-use notice in its chat, so its sign-in shows it on AskRigor's own page to an account whose yes doesn't cover
   // the current notice, recording a yes as the terms page does (owner answer 419a; the owner, 27 Nov 2026).
+  const learningAvailable = (subject: string) => {
+    try {
+      // switch: conversation-learning, research-privacy
+      return atlasPagesHandler.learningControlsConfigured === true && process.env.ASKRIGOR_CONVERSATION_LEARNING === "dev" &&
+        process.env.ASKRIGOR_RESEARCH_PRIVACY === "dev" && researchContributorAccessService !== undefined &&
+        // switch: conversation-learning
+        isDevAccount(researchContributorAccessService.accountKeyForSubject(subject), devAccountKeysFromEnv());
+    } catch { return false; }
+  };
   const geminiSignIn = options.geminiSignIn === null
     ? undefined
     : options.geminiSignIn ?? geminiSignInFromEnv(researchAccessStore?.geminiSignInRows(), process.env,
       researchContributorAccessService === undefined || termsPageAnswers === undefined
         ? {}
-        : { notice: { access: researchContributorAccessService, answers: termsPageAnswers } });
+        : { notice: { access: researchContributorAccessService, answers: termsPageAnswers, learningAvailable } });
   const geminiLinks = geminiSignIn?.links;
   const researchContributionReviewConfig =
     options.researchContributionReviewService === undefined
@@ -646,6 +741,10 @@ export function createAskRigorHttpServer(
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
+  // A rollback can leave research online but remove the only account opt-out. Withhold the writer
+  // from both connectors, including calls from chats that received guidance before the restart.
+  const followUpSignals = atlasPagesHandler.learningControlsConfigured === true
+    ? options.followUpSignals ?? researchAccessStore?.followUpSignalStore(liveFollowUpRuleNames) : undefined;
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
   // Auth0's /continue. It records a yes on the connector's research accounts, keeps each token's one answer on the same
   // database, and answers 503 without them or while ASKRIGOR_AUTH0_TERMS_SECRET is unset.
@@ -653,6 +752,7 @@ export function createAskRigorHttpServer(
     settings: accountTermsSettingsFromEnv(),
     access: researchContributorAccessService,
     answers: termsPageAnswers,
+    learningAvailable,
     rateLimiter: createTokenBucketLimiter(PUBLIC_RATE_LIMIT),
   });
   const researchAccessRequired = oauthResourceServer !== undefined;
@@ -679,6 +779,7 @@ export function createAskRigorHttpServer(
   );
   const mcpServerOptions = (profile?: McpToolCatalogProfile, signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
@@ -704,6 +805,7 @@ export function createAskRigorHttpServer(
   });
   const claudeMcpServerOptions = (signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
@@ -725,16 +827,18 @@ export function createAskRigorHttpServer(
   });
   // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
   // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
-  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | undefined, Promise<string | undefined>>();
+  // The candidate and current versions are cached separately, including both Gemini modes.
+  const toolListVersions = new Map<string, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
     const catalog = serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
       ? "gemini-final-check" : serverOptions.mcpSurface;
-    let version = toolListVersions.get(catalog);
+    const cacheKey = `${catalog ?? "default"}:${serverOptions.plainReferenceCatalog === true ? "reference" : "current"}`;
+    let version = toolListVersions.get(cacheKey);
     if (version === undefined) {
       version = Promise.resolve()
         .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined })))
         .catch(() => undefined);
-      toolListVersions.set(catalog, version);
+      toolListVersions.set(cacheKey, version);
     }
     return version;
   };
@@ -788,7 +892,7 @@ export function createAskRigorHttpServer(
 
     if (
       await atlasPagesHandler.dispatch(request, response, {
-        pathname,
+        pathname, requestLimits: atlasRequestLimits,
         clientIp: resolveClientIp(request, trustedClientIpHeader),
       })
     ) {
@@ -936,7 +1040,7 @@ export function createAskRigorHttpServer(
     // by address when it isn't. Its slot is taken first, so checking tokens stays bounded too.
     const carriesBearer = request.headers.authorization !== undefined;
     const addressWait = () => {
-      const key = resolveClientIp(request, trustedClientIpHeader);
+      const key = addressLimitKey(resolveClientIp(request, trustedClientIpHeader));
       return rateLimiter.consumeWithRetry?.(key) ?? (rateLimiter.consume(key) ? 0 : 60);
     };
     if (!carriesBearer) {
@@ -985,8 +1089,9 @@ export function createAskRigorHttpServer(
           releasePermit = publicPermit;
           releaseBearer();
         } else {
-          const classification = kindFor(account);
-          const admission = accountRequestLimiter.admit(account, classification.kind);
+          const key = keyForSubject(account);
+          const classification = kindFor(key);
+          const admission = accountRequestLimiter.admit(key ?? account, classification.kind);
           if (!("release" in admission)) {
             writeMcpLimitRefusal(response, admission, "account", classification.confirmedFree);
             return;
@@ -1081,6 +1186,8 @@ export function createAskRigorHttpServer(
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
           if (leanSurface) serverOptions.leanCatalog = true;
+          serverOptions.plainReferenceCatalog = referenceCatalogForRequest(request, signIn, researchContributorAccessService);
+          if (serverOptions.plainReferenceCatalog) protectReferenceCache(response);
           // switch: relevant-instructions
           // Request-local: never infer the account from an unverified client header or cached catalog.
           serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&
@@ -1092,7 +1199,8 @@ export function createAskRigorHttpServer(
               ? "on" : "off";
           }
           const toolListVersion = await toolListVersionFor(profile, serverOptions);
-          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion,
+            youtubeAuditAddressBucket: addressLimitKey(resolveClientIp(request, trustedClientIpHeader)) });
         }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined
@@ -1546,14 +1654,7 @@ function writeMcpCorsPreflight(response: ServerResponse): void {
 function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, scope?: "account" | "address",
   confirmedFree = false): void {
   const { reason, retryAfterSeconds } = refusal;
-  const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;
-  const beginning = reason === "concurrency" ? "Too many requests are running at once."
-    : reason === "day" ? "This account has reached its daily request limit."
-    : `Too many requests from this ${scope}.`;
-  const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
-    (scope === "account" && confirmedFree && reason !== "day"
-      ? " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first."
-      : "");
+  const message = requestLimitMessage(refusal, scope, confirmedFree);
   const busy = reason === "concurrency";
   response.writeHead(busy ? 503 : 429, {
     "content-type": "application/json",

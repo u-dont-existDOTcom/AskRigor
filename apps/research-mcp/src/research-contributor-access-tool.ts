@@ -1,8 +1,18 @@
+import { EARLY_QUESTION_TEST } from "./early-question-rule.js";
+import { LIBRARY_HOUSEKEEPING_GUIDANCE } from "./findings/card-reminder.js";
+import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
+import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
+import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "./atlas/classification-guidance.js";
 import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
+import { withinDeadline } from "./deadline.js";
+import { COUNTS_GUIDANCE, RULE_DETAILS_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
+import { ANSWER_LAYOUT_REQUEST, answerLayout, currentFinalizeReminder, withPracticalLayout, type AnswerLayout } from "./practical-first.js";
 import {
   HEALTH_QUESTION_NOT_USED, HEALTH_QUESTION_ONLY_WITH_REGISTRATION, HEALTH_QUESTION_REQUEST,
   outsideHealthRegistered, usableHealthQuestion, type HealthQuestion,
@@ -11,10 +21,14 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   ADJUSTMENT_DETAILS,
+  DEFAULT_ANSWER_PREFERENCES,
+  type AnswerPreferences,
   CONTRIBUTION_PROBLEM_LIMITS,
   CONTRIBUTION_PROBLEM_RULES,
   NOTICE_ACCEPTED_BY,
   RESEARCH_STYLES,
+  RESEARCH_ACCESS_ACTIONS,
+  RESEARCH_REQUEST_ACCESS_ACTIONS,
   RESEARCH_ACCOUNT_REFERENCE_CHARACTERS,
   RESEARCH_MAP_CONSENT,
   RESEARCH_USE_NOTICE,
@@ -63,6 +77,7 @@ import {
   CORRECTION_REPORT_OFFER,
   FINALIZE_REMINDER,
   PLAIN_ANSWER_LIMITS,
+  PLAIN_ANSWER_OUTCOMES,
   plainAnswerClaimDigest,
   sameQuote,
   sentencesOf,
@@ -85,13 +100,13 @@ import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLA
 import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
-import { askedText, BALANCE_FORM, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
+import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
   FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
 import { ownerPointerById } from "./owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
-import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
+import { clientResultBytes, isChatGptCall, resultForClient, guidanceText, guidancePart } from "./tool-result.js";
 import {
   ANSWER_REVIEW_ASKED,
   ASKED_LIMIT,
@@ -153,8 +168,12 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
-import { OWN_READING_PLAN } from "./source-reading.js";
+import { OWN_READING_PLAN, OWN_READING_PLAN_COMPACT } from "./source-reading.js";
+import { KEY_SOURCE_FIRST_CHECK_GUIDANCE, KEY_SOURCE_FIRST_CHECK_COMPACT } from "./key-source.js";
+import { COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, COMMUNITY_LEADS_FIRST_CHECK_COMPACT } from "./community-leads.js";
 import { discoverySearchSchema } from "./open-discovery.js";
+import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
@@ -190,7 +209,8 @@ import {
   type ReportRefusalCode,
 } from "./atlas/report-door.js";
 import {
-  RESEARCH_RECEIPT_MAX_CHARACTERS,
+  RESEARCH_RECEIPT_MAX_CHARACTERS, RESEARCH_RECEIPT_MAX_AGE_MS,
+  plainAnswerAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
   type ResearchReceiptClaims,
@@ -219,37 +239,7 @@ const plainAnswerInputSchema = z.object({
 }).strict();
 
 export const manageResearchAccessInputSchema = z.object({
-  action: z.enum([
-    "inspect",
-    "accept_free_contributor",
-    "activate_paid_private",
-    "revoke",
-    "register_plain_answer",
-    "set_plain_answer_note",
-    "set_detailed_lesson_reports",
-    "set_findings_save",
-    // Owner answer 200a: runtime-only actions, named by the final check's share_offer (owner answer 189a).
-    "share_answer",
-    "delete_shared_answer",
-    // Owner answer 229a: a person's report of what worked for them, to the Atlas, and its take-down (runtime only).
-    "share_report",
-    "take_down_report",
-    // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
-    "set_research_steering",
-    "plan_research",
-    "list_calls",
-    // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
-    "owner_pointer",
-    // Owner answer 386b (21 Nov 2026; runtime only): end every Gemini link of this account, from any connected app.
-    "disconnect_gemini",
-    // Owner answer 395b (21 Nov 2026, runtime only): a test round's pause of a dev account's planning call.
-    "pause_research_planner",
-    // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
-    // test window for the research switches.
-    "set_research_trial",
-    "inspect_own_dossier",
-    "publish_own_dossier",
-  ]),
+  action: z.enum(RESEARCH_ACCESS_ACTIONS),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
     .describe("With register_plain_answer: the plain answer and its claims."),
@@ -329,6 +319,13 @@ export const manageResearchAccessOutputSchema = z.object({
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
+  answer_layout: z.unknown().optional(),
+  learn_from_conversation: z.literal(true).optional(),
+});
+const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
+  // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
+  action: z.string(),
+  ...requestAccountLaterInputs,
 });
 
 /**
@@ -344,7 +341,10 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  atlas_classification_guidance: z.string().optional(),
   owner_dossier: z.record(z.string(), z.unknown()).optional(),
+  conversation_learning: z.boolean().optional(),
+  follow_up_sharing: z.enum(["off", "counts", "rule_details"]).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -386,6 +386,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   sharedAnswerDeleted: z.boolean().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
+  researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
   // The owner's report of 6 Nov 2026 (runtime only, owner answer 189a): inspect's next step for an account whose research
   // waits on the free-use notice; since 11 Nov, register_plain_answer's and plan_research's too, for an app that hands its
   // model only the structured content.
@@ -410,6 +411,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     }).strict()),
     // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
     discovery_searches: z.array(discoverySearchSchema).optional(),
+    coverage_plan: researchCoveragePlanSchema.optional(),
+    coverage_receipt: z.string().optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -569,7 +572,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "its shape, and what keeps it truthful."),
   // Enforcing HRP, stage 1 (runtime only): what can stop the answer, here as well as in the text.
   what_stops: whatStopsSchema.optional()
-    .describe("With plan_research, while AskRigor keeps a findings ledger: the six checks that stop a whole answer, " +
+    .describe("With plan_research, while AskRigor keeps a findings ledger: the seven checks that stop a whole answer, " +
       "each in its scope, once the call gives a usable answer_draft and research_target; everything else is a note to " +
       "fix or dispute."),
   // Owner answer 395b (runtime only): when a dev account's paused planning call starts again; null once none runs. Only
@@ -591,12 +594,13 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     indirectEvidence: z.boolean(),
     fullProtocol: z.boolean(),
     closingComparison: z.boolean(),
-    sameDepth: z.boolean().optional(),
     healthDeclaration: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
+    evidenceMatch: z.boolean().optional(),
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
+    panelAnswer: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -750,6 +754,7 @@ export interface ResearchContributorToolOptions {
   atlasReviewAvailable?: boolean;
   ownerDossiers?: OwnerDossierPublisher;
   ownerConflictReader?: () => DossierConflictReader;
+  followUpSignals?: boolean;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -783,6 +788,7 @@ export interface ResearchContributorToolOptions {
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
   atlasReports?: AtlasReportDoor;
+  atlasResearchRequests?: AtlasResearchRequestDoor;
   /** The secret plan_research keys its menu digest with (the review of 12 Nov 2026); undefined: no digest. */
   menuDigestSecret?: () => string | undefined;
   /** AskRigor's own planning call (owner answer 298b), for dev accounts; undefined or not enabled: every account plans as before. */
@@ -801,6 +807,7 @@ export interface ResearchContributorToolOptions {
   askrigorHolds?: AskRigorHoldsOptions;
   /** AskRigor#477 stage 1: research dossiers are saved (ASKRIGOR_RESEARCH_DOSSIERS), so plan_research may ask for one. */
   researchDossiers?: boolean;
+  atlasClassification?: boolean;
   /**
    * AskRigor#477 stage 2: public dossiers are on (ASKRIGOR_PUBLIC_DOSSIERS), so the dossier's shape asks for stage 2's
    * declarations too; otherwise it is stage 1's as released.
@@ -809,7 +816,7 @@ export interface ResearchContributorToolOptions {
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026): while the findings ledger is on for the account (whether it is
    * one of the owner's development accounts is given), plan_research says up front what can stop an answer at the final
-   * check (the owner's note on question 338): the six whole-answer stops.
+   * check (the owner's note on question 338): the seven whole-answer stops.
    */
   findingsLedger?: (devAccount: boolean) => boolean;
   /**
@@ -839,13 +846,14 @@ export interface ResearchContributorToolOptions {
    * Promise P90: whether AskRigor's own plan reaches for evidence one step away on this account (research-planner.ts).
    * Undefined or false: the plan is made as before.
    */
-  sameDepth?: (accountKey: string, devAccount: boolean) => boolean;
   indirectEvidence?: (accountKey: string, devAccount: boolean) => boolean;
   /**
    * Owner answer 416a: whether the closing comparison counts what was read and takes the paper's sentence on this
    * account (closing-comparison.ts), which the registration's result then says. Undefined or false: it is as before.
    */
   closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether the caller gets the trial's claim-level evidence review instructions. */
+  evidenceMatch?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
   /**
@@ -859,6 +867,7 @@ export interface ResearchContributorToolOptions {
    * own plan opens its rubric for any field. Undefined or false: every text, rubric and result is as before.
    */
   healthDeclaration?: (accountKey: string, devAccount: boolean) => boolean;
+  practicalFirst?: (devAccount: boolean) => boolean;
 }
 
 export interface ResearchMapOptions {
@@ -892,7 +901,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceFirstId?: string; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
-    hrpCoreHash?: string;
+    hrpCoreHash?: string; answerLayout?: AnswerLayout; layoutAtRegistration?: true;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -1076,7 +1085,7 @@ export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outda
       ? `This account has no recorded acceptance covering the current free contributor notice (${RESEARCH_USE_NOTICE_VERSION}). ` +
         "It needs to accept the current notice before free research can continue. "
       : `AskRigor's free contributor notice has changed from ${outdatedNoticeVersion} to ${RESEARCH_USE_NOTICE_VERSION}. ` +
-        "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+        "The account needs to accept the current notice before free research can continue. ";
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the notice and the optional question go word for word
   // as before, with why: they are what the person agrees to; the yes is said as what accept_free_contributor records.
   if (plain) {
@@ -1131,7 +1140,7 @@ export function noticeAcceptanceSentence(acceptance: ResearchAccessView["accepta
  */
 export function plainAnswerRequest(note: boolean, accounting = false, planned = false): string {
   const { textCharacters, claims, claimCharacters } = PLAIN_ANSWER_LIMITS;
-  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action " +
+  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or search unclear terms before the screen if needed, a short screen, action " +
     "plan_research, the tasks chosen, then finalize_research; when a result says to ask the person and wait, your " +
     "reply is that question and the turn ends there. " + SOURCE_FIRST_REGISTER +
     "Before research elsewhere, write the short answer you would give without AskRigor's tools, and register it " +
@@ -1156,10 +1165,9 @@ export const CALL_RECORD_SENTENCE = "When the person asks whether AskRigor recei
   "lists the calls AskRigor received from this signed-in account in the last 7 days, without their content.";
 
 // Owner answer 279a (9 Nov 2026): the framing goes with the plain answer, before any research call.
-const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, the question the person most likely " +
-  "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
-  "up to three questions whose answers could change what to research (none when it is clear). The result says " +
-  "whether to ask the person before researching. " + FORM_PEOPLE_USE;
+const FRAMING_REQUEST = "Give later_inputs.framing: likely_question, what they most likely mean; premise_doubts, " +
+  "what looks inverted, unclear or possibly false; redirecting_questions, up to three questions. " +
+  EARLY_QUESTION_TEST + " " + FORM_PEOPLE_USE;
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -1184,6 +1192,16 @@ export const researchConnectionSchema = z.object({
 }).strict();
 
 export type ResearchConnection = z.infer<typeof researchConnectionSchema>;
+
+/** Both the public manifest and a refused research call give the same route to the actual notice. */
+function researchNoticeDirection(noticeElsewhere: boolean | undefined): string {
+  return guidancePart(noticeElsewhere === true
+    // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a).
+    ? "This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
+      "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
+      "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here."
+    : "Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.");
+}
 
 /** The connection status for this request, or undefined when /mcp has no OAuth or the call came through an Action. */
 export async function researchConnection(
@@ -1229,7 +1247,7 @@ export async function researchConnection(
       next_step: access === "unavailable"
         ? "AskRigor could not read this account's research mode just now; try again shortly."
         : access === "mode_not_chosen"
-          ? `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`
+          ? `${mapped.message} ${researchNoticeDirection(options.noticeElsewhere)}`
           : mapped.message,
     };
   }
@@ -1270,7 +1288,15 @@ export function createManageResearchAccessHandler(
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
     const plain = options.plainGuidance?.(extra) === true;
-    return withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    const result = withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    if (options.service === undefined || input.action !== "inspect" || result.isError === true || result.structuredContent?.steering === undefined) return result;
+    const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
+    if ("error" in auth) return result;
+    const key = options.service.accountKeyForSubject(auth.subject);
+    // switch: account-preferences
+    if (!accountPreferencesEnabled(key)) return result;
+    const saved = await options.service.readAnswerPreferences(key).catch(() => null);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null, true), isChatGptCall(extra));
   };
 }
 
@@ -1378,7 +1404,7 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
     : manageResearchAccessRuntimeOutputSchema.safeParse({ ...structured, problems: [...problems, sentence] });
   return {
     ...result,
-    content: [...result.content, { type: "text", text: sentence }],
+    content: [...result.content, guidanceText(sentence)],
     ...(changed?.success === true ? { structuredContent: changed.data } : {}),
   };
 }
@@ -1403,14 +1429,35 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
     pendingRecordRevokes.set(accountKey, pending);
   }
-  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
-    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
+  return accessError("invalid_request", "Your research access is still active. Revoking it deletes your research record; " +
+    "daily copies on AskRigor's server can keep deleted steps, normally for up to 14 days (longer if a daily copy fails). " +
+    `You can download your research first at ${recordDownloadUrl}. ` +
     "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
     "This confirmation lasts 15 minutes.");
 }
 
+// Only a digest of a verified registration and a delivery bit, never its text or account.
+// Bounded to one process and the lifetime of the existing signed receipt.
+type DeferredClassification = Map<string,{ expires: number; sent: boolean }>;
+const deferredClassification: DeferredClassification = new Map();
+function rememberClassification(state: DeferredClassification, key: string, expires: number, sent: boolean): void {
+  for (const [id, entry] of state) if (entry.expires < Date.now()) state.delete(id);
+  if (state.size >= 4096 && !state.has(key)) state.delete(state.keys().next().value!);
+  state.set(key,{expires,sent});
+}
+
 function manageResearchAccess(options: ResearchContributorToolOptions) {
+  // A proposal is not a write. Short-lived, one-use, account-bound, with the exact proposed revision and patch.
+  // A process restart or a request routed to another process can only refuse, never apply an unconfirmed edit.
+  const pendingPreferences = new Map<string,{key:string;revision:string|null;choices:AnswerPreferences;expires:number}>();
+  const labels = {
+    terms: {plain:"Plain words",more:"More explanation"},
+    length: {concise:"Concise",standard:"Standard",detailed:"Detailed"},
+    layout: {automatic:"Automatic",paragraphs:"Prefer paragraphs",bullets:"Prefer bullets"},
+  } as const;
+  const summary = (v:AnswerPreferences)=>[labels.terms[v.terms],labels.length[v.length],labels.layout[v.layout]].join("; ");
+  const editResult = (text:string):CallToolResult=>({content:[{type:"text",text}],structuredContent:{ok:true}});
   return async (
     input: Record<string, unknown>,
     extra: ResearchOperationExtra | undefined,
@@ -1418,6 +1465,42 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
   ): Promise<CallToolResult> => {
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
     if ("error" in auth) return auth.error;
+    if ((input.action === "prepare_answer_preferences") !== (input.answerPreferences !== undefined) ||
+        (input.action === "confirm_answer_preferences") !== (input.preferencesConfirmation !== undefined)) {
+      return accessError("invalid_request","Use later_inputs.answerPreferences only with prepare_answer_preferences, and later_inputs.preferencesConfirmation only with confirm_answer_preferences.");
+    }
+    if ((input.action === "prepare_answer_preferences" || input.action === "confirm_answer_preferences") &&
+        Object.keys(input).some(k=>!["action","answerPreferences","preferencesConfirmation","tool_list_version"].includes(k))) {
+      return accessError("invalid_request","Give only the proposed preference choices or the confirmation for this action.");
+    }
+    const requests = options.atlasResearchRequests;
+    if (requests && (requests.enabled || requests.readOnly)) {
+      const submitting = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[0];
+      const withdrawing = input.action === RESEARCH_REQUEST_ACCESS_ACTIONS[1];
+      if (submitting || withdrawing || input.atlasResearchRequest !== undefined || input.researchRequestNumber !== undefined) {
+        const parsed = manageResearchAccessWithRequests.safeParse(input);
+        if (!parsed.success || submitting !== (input.atlasResearchRequest !== undefined) ||
+            withdrawing !== (input.researchRequestNumber !== undefined) ||
+            Object.keys(input).some(k => !["action","atlasResearchRequest","researchRequestNumber","tool_list_version"].includes(k))) {
+          return accessError("invalid_request", "Send the exact research proposal only after the person agrees, or name your own request to withdraw.");
+        }
+        if (!options.service || (submitting && !requests.enabled)) return accessError("sharing_unavailable", "Research requests are closed. Nothing was sent.");
+        try {
+          if (submitting) await options.service.activeAccount(auth.subject);
+          const result = submitting
+            ? await submitResearchRequest(requests, auth.subject, options.service.accountKeyForSubject(auth.subject), parsed.data.atlasResearchRequest!)
+            : await requests.store.write(requests.participantKeyFor(auth.subject), "withdraw", parsed.data.researchRequestNumber!);
+          if (!result.ok) return accessError("share_refused", "Nothing changed. A proposal needs a current checked question, the exact copy and the person's clear yes. Only your own request can be withdrawn.");
+          const id = submitting ? result.id! : parsed.data.researchRequestNumber!;
+          const page = submitting ? requests.publicOrigin + "/atlas/research-requests/" + id : null;
+          return { content: [{ type: "text", text: submitting
+            ? (result.duplicate ? "This question is already listed or waiting for review: " : "Sent privately for reading before publication: ") + page +
+                ". It is an idea for independent researchers, not research funded or carried out by AskRigor. You can withdraw your own proposal on its page."
+            : id + " was withdrawn." }],
+            structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ok:true,researchRequest:{id,page,duplicate:result.duplicate}}) };
+        } catch { return accessError("share_refused", "Research requests are unavailable. Nothing was sent or withdrawn."); }
+      }
+    }
     // Owner answer 482c: the health-and-safety declaration goes with the registration alone, whatever the switch says.
     if (input.health_question !== undefined && input.action !== "register_plain_answer") {
       return accessError("invalid_request", HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
@@ -1440,6 +1523,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     }
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
+    }
+    if (input.action !== "inspect" && input.learn_from_conversation !== undefined) {
+      return accessError("invalid_request", "later_inputs.learn_from_conversation goes only with action inspect.");
     }
     if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
       return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
@@ -1657,7 +1743,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // gives it to the account's own AI (the trial's own_ai arm, or dev). Any other account's later_inputs.asked is
         // read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
-        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question, same-depth, health-declaration
+        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, evidence-match, named-question, health-declaration
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         const trialArm = plannerTrialArm(options, accountKey, devAccount);
         if (parsed.own_ai_plan !== undefined && trialArm !== "own_ai") {
@@ -1680,7 +1766,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // planning call to say whether it tells the AI to go on; and the secret that signs the menu's mark for it.
         const latest = parsed.asked === undefined ? undefined : latestMessage(parsed.asked);
         // Owner answer 457: the first look's trial, on a dev account while ASKRIGOR_FIRST_LOOK is enabled.
-        const sameDepth = options.sameDepth?.(accountKey, devAccount) === true;
         const firstLook = options.firstLook?.(accountKey, devAccount) === true;
         // Owner answer 482c: the health-and-safety declaration, where its switch holds. One that can't be used is not
         // signed; the result says so, and the registration goes ahead.
@@ -1691,7 +1776,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           parsed.framing, planner?.enabled === true
             ? { planner, asked, reviewed, latest, markSecret: options.menuDigestSecret?.(),
               indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
-              ...(sameDepth ? { sameDepth } : {}), ...(firstLook ? { firstLook: true } : {}),
+              ...(firstLook ? { firstLook: true } : {}),
               ...(healthDeclaration ? { anyField: true } : {}) } : undefined,
           options.askrigorHolds, asked, isChatGptCall(extra), devAccount,
           options.claimAccounting?.(accountKey, devAccount) === true,
@@ -1712,8 +1797,36 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           fullResearchAuthorized(parsed.asked, parsed.full_research_authorization),
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
+          (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id },
+          options.practicalFirst?.(devAccount) === true ? answerLayout(parsed.answer_layout) : undefined);
+      }
+      if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
+        const key = options.service.accountKeyForSubject(auth.subject);
+        // switch: account-preferences
+        if (!accountPreferencesEnabled(key)) return accessError("dev_account_required","Answer preferences are unavailable for this account.");
+        await options.service.activeAccount(auth.subject);
+        const now = Date.now();
+        for (const [code,pending] of pendingPreferences) if (pending.expires <= now) pendingPreferences.delete(code);
+        if (parsed.action === "prepare_answer_preferences") {
+          const current = await options.service.readAnswerPreferences(key);
+          const before = current?.choices ?? DEFAULT_ANSWER_PREFERENCES;
+          const choices = {...before,...parsed.answerPreferences!};
+          if (summary(before) === summary(choices)) return editResult("Your answer preferences already have these choices: "+summary(before)+". No change was saved.");
+          if (pendingPreferences.size >= 512) return accessError("invalid_request","Too many pending preference changes. Try again later or use your Preferences page.");
+          const code = randomBytes(16).toString("hex");
+          pendingPreferences.set(code,{key,revision:current?.revision??null,choices,expires:now+10*60_000});
+          return editResult("Proposed change for future answers. Before: "+summary(before)+". After: "+summary(choices)+
+            ". Subjects and check-back time stay unchanged. Nothing has been saved. Show the person the change and ask them to confirm. Only if they agree, call manage_research_access with action confirm_answer_preferences and later_inputs: {\"preferencesConfirmation\":\""+code+"\"}. This confirmation lasts 10 minutes.");
+        }
+        const code = parsed.preferencesConfirmation!, pending = pendingPreferences.get(code);
+        if (!pending || pending.key!==key) return accessError("invalid_request","There is no current confirmation for this account. Nothing was saved. Prepare the change again.");
+        pendingPreferences.delete(code);
+        const saved = await options.service.saveAnswerPreferences(key,pending.revision,pending.choices);
+        if (!saved) return accessError("invalid_request","Your preferences changed after the proposal. Nothing was overwritten. Review the current choices and prepare the change again.");
+        const readback = await options.service.readAnswerPreferences(key);
+        if (readback?.revision!==saved.revision) return accessError("invalid_request","AskRigor could not confirm the saved choices. Review your Preferences page.");
+        return editResult("Your answer preferences are saved: "+summary(readback.choices)+". Subjects and check-back time were not changed.");
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -1752,6 +1865,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             extra?.surface !== "action" && findingsReviewAccess(extra, options).authorized),
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
+          options.evidenceMatch?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
@@ -1760,7 +1874,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first,
+          options.practicalFirst?.(devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1777,7 +1892,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }
         await options.service.setFindingsSave(auth.subject, parsed.findingsSave!);
         return {
-          content: [{ type: "text", text: parsed.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF }],
+          content: [guidanceText(parsed.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF)],
           structuredContent: manageResearchAccessOutputSchema.parse({ ok: true, findingsSave: parsed.findingsSave }),
         };
       }
@@ -1830,6 +1945,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               error: { code: "trial_off", message: TRIAL_OFF_NOTHING_CHANGED } }),
             isError: true,
           };
+        }
+        if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
+          return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");
         }
         if ((parsed.researchTrial?.ownAiPlanner === true || parsed.researchTrial?.ownAiPlanAdditions === true) &&
           trial.modes.ownAiPlanner !== "trial") {
@@ -1885,14 +2003,28 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const settings = access.status === "ACTIVE" && access.mode !== null
         ? await options.service.activeAccount(auth.subject).catch(() => undefined)
         : undefined;
+      // switch: conversation-learning
+      if (parsed.action === "inspect" && parsed.learn_from_conversation && options.followUpSignals && devAccount && extra?.surface !== "action" && settings !== undefined) {
+        return {
+          content: [guidanceText(MANUAL_LESSON_GUIDE)],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+            ok: true, access, next_step: MANUAL_LESSON_GUIDE, detailedLessonReports: settings.detailedLessonReports,
+          }),
+        };
+      }
       const plain = settings !== undefined && options.plainAnswer !== undefined &&
           plainAnswerRequested(settings.mode)
         ? { note: settings.plainAnswerNote }
         : undefined;
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
+      // switch: conversation-learning
+      const canOfferLearning = options.followUpSignals && devAccount && extra?.surface !== "action";
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) : undefined;
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (canOfferLearning
+          ? (outdatedNoticeVersion !== undefined ? " Tell the person: " + LEARNING_NOTICE_RESET :
+            " Tell the person that automatic follow-up learning stays off when joining in chat.") +
+            " They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode
@@ -1920,6 +2052,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Owner answer 482c: whether the research target touches health or safety, asked with the plain answer.
       const healthRequest = plain !== undefined && options.healthDeclaration?.(accountKey, devAccount) === true
         ? HEALTH_QUESTION_REQUEST : undefined;
+      const layoutRequest = plain !== undefined && options.practicalFirst?.(devAccount) === true
+        ? ANSWER_LAYOUT_REQUEST : undefined;
       const chatgpt = isChatGptCall(extra);
       const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !chatgpt
         ? planBuildingLine(planned) : undefined;
@@ -1944,6 +2078,21 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? "For a regression run, set_findings_save can turn findings-card saving off before the run and back on " +
           "after it. The final check, its caveats and the answer stay the same."
         : undefined;
+      // A chat acceptance alone never enrolls the account in learning. The web control is independent.
+      // switch: conversation-learning
+      const learning = options.followUpSignals && devAccount && extra?.surface !== "action" && settings?.mode === "FREE_CONTRIBUTOR" &&
+        (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
+        ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
+      const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
+        .catch(() => undefined), 250, undefined) : undefined;
+      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "rule_details" : "counts";
+      const learningGuidance = learning === undefined ? undefined : learning
+        ? LEARNING_GUIDANCE + (sharing === "rule_details" ? RULE_DETAILS_GUIDANCE : COUNTS_GUIDANCE)
+        : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
+      // switch: conversation-learning
+      const manualLearning = options.followUpSignals && devAccount && extra?.surface !== "action" && parsed.action === "inspect" && settings !== undefined
+        ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
+        : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const freeAccountGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
         access.mode === "FREE_CONTRIBUTOR" && settings?.mode === "FREE_CONTRIBUTOR" &&
@@ -1963,8 +2112,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared].filter(Boolean).join(" ");
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, layoutRequest, firstLine,
+        correctionReportStep, notShared, learningGuidance, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
@@ -1999,30 +2148,35 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, freeAccountGuidance, senseReference, transferDisclosure].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, guidancePart(freeAccountGuidance), guidancePart(senseReference), transferDisclosure].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
+            (layoutRequest === undefined ? "" : ` ${layoutRequest}`) +
             (firstLine === undefined ? "" : ` ${firstLine}`) +
             (settings === undefined
               ? ""
-              : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
-            (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
-            (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
+              : ` ${guidancePart(settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF)}`) +
+            (detailedReportsRequest === undefined ? "" : ` ${guidancePart(detailedReportsRequest)}`) +
+            (learningGuidance === undefined ? "" : ` ${guidancePart(learningGuidance)}`) +
+            (manualLearning === undefined ? "" : ` ${guidancePart(manualLearning)}`) +
+            (correctionReportStep === undefined ? "" : ` ${guidancePart(correctionReportStep)}`) +
+            (parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? " " + guidancePart(RESEARCH_REQUEST_GUIDANCE) : "") +
             // switch: findings-save-off
-            (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
-            (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
-            roleMessage + (saveGuidance === undefined ? "" : ` ${saveGuidance}`) +
-            (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
+            (settings === undefined || !devAccount ? "" : ` ${guidancePart(settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF)}`) +
+            (findingsSaveRequest === undefined ? "" : ` ${guidancePart(findingsSaveRequest)}`) +
+            guidancePart(roleMessage) + (saveGuidance === undefined ? "" : ` ${guidancePart(saveGuidance)}`) +
+            (settings === undefined ? "" : ` ${guidancePart(steeringInspectText(settings.steering))}`) +
             (learnMode === undefined ? ""
-              : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept, ownAiAlways(options, devAccount))}`) +
-            (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
-            (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${SAFETY_LIMITS_INSPECT_SENTENCE}` : "") +
-            (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
-              `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); if the person asks to disconnect Gemini, ` +
-              "call manage_research_access with action disconnect_gemini.") +
-            (paidPrivateGuidance === undefined ? "" : ` ${paidPrivateGuidance}`) +
-            ` ${referenceGuidance}`,
+              : ` ${guidancePart(learnModeInspectSentence(learnMode.on, learnMode.kept, ownAiAlways(options, devAccount)))}`) +
+            (options.callRecord === undefined ? "" : ` ${guidancePart(CALL_RECORD_SENTENCE)}`) +
+            (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${guidancePart(SAFETY_LIMITS_INSPECT_SENTENCE)}` : "") +
+            (geminiLinks === undefined || geminiLinks === 0 ? "" : " " + guidancePart(
+              `This account is connected to Google Gemini (${geminiLinks === 1 ? "one link" : `${geminiLinks} links`})`,
+              `This account is connected to Google Gemini (${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}).`) + "; " +
+              guidancePart("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.", "If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.")) +
+            (paidPrivateGuidance === undefined ? "" : ` ${guidancePart(paidPrivateGuidance)}`) +
+            ` ${guidancePart(referenceGuidance)}`,
         }],
         structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
           ok: true,
@@ -2037,7 +2191,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, freeAccountGuidance, referenceGuidance]
+          ...(learning === undefined ? {} : { conversation_learning: learning, follow_up_sharing: sharing }),
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, freeAccountGuidance, referenceGuidance,
+            manualLearning]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
@@ -2098,10 +2254,10 @@ function listedCalls(calls: readonly ListedCall[], page: z.infer<typeof callsPag
     const more = total - shown;
     const nextBefore = more > 0 && shown > 0 ? calls[shown - 1]!.received_at : undefined;
     const where = more === 0 ? "" : shown === 0
-      ? " This result shows none of them; call list_calls again with a smaller later_inputs.callsPage limit."
+      ? guidancePart(" This result shows none of them; call list_calls again with a smaller later_inputs.callsPage limit.")
       : ` This result shows the newest ${shown} of them; ${total === 500 ? "older ones are" : more === 1
-        ? "1 older one is" : `${more} older ones are`} not shown: for the next, call list_calls again with ` +
-        `later_inputs.callsPage {"before": "${nextBefore}"}.`;
+        ? "1 older one is" : `${more} older ones are`} not shown: ` +
+        guidancePart(`for the next, call list_calls again with later_inputs.callsPage {"before": "${nextBefore}"}.`, "For the next page, call list_calls again with later_inputs.callsPage.before set to `calls_page.next_before`.");
     const text = [count + where + " Times are UTC. A call made without signing in isn't recorded. " +
       "This call itself appears from the next listing.", ...calls.slice(0, shown).map(line)].join("\n");
     return { content: [{ type: "text", text }], structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
@@ -2205,7 +2361,6 @@ async function plainAnswerAccount(
  * and a binding to the account, with the receipt's issue time and order. The receipt holds no text of the plain answer,
  * goes back to the client and is never stored; the text and its claims are not kept.
  */
-const BALANCED_READING = "Apply when a person, in any language, is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it. Not for lookups or mechanism questions, or when the person limits the answer, though a serious known harm is still named in one line; urgent action comes first. Before searching, list the outcomes that would matter to that person, wanted and unwanted, soon and years later, including death, serious illness and daily function from any cause: a study's main endpoint does not set the list. Give the unwanted outcomes their own searches, read at least to the same depth (key sources on each side read at the same level, full text or abstract, not the same number of sources) and with the same rigor as the wanted ones, using the designs that can detect them, and search the main other options, doing nothing or usual care included, by name, for both their benefits and their harms (DoseRouteFormContextComparator, OtherOptionsAreNotEvidenceAgainst). Look for harms where they are recorded, since journal reports of trials often leave them out: registry result tables, regulators' reviews and labels, longer and observational studies, and people's reports; say which you reached. For each side say how it was measured, in how many people, for how long and against what, and what the evidence could not have detected (UnknownIsNotZero). Set benefit beside harm as absolute numbers, each with its severity, and net them only for the same group and period; if the evidence has them only for different groups or periods, label each and do not net them (NNTAndNNH). Say which side rests on thinner evidence and whether it was studied less or searched less here. Equal depth is not equal weight: each side keeps the weight its evidence earns (UncertaintyIsNotSymmetry, HarmWarningCalibration). This orders the evidence; it adds no recommendation.\n\nWith finalize_research, declare " + BALANCE_FORM;
 
 async function registerPlainAnswer(
   service: ResearchContributorAccessService,
@@ -2220,7 +2375,7 @@ async function registerPlainAnswer(
   // Promise P90: indirect, whether the plan reaches for evidence one step away on this account.
   // Owner answer 457: firstLook, whether the plan may put the question in lane first_look on this account.
   planning?: { planner: ResearchPlanner; asked: string | undefined; reviewed?: boolean; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; anyField?: boolean },
   // The owner, 14 Nov 2026: what AskRigor already holds for the question, read while the plan is made.
   holds?: AskRigorHoldsOptions,
   // Owner answer 307b: the person's own words, on any account, when the call passed them on (later_inputs.asked). The
@@ -2244,11 +2399,11 @@ async function registerPlainAnswer(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the asks and HRP's core read as reference.
   plainGuidance = false,
   shown: (result: CallToolResult, plain?: boolean) => CallToolResult = (result) => result,
-  sameDepth = false,
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
   source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined; id?: string | undefined },
+  layout?: AnswerLayout,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2282,7 +2437,7 @@ async function registerPlainAnswer(
   const paidAdditions = before === undefined ? trial?.additions : undefined;
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
-  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth, ...(before === undefined ? {} : { sourceFirst: true }) };
+  const plannerRules = { accounting, indirect: trial?.indirect === true, ...(before === undefined ? {} : { sourceFirst: true }) };
   // Owner answer 303a: with learn mode on, AskRigor's own planning call gets the account's own earlier menu choices; a
   // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
   // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
@@ -2367,6 +2522,7 @@ async function registerPlainAnswer(
     ...(originalOrder === undefined ? {} : { original_order: originalOrder }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
+    ...(layout === undefined ? {} : { al: submission === undefined ? layout : prior?.answerLayout ?? "usual" }),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
   const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
@@ -2392,26 +2548,27 @@ async function registerPlainAnswer(
   // the receipts' signed order (#394's run: q136-weak-lead-given registered again after research began, and both results
   // said "registered before research").
   const summaryOf = (lane: PlannedMenu["lane"] | undefined): string =>
-    `Plain answer registered: ${count === 1 ? "1 claim" : `${count} claims`}, signed with the time. The ` +
-    "final check compares the answer with the latest plain answer this account registered for the research target " +
+    `Plain answer registered: ${count === 1 ? "1 claim" : `${count} claims`}, signed with the time. ` +
+    guidancePart("The final check compares the answer with the latest plain answer this account registered for the research target " +
     "before the research's first receipt, so one registered after research began is not compared; if one for this " +
-    "research target was registered before the research began, pass that receipt too. " +
-    (namedVideos.length === 0 ? "" : "A signed reading of a YouTube video the person named does not count as research elsewhere; " +
-      "other research receipts do. ") +
+    "research target was registered before the research began, pass that receipt too. ") +
+    (namedVideos.length === 0 ? "" : guidancePart("A signed reading of a YouTube video the person named does not count as research elsewhere; " +
+      "other research receipts do. ")) +
     // Owner answer 413a (the review of 24 Nov 2026, F3): AskRigor's own plan (lane) has accounted for the claims, and is to
     // be sent as it is; where there is none, the AI's menu does.
-    (accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
-      : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + "Pass " +
+    guidancePart(accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
+      : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + guidancePart("Pass " +
     "this research_receipt to finalize_research with the others; there, plain_answer_comparison gives each claim, " +
-    "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check " +
+    `copied exactly as listed here, with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}. `,
+    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, " + `with outcome: ${PLAIN_ANSWER_OUTCOMES.join(", ")}.`) +
     // Owner answer 416a: what can back a point, and its paper's sentence, said before the research where the switch holds.
-    `it. ${closingComparison ? `${CLOSING_COMPARISON_REGISTERED} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
+    `${closingComparison ? `${guidancePart(CLOSING_COMPARISON_REGISTERED)} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
       `${index + (accounting ? 1 : 0)} ${JSON.stringify(claim)}`).join("; ") + ". " +
     // #434 (8 Nov 2026): a final check given the question in other words, after the person said "continue", found no
     // plain answer for it, and the answer ended without the comparison.
-    `Research target, as signed: ${JSON.stringify(plainAnswer.researchTarget)}. Give finalize_research this ` +
+    guidancePart(`Research target, as signed: ${JSON.stringify(plainAnswer.researchTarget)}. Give finalize_research this ` +
     "research_target word for word, in a later turn too (only case and spacing are ignored): a reworded one can't be " +
-    "matched to this plain answer, and the answer then ends without the comparison. " +
+    "matched to this plain answer, and the answer then ends without the comparison. ") +
     // Owner answer 482c: declared outside health and safety, the reason and what the final check will and will not
     // ask; a declaration that can't be used, said so.
     (health === null ? `${HEALTH_QUESTION_NOT_USED} ` : health?.touches_health_or_safety === false
@@ -2420,7 +2577,7 @@ async function registerPlainAnswer(
     (namedVideos.length === 0 ? "" : `The person's words link ${namedVideos.length === 1 ? "a YouTube video" :
       `${namedVideos.length} YouTube videos`}: at the final check, a finding about a video the person named may link ` +
       "it, with named_videos in later_inputs.findings_card, as the person gave its address. ") +
-    (account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "");
+    guidancePart(account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${guidancePart(FULL_RESEARCH_PENDING_REQUEST)}` : "");
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.
@@ -2468,7 +2625,7 @@ async function registerPlainAnswer(
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
   // becomes of HRP's core. Its receipt, its menu and its outline are the ones made for it.
   const resultWith = (held: AskRigorHolds | undefined, status: HrpCoreStatus | undefined,
-    review?: Review, omitTrialRequest = false, plain = plainGuidance): CallToolResult => {
+    review?: Review, omitTrialRequest = false, plain = plainGuidance, coverageInstruction = true): CallToolResult => {
   const handed = status === "here" ? unheldCore : undefined;
   const improved = review?.improvement;
   const added = improved?.details;
@@ -2496,11 +2653,10 @@ async function registerPlainAnswer(
   const request = plannerTrial?.status === "pending" && !omitTrialRequest
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
-  const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
-    "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
-    "If their answer changes the target, register anew with the prior source_first_receipt. " +
-    screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
+  const markedScreen = (coverage: boolean) => before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
+    sourceReading(before) + "After the check, honor their research style. Ask remaining qualifying facts together once; " +
+    "guided confirms if none. If their answer changes the target, register anew with prior source_first_receipt. " +
+    screenFirst(accounting, plain, true, coverage) + " Give later_inputs.source_first beside researchMenu as " +
     SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
   const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
   const isFallback = callerFallback || omitTrialRequest;
@@ -2515,14 +2671,14 @@ async function registerPlainAnswer(
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const sourceFallback = (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
-    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true);
+  const sourceFallback = (coverage: boolean) => (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
+    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true, coverage);
   const plannedSource = before !== undefined && made !== undefined ? (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) +
     " The source or term result is signed. Use the meaning in research_plan.about, keep the original signed research target. " +
     "If the person clarifies, register anew with the prior receipt in later_inputs.source_first_receipt. " : undefined;
   const firstStep = request !== undefined ? markedRegister : made !== undefined
     ? (plannedSource ?? "") + plannedGuidance(framing, made, review?.compact !== true, before)
-    : (sourceResult === undefined ? markedScreen : sourceFallback) ?? framingGuidance(account.steering, framing, accounting, plain);
+    : (sourceResult === undefined ? markedScreen(coverageInstruction && chatGpt) : sourceFallback(coverageInstruction && chatGpt)) ?? framingGuidance(account.steering, framing, accounting, plain, coverageInstruction && chatGpt);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2535,19 +2691,18 @@ async function registerPlainAnswer(
   // in case the person asks for the research after all; nothing else is said, since every other text of this result
   // asks for research or for the final check.
   if (planned !== undefined && "aside" in planned) {
-    return {
+    const asideResult = (token: string): CallToolResult => ({
       content: [
         // With something held for the question, the step aside itself says where it goes (asideGuidance).
         { type: "text", text: asideGuidance(planned, holdsSomethingNow(held)) },
         // What AskRigor holds comes with a look-up it steps aside for too: there the AI would not have searched.
         ...heldTexts,
-        { type: "text", text: `research_receipt: ${given} Keep it only in case the person asks for the research ` +
-          "after all." },
+        { type: "text", text: `research_receipt: ${token} ${guidancePart("Keep it only in case the person asks for the research after all.")}` },
       ],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
         plainAnswer: { requested: true, note: account.note, claims: count },
-        research_receipt: given,
+        research_receipt: token,
         next_step: asideNextStep(holdsSomethingNow(held)),
         research_plan: { source: "askrigor_planning_call", about: planned.about, steering_choice: "none",
           searches: planned.searches, from_asked: planned.asked, lane: "aside" },
@@ -2555,7 +2710,22 @@ async function registerPlainAnswer(
         ...coreStatus,
         ...trialFields,
       }),
-    };
+    });
+    // An aside retains its registration for possible later research. If the layout
+    // was delivered here, the already-carried signed receipt proves that handoff.
+    if (layout === "practical") {
+      let marked: string | undefined;
+      try { marked = sign({ ...coreClaims, al_at: "registration" }); }
+      catch (error) {
+        if (!(error instanceof Error && error.message === "Research receipt exceeds its size limit")) throw error;
+      }
+      if (marked !== undefined) {
+        const ordinary = asideResult(marked);
+        const presented = withPracticalLayout(ordinary, true);
+        if (presented !== ordinary) return presented;
+      }
+    }
+    return asideResult(given);
   }
   return {
     // Owner answer 279a: what to do next, by the framing and the account's research style. Since 11 Nov 2026 it comes
@@ -2563,40 +2733,38 @@ async function registerPlainAnswer(
     // to an app that hands its model only the structured content.
     content: [
       { type: "text", text: firstStep },
-      ...(sameDepth && !lookUp ? [{ type: "text" as const, text: BALANCED_READING }] : []),
       ...(additionsSaid === undefined ? [] : [{ type: "text" as const, text: additionsSaid }]),
-      ...(isFallback ? [{ type: "text" as const, text: before === undefined ? OWN_AI_FALLBACK :
-        "AskRigor made no paid planning call; use your own menu after the source or term check." }] : []),
-      ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
-      ...(fallbackLine === undefined ? [] : [{ type: "text" as const, text: fallbackLine }]),
-      ...(outline === undefined ? [] : [{ type: "text" as const, text: "Fill in menu_outline for your plan_research call." }]),
+      ...(isFallback ? [guidanceText(before === undefined ? OWN_AI_FALLBACK :
+        "AskRigor made no paid planning call; use your own menu after the source or term check.")] : []),
+      ...(notUsed === undefined ? [] : [guidanceText(notUsed)]),
+      ...(fallbackLine === undefined ? [] : [guidanceText(fallbackLine)]),
+      ...(outline === undefined ? [] : [guidanceText("Fill in menu_outline for your plan_research call.")]),
       ...(coreSaid === undefined ? [] : [{ type: "text" as const, text: coreSaid }]),
       { type: "text", text: summaryOf(made?.lane) },
       { type: "text", text: `research_receipt: ${given}` },
       // What AskRigor already holds, for the answer: after the receipt, so the first texts stay what to do next.
       ...heldTexts,
-      { type: "text", text: FINALIZE_REMINDER },
+      guidanceText(currentFinalizeReminder(FINALIZE_REMINDER)),
       // Owner answer 301a: what the final check's review of the draft reads, said where the planner's texts are. Not
       // for a light plan (owner answer 302), whose draft is not reviewed: the request would promise a review that is
       // not made, and the final check knows a light look-up by its research target.
       // Nor when the planning call was off for this registration (planned undefined): a test round's pause begun
       // while the registration ran (owner answer 395b) leaves it as with the call off.
       ...(planning?.reviewed === true && planned !== undefined && plan?.lane !== "light"
-        ? [{ type: "text" as const, text: ANSWER_REVIEW_ASKED }] : []),
+        ? [guidanceText(ANSWER_REVIEW_ASKED)] : []),
     ],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
       next_step: `${(request !== undefined ? markedRegister : made !== undefined ? (plannedSource ?? "") + plannedNextStep(framing, made, before)
-        : `${(sourceResult === undefined ? markedScreen : sourceFallback) ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+        : `${(sourceResult === undefined ? markedScreen(coverageInstruction && !chatGpt) : sourceFallback(coverageInstruction && !chatGpt)) ?? framingNextStep(account.steering, framing, accounting, plain, coverageInstruction && !chatGpt)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? (before === undefined ? ` ${OWN_AI_FALLBACK}` : " AskRigor made no paid planning call; use your own menu after the source or term check.") : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
-        (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "") +
-        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : ""),
+        (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : ""),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,
@@ -2631,7 +2799,7 @@ async function registerPlainAnswer(
     : callerPlan.lane !== "research" ? skippedAdditions("light")
       : await additionsWithin(paidAdditions.planner, { researchTarget: plainAnswer.researchTarget,
         quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
+        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true }, callerPlan, account.accountKey,
       PLANNER_WAIT_MS);
   const review = additionsCall === undefined ? undefined : { call: additionsCall,
     improvement: acceptedAdditions(additionsCall, callerPlan!, plainAnswer, receipt, accounting, personWords !== undefined) };
@@ -2649,14 +2817,20 @@ async function registerPlainAnswer(
     // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
     // exists nowhere else in the conversation (the review of 24 Nov 2026, F4). W45: the original wording decides.
     if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
-      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain), shown, chatGpt,
-        plainGuidance);
-      if (result !== undefined) return result;
+      // The optional coverage instructions never displace HRP's core. Fit the original registration first,
+      // then try one copy on the surface that the client reads, using the same byte limits.
+      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain, false), shown,
+        chatGpt, plainGuidance);
+      if (result !== undefined) return fittingCoreResult(
+        (plain) => resultWith(heldAll, "here", candidate, false, plain, true), shown, chatGpt, plainGuidance) ?? result;
     }
     for (const held of variants) {
       const result = resultWith(held, coreElsewhere, candidate);
-      if (callerPlan !== undefined || plannerTrial?.status === "pending" ? fits(result)
-        : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES) return result;
+      const useful = (candidateResult:CallToolResult) => callerPlan !== undefined || plannerTrial?.status === "pending"
+        ? fits(candidateResult) : clientResultBytes(candidateResult) <= MCP_RESULT_MAX_BYTES;
+      if (useful(result)) return result;
+      const original = resultWith(held, coreElsewhere, candidate, false, plainGuidance, false);
+      if (useful(original)) return original;
     }
   }
   if (callerPlan !== undefined) {
@@ -2766,7 +2940,7 @@ function ownerPointerResult(holds: AskRigorHoldsOptions | undefined, id: string)
   }
   const shown = shownOwnerPointer(pointer);
   return {
-    content: [{ type: "text", text: `${ownerPointerText(shown)} ${OWNER_POINTER_HOW}` }],
+    content: [{ type: "text", text: `${ownerPointerText(shown)} ${guidancePart(OWNER_POINTER_HOW)}` }],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: true, owner_pointer: shown,
       next_step: OWNER_POINTER_HOW }),
   };
@@ -2852,7 +3026,7 @@ function planClaimsHere(plan: ResearchPlan, registered: readonly string[]):
  */
 async function plannedResearch(
   planning: { planner: ResearchPlanner; asked: string | undefined; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; anyField?: boolean },
   plainAnswer: z.infer<typeof plainAnswerInputSchema>,
   framing: Framing | undefined,
   receipt: string,
@@ -2871,7 +3045,6 @@ async function plannedResearch(
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
       ...(planning.indirect === true ? { indirect: true } : {}),
-      ...(planning.sameDepth === true ? { sameDepth: true } : {}),
       ...(planning.firstLook === true ? { firstLook: true } : {}),
       ...(planning.anyField === true ? { anyField: true } : {}) },
     accountKey)),
@@ -2963,10 +3136,10 @@ async function setResearchSteering(
     steering = await service.setResearchSteering(subject, learnMenuChoices === true ? change : styleChange);
   }
   const text = [
-    ...(style ? [`${steeringSentence(steering!)} This applies to this account's research until the person changes it.`]
+    ...(style ? [`${guidancePart(steeringSentence(steering!))} This applies to this account's research until the person changes it.`]
       : []),
     ...(learnMenuChoices === undefined ? []
-      : [learnMenuChoices ? ownAi ? LEARN_MODE_ON_OWN_AI : LEARN_MODE_ON : LEARN_MODE_OFF]),
+      : [guidancePart(learnMenuChoices ? ownAi ? LEARN_MODE_ON_OWN_AI : LEARN_MODE_ON : LEARN_MODE_OFF)]),
   ].join(" ");
   return {
     content: [{ type: "text", text }],
@@ -3163,6 +3336,7 @@ async function planResearchAction(
   chatGpt = false,
   // Owner answer 413a: the menu accounts for the plain answer's claims on this account.
   accounting = false,
+  evidenceMatch = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined; relevantInstructions?: boolean;
@@ -3170,8 +3344,11 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  atlasClassification = false,
+  deferredClassification: DeferredClassification = new Map(),
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  practicalFirst = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3297,6 +3474,14 @@ async function planResearchAction(
       () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims, additions),
       learningNow.log);
   }
+  const coverage = result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false && digestSecret
+    ? issueResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
+    : undefined;
+  const coverageStep = coverage === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
+  const researchReview = evidenceMatch && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false
+    ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   // An allocation not used is the first thing the text and next_step say, as a stop; the structured content also
   // names it first among its problems. The result is the ask again (or the menu that goes on), not an error.
   const reportedProblems = result.person_steered_problem === undefined ? problems : [result.person_steered_problem, ...problems];
@@ -3312,42 +3497,56 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  const classificationAllowed = atlasClassification && account.mode === "FREE_CONTRIBUTOR" &&
+    account.findingsSave && !callSavingOff && result.lane !== "light";
+  const classificationKey = classificationAllowed && read?.target === researchTargetDigest(plan.research_target) &&
+    plan.plain_answer_receipt !== undefined ? createHash("sha256").update(plan.plain_answer_receipt).digest("hex") : undefined;
+  const deferred = classificationKey === undefined ? undefined : deferredClassification.get(classificationKey);
+  const classificationRequest = classificationAllowed && firstMenu && deferred?.sent !== true;
   // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
   const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
     ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
     : undefined;
   const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
-    held?: AskRigorHolds): CallToolResult => {
+    held?: AskRigorHolds, includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied");
+      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied",
+      core !== undefined && !core.relevantInstructions && !chatGpt);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
-    return {
-      content: [{ type: "text", text: text + sourceCarry },
+    return withPracticalLayout({
+      content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
-        { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
+        guidanceText(firstMenu ? guidancePart(OWN_READING_PLAN + "\n" + KEY_SOURCE_FIRST_CHECK_GUIDANCE + "\n" +
+          COMMUNITY_LEADS_FIRST_CHECK_GUIDANCE, core !== undefined && !core.relevantInstructions && !chatGpt
+          ? OWN_READING_PLAN_COMPACT + "\n" + KEY_SOURCE_FIRST_CHECK_COMPACT + "\n" + COMMUNITY_LEADS_FIRST_CHECK_COMPACT
+          : undefined) : READING_MARK_GUIDANCE),
+        ...(coverage === undefined ? [] : [{ type: "text" as const,
+          text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
+            `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []
-          : [{ type: "text" as const, text: OWN_AI_ADDITIONS_NOT_RECOGNISED }]),
+          : [guidanceText(OWN_AI_ADDITIONS_NOT_RECOGNISED)]),
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt, plain) }]),
-        ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
+        ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${guidancePart(HRP_CORE_RECEIPT_USE)}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
         ...(dossierRequest
           ? [{ type: "text" as const, text: `${RESEARCH_DOSSIER_REQUEST} ${researchDossierShape(publicDossiers)} ` +
             RESEARCH_DOSSIER_GUARDS }]
           : []),
         // Enforcing HRP, stage 1 (the owner's note on question 338): what can stop the answer, before research.
-        ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
+        ...(upFront ? [guidanceText(WHAT_STOPS_TEXT)] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: result,
+        researchMenu: { ...result, ...coverage },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
-          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry + coverageStep + researchReview,
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
+        ...(includeClassification ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),
@@ -3355,19 +3554,29 @@ async function planResearchAction(
         ...(status === undefined ? {} : { hrp_core_status: status }),
         ...(core === undefined ? {} : { hrp_core: hrpCoreStructured(core) }),
       }),
-    };
+    }, practicalFirst && read?.answerLayout === "practical" && !read.layoutAtRegistration && read.target === researchTargetDigest(plan.research_target) &&
+      result.next === "go_on" && !result.menu_changed && (plan.done ?? []).length === 0);
   };
   // Owner answer 412a (the review of 24 Nov 2026, F4): what becomes of HRP's core on a research's first menu: no digest of
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
+    includeClassification = classificationRequest): CallToolResult => {
     for (const candidate of heldVariants(held)) {
-      const response = resultWithHeld(status, core, slip, plain, candidate);
+      const response = resultWithHeld(status, core, slip, plain, candidate, includeClassification);
       if (candidate === undefined || planningResultFits(hrp?.shown(response, plain) ?? response, chatGpt)) return response;
     }
-    return resultWithHeld(status, core, slip, plain);
+    return resultWithHeld(status, core, slip, plain, undefined, includeClassification);
   };
+  if (!firstMenu && deferred !== undefined && !deferred.sent && deferred.expires >= Date.now()) {
+    const candidate = fittingCoreResult(plain => resultWith(undefined,undefined,undefined,plain,true),
+      hrp?.shown ?? (r => r),chatGpt,plainGuidance);
+    if (candidate !== undefined) {
+      rememberClassification(deferredClassification,classificationKey!,deferred.expires,true);
+      return candidate;
+    }
+  }
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();
@@ -3379,8 +3588,21 @@ async function planResearchAction(
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
-  return fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
-    resultWith("load_it");
+  const fit = (includeClassification: boolean) =>
+    fittingCoreResult((plain) => resultWith("here", core, slip, plain, includeClassification), hrp.shown, chatGpt, plainGuidance);
+  // HRP's core wins. If the combined result cannot fit, the next menu can carry the guide once.
+  const combined = classificationRequest ? fit(true) : undefined;
+  if (combined !== undefined) {
+    if (classificationKey !== undefined && deferred !== undefined)
+      rememberClassification(deferredClassification,classificationKey,deferred.expires,true);
+    return combined;
+  }
+  const coreOnly = fit(false);
+  if (coreOnly !== undefined && classificationRequest && classificationKey !== undefined) {
+    rememberClassification(deferredClassification,classificationKey,
+      Date.parse(read.issuedAt)+RESEARCH_RECEIPT_MAX_AGE_MS,false);
+  }
+  return coreOnly ?? resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */
@@ -3453,13 +3675,21 @@ export function createSubmitResearchContributionHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
+    const mapFailure = (result: CallToolResult): CallToolResult => {
+      if (input.proposalKind !== "RESEARCH_FRONTIER" || !result.isError) return result;
+      const structured = result.structuredContent as { error?: { message: string } } | undefined;
+      return { ...result, content: [...result.content, guidanceText(LIBRARY_HOUSEKEEPING_GUIDANCE)],
+        ...(structured?.error === undefined ? {} : { structuredContent: {
+          ...structured, error: { ...structured.error, message: structured.error.message + " " + LIBRARY_HOUSEKEEPING_GUIDANCE },
+        } }) };
+    };
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
-    if ("error" in auth) return auth.error;
+    if ("error" in auth) return mapFailure(auth.error);
     if (options.service === undefined) {
-      return proposalError(
+      return mapFailure(proposalError(
         "research_access_service_unavailable",
         "Research contribution intake is not configured.",
-      );
+      ));
     }
     const accountKey = options.service.accountKeyForSubject(auth.subject);
     // Owner answer 143a: a paid private account files this research's map only with the user's yes to the offer a
@@ -3506,7 +3736,7 @@ export function createSubmitResearchContributionHandler(
           },
           ...(mapReceipt === undefined ? [] : [
             { type: "text" as const, text: `research_receipt: ${mapReceipt}` },
-            { type: "text" as const, text: researchMapFiledStep() },
+            guidanceText(researchMapFiledStep()),
           ]),
         ],
         structuredContent: submitResearchContributionRuntimeOutputSchema.parse({
@@ -3516,16 +3746,16 @@ export function createSubmitResearchContributionHandler(
         }),
       };
     } catch (error) {
-      if (error instanceof ResearchContributionRejectedError) return rejectedProposal(error);
+      if (error instanceof ResearchContributionRejectedError) return mapFailure(rejectedProposal(error));
       // A paid private map refused because its receipt did not show the offer: say why the receipt did not count.
       if (
         offer !== undefined && !offer.ok && error instanceof ResearchAccessError &&
         error.code === "PAID_PRIVATE_DOES_NOT_CONTRIBUTE"
       ) {
-        return proposalError("paid_private_does_not_contribute", `${error.message} The finalizationReceipt sent ` +
-          `does not count: ${offer.reason}`);
+        return mapFailure(proposalError("paid_private_does_not_contribute", `${error.message} The finalizationReceipt sent ` +
+          `does not count: ${offer.reason}`));
       }
-      return mappedProposalError(error);
+      return mapFailure(mappedProposalError(error));
     }
   };
 }
@@ -3599,12 +3829,7 @@ export function createResearchAccessGuard(
         mapped.code,
         mapped.code !== "research_access_required"
           ? mapped.message
-          : options.noticeElsewhere === true
-            // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a), so connecting again reaches it.
-            ? `${mapped.message} This connector can't show AskRigor's research notice. Tell the person to remove AskRigor ` +
-              "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
-              "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here."
-            : `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`,
+          : `${mapped.message} ${researchNoticeDirection(options.noticeElsewhere)}`,
       );
     }
     const result = await handler(input, extra);
@@ -3710,7 +3935,7 @@ export function authorizedSubject(
   return {
     error: oauthError(
       problem.code,
-      problem.message,
+      guidancePart(problem.message),
       resourceMetadataUrl,
       problem.code === "insufficient_scope" ? "insufficient_scope" : "invalid_token",
     ),

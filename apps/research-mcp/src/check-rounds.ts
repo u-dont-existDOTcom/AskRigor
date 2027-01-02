@@ -62,10 +62,21 @@ const roundStateSchema = z.object({
   // so a pass after a pass, an edited draft that failed and its fix is still known as the turn's repeat pass. A new turn
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
+  skipFollowUp: z.literal(true).optional(),
+  // C only: a verified turn carried a passing panel-answer result; never stores draft text.
+  panel_answer: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
-  fullResearch: fullResearchStateSchema.optional()
+  fullResearch: fullResearchStateSchema.optional(),
+  // One offered findings-only correction, bound to the exact other inputs and returned carried state.
+  card_retry: digestSchema.optional()
 }).strict();
 type RoundState = z.output<typeof roundStateSchema>;
+// An invalid first request can lack even a usable research target. It may carry a refusal,
+// but it has no check, prior result, turn id or research state to carry into the next call.
+const tokenStateSchema = z.union([roundStateSchema, z.strictObject({
+  v: z.literal(2), at: z.iso.datetime(), skipFollowUp: z.literal(true),
+})]);
+type TokenState = z.output<typeof tokenStateSchema>;
 
 export interface CheckStep {
   kind: NextStepKind;
@@ -78,9 +89,9 @@ export interface CheckStep {
   deferredCaveat?: string;
 }
 
-export type RoundOutcome =
-  | { status: "open"; round: number; token: string; open: CheckStep[]; stuck: CheckStep[] }
-  | { status: "stopped"; round: number; reason: "limit" | "stuck"; couldNot: CheckStep[]; nextTurn: CheckStep[] };
+export type RoundOutcome<T extends CheckStep = CheckStep> =
+  | { status: "open"; round: number; token: string; open: T[]; stuck: T[] }
+  | { status: "stopped"; round: number; reason: "limit" | "stuck"; couldNot: T[]; nextTurn: T[] };
 
 /** What a round token is bound to: the research target only. */
 export function roundBinding(researchTarget: string | undefined): string {
@@ -165,14 +176,14 @@ function mac(body: string, secret: string): Buffer {
   return createHmac("sha256", key).update(body).digest().subarray(0, 16);
 }
 
-function issueRoundToken(state: RoundState, secret: string): string {
-  const body = `cr2~${Buffer.from(JSON.stringify(roundStateSchema.parse(state))).toString("base64url")}`;
+function issueRoundToken(state: TokenState, secret: string): string {
+  const body = `cr2~${Buffer.from(JSON.stringify(tokenStateSchema.parse(state))).toString("base64url")}`;
   return `${body}~${mac(body, secret).toString("base64url")}`;
 }
 
-/** The previous round of this turn, or none when the token is absent, altered, for another turn or lapsed. */
-function verifyRoundToken(token: string | undefined, secret: string, bind: string, now: Date): RoundState | undefined {
-  if (token === undefined || token.length > ROUND_TOKEN_MAX_CHARACTERS) return undefined;
+/** Authenticate and check expiry. Only readCheckRound may admit prior research state, after checking its target. */
+function verifyRoundToken(token: unknown, secret: string, now: Date): TokenState | undefined {
+  if (typeof token !== "string" || token.length > ROUND_TOKEN_MAX_CHARACTERS) return undefined;
   const parts = token.split("~");
   if (parts.length !== 3 || parts[0] !== "cr2" || !/^[A-Za-z0-9_-]+$/u.test(parts[1]!) ||
       !/^[A-Za-z0-9_-]{22}$/u.test(parts[2]!)) return undefined;
@@ -181,8 +192,8 @@ function verifyRoundToken(token: string | undefined, secret: string, bind: strin
   if (signature.length !== 16 || signature.toString("base64url") !== parts[2] ||
       !timingSafeEqual(mac(body, secret), signature)) return undefined;
   try {
-    const parsed = roundStateSchema.safeParse(JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8")));
-    if (!parsed.success || parsed.data.bind !== bind) return undefined;
+    const parsed = tokenStateSchema.safeParse(JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf8")));
+    if (!parsed.success) return undefined;
     const age = now.getTime() - Date.parse(parsed.data.at);
     return age >= -CLOCK_SKEW_MS && age <= ROUND_TOKEN_LIFETIME_MS ? parsed.data : undefined;
   } catch {
@@ -190,9 +201,20 @@ function verifyRoundToken(token: string | undefined, secret: string, bind: strin
   }
 }
 
+/** A refused input consumes no round. Preserve any signed state and original expiry, changing only the refusal. */
+export function skipFollowUpOnRetry(token: unknown, options: {
+  secret: string; now: Date; skipFollowUp?: boolean;
+}): string | undefined {
+  const prior = verifyRoundToken(token, options.secret, options.now);
+  if (!options.skipFollowUp && !prior?.skipFollowUp) return;
+  return issueRoundToken(prior ? { ...prior, skipFollowUp: true }
+    : { v: 2, at: options.now.toISOString(), skipFollowUp: true }, options.secret);
+}
+
 export interface CheckRound {
   turn: string;
   previous?: RoundState;
+  skipFollowUp?: true;
 }
 
 /** Whether a check of this call's turn passed before it, as the turn's round token carries it. */
@@ -204,8 +226,10 @@ export function turnPassedBefore(call: CheckRound): boolean {
 export function readCheckRound(token: string | undefined, options: {
   secret: string; bind: string; now: Date;
 }): CheckRound {
-  const previous = verifyRoundToken(token, options.secret, options.bind, options.now);
-  return previous === undefined ? { turn: randomBytes(8).toString("hex") } : { turn: previous.turn, previous };
+  const previous = verifyRoundToken(token, options.secret, options.now);
+  if (previous && "bind" in previous && previous.bind === options.bind) return { turn: previous.turn, previous };
+  // A corrected target starts a new check. Only the privacy restriction can follow it.
+  return { turn: randomBytes(8).toString("hex"), ...(previous?.skipFollowUp ? { skipFollowUp: true as const } : {}) };
 }
 
 /**
@@ -213,16 +237,18 @@ export function readCheckRound(token: string | undefined, options: {
  * whose first line is a heading that repeats while the problems under it change. Every issued token keeps the
  * call's turn, whether or not the call passed carried state.
  */
-export function advanceCheckRound(steps: readonly CheckStep[], options: {
+export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], options: {
   call: CheckRound;
   secret: string;
   bind: string;
   now: Date;
   wholeList?: boolean;
   countRound?: boolean;
+  skipFollowUp?: boolean;
+  panelAnswer?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
-}): RoundOutcome {
+}): RoundOutcome<T> {
   // Tool-state limits become caveats at their source in the gate, never work for this turn's round tracker.
   steps = steps.filter(({ deferUntilNextTurn }) => deferUntilNextTurn !== true);
   const previous = options.call.previous;
@@ -234,8 +260,8 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     : steps.map((step) => ({ digest: digestOf(step.kind, step.text), steps: [step] }));
   const stuckDigests = new Set(stuckBefore);
   const nextCounts = new Map<string, number>();
-  const open: CheckStep[] = [];
-  const stuck: CheckStep[] = [];
+  const open: T[] = [];
+  const stuck: T[] = [];
   for (const { digest, steps: unitSteps } of units) {
     const count = nextCounts.get(digest) ?? Math.min((counts.get(digest) ?? 0) + 1, CHECK_ROUND_LIMIT);
     nextCounts.set(digest, count);
@@ -273,12 +299,42 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     steps: [...nextCounts].slice(0, MAX_TRACKED_STEPS),
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
+    ...(previous?.skipFollowUp || options.call.skipFollowUp || options.skipFollowUp ? { skipFollowUp: true as const } : {}),
+    ...(previous?.panel_answer === true || (options.panelAnswer === true && steps.length === 0)
+      ? { panel_answer: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };
   return {
     status: "open", round, open, stuck, token: issueRoundToken(state, options.secret)
   };
+}
+
+/** The card-only scope includes every other raw input, the account and the exact latest carried state.
+ * The card and separately verified transport tokens may change; nothing else may.
+ * Only a keyed digest goes in the round token, never the user's text. */
+export function findingsCardRetryScope(raw: unknown, account: string, carry: string, secret: string): string {
+  const omit = (value: unknown): Record<string, unknown> => {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+    const copy = { ...value as Record<string, unknown> };
+    for (const field of ["findings_card", "round_token", "carried_state", "findings_ledger"]) delete copy[field];
+    return copy;
+  };
+  const copy = omit(raw);
+  if (copy.later_inputs !== null && typeof copy.later_inputs === "object" && !Array.isArray(copy.later_inputs)) {
+    const later = omit(copy.later_inputs);
+    if (Object.keys(later).length) copy.later_inputs = later;
+    else delete copy.later_inputs;
+  }
+  return createHmac("sha256", secret).update(stableJson(["findings card retry v1", account, carry, copy]))
+    .digest("hex").slice(0, 16);
+}
+
+export function markFindingsCardRetry(token: string, scope: string, options: {
+  secret: string; bind: string; now: Date;
+}): string {
+  const prior = readCheckRound(token, options).previous;
+  return prior?.passed === true ? issueRoundToken({ ...prior, card_retry: scope }, options.secret) : token;
 }
 
 /** The first unmet rule, with every inserted value independently masked. */

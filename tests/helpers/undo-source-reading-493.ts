@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { undoLessonFollowThroughUniversal } from "./undo-lesson-follow-through-universal.js";
 import { undoCardWords573aHrp } from "./undo-card-words-573a.js";
 
 // Owner answer 493 2b (10 Dec 2026): how each source was read goes beside the source. The recorded edits take HRP
@@ -30,6 +31,7 @@ export function undoSourceReading493Hrp(text: string): string {
 
 /** Universal 20.5.50 (owner answer 493 2b) back to 20.5.49, byte for byte. */
 export function undoSourceReading493Universal(text: string): string {
+  text = undoLessonFollowThroughUniversal(text);
   if (!text.includes('version="20.5.50" revisionDate="2026-12-17"')) return text;
   return rewind(text, record().universal, "SOURCE_READING_493_UNIVERSAL");
 }

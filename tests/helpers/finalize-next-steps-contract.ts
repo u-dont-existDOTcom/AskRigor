@@ -60,7 +60,8 @@ export function assertNextStepsContract<T extends FinalizeResearchOutput>(result
 
 // Existing fixtures isolate other gate rules. Their study citations now carry visible links too.
 export function fixtureStudyLinks(input: Record<string, unknown>): string {
-  return ((input.key_sources ?? []) as Array<{ id: string }>).map(({ id }) => {
+  const later = input.later_inputs as { key_sources?: unknown } | undefined;
+  return ((later?.key_sources ?? input.key_sources ?? []) as Array<{ id: string }>).map(({ id }) => {
     const normalized = normalizeIdentifier(id);
     const url = /^\d+$/u.test(normalized) ? `https://pubmed.ncbi.nlm.nih.gov/${normalized}/`
       : /^PMC\d+$/u.test(normalized) ? `https://pmc.ncbi.nlm.nih.gov/articles/${normalized}/`
@@ -75,7 +76,7 @@ export function advisoryNotes(result: FinalizeResearchOutput): string[] {
 }
 
 export const copiedLimitsNote = (count: number): string => `The draft repeats ${count} of the panel's limits word ` +
-  "for word; the panel already lists every limit beneath the answer. Keep only those that change what this person " +
+  "for word; in apps that show AskRigor's panel, it lists every limit beneath the answer. Keep only those that change what this person " +
   "should believe or do, in your own words, and call finalize_research again with the changed draft.";
 
 /**

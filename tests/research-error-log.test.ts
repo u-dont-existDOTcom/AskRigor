@@ -415,7 +415,8 @@ describe("opt-in and final MCP response", () => {
     const dev = { ASKRIGOR_DEV_ACCOUNT_KEYS: researchAccountReference(accountKey) };
     await expect(keepFailedSearches(service, accountKey, {})).resolves.toBe(false);
     await expect(keepFailedSearches(service, accountKey, dev)).resolves.toBe(true);
-    await expect(keepFailedSearches(service, accountKey, { ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT: "enabled" })).resolves.toBe(true);
+    // The removed setting cannot turn on failed-search words for ordinary accounts.
+    await expect(keepFailedSearches(service, accountKey, { ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT: "enabled" })).resolves.toBe(false);
     await expect(keepFailedSearches(service, "no-account", dev)).resolves.toBeUndefined();
     await expect(service.setKeepFailedSearches(accountKey, false)).resolves.toBe(true);
     await expect(keepFailedSearches(service, accountKey, dev)).resolves.toBe(false);
@@ -467,7 +468,6 @@ describe("opt-in and final MCP response", () => {
   it("keeps shape only for SDK validation, raw throws without a provider attempt, and unsigned calls", async () => {
     const { service, accountKey } = await account();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
-    vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     const entries: ResearchErrorLogEntry[] = [];
     const recordWithFailedSearchPreference = vi.fn<NonNullable<
       ConstructorParameters<typeof ResearchErrorLogTransport>[0]["recordWithFailedSearchPreference"]>>().mockResolvedValue();
@@ -514,7 +514,6 @@ describe("opt-in and final MCP response", () => {
     const record = vi.fn().mockResolvedValue(undefined);
     const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
-    vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
     await service.setKeepFailedSearches(accountKey, true);
     const fetch = vi.fn(async () => new Response(null, { status }));
@@ -689,6 +688,7 @@ describe("opt-in and final MCP response", () => {
       .replace('<article-id pub-id-type="doi">10.1234/recorded.example</article-id>',
         given === "declared-doi" ? `<article-id pub-id-type="doi">${doi.toUpperCase()}</article-id>` : "");
     vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
+      if (input.hostname === "eutils.ncbi.nlm.nih.gov" && input.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (input.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (input.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
         queryString: input.searchParams.get("query"), cursorMark: "*", pageSize: 10,
@@ -720,6 +720,7 @@ describe("opt-in and final MCP response", () => {
     const title = "A synthetic study of two candidate copies";
     vi.stubEnv("ASKRIGOR_UNPAYWALL_EMAIL", "");
     vi.stubGlobal("fetch", vi.fn(async (url: URL) => {
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (url.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
         queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,
@@ -746,6 +747,7 @@ describe("opt-in and final MCP response", () => {
     const fullText = vi.fn(() => new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
       const url = new URL(String(input));
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (url.pathname.endsWith("/search")) return Response.json({ hitCount: records.length, request: {
         queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,

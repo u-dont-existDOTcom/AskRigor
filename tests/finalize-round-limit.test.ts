@@ -1,5 +1,5 @@
 import { rule } from "../apps/research-mcp/src/check-rules.js";
-import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { createHmac } from "node:crypto";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -50,7 +50,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the round limit." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Try it.\n\n" +
@@ -83,7 +83,7 @@ describe("approved full research after a limited passing check", () => {
     ...fixture({
       receipts,
       community_evidence: "researched",
-      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only", funding: "lesser_tie" }],
       ...overrides,
     }),
     later_inputs: { full_research_pending: work }
@@ -139,6 +139,7 @@ describe("approved full research after a limited passing check", () => {
     expect(first.status).toBe("ready_with_limits");
     expect(first.next_steps).toEqual([]);
     expect(first.full_research_next?.work).toEqual(work);
+    expect(first.full_research_next?.next_step).toContain("seven rules");
     expect(first.full_research_next?.next_step).toContain("without another check");
     expect(first.finalization_receipt).toBeUndefined();
 
@@ -265,8 +266,8 @@ describe("approved full research after a limited passing check", () => {
         sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
         sign("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 300 })
       ]);
-      const call = (extras: Record<string, unknown>, roundToken?: string) => finalize!(withSourceReading({
-        ...joined, ...(roundToken === undefined ? {} : { round_token: roundToken }),
+      const call = (extras: Record<string, unknown>, roundToken?: string, depth = joined.research_depth) => finalize!(withSourceReading({
+        ...joined, research_depth: depth, ...(roundToken === undefined ? {} : { round_token: roundToken }),
         later_inputs: { ...joined.later_inputs, ...extras },
       }), { authInfo: { token: "synthetic", clientId: "synthetic", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } });
@@ -274,6 +275,7 @@ describe("approved full research after a limited passing check", () => {
       expect(provisional.structuredContent).toMatchObject({
         status: "ready_with_limits", next_steps: [], full_research_next: { work }, findings_card: { status: "absent" }
       });
+      expect(JSON.stringify(provisional)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
       expect(provisional.structuredContent).not.toHaveProperty("finalization_receipt");
       expect(provisional.structuredContent).not.toHaveProperty("research_dossier");
       expect(JSON.stringify(provisional.content)).not.toContain("Give findings_card with answer_draft");
@@ -281,6 +283,10 @@ describe("approved full research after a limited passing check", () => {
       expect(rejected.structuredContent).toMatchObject({ full_research_next: { work }, findings_card: { status: "rejected" } });
       const repeat = await call({ full_research_pending: undefined }, provisional.structuredContent!.round_token as string);
       expect(repeat.structuredContent).toMatchObject({ full_research_next: { work } });
+      expect(JSON.stringify(repeat)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      const downgrade = await call({ full_research_pending: undefined }, provisional.structuredContent!.round_token as string, "first_pass");
+      expect(downgrade.structuredContent).toHaveProperty("full_research_next");
+      expect(JSON.stringify(downgrade)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
       expect(review).not.toHaveBeenCalled();
       expect(findingsSave).not.toHaveBeenCalled();
       expect(findingsKeep).not.toHaveBeenCalled();
@@ -299,6 +305,19 @@ describe("repeated final check diagnosis", () => {
     expect(duplicate.status).toBe("ready_with_limits");
     expect(duplicate.check_delta?.summary).toContain("This draft needs no further check");
     expect(duplicate.check_delta?.summary).not.toContain("Use an available alternative");
+  });
+
+  it("does not count a coverage plan receipt as newly recorded research on a retry", () => {
+    const call = fixture();
+    const first = check(call);
+    const plan = issueResearchReceipt("research_coverage", {
+      acct: "synthetic-binding", target: researchTargetDigest(call.research_target), rows: "a".repeat(64),
+    }, { secret: SECRET, now: at(0) });
+    const repeat = check({ ...call, receipts: [...call.receipts, plan], round_token: first.round_token,
+      carried_state: first.carry_forward });
+    expect(repeat.receipts_verified).toBe(first.receipts_verified + 1);
+    expect(repeat.check_delta?.inputs_changed).toEqual([]);
+    expect(repeat.check_delta?.summary).toContain("This draft needs no further check");
   });
 
   it("distinguishes identical retries, changed inputs and a recorded access boundary", () => {

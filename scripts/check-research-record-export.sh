@@ -23,7 +23,7 @@ SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-regis
   jsonb_build_object('registration', repeat('a',64), 'receipts', jsonb_build_array(repeat('a',64)),
     'targetDigest','bbbbbbbbbbbb'),false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-search',clock_timestamp(),
-  '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic backup fixture"}',
+  '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic backup fixture","cursor":"synthetic-legacy-page"}',
   '{"omitted":"youtube_result"}','{"targetDigest":"bbbbbbbbbbbb"}',false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-repeat',clock_timestamp(),
   '/mcp','chatgpt','search_youtube','answered','{"query":"a second search"}',
@@ -40,10 +40,18 @@ mkdir "$work/bin"
 cat > "$work/bin/docker" <<'DOCKER'
 #!/usr/bin/env bash
 set -eu
-for word in compose --project-name askrigor --file /opt/askrigor/compose.yaml --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres; do
+for word in compose --project-name askrigor --file /opt/askrigor/compose.yaml --file /opt/askrigor/compose.living-evidence.yaml; do
   [[ $1 = "$word" ]]
   shift
 done
+if [[ $1 = run ]]; then
+  [[ "$*" = "run --rm --no-deps -e ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL --entrypoint node living-evidence-admin apps/research-mcp/dist/research-input-cleanup-cli.js record_restore_test" ]]
+  # The database container does not contain Node. Verify the hop; the outer hosted
+  # harness runs this exact CLI against this still-revoked database next.
+  [[ ${ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL:-} =~ ^[A-Za-z0-9_-]{43,}$ ]]
+  exit 0
+fi
+for word in exec -T living-evidence-postgres; do [[ $1 = "$word" ]]; shift; done
 exec "$@"
 DOCKER
 # Exercise the actual failure paths. In a successful run these invoke the real PostgreSQL programs.
@@ -107,7 +115,11 @@ if bash /tmp/restore-research-record.sh "$incomplete" "$restore_db" > "$work/inc
   echo "Restore accepted an archive missing a required parent" >&2; exit 1
 fi
 [[ $(psql -XqAt -v ON_ERROR_STOP=1 -d "$restore_db" -c 'SELECT count(*) FROM living_evidence.research_use_accounts') = 0 ]]
+mkdir -p /opt/askrigor
+printf 'ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=%s\n' 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' > /opt/askrigor/runtime.env
+chmod 0600 /opt/askrigor/runtime.env
 bash /tmp/restore-research-record.sh "$today" "$restore_db"
+rm /opt/askrigor/runtime.env
 # Compare every stored column, including the full argument/result byte strings and the failure day.
 for table in research_record_steps research_record_results research_record_failures; do
   for db in "$source_db" "$restore_db"; do

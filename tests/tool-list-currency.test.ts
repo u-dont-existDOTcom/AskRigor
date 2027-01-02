@@ -123,7 +123,7 @@ describe("telling the user when the app's copy of AskRigor's tools is out of dat
   it("asks the model to tell the user when the final check misses a field the app's tools may lack", () => {
     expect(TOOL_LIST_REFRESH_HINT).toContain("tell the user, in their language");
     expect(TOOL_LIST_REFRESH_HINT).toContain("refreshing AskRigor in the app's settings and starting a new chat");
-    expect(TOOL_LIST_REFRESH_HINT).toContain("If it has the field, its tool list is current");
+    expect(TOOL_LIST_REFRESH_HINT).toContain("If it has the field, this step needs no refresh: give the field.");
   });
 
   it("asks for a refresh on a missing declaration only when the app's tool list is older or its version unknown", () => {
@@ -170,5 +170,15 @@ describe("telling the user when the app's copy of AskRigor's tools is out of dat
     const steps = (result.structuredContent as { next_steps: string[] }).notes ?? [];
     expect(steps.some((step) => step.startsWith("user_observations is missing"))).toBe(true);
     expect(steps).toContain(toolListNotice(OLDER, VERSION));
+    const noVersion = await client.callTool({
+      name: "finalize_research", arguments: {
+        receipts: [], research_target: "Synthetic tool-list fixture", research_depth: "deep",
+        treatment_choice: "not_compared", community_evidence: "not_relevant", not_relevant_basis: "emergency_before_triage",
+        not_relevant_reason: "Synthetic emergency fixture", key_sources: [], answer_draft: "Synthetic answer."
+      }
+    });
+    const notes = (noVersion.structuredContent as { notes?: string[] }).notes ?? [];
+    expect(notes.join("\n")).toContain("If it has the field, this step needs no refresh: give the field.");
+    expect(notes.join("\n")).not.toContain("its tool list is current");
   });
 });

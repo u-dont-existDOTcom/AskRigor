@@ -1,7 +1,7 @@
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { ASKED_REQUEST, MENU_PLACEHOLDERS, ORDINARY_STEERING_WORDING, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
-import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { withLaterInputs, laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
@@ -14,6 +14,7 @@ import {
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   DEFAULT_RESEARCH_STEERING,
+  DEFAULT_ANSWER_PREFERENCES,
   ResearchAccessError,
   ResearchContributorAccessService,
   PAID_PRIVATE_MAP_ONLY,
@@ -412,14 +413,15 @@ describe("research contributor access", () => {
   // the asker, someone reporting what worked for them, or AskRigor's owner named; videos AskRigor itself finds through
   // YouTube's search stay out, and cards still hold no YouTube comments). All other sentences stay as in v5 (owner
   // answer 253a), and every earlier account accepts v6 before free research.
-  it("pins the sixth free contributor notice, word for word, after the five earlier versions", () => {
-    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v6-2026-11-15");
+  it("pins the seventh free contributor notice, word for word, after the six earlier versions", () => {
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v7-2026-12-27");
     expect(EARLIER_RESEARCH_USE_NOTICE_VERSIONS).toEqual([
       "free-contributor-v1-2026-09-01",
       "free-contributor-v2-2026-09-30",
       "free-contributor-v3-2026-10-22",
       "free-contributor-v4-2026-10-25",
       "free-contributor-v5-2026-11-05",
+      "free-contributor-v6-2026-11-15",
     ]);
     expect(RESEARCH_USE_NOTICE).toBe([
       "Free AskRigor use is reciprocal: what AskRigor learns from your research is saved for its research library.",
@@ -434,7 +436,7 @@ describe("research contributor access", () => {
       "Saved research is reviewed and does not become evidence, conclusions, or scientific authority merely because " +
         "it was saved or repeated.",
       "Your findings cards are published in AskRigor's public Atlas as soon as they are saved, written without you and marked \"Not checked by supervisors yet\" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them.",
-      "If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed.",
+      "If you ask to delete a findings card, the card and everything in the card system that ties it to you are removed, and it leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed. If your account holds saved research or a full call log, copies can stay there until you delete them or they expire; the Privacy page says how.",
       "An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, " +
         "and rewritten or removed if it could identify anyone.",
       "Paid private access saves research findings or lesson feedback only when you accept saving them for that " +
@@ -442,7 +444,7 @@ describe("research contributor access", () => {
     ].join(" "));
   });
 
-  it.each(EARLIER_RESEARCH_USE_NOTICE_VERSIONS)("asks a free account that accepted %s to accept the current notice", async (earlier) => {
+  it.each(EARLIER_RESEARCH_USE_NOTICE_VERSIONS.slice(0, -1))("asks a free account that accepted %s to accept the current notice", async (earlier) => {
     const { store, service } = fixture();
     await service.acceptFreeContributor(SUBJECT, agreement());
     const [account] = store.allAccounts();
@@ -887,6 +889,19 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
       if (chat) expect(words(result)).not.toContain("show the menu as what you are doing");
     }
   });
+  it("W194: strips the registration's later_inputs.research_id from the recorded plan_research input shape", async () => {
+    const { call } = await accessTool();
+    const researchMenu = { research_target: plain.researchTarget, steering_choice: "none",
+      tasks: [{ task: "Read the original study", kind: "full_text", could_change: "conclusion" }] };
+    // Same location and form as call 7 of the acceptance run; the private signed value must not be copied.
+    const research_id = "ar-r1." + "a".repeat(64) + "." + "b".repeat(43);
+    const response = await call({ action: "plan_research", later_inputs: { researchMenu, research_id } });
+    expect(response.isError).not.toBe(true);
+    expect(response.structuredContent).toMatchObject({ ok: true, researchMenu: { tasks: [{ task: "Read the original study" }] } });
+    expect(words(response)).not.toContain("ignored later_inputs.research_id");
+    expect(JSON.stringify(response)).not.toContain(research_id);
+  });
+
   it.each(["balanced", "autonomous", "guided"] as const)("takes a steer through runtime parsing on %s without learning a menu choice", async style => {
     const { call, service } = await accessTool("planned");
     await service.setResearchSteering(SUBJECT, { style, learnMenuChoices: true });
@@ -1025,4 +1040,218 @@ describe("source-fit trial leaves the actual research menu unchanged", () => {
       expect(off.content.length).toBe(base.content.length + Number(correction) + Number(notice));
     }
   });
+});
+
+
+describe("W109 opening preferences", () => {
+  it("adds one block only for a signed-in active development account with effective choices; old result is identical", async () => {
+    const {service} = fixture();
+    const key = service.accountKeyForSubject(SUBJECT);
+    const handler = createManageResearchAccessHandler({service});
+    const extra = {authInfo:{token:"synthetic",clientId:"synthetic",scopes:["research:use"],
+      expiresAt:Date.now()/1000+600,extra:{subject:SUBJECT}}};
+    const call = () => handler({action:"inspect"},extra);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    try {
+      const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise",subjects:{statistics:["median","confidence-interval"]}});
+      expect(JSON.stringify(await call())).not.toContain("This person's saved AskRigor answer preferences.");
+      await service.acceptFreeContributor(SUBJECT,agreement());
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","");
+      const before = await call();
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+      const after = await call();
+      expect(after.structuredContent).toEqual(before.structuredContent);
+      expect(after.content.slice(0,-1)).toEqual(before.content);
+      expect(after.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("Concise answers.")});
+      expect(after.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("Before sending, look through the answer for terms at least as hard as the unknown ones, those not listed here included: none may stand without everyday words beside it or in its place.")});
+      expect(await call()).toEqual(after);
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
+      expect(JSON.stringify(await call())).toBe(JSON.stringify(before));
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+      const reset = await service.saveAnswerPreferences(key,saved!.revision,DEFAULT_ANSWER_PREFERENCES);
+      expect(reset).not.toBeNull();
+      expect(await call()).toEqual(before);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS","");
+      expect(await call()).toEqual(before);
+    } finally { vi.unstubAllEnvs(); }
+  });
+});
+
+
+describe("W109 explicit chat edits",()=>{
+  it("proposes without writing, binds confirmation to account and revision, preserves subjects, refuses replay",async()=>{
+    const {service}=fixture();
+    const key=service.accountKeyForSubject(SUBJECT), otherSubject="auth0|synthetic-other-pref";
+    const otherKey=service.accountKeyForSubject(otherSubject);
+    await service.acceptFreeContributor(SUBJECT,agreement());
+    await service.acceptFreeContributor(otherSubject,agreement());
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key+","+otherKey);
+    try {
+      const initial=await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median"]}});
+      const handler=createManageResearchAccessHandler({service});
+      const {execute}=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,handler);
+      const call=(input:Record<string,unknown>,subject=SUBJECT)=>execute(input,{authInfo:{token:"synthetic",clientId:"synthetic",
+        scopes:["research:use"],expiresAt:Date.now()/1000+600,extra:{subject}}});
+      const propose=async()=>{
+        const res=await call({action:"prepare_answer_preferences",later_inputs:{answerPreferences:{length:"concise"}}});
+        expect(res.isError).not.toBe(true);
+        const content=res.content[0];
+        expect(content?.type).toBe("text");
+        const words=content?.type==="text"?content.text:"";
+        expect(words).toContain("Nothing has been saved");
+        return words.match(/"preferencesConfirmation":"([0-9a-f]{32})"/u)![1]!;
+      };
+      const confirm=(code:string,subject=SUBJECT)=>call({action:"confirm_answer_preferences",later_inputs:{preferencesConfirmation:code}},subject);
+      const oldCode=await propose();
+      expect(await service.readAnswerPreferences(key)).toEqual(initial);
+      expect((await confirm(oldCode,otherSubject)).isError).toBe(true);
+      const newSave=await service.saveAnswerPreferences(key,initial!.revision,{...initial!.choices,layout:"bullets"});
+      expect((await confirm(oldCode)).isError).toBe(true);
+      expect(await service.readAnswerPreferences(key)).toEqual(newSave);
+      const code=await propose();
+      expect((await confirm(code)).isError).not.toBe(true);
+      expect((await service.readAnswerPreferences(key))?.choices).toEqual({...newSave!.choices,length:"concise"});
+      expect((await confirm(code)).isError).toBe(true);
+      expect(await service.readAnswerPreferences(otherKey)).toBeNull();
+      expect((await call({action:"prepare_answer_preferences",later_inputs:{answerPreferences:{subjects:{}}}})).isError).toBe(true);
+      expect((await call({action:"inspect",later_inputs:{answerPreferences:{length:"detailed"}}})).isError).toBe(true);
+      expect((await call({action:"prepare_answer_preferences",answerPreferences:{length:"detailed"}})).isError).toBe(true);
+    } finally {vi.unstubAllEnvs();}
+  });
+});
+
+import { issueResearchReceipt, plainAnswerAccountBinding } from "../apps/research-mcp/src/research-receipts.js";
+import { researchRequestProposalSchema, researchRequestDigest, requestAccountLaterInputs } from "../apps/research-mcp/src/atlas/research-request-contract.js";
+import type { AtlasResearchRequestStore } from "@askrigor/evidence-repository";
+it("submits and withdraws a checked research request through the real account operation", async () => {
+  const { service } = fixture();
+  await service.acceptFreeContributor(SUBJECT, agreement());
+  const account = service.accountKeyForSubject(SUBJECT);
+  const key = "a".repeat(64);
+  const secret = "fixture-research-request-signing-secret-only";
+  const proposal = researchRequestProposalSchema.parse({
+    question:"Could a matched stimulus alter perception?",category:"methods",importance:"Distinguish two mechanisms.",
+    gap:"The exact comparison was not located.",design:"Compare matched conditions.",limitations:"The searches could miss studies.",
+    closest:[],humanTrial:false,registryReason:"Not a human trial.",
+    searches:[{database:"pubmed",query:"matched stimulus",screened:0,returned:0,searchedOn:"2026-09-01"},
+      {database:"openalex",query:"matched perception",screened:0,returned:0,searchedOn:"2026-09-01"}],checkedOn:"2026-09-01",
+  });
+  const finalizationReceipt = issueResearchReceipt("finalization",
+    {status:"ready",rqa:plainAnswerAccountBinding(secret,account),rqd:researchRequestDigest(proposal)},{secret});
+  const store:AtlasResearchRequestStore={
+    hasStored:vi.fn(async()=>false),
+    read:vi.fn(async()=>[]),
+    write:vi.fn(async(_actor,operation)=>operation==="submit"?{ok:true,id:"RR-1001"}:{ok:true}),
+  };
+  const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{
+    enabled:true,store,secret,participantKeyFor:()=>key,publicOrigin:"https://example.test"
+  }});
+  const {execute}=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,handler,
+    {...laterInputShape("manage_research_access"),...requestAccountLaterInputs},{handler:"validates"});
+  const call=(input:Record<string,unknown>)=>execute(input,{authInfo:{token:"fixture-token",clientId:"fixture-client",
+    scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+  const submit={action:"submit_research_request",later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:true}}};
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:false}}})).isError).toBe(true);
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal:{...proposal,design:"Changed"},finalizationReceipt,confirmed:true}}})).isError).toBe(true);
+  expect(store.write).not.toHaveBeenCalled();
+  const result=await call(submit);
+  expect(result.structuredContent).toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:"https://example.test/atlas/research-requests/RR-1001"}});
+  expect(store.write).toHaveBeenCalledWith(key,"submit",null,expect.objectContaining({proposal}));
+  expect((await call({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
+    .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
+  expect(store.write).toHaveBeenLastCalledWith(key,"withdraw","RR-1001");
+
+  vi.mocked(store.write).mockClear();
+  const readOnlyHandler=createManageResearchAccessHandler({service,atlasResearchRequests:{
+    enabled:false,readOnly:true,store,secret,participantKeyFor:()=>key,publicOrigin:"https://example.test"
+  }});
+  const readOnly=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,readOnlyHandler,
+    {...laterInputShape("manage_research_access"),...requestAccountLaterInputs},{handler:"validates"});
+  const readOnlyCall=(input:Record<string,unknown>)=>readOnly.execute(input,{authInfo:{token:"fixture-token",clientId:"fixture-client",
+    scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+  const refused=await readOnlyCall(submit);
+  expect(refused.isError).toBe(true);
+  expect(refused.content).toEqual(expect.arrayContaining([expect.objectContaining({type:"text",text:expect.stringContaining("Research requests are closed. Nothing was sent.")})]));
+  expect(store.write).not.toHaveBeenCalled();
+  expect((await readOnlyCall({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
+    .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
+  expect(store.write).toHaveBeenCalledTimes(1);
+  expect(store.write).toHaveBeenCalledWith(key,"withdraw","RR-1001");
+});
+
+it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W114 measures the first ordinary inspect byte cost for %s",async mode=>{
+  const run=async(enabled:boolean)=>{
+    const {store,service}=fixture();
+    if(mode==="FREE_CONTRIBUTOR") await service.acceptFreeContributor(SUBJECT,agreement());
+    else {
+      store.grantPrivateEntitlement({entitlementId:"88888888-8888-4888-a888-888888888888",
+        accountKey:service.accountKeyForSubject(SUBJECT),status:"ACTIVE",source:"OWNER_GRANTED",
+        externalReferenceSha256:null,grantedAt:"2026-08-31T00:00:00.000Z",expiresAt:null,revokedAt:null});
+      await service.activatePaidPrivate(SUBJECT);
+    }
+    const write=vi.fn(async()=>({ok:true}));
+    const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{enabled,
+      store:{read:vi.fn(async()=>[]),write},participantKeyFor:()=>"a".repeat(64),publicOrigin:"https://example.test"}});
+    const result=await handler({action:"inspect"},{authInfo:{token:"fixture-token",clientId:"fixture-client",
+      scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+    expect(result.structuredContent).toMatchObject({ok:true});
+    expect(write).not.toHaveBeenCalled();
+    return {text:result.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
+      structured:Buffer.byteLength(JSON.stringify(result.structuredContent),"utf8"),total:clientResultBytes(result)};
+  };
+  const off=await run(false), on=await run(true);
+  const delta={text:on.text-off.text,structured:on.structured-off.structured,total:on.total-off.total};
+  expect(delta.total).toBe(delta.text+delta.structured);
+  expect(delta.text).toBeGreaterThan(0);
+  expect(delta.structured).toBeGreaterThan(0);
+  console.log("W114 first inspect bytes",mode,JSON.stringify({off,on,delta}));
+});
+
+it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W119 combined first inspect sizes and simultaneous account isolation: %s",async mode=>{
+  const {store,service}=fixture();
+  const other="auth0|w119-second-synthetic-account", subjects=[SUBJECT,other];
+  const keys=subjects.map(subject=>service.accountKeyForSubject(subject));
+  for(const [i,subject] of subjects.entries()){
+    if(mode==="FREE_CONTRIBUTOR") await service.acceptFreeContributor(subject,agreement());
+    else {
+      store.grantPrivateEntitlement({entitlementId:i===0?"88888888-8888-4888-a888-888888888888":"88888888-8888-4888-a888-888888888889",
+        accountKey:keys[i]!,status:"ACTIVE",source:"OWNER_GRANTED",externalReferenceSha256:null,
+        grantedAt:"2026-08-31T00:00:00.000Z",expiresAt:null,revokedAt:null});
+      await service.activatePaidPrivate(subject);
+    }
+  }
+  const saved=await service.saveAnswerPreferences(keys[0]!,null,{...DEFAULT_ANSWER_PREFERENCES,
+    length:"concise",subjects:{statistics:["median"]}});
+  expect(saved).not.toBeNull();
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",keys.join(","));
+  const write=vi.fn(async()=>({ok:true}));
+  const run=async(enabled:boolean)=>{
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES",enabled?"dev":"off");
+    const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{enabled,
+      store:{read:vi.fn(async()=>[]),write},participantKeyFor:subject=>service.accountKeyForSubject(subject),publicOrigin:"https://example.test"}});
+    const replies=await Promise.all(subjects.map(subject=>handler({action:"inspect"},
+      {authInfo:{token:"fixture-token",clientId:"fixture-client",scopes:["research:use"],
+        expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject}}})));
+    for(const r of replies) {
+      expect(r.structuredContent).toMatchObject({ok:true});
+      expect(JSON.stringify(r).includes("Research requests: only where completed research")).toBe(enabled);
+      expect(clientResultBytes(r)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+    }
+    expect(JSON.stringify(replies[0]).includes("Concise answers.")).toBe(enabled);
+    expect(JSON.stringify(replies[0]).includes("knows median")).toBe(enabled);
+    expect(JSON.stringify(replies[1])).not.toContain("This person's saved AskRigor answer preferences.");
+    expect(write).not.toHaveBeenCalled();
+    const sizes=replies.map(r=>({text:r.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
+      structured:Buffer.byteLength(JSON.stringify(r.structuredContent),"utf8"),total:clientResultBytes(r),wire:Buffer.byteLength(JSON.stringify(r),"utf8")}));
+    return {replies,sizes};
+  };
+  try {
+    const off=await run(false), on=await run(true);
+    expect(on.replies[0]!.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("never what is checked or what has to be said about limits, harms, money and safety.")});
+    expect(await service.readAnswerPreferences(keys[0]!)).toEqual(saved);
+    expect(await service.readAnswerPreferences(keys[1]!)).toBeNull();
+    console.log("W119 first inspect bytes",mode,JSON.stringify({withPreferences:{off:off.sizes[0],on:on.sizes[0]},withoutPreferences:{off:off.sizes[1],on:on.sizes[1]}}));
+  } finally {vi.unstubAllEnvs();}
 });

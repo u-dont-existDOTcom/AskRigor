@@ -2,7 +2,9 @@ import { atlasFundingFlagSchema } from "@askrigor/evidence-repository";
 import { createHash } from "node:crypto";
 
 import {
+  storedOfficialWarningsCardSchema,
   ATLAS_CARD_DECISIONS,
+  checkedAtlasRecordCitationsSchema,
   ATLAS_FINDING_DIRECTIONS,
   ATLAS_FINDING_KINDS,
   ATLAS_SEARCHES_PER_FINDING,
@@ -120,6 +122,7 @@ const storedFindingSchema = z.object({
   verified_bases: z.array(z.enum(VERIFIED_BASES)).min(1).max(VERIFIED_BASES.length).optional(),
   // Owner answer 252a: the research behind the finding, as the save stored it.
   backing: z.array(storedBackingSchema).min(1).max(BACKING_LIMITS.lines).optional(),
+  record_citations: checkedAtlasRecordCitationsSchema.optional(),
   source_reading: z.array(sourceReadingSchema).min(1).max(10).optional(),
   funding_flag: atlasFundingFlagSchema.optional(),
   forum_signal: storedForumSignalSchema.optional(),
@@ -127,6 +130,7 @@ const storedFindingSchema = z.object({
   named_videos: z.array(z.string().regex(NAMED_VIDEO_LINK)).min(1).max(NAMED_VIDEOS_PER_FINDING).optional(),
   // A card a save stored with its findings' declarations (the review of #417, finding 6): read as it is.
   draws_on_youtube_comments: z.boolean().optional(),
+  official_warnings: storedOfficialWarningsCardSchema.optional(),
 }).strict();
 const storedRecordSchema = z.object({
   schema: z.literal("askrigor.findings-card.v1"),

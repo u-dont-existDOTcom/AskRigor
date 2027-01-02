@@ -64,7 +64,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates the harm screen.",
   intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the harm screen." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_question: false,
   safety_claims: [{
@@ -85,12 +85,16 @@ const steps = (overrides: Partial<FinalizeResearchInput> = {}, protocolNames?: R
 const missing = (caveat: string) => "The answer leaves out this caveat; include each as its own sentence, as written " +
   "(a link's text may change), or, in an answer not in English, in the answer's language with the same links, given " +
   `in caveat_renderings: "${caveat}"`;
+const sourceChoices = `sources_searched: ${HARM_SCREEN_SOURCES.join(", ")}. Only ones actually read or searched; if none, leave it out.`;
 const required = (gap: "is missing" | "lists no harm", why: string) => `harm_screen ${gap}: ${why}, so harm_screen ` +
-  "lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name, " +
-  "with what the search found: label_warning or reported_signal with the answer's sentence as answer_quote, " +
+  "lists the serious harms plausible for this exposure, apart from its common side effects, each searched by name; also " +
+  "serious outcomes, including deaths from any cause, reported more often with the exposure in studies or reviews " +
+  "you read, including studies within reviews. Qualify indirect or uncertain findings rather than dropping them; " +
+  "omit unrelated findings. No new search is needed for a result already read. Record what was found: label_warning " +
+  "or reported_signal with the answer's sentence as answer_quote (comparison, population and uncertainty for a study's excess), " +
   "not_found with the exact search_query of a literature search passed here, or not_checked " +
   // With safety statements, the step says that one harm must be searched, as the next step requires (30 Oct rerun).
-  (why === BECAUSE_CLAIMS ? "(at least one entry, and at least one harm searched)." : "(at least one entry).");
+  (why === BECAUSE_CLAIMS ? "(at least one entry, and at least one harm searched)." : "(at least one entry).") + " " + sourceChoices;
 const BECAUSE_CLAIMS = "the answer makes safety statements (safety_claims)";
 const BECAUSE_QUESTION = "the question is about safety (safety_question)";
 const BECAUSE_LONG_TERM = "the answer recommends, puts forward or ranks a medicine likely to be taken for months or " +
@@ -161,7 +165,7 @@ describe("finalize_research harm_screen: when it is required (owner answer 128b)
     const result = check({ harm_screen: [notChecked], answer_draft: `${base().answer_draft}\n\n${NOT_CHECKED}` });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toContain("harm_screen names no harm searched: search at least one named serious harm " +
-      "(for a product known only by its kind, one plausible for that kind) and record it in harm_screen.");
+      `(for a product known only by its kind, one plausible for that kind) and record it in harm_screen: state ${HARM_SCREEN_STATES.filter(state => state !== "not_checked").join(", ")}. ${sourceChoices}`);
     expect(check({ harm_screen: [notChecked], safety_claims: [], safety_question: true, answer_draft: `${LINKS}\n\n${NOT_CHECKED}` })
       .status).toBe("ready_with_limits");
   });
@@ -184,7 +188,7 @@ describe("finalize_research harm_screen: when it is required (owner answer 128b)
       status: "ready",
       notes: [
         "safety_question is missing: with answer_draft, say whether the question is about safety: true when the user asks whether something is safe, how risky it is or what harm it can do, or the answer compares options' safety; false otherwise.",
-        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
       ],
       next_steps: []
     });
@@ -277,6 +281,24 @@ describe("finalize_research harm_screen: a medicine put forward or ranked for lo
 });
 
 describe("finalize_research harm_screen: label warnings and reported signals are shown in the answer", () => {
+  it("accounts for a serious excess already read without a fresh search receipt, but notes a missing sentence", () => {
+    const quote = "In a review of older patients, deaths were more frequent on the intervention than placebo; the estimate was uncertain.";
+    const harm: Harm = { harm: "deaths from any cause", state: "reported_signal", sources_searched: ["trial_serious_events"] };
+    const draft = `${LINKS}\n\n${SAFETY}`;
+    const missing = check({ harm_screen: [harm], answer_draft: draft });
+    expect(missing.status).toBe("ready_with_limits");
+    expect(missing.next_steps).toEqual([]);
+    expect(advisoryNotes(missing)).toContain(
+      "harm_screen[0] is reported_signal without answer_quote: report deaths from any cause in the answer, and copy that sentence from answer_draft.");
+    const unquoted = check({ harm_screen: [{ ...harm, answer_quote: quote }], answer_draft: draft });
+    expect(advisoryNotes(unquoted)).toContain(unshown("harm_screen[0].answer_quote"));
+    const shown = check({ harm_screen: [{ ...harm, answer_quote: quote }], answer_draft: `${draft}\n\n${quote}` });
+    expect(shown.status).toBe("ready_with_limits");
+    expect(shown.next_steps).toEqual([]);
+    expect(advisoryNotes(shown)).toEqual([]);
+    expect(shown.limits).toContain("The serious-harm screen covered deaths from any cause (serious events in studies). Other serious harms may not have been checked.");
+  });
+
   it("accepts the sentence that reports the harm, copied from the answer in any language", () => {
     for (const quote of [
       "Des réactions allergiques graves ont été signalées après des injections jusque-là bien tolérées.",
@@ -317,8 +339,8 @@ describe("finalize_research harm_screen: label warnings and reported signals are
     ]);
     for (const sources_searched of [undefined, []]) {
       expect(steps({ harm_screen: [{ ...onLabel, sources_searched }] })).toEqual([
-        "harm_screen[0] is label_warning without sources_searched: give the kinds of source searched for severe " +
-          "allergic reactions."
+        "harm_screen[0] is label_warning without sources_searched: give the kinds of source read or searched for severe " +
+          `allergic reactions. ${sourceChoices}`
       ]);
     }
     expect(steps({ harm_screen: [{ ...onLabel, sources_searched: ["case_reports", "community"] }] })).toEqual([
@@ -344,14 +366,14 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
     expect(left).toMatchObject({
       caveats: [],
       limits: [
-        "The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in trials). Other serious harms may not have been checked.",
+        "The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in studies). Other serious harms may not have been checked.",
         "Where this answer says something was not found, it means the searches made here (PubMed) did not find it, and they did not cover older or variant terms, citation chains, grey literature and journals outside PubMed and Europe PMC; that is not evidence that it does not exist."
       ],
       status: "ready_with_limits"
     });
     expectPassingLimits(left, ["Where this answer says something was not found, it means the searches made here (PubMed) did not find it, and they did not cover older or variant terms, citation chains, grey literature and journals outside PubMed and Europe PMC; that is not evidence that it does not exist."]);
     expect(check({ ...passed, answer_draft: `${base().answer_draft}\n\n${bounded}` }))
-      .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: ["The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in trials). Other serious harms may not have been checked.", bounded], caveats: [] });
+      .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: ["The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in studies). Other serious harms may not have been checked.", bounded], caveats: [] });
   });
 
   it("compares the query as search receipts sign it: case and spacing aside, nothing else", () => {
@@ -367,7 +389,7 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
     for (const [src, name] of [["europepmc", "Europe PMC"], ["ctgov", "ClinicalTrials.gov"]] as const) {
       const bounded = BOUNDED(name);
       expect(check({ receipts: [audit, search(src)], harm_screen: [notFound],
-        answer_draft: `${base().answer_draft}\n\n${bounded}` })).toMatchObject({ status: "ready_with_limits", limits: ["The serious-harm screen covered anaphylaxis (case reports, serious events in trials). Other serious harms may not have been checked.", bounded] });
+        answer_draft: `${base().answer_draft}\n\n${bounded}` })).toMatchObject({ status: "ready_with_limits", limits: ["The serious-harm screen covered anaphylaxis (case reports, serious events in studies). Other serious harms may not have been checked.", bounded] });
     }
   });
 
@@ -392,7 +414,7 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
         "that search's research_receipt, or declare it not_checked."
     ]);
     expect(steps({ receipts: [audit, search()], harm_screen: [{ ...notFound, sources_searched: undefined }], answer_draft: answer }))
-      .toEqual(["harm_screen[0] is not_found without sources_searched: give the kinds of source searched for anaphylaxis."]);
+      .toEqual([`harm_screen[0] is not_found without sources_searched: give the kinds of source read or searched for anaphylaxis. ${sourceChoices}`]);
   });
 
   it("shares the bounding caveats of absence claims, once, including the full-text one", () => {
@@ -406,7 +428,7 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
     expect(both).toMatchObject({
       caveats: [],
       limits: [
-        "The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in trials). Other serious harms may not have been checked.",
+        "The serious-harm screen covered severe allergic reactions (product labels); anaphylaxis (case reports, serious events in studies). Other serious harms may not have been checked.",
         "Where this answer says something was not found, it means the searches made here (PubMed) did not find it, and they did not cover older or variant terms, citation chains, grey literature and journals outside PubMed and Europe PMC; that is not evidence that it does not exist."
       ],
       status: "ready_with_limits"
@@ -421,7 +443,7 @@ describe("finalize_research harm_screen: a harm not found rests on a literature 
       receipts: [audit, sectionSearch], full_text_search: { status: "run", queries: [sectionQuery] },
       harm_screen: [{ ...notFound, search_query: sectionQuery }],
       answer_draft: `${base().answer_draft}\n\n${fullText} ${BOUNDED("Europe PMC")}`
-    })).toMatchObject({ status: "ready_with_limits", limits: ["The serious-harm screen covered anaphylaxis (case reports, serious events in trials). Other serious harms may not have been checked.", fullText, BOUNDED("Europe PMC")] });
+    })).toMatchObject({ status: "ready_with_limits", limits: ["The serious-harm screen covered anaphylaxis (case reports, serious events in studies). Other serious harms may not have been checked.", fullText, BOUNDED("Europe PMC")] });
   });
 });
 
@@ -690,6 +712,9 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
       expect(screen.type).toBe("array");
       expect(screen.description).toContain("the serious harms plausible for this exposure, apart from its common side " +
         `effects, each searched by name`);
+      expect(screen.description).toContain("including deaths from any cause");
+      expect(screen.description).toContain("including studies within reviews");
+      expect(screen.description).toContain("No new search is needed for a result already read.");
       expect(screen.description).toContain(`a harm not_checked adds the caveat "${HARM_NOT_CHECKED_CAVEAT_START} [harm]."`);
       expect(Object.keys(screen.items!.properties!)).toEqual(["harm", "state", "sources_searched", "answer_quote", "search_query"]);
       expect(screen.items!.properties!.state!.enum).toEqual([...HARM_SCREEN_STATES]);
@@ -698,7 +723,7 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
       const sources = screen.items!.properties!.sources_searched!;
       if (relaxed) {
         // ChatGPT's app shows an array this deep only as "unknown": its JSON is in the tool's description.
-        expect(sources).toEqual({ description: expect.stringContaining("The kinds of source searched for it") });
+        expect(sources).toEqual({ description: expect.stringContaining("The kinds of source read or searched for it") });
         expect(FINALIZE_RESEARCH_SHAPES_DESCRIPTION).toContain("harm_screen[].sources_searched [\"label\",\"case_reports\"]");
         expect(screen.maxItems).toBeUndefined();
         expect(screen.items!.properties!.harm!.maxLength).toBeUndefined();
@@ -711,8 +736,11 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
       expect(tool.description).toContain("whether the question is about safety (safety_question, required), with " +
         "safety statements (safety_claims), a safety question or a medicine put forward or ranked for long-term use " +
         "(recommendations) the serious harms plausible for the exposure, apart " +
-        "from its common side effects, each screened by name (harm_screen: label_warning or reported_signal with the " +
-        "answer's sentence reporting it, not_found with the exact query of a PubMed, Europe PMC or ClinicalTrials.gov " +
+        "from its common side effects, each searched by name, and serious outcomes including deaths from any cause " +
+        "reported more often with it in studies or reviews read (including studies within reviews); qualify indirect " +
+        "or uncertain findings rather than dropping them, omit unrelated findings, no new search for a result already " +
+        "read (harm_screen: label_warning or reported_signal with the answer's sentence reporting it, comparison, " +
+        "population and uncertainty for a study's excess, not_found with the exact query of a PubMed, Europe PMC or ClinicalTrials.gov " +
         `search passed here, or not_checked, which the answer states in the caveat "${HARM_NOT_CHECKED_CAVEAT_START} ` +
         "[harm].\"), visible links");
       expect(screen.description).toContain("when safety_claims lists a sentence, safety_question is true or " +

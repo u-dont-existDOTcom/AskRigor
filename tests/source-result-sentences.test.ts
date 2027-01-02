@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   WHOLE_THREAD_WORDS, BRACKET_FORM, bracketWords, readingResultNote, SOURCE_RESULT_WHEN, sourceResultNote
 } from "../apps/research-mcp/src/source-reading.js";
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { FINAL_CHECK_RUNTIME_DESCRIPTION } from "../apps/research-mcp/src/final-check-messages.js";
 
 // W55 point 3 (owner answer 493): the results about a source that said nothing of how it was read now say it, once per
 // result, in the bracket's words AskRigor works out (source-reading.ts): a search, a DOI's record, part of a full text,
@@ -25,12 +27,23 @@ const { createAskRigorServer } = await import("../apps/research-mcp/src/server.j
 const SECRET = "source-result-sentences-test-secret-0123456789";
 const DOI = "10.5555/invented.partial";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-const entry = (reading: string) => ", and give finalize_research, from its first call, an entry in " +
-  "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
-  `${reading}, and quote those words as answer_draft has them. The final check holds back an answer that cites this ` +
-  `study as a key source without saying how it was read. ${BRACKET_FORM}`;
+const FUNDING_POINTER = "Give later_inputs.key_sources rows with id, status (validated/lead_only), read_depth, " +
+  "answer_marker and funding (interested_party/lesser_tie/no_stake_found/funder_stake_unclear/paper_doesnt_say/not_checked; not_checked if unchecked). Top-level key_sources has no funding. See first menu for read_depth.";
+const entry = (reading: string) => ". First check: later_inputs.source_reading {source, reading, quote}: " +
+  `key_sources id, ${reading}, exact answer_draft words; required for cited key studies. ${BRACKET_FORM} ${FUNDING_POINTER}`;
 
 describe("each result about a source says how it was read, in its bracket's words", () => {
+  it("R9: gives the complete funding declaration in the final check, including the recommendation and registry fields", () => {
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(FUNDING_INPUT_GUIDANCE);
+    // One funding field instruction, not a second request to declare "who paid" in the check list.
+    // The adjacent StudyReadDepthDisclosure still requires the reader-facing disclosure beside the result.
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).not.toContain("each key source declares who paid");
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION.split(FUNDING_INPUT_GUIDANCE)).toHaveLength(2);
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain("and key-study funding. ");
+    for (const field of ["funding_recommendations", "against_interest", "search_query: exact query", "ended_without_results"])
+      expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(field);
+  });
+
   it("words a search's sentence, once for all its records, with the entry a key source needs", () => {
     expect(readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search")).toBe("If the answer cites a study from " +
       "this search alone, say \"only a search result\" beside it in the answer, in the answer's language" +
@@ -176,7 +189,9 @@ describe("the results carry their sentence, and nothing else changes", () => {
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work({ primary: { URL: "https://journal.example.org/a/1" } }),
           { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
-          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}`);
+          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}` +
+            (surface === "/mcp/gemini" ? "\nMissing AskRigor tools in this app: finalize_research. " +
+              "Steps using them cannot be done here; say in the answer what was not checked." : ""));
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work(), { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
           .toBe("Crossref DOI resolution finished with access status metadata_only.");

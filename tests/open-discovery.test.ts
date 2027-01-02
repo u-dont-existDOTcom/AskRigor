@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadProtocol } from "../packages/protocol/src/index.js";
 import {
   COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, OPEN_COMMUNITY_DISCOVERY_NOT_RUN, OPEN_DISCOVERY_FIRST_PAGE_START,
-  OPEN_DISCOVERY_NOT_RUN, familyPhrase, notFollowedUpCaveat, reviewOpenDiscovery,
+  OPEN_DISCOVERY_NOT_RUN, OPEN_DISCOVERY_ROW_GUIDANCE, familyPhrase, notFollowedUpCaveat, reviewOpenDiscovery,
 } from "../apps/research-mcp/src/open-discovery.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
@@ -199,7 +199,7 @@ const input = (overrides: Record<string, unknown> = {}, later: Record<string, un
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: [`[Trial](https://doi.org/${DOI}) (${AUDITED}) tested a program.`, FOLLOWED_SENTENCE,
@@ -219,7 +219,7 @@ const ASK_RAN = "open_discovery is missing: this research marked";
 describe("the final check reads the open discovery declaration against the receipts (notes and limits only)", () => {
   it("keeps the six blocking checks, and blocks on none of this", () => {
     expect(FINAL_CHECK_BLOCKING_RULES).toEqual(["source_provenance", "read_depth", "numbers", "harm_screen",
-      "retractions", "plain_answer_comparison"]);
+      "retractions", "plain_answer_comparison", "funding"]);
     for (const result of [
       check({}, { open_discovery: { open: true } }),
       check({ receipts: [...input().receipts, searchReceipt(DISCOVERY_QUERY, { dv: "1" })] },
@@ -320,7 +320,7 @@ describe("the final check reads the open discovery declaration against the recei
     expect(review.limits).toEqual([]);
     const lead = reviewOpenDiscovery({ open: true, leads: [{ family: "x", state: "maybe" }] }, { receipts: [] });
     expect(lead.notes.map(({ note }) => note.text)).toContain("open_discovery.leads[0]: dropped: family, state are not " +
-      "usable; give {family, state, search_query, answer_quote, reason} as the field descriptions say.");
+      "usable; " + OPEN_DISCOVERY_ROW_GUIDANCE);
   });
 });
 
@@ -628,9 +628,12 @@ describe("the open discovery search of people's reports (the owner's addition of
       tasks: plan.tasks, discovery_searches: plan.discoverySearches }), { ...DEFAULT_RESEARCH_STEERING, style: "autonomous" });
     const go = planNextStep(result);
     expect(go).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Task 2 searches people's reports the same way first, in ` +
-      "people's own words, each call with later_inputs.discovery true, in large pages (page_size 50 on YouTube), " +
-      "reading past the first page while new families of treatments keep appearing, and reads the threads and videos " +
-      "it turns up.");
+      "people's own words, each search call with later_inputs.discovery true, in large pages (page_size 50 on YouTube), " +
+      "reading past the first page while new families of treatments keep appearing. Then it reads the threads and videos " +
+      "it turns up without later_inputs.discovery on thread reads or video audits.");
+    expect(go).toContain('later_inputs.open_discovery as {open: true, leads}');
+    expect(go).toContain('Each lead is {family, state: "followed_up", search_query, answer_quote}');
+    expect(go).toContain('or {family, state: "not_followed_up", reason}');
     expect(go).toContain('Reddit (search_reddit_threads) "condition what finally worked", sort top; YouTube ' +
       '(scout_gemini_youtube_candidates as research_target, or search_youtube) "condition what finally worked", in its ' +
       'own order (no later_inputs.sort)');
@@ -640,6 +643,6 @@ describe("the open discovery search of people's reports (the owner's addition of
     expect(COMMUNITY_DISCOVERY_SEARCH_NOTE)
       .toContain("by the family's own name, not only the one option a person named");
     expect(OPEN_DISCOVERY_AT_THE_SCREEN).toContain("search_reddit_threads and the YouTube scout or search_youtube " +
-      "(later_inputs.discovery true)");
+      "(later_inputs.discovery true on searches only, not thread reads or video audits)");
   });
 });

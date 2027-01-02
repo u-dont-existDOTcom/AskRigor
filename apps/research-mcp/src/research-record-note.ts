@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "./tool-result.js";
 const NOTE_LIMIT = 8_000;
 export const RESEARCH_NOTE_GUIDANCE =
   "On your next call you can send your conclusion, next step and why, and any outside link and what it said in later_inputs.research_note, which never blocks research.";
@@ -54,13 +55,13 @@ function exactBytesTail(content: unknown[], structured: unknown): ((updated: Rec
   const [copy, bytes] = content.slice(-2);
   if (!object(copy) || copy.type !== "text" || !object(bytes) || bytes.type !== "text") return undefined;
   if (typeof structured.text === "string" && bytes.text === structured.text) {
-    const page = (value: Record<string, unknown>) => { const { text: _text, ...fields } = value; return JSON.stringify(fields); };
+    const page = (value: Record<string, unknown>) => { const { text: _text, ...fields } = value; return JSON.stringify(withoutGuidanceField(fields)); };
     return copy.text === page(structured) ? page : undefined;
   }
   const core = structured.hrp_core;
   if (object(core) && typeof core.text === "string" && bytes.text === core.text) {
     const { text: _text, ...coreFields } = core;
-    const registration = (value: Record<string, unknown>) => JSON.stringify({ ...value, hrp_core: coreFields });
+    const registration = (value: Record<string, unknown>) => JSON.stringify(withoutGuidanceField({ ...value, hrp_core: coreFields }));
     return copy.text === registration(structured) ? registration : undefined;
   }
   return undefined;
@@ -88,10 +89,10 @@ export function researchRecordMessage(result: Record<string, unknown>, notice: R
     content.push({ type: "text", text: message }, { ...copy, text: tail(structuredContent) }, bytes);
     return { ...result, content, structuredContent };
   }
-  const hasMirror = object(structured) && object(last) && last.type === "text" && last.text === JSON.stringify(structured);
+  const hasMirror = object(structured) && object(last) && last.type === "text" && last.text === JSON.stringify(withoutGuidanceField(structured));
   if (hasMirror) content.pop();
   content.push({ type: "text", text: message });
   if (structuredContent === undefined) return { ...result, content };
-  if (hasMirror) content.push({ ...last, text: JSON.stringify(structuredContent) });
+  if (hasMirror) content.push({ ...last, text: JSON.stringify(withoutGuidanceField(structuredContent)) });
   return { ...result, content, structuredContent };
 }

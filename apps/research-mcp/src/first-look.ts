@@ -22,6 +22,7 @@
  * constant here, so the wording can change without touching the logic. With the switch off, or for any other account,
  * nothing here is sent or said: every rubric, schema and result is as before it.
  */
+import { guidancePart } from "./tool-result.js";
 import { RESEARCH_LANES } from "./research-steering.js";
 
 // The planning call's rubric (text A) -------------------------------------------------------------------------------
@@ -219,24 +220,26 @@ export function questionsList(questions: readonly FirstLookQuestion[]): string {
 /** Text B, with the call's draft and the receipt kept for a later research. */
 export function firstLookGuidance(draft: FirstLookDraft, receipt: string): string {
   return [
-    FIRST_LOOK_OPENING,
-    FIRST_LOOK_STEP_1,
-    FIRST_LOOK_STEP_2,
-    FIRST_LOOK_STEP_3,
-    FIRST_LOOK_STEP_4,
-    `${FIRST_LOOK_STEP_5} ${questionsList(draft.questions)}.`,
-    FIRST_LOOK_STEP_6,
-    FIRST_LOOK_END,
-    FIRST_LOOK_AFTER_ANSWERS,
+    guidancePart(FIRST_LOOK_OPENING, "The first look in `next_step` holds on every research style, before check-back time or instructions to follow every research step. Save or file nothing. If your own reading finds a sign that needs care now or today, reply only with the urgent action and what to tell whoever sees them. Otherwise, follow the steps in order."),
+    guidancePart(FIRST_LOOK_STEP_1, "Start with the opening line named in `next_step`, in their language."),
+    guidancePart(FIRST_LOOK_STEP_2, "Give " + FIRST_LOOK_STEP_2.slice(3).replace(/^The /u, "the ").replace("the call's list below", "`research_plan.danger_signs`")),
+    guidancePart(FIRST_LOOK_STEP_3, "Give " + FIRST_LOOK_STEP_3.slice(3).replace(/^What /u, "what ")),
+    guidancePart(FIRST_LOOK_STEP_4, "Give " + FIRST_LOOK_STEP_4.slice(3).replace(/^What /u, "what ")),
+    `${guidancePart(FIRST_LOOK_STEP_5, "Ask up to three questions in all, each with what the answer would change (you may reword these): `research_plan.questions`.")} ${questionsList(draft.questions)}.`,
+    guidancePart(FIRST_LOOK_STEP_6, "Give " + FIRST_LOOK_STEP_6.slice(3).replace(/^One /u, "one ")),
+    guidancePart(FIRST_LOOK_END, "End your turn."),
+    guidancePart(FIRST_LOOK_AFTER_ANSWERS, "When they answer, in full or in part, don't ask again what they left out. " +
+      "In the initial reply specified by `next_step`, include what changed and why; the main suspicion and why; the other possibilities with what speaks for and against each; what would tell them apart; the test to ask about; how urgent it is; a short paragraph to hand to a doctor. " +
+      "If research could change that reply, follow `next_step`: narrow the question in general terms without identifiers, include all their messages in order, newest included. If they say to research it now, register the same way and research the likeliest reading, danger signs first in the answer."),
     `Danger signs from the planning call: ${dangerSignsList(draft.dangerSigns)}. Pages it returned: ` +
       `${draft.sources.length === 0 ? "none" : draft.sources.join(" ")}.`,
-    `research_receipt: ${receipt} Keep it only for that later research.`,
+    `research_receipt: ${receipt} ${guidancePart("Keep it only for that later research.", "Keep `research_receipt` only for that later research.")}`,
   ].join("\n");
 }
 
 /** Text B-urgent, with the call's signs. */
 export function firstLookUrgentGuidance(draft: FirstLookDraft): string {
-  return `${FIRST_LOOK_URGENT_OPENING} ${dangerSignsList(draft.dangerSigns)}. ${FIRST_LOOK_URGENT_LATER}`;
+  return `${guidancePart(FIRST_LOOK_URGENT_OPENING, "No list of causes, no questions, no research; make no other call and no web search, and end your turn. If your own reading finds a more urgent sign, lead with it. Signs the call found: `research_plan.danger_signs`.")} ${dangerSignsList(draft.dangerSigns)}. ${guidancePart(FIRST_LOOK_URGENT_LATER)}`;
 }
 
 // inspect (text D) -----------------------------------------------------------------------------------------------------

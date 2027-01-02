@@ -1,3 +1,7 @@
+import { TARGETED_WORDS_GUIDANCE, VIDEO_PEOPLE_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
+import { NUMBERED_COMMENT_AUTHORS } from "../apps/research-mcp/src/youtube-comment-authors.js";
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
+import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/key-source.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -182,9 +186,14 @@ describe("AskRigor MCP tools", () => {
       const { tools } = await client.listTools();
       const review = tools.find(({ name }) => name === "review_research_contribution")!;
       expect(review.description).toContain("Findings for the Atlas: list_findings shows the findings cards that wait");
-      // Decision 171, section 4B: a free contributor's card is published as soon as it is saved; a paid one is not.
-      expect(review.description).toContain("a card saved in free contributor mode is published in the Atlas as soon as " +
-        "it is saved");
+      // W214: publication numbers, visibility, and a supervisor's checked status are distinct.
+      expect(review.description).toContain("Eligible findings on an ordinary free contributor's card receive publication numbers at save.");
+      expect(review.description).toContain("Visibility depends on the Atlas display and safety checks.");
+      expect(review.description).toContain("Findings wait for the quick-answer test unless the display setting and safety checks allow showing them immediately");
+      expect(review.description).toContain("Developer findings stay private even in free contributor mode.");
+      expect(review.description).toContain("Only a supervisor's accept_finding or edit_finding on the inspected card publishes the corresponding finding as checked. Rejection publishes nothing.");
+      expect(review.description).toContain("accepts eligible cards, including earlier research, and refuses both paid-private cards and cards marked for supervisor review");
+      expect(review.description).not.toContain("published in the Atlas as soon as it is saved");
       expect(review.description).toContain("A paid private card's findings are published only after you accept them.");
       expect(review.description).toContain("this call never writes canonical evidence");
       const input = review.inputSchema as { properties: Record<string, { enum?: string[]; type?: string; pattern?: string }> };
@@ -259,7 +268,7 @@ describe("AskRigor MCP tools", () => {
     expect(criticalInstructions.startsWith("Urgent action first. Before research, call manage_research_access action inspect")).toBe(true);
     // The owner's call record of 11 Nov 2026: ChatGPT inspected in 9 of 9 runs and registered the plain answer in 8, but
     // called plan_research in none, so the opening names the step.
-    expect(criticalInstructions).toContain("register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results.");
+    expect(criticalInstructions).toContain("register the plain answer, read the supplied source or search unclear terms, then screen and call action plan_research; follow results.");
     expect(criticalInstructions).toContain("explicitly accept free contributor mode");
     expect(criticalInstructions).toContain("never infer consent");
     // Moved past the first 512 for that step (12 Nov 2026): the proposals' privacy list repeats
@@ -336,7 +345,7 @@ describe("AskRigor MCP tools", () => {
       );
 
       expect(descriptions.acquire_open_full_text).toBe(
-        "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures. Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID."
+        "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC and NCBI PMC by PMCID, resolving a PMID through Europe PMC; no Unpaywall or owner library. With a DOI, tries Europe PMC and NCBI PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error). Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID."
       );
       expect(descriptions.continue_open_full_text).toBe(
         "Retrieves the next contiguous page of an existing document_handle from its server-owned cursor. Coverage binds the handle and content hash; exhausted, expired, or invalid handles cannot advance. Pages preserve the exact document chain for source-linked audit."
@@ -466,7 +475,7 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(audit).toMatchObject({
-        description: "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text.",
+        description: "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text. " + TARGETED_WORDS_GUIDANCE,
         annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
           type: "object",
@@ -474,7 +483,8 @@ describe("AskRigor MCP tools", () => {
           properties: {
             video_id_or_url: { type: "string", minLength: 1, maxLength: 2048 },
             continuation_token: { type: "string", minLength: 1, maxLength: 65536 },
-            analysis_limit: { type: "integer", minimum: 1, maximum: 500, default: 500 }
+            analysis_limit: { type: "integer", minimum: 1, maximum: 500, default: 500 },
+            comment_search_words: { type: "array", minItems: 1, maxItems: 8, items: { type: "string", minLength: 1, maxLength: 80 } }
           }
         },
         outputSchema: { type: "object", additionalProperties: true }
@@ -609,13 +619,13 @@ describe("AskRigor MCP tools", () => {
       expect((result.content as unknown[])[0]).toEqual({
         type: "text",
         text: "YouTube community audit selected 1 video(s); comment retrieval api_visible_complete; YouTube comments lock " +
-          `pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} This lock covers retrieving these YouTube comments only; other communities and the ` +
+          `pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_PEOPLE_GUIDANCE} This lock covers retrieving these YouTube comments only; other communities and the ` +
           "final check are separate. Note now what these comments show (benefit, no-effect and adverse reports), and " +
           `give it to finalize_research as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}` +
           sayBeside("If the answer cites one of the videos whose comments are shown here", "some of its comments read, not audited")
       });
       expectCommunityRemindersInTextOnly(result);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       // MCP gets compact records: a per-video pseudonymous author key, never
       // the commenter's display name or channel ID.
       const comments = (result.structuredContent as {
@@ -717,7 +727,7 @@ describe("AskRigor MCP tools", () => {
         receipt: { comment_retrieval_state: "api_visible_complete", video_comments_lock: "pass" }
       });
       expectCommunityRemindersInTextOnly(result, true);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       expect((result.structuredContent as { research_receipt?: string }).research_receipt).toEqual(expect.any(String));
       // Cut to fit, and filled close to the budget.
       const returned = (result.structuredContent as { records_returned_for_analysis: number }).records_returned_for_analysis;
@@ -740,8 +750,14 @@ describe("AskRigor MCP tools", () => {
       // reads only text, its text, which then carries the structured content's JSON.
       const bytes = clientViewBytes(result);
       expect(bytes.chatGpt).toBeLessThanOrEqual(40_000);
-      expect(bytes.chatGpt).toBeGreaterThan(38_000);
       expect(bytes.textOnly).toBeLessThanOrEqual(40_000);
+      // This call used the non-ChatGPT budget: original text plus the actual
+      // structured payload, including delivery-only guidance. Reconstruct that
+      // budget from the text-only view (which deliberately has no second copy).
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const filledBudget = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(filledBudget).toBeGreaterThan(38_000);
+      expect(filledBudget).toBeLessThanOrEqual(40_000);
       // Claude Code shows the structured content alone, inline up to its limit; claude.ai takes the whole (the review of
       // 7 Nov, measured 8 Nov: tests/helpers/text-payload.ts).
       expect(bytes.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
@@ -810,8 +826,9 @@ describe("AskRigor MCP tools", () => {
       expect(view.sample.comments).toEqual([]);
       expect((result.content as unknown[])[0]).toEqual({
         type: "text",
-        text: `YouTube video audit retrieved 1 record(s) cumulatively; this video's comments lock pass (this video only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_COMMENT_MAP_REMINDER} No comment fitted in this ` +
-          "view, so none was returned; say in the answer that this video's comments could not be shown."
+        text: `YouTube video audit retrieved 1 record(s) cumulatively; this video's comments lock pass (this video only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_COMMENT_MAP_REMINDER} ${VIDEO_PEOPLE_GUIDANCE} No comment fitted in this ` +
+          "view, so none was returned; say in the answer that this video's comments could not be shown. " +
+          `The comments of this step were not searched for any words. ${TARGETED_WORDS_GUIDANCE}`
       });
       expect(verifyResearchReceipt(view.research_receipt, { secret: "mcp-continuation-secret-value-32-bytes" }))
         // The receipt signs what the view returned, not the untrimmed audit.
@@ -920,7 +937,7 @@ describe("AskRigor MCP tools", () => {
         // The model saw no comment, so it is told where to read them, and the
         // receipt asks finalize_research for no findings on them.
         expect(text).toBe(
-          `YouTube community audit selected 3 video(s); comment retrieval api_visible_complete; YouTube comments lock pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} ` +
+          `YouTube community audit selected 3 video(s); comment retrieval api_visible_complete; YouTube comments lock pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_PEOPLE_GUIDANCE} ` +
           "No comment fitted in this view; read each video's comments with audit_youtube_video_community.");
       }
       expect(verifyResearchReceipt(view.research_receipt, { secret: "mcp-continuation-secret-value-32-bytes" }))
@@ -962,7 +979,7 @@ describe("AskRigor MCP tools", () => {
           sayBeside("If the answer cites a video from this search alone", "only a search result")
       }]);
       expectCommunityRemindersInTextOnly(result);
-      const { research_receipt: _receipt, ...surveyContent } = result.structuredContent!;
+      const { research_receipt: _receipt, ...surveyContent } = withoutGuidanceField(result.structuredContent!);
       expect(surveyContent).toStrictEqual(youtubeCommunitySurveyOutputSchema.parse(surveyContent));
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
@@ -999,7 +1016,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated" }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "lesser_tie" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -1074,6 +1091,23 @@ describe("AskRigor MCP tools", () => {
       expect(verifyResearchReceipt(permit, {
         secret: "mcp-continuation-secret-value-32-bytes"
       })).toMatchObject({ ok: true, kind: "finalization", claims: { status: "ready_with_limits" } });
+
+      const state = (declined.structuredContent as { carry_forward?: string }).carry_forward;
+      expect(state).toEqual(expect.any(String));
+      const continuation = await client.callTool({
+        name: "finalize_research",
+        arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
+      });
+      expect(continuation.isError).not.toBe(true);
+      const continuity = "The information supplied to carry the conversation forward has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.";
+      expect(continuation.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        carry_forward: expect.any(String),
+        carry_forward_note: continuity
+      });
+      const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+      expect(shown).toContain(continuity);
+      expect(shown).toContain("carry_forward: cs2~");
 
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.
@@ -1178,11 +1212,12 @@ describe("AskRigor MCP tools", () => {
       const researchReceipt = (second.structuredContent as { research_receipt: string }).research_receipt;
       expect(builtContent(second)).toEqual([{
         type: "text",
-        text: `YouTube video audit retrieved 6 record(s) cumulatively; this video's comments lock pass (this video only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_COMMENT_MAP_REMINDER} ` +
+        text: `YouTube video audit retrieved 6 record(s) cumulatively; this video's comments lock pass (this video only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_COMMENT_MAP_REMINDER} ${VIDEO_PEOPLE_GUIDANCE} ` +
           "This lock covers retrieving these YouTube comments only; other communities and the final check are separate. " +
           "Note now what these comments show (benefit, no-effect and adverse reports), and give it to finalize_research " +
           `as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}` +
-          sayBeside("If the answer cites this video", "its comments read, not audited")
+          sayBeside("If the answer cites this video", "its comments read, not audited") +
+          ` The comments of this step were not searched for any words. ${TARGETED_WORDS_GUIDANCE}`
       }, {
         type: "text",
         text: `research_receipt: ${researchReceipt}`
@@ -1254,7 +1289,7 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: "YouTube video audit retrieved 0 record(s) cumulatively; this video's comments lock block (this video only). Error: youtube_video_community_audit_failed. YouTube video community audit failed before reaching a valid completion state."
+        text: `YouTube video audit retrieved 0 record(s) cumulatively; this video's comments lock block (this video only). ${VIDEO_PEOPLE_GUIDANCE} The comments of this step were not searched for any words. ${TARGETED_WORDS_GUIDANCE} Error: youtube_video_community_audit_failed. YouTube video community audit failed before reaching a valid completion state.`
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
@@ -1783,7 +1818,7 @@ describe("AskRigor MCP tools", () => {
         ok: true, kind: "youtube_comments_read", claims: { video: "XpZHKGGCK-o", records }
       });
       expect(Object.keys((verifyResearchReceipt(receipt, { secret }) as { claims: object }).claims).sort())
-        .toEqual(["records", "t", "video"]);
+        .toEqual(name === "get_youtube_comments" ? ["records", "snapshot", "t", "video"] : ["records", "t", "video"]);
     } finally {
       restoreEnvironment("YOUTUBE_API_KEY", previousKey);
       restoreEnvironment("ASKRIGOR_FINALIZATION_SIGNING_SECRET", previousSecret);
@@ -2123,12 +2158,13 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
-        type: "text",
-        // 5 Nov 2026: comments that came back raise leads for studies, so the result asks for the loop.
-        text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}` +
-          sayBeside("If the answer cites this video", "some of its comments read, not audited")
-      }]);
+      const delivered = JSON.stringify(builtContent(result));
+      expect(delivered).toContain("YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete.");
+      expect(delivered).toContain("6 records shown (2 top-level, 4 replies)");
+      expect(delivered).toContain("0 held for later pages of 6 retrieved");
+      expect(delivered).toContain(VIDEO_PEOPLE_GUIDANCE);
+      expect(delivered).toContain(COMMUNITY_LEADS_GUIDANCE);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
         record_type: "youtube_comments",
@@ -2228,8 +2264,9 @@ describe("AskRigor MCP tools", () => {
           "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence " +
           "that commenters do not report something; read the full comments with audit_youtube_video_community before " +
           // The review of W55's first build: a query-bounded search read only the comments it matched.
-          `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
+          `saying so. ${NUMBERED_COMMENT_AUTHORS} ${VIDEO_PEOPLE_GUIDANCE} ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       // No count from a query-bounded search, zero included, may be read as absence.
       expect(result.structuredContent).toMatchObject({
         absence_inference_permitted: false,
@@ -2282,7 +2319,7 @@ describe("AskRigor MCP tools", () => {
       expect(missingKey.isError).toBe(true);
       expect(builtContent(missingKey)).toEqual([{
         type: "text",
-        text: "YouTube comment retrieval returned 0 comment/reply record(s); access status inaccessible. Error: youtube_api_key_missing. YouTube retrieval cannot run until the server-side API key is configured."
+        text: `YouTube comment retrieval returned 0 comment/reply record(s); access status inaccessible. ${VIDEO_PEOPLE_GUIDANCE} Error: youtube_api_key_missing. YouTube retrieval cannot run until the server-side API key is configured.`
       }]);
       expect(missingKey.structuredContent).toMatchObject({
         access_status: "inaccessible",
@@ -2301,7 +2338,7 @@ describe("AskRigor MCP tools", () => {
       expect(disabled.isError).toBe(true);
       expect(builtContent(disabled)).toEqual([{
         type: "text",
-        text: "YouTube comment retrieval returned 0 comment/reply record(s); access status comments_disabled. Error: youtube_comments_disabled. YouTube top-level comment retrieval stopped before every API-visible page could be exhausted."
+        text: `YouTube comment retrieval returned 0 comment/reply record(s); access status comments_disabled. ${VIDEO_PEOPLE_GUIDANCE} Error: youtube_comments_disabled. YouTube top-level comment retrieval stopped before every API-visible page could be exhausted.`
       }]);
       expect(disabled.structuredContent).toMatchObject({
         access_status: "comments_disabled",
@@ -2332,11 +2369,10 @@ describe("AskRigor MCP tools", () => {
         arguments: { video_id_or_url: "XpZHKGGCK-o" }
       });
 
-      expect(result.isError).toBe(true);
-      expect(builtContent(result)).toEqual([{
-        type: "text",
-        text: "YouTube comment retrieval returned 5 comment/reply record(s); access status partial. Error: youtube_access_denied. Reply counts did not reconcile for 2 top-level comment(s). YouTube reply retrieval stopped before every expected reply corpus could be exhausted."
-      }]);
+      // A partly read provider page still delivers its whole acquired records rather than hiding them behind isError.
+      expect(result.isError).not.toBe(true);
+      expect(JSON.stringify(builtContent(result))).toContain("Provider error: youtube_access_denied");
+      expect(JSON.stringify(builtContent(result))).toContain("YouTube coverage is partial");
       expect(result.structuredContent).toMatchObject({
         access_status: "partial",
         error: { code: "youtube_access_denied", message: "YouTube access denied" },
@@ -2454,6 +2490,8 @@ describe("AskRigor MCP tools", () => {
   it("returns a conservative retraction envelope as an MCP error when Crossref fails", async () => {
     const { client, server } = await createInMemoryClient();
     const previous = process.env.CROSSREF_MAILTO;
+    const previousNcbi = process.env.NCBI_EMAIL;
+    delete process.env.NCBI_EMAIL;
     vi.stubGlobal("fetch", vi.fn(async () => new Response("provider-secret", { status: 503 })));
     process.env.CROSSREF_MAILTO = "maintainer@example.test";
 
@@ -2466,8 +2504,11 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: "Crossref retraction-status lookup finished with status unknown; access status error."
+        text: "Crossref retraction-status lookup finished with status unknown; access status error.\nPubMed publication notices not checked."
       }]);
+      expect(result.structuredContent?.limitations).toEqual(expect.arrayContaining([
+        "Crossref retraction-status lookup finished with status unknown; access status error.\nPubMed publication notices not checked."
+      ]));
       expect(result.structuredContent).toMatchObject({
         provider: "crossref",
         record_type: "retraction_status",
@@ -2478,6 +2519,7 @@ describe("AskRigor MCP tools", () => {
       expect(JSON.stringify(result)).not.toContain("provider-secret");
     } finally {
       restoreEnvironment("CROSSREF_MAILTO", previous);
+      restoreEnvironment("NCBI_EMAIL", previousNcbi);
       await server.close();
     }
   });
@@ -2726,12 +2768,12 @@ describe("AskRigor MCP tools", () => {
       // 5 Nov 2026: a signed record names how a study cited from it alone was read, before the final check.
       expect((result.content as Array<{ text: string }>)[0]!.text).toBe("PubMed record 40123456 retrieval finished " +
         "with access status api_visible_complete. If the answer cites this study from this record alone, say " +
-        "\"abstract only, not audited\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
-        "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
-        "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        `holds back an answer that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`);
-      // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
-      const gemini = createAskRigorServer("gemini");
+        "\"abstract only, not audited\" beside it in the answer, in the answer's language. First check: later_inputs.source_reading " +
+        "{source, reading, quote}: key_sources id, abstract_only, exact answer_draft words; required for cited key studies. " +
+        `${BRACKET_FORM} ${FUNDING_READING_POINTER}`);
+      // Gemini off: the reading sentence stops at the answer's words; W243
+      // flags the unavailable tool named in the signed result's other fields.
+      const gemini = createAskRigorServer("gemini", { geminiFinalCheckMode: "off" });
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });
       const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
       clients.push(geminiClient);
@@ -2741,7 +2783,8 @@ describe("AskRigor MCP tools", () => {
         const record = await geminiClient.callTool({ name: "fetch_pubmed_record", arguments: { pmid: "40123456" } });
         expect((record.content as Array<{ text: string }>)[0]!.text).toBe("PubMed record 40123456 retrieval finished " +
           "with access status api_visible_complete. If the answer cites this study from this record alone, say " +
-          `"abstract only, not audited" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
+          `"abstract only, not audited" beside it in the answer, in the answer's language. ${BRACKET_FORM}\n` +
+          "Missing AskRigor tools in this app: finalize_research. Steps using them cannot be done here; say in the answer what was not checked.");
       } finally {
         await gemini.close();
       }
@@ -3121,6 +3164,8 @@ describe("AskRigor MCP tools", () => {
   });
 
   it("returns a deterministic normalized ClinicalTrials.gov search result without provider URLs or bodies", async () => {
+    const secret = "synthetic-registry-search-signing-test-secret";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const { client, server } = await createInMemoryClient();
     const [searchBody, versionBody] = await Promise.all([
       clinicalFixture("search-page-1.json"),
@@ -3140,11 +3185,11 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
+      expect(builtContent(result)).toEqual(expect.arrayContaining([{
         type: "text",
         text: "ClinicalTrials.gov search returned 1 study record(s); access status complete." +
           sayBeside("If the answer cites a trial from this search alone", "only a search result")
-      }]);
+      }]));
       expect(result.structuredContent).toMatchObject({
         provider: "clinicaltrials_gov",
         record_type: "clinical_trial_search_result",
@@ -3153,8 +3198,14 @@ describe("AskRigor MCP tools", () => {
         data: [{ nct_id: "NCT01234567" }]
       });
       expect(JSON.stringify(result)).not.toContain("https://clinicaltrials.gov");
+      expect(verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret })).toMatchObject({
+        ok: true, kind: "literature_search", claims: {
+          src: "ctgov", qe: createHash("sha256").update("example intervention").digest("hex"),
+        },
+      });
     } finally {
       await server.close();
+      vi.unstubAllEnvs();
     }
   });
 
@@ -3495,6 +3546,60 @@ describe("AskRigor MCP tools", () => {
         builtContent(result, "load_protocol");
       }
       expect(pages.join("")).toContain(exactRule);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("serves all ten approved W191 method passages through their actual load_protocol scopes", async () => {
+    const fixture = JSON.parse(await readFile(new URL(
+      "./fixtures/protocol-edits/2026-12-26-w100-ten-methods.json", import.meta.url,
+    ), "utf8")) as Record<"hrp" | "universal", { edits: [string, string][] }>;
+    const cases = [
+      ["hrp", 0, "earlier_detection_comparison"],
+      ["hrp", 1, "StudyTrustworthinessScreen"],
+      ["hrp", 2, "QA9"],
+      ["hrp", 3, "UnmeasuredCauseStrength"],
+      ["hrp", 4, "test_negative_or_care_seeking_sample"],
+      ["hrp", 5, "instrumental_variable_or_natural_assignment"],
+      ["hrp", 6, "SupportingChecks"],
+      ["hrp", 7, "AdjustmentForMediatorsAndCommonEffects"],
+      ["hrp", 8, "MissingOutcomeHandling"],
+      ["universal", 0, "point_of_generation_checks"],
+    ] as const;
+    const { client, server } = await createInMemoryClient();
+    try {
+      for (const [protocol, index, section] of cases) {
+        const [before, after] = fixture[protocol].edits[index]!;
+        // Extract the approved insertion, not the surrounding old passage.
+        let prefix = 0;
+        while (prefix < before.length && before[prefix] === after[prefix]) prefix++;
+        let suffix = 0;
+        while (suffix < before.length - prefix &&
+          before[before.length - 1 - suffix] === after[after.length - 1 - suffix]) suffix++;
+        expect(prefix + suffix).toBe(before.length);
+        const approved = after.slice(prefix, after.length - suffix).trim();
+        expect(approved.length).toBeGreaterThan(0);
+        const pages: string[] = [];
+        let pageCount = 1;
+        for (let page = 1; page <= pageCount; page++) {
+          const result = await client.callTool({
+            name: "load_protocol",
+            arguments: { protocol, section, page },
+          });
+          expect(result.isError, section).not.toBe(true);
+          const content = result.structuredContent as {
+            text: string; page_count: number; complete: boolean;
+          };
+          expect(content).toMatchObject({ text: expect.any(String), page_count: expect.any(Number) });
+          pageCount = content.page_count;
+          expect(pageCount).toBeGreaterThanOrEqual(page);
+          expect(content.complete).toBe(page === pageCount);
+          pages.push(content.text);
+          builtContent(result, "load_protocol");
+        }
+        expect(pages.join(""), section).toContain(approved);
+      }
     } finally {
       await server.close();
     }

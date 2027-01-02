@@ -34,13 +34,21 @@ afterEach(() => {
 });
 
 describe("shared answers (owner answer 200a)", () => {
-  it("offers the owner's sentence word for word and says how the copy is kept before it is sent", () => {
-    expect(SHARE_OFFER_LINE).toBe("Send this de-identified question & answer to AskRigor for improvements? If yes, " +
-      "optionally specify what should be improved.");
+  it("offers the approved sentence word for word and says how the copy is kept before it is sent", () => {
+    expect(SHARE_OFFER_LINE).toBe("Send a de-identified copy of this question & answer to AskRigor for improvements? If yes, " +
+      "optionally specify what should be improved. You'll see the copy before it's sent.");
     expect(SHARE_OFFER.line).toBe(SHARE_OFFER_LINE);
     expect(SHARE_OFFER.on_yes).toContain(SHARED_ANSWER_KEPT);
-    expect(SHARE_OFFER.on_yes).toContain("Send nothing before they confirm.");
+    expect(SHARE_OFFER.on_yes).toContain("If changed, show again and confirm; no at either question means do not send or ask again.");
+    expect(SHARE_OFFER.on_yes).toContain("Only after confirmation call manage_research_access");
+    expect(SHARE_OFFER.on_yes).toContain("Keep public source names and links unless identifying.");
+    expect(SHARE_OFFER.on_yes).toContain("including the applicable check's status and limits.");
+    expect(SHARE_OFFER.on_yes).toContain("Shorten within the field limits before showing.");
+    expect(SHARE_OFFER.on_yes).toContain("(omit empty improve).");
+    expect(SHARED_ANSWER_KEPT).toContain("any draft sent to the final check may already be saved there.");
+    expect(SHARED_ANSWER_KEPT).toContain("They may also note the action, outcome and time of a new share or deletion step, but not the copy or its code.");
     expect(SHARED_ANSWER_KEPT).toContain(`${SHARED_ANSWER_RETENTION_DAYS} days`);
+    expect(SHARED_ANSWER_KEPT).toMatch(/^AskRigor keeps this copy encrypted for 90 days, without your account on it; with the code it gives you, your AI can delete it sooner\./u);
   });
 
   it("keeps an encrypted copy with no account, deletes it with its code, and only once", () => {

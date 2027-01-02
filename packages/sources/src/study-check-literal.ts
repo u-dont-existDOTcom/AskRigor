@@ -89,7 +89,7 @@ export function verifyStudyLiteral(
   // must confirm which adjacent stop is real; still refuse a possible
   // broken three-digit group and any partial decimal.
   const sentenceAfter = role === "count" ? /^\.\s+(\p{Nd}+)(?=\s+\p{L})/u.exec(suffix) : null;
-  const sentenceBefore = role === "count" && /^\s+\p{L}/u.test(suffix) ? /(\p{Nd}+)\.\s+$/u.exec(prefix) : null;
+  const sentenceBefore = role === "count" && /^\s+\p{L}/u.test(suffix) ? /(?<!\p{Nd})(\p{Nd}+)\.\s+$/u.exec(prefix) : null;
   const countBreak = (first: string, second: string) =>
     !(withAsciiDigits(first).length <= 3 && withAsciiDigits(second).length === 3);
   if ((sentenceAfter !== null && pairedBoundary.sentenceStopVerified !== "after") ||

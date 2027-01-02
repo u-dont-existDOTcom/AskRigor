@@ -40,7 +40,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial", funding: "no_stake_found" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: draft(STUDY),
@@ -94,6 +94,16 @@ describe("1c holds a source AskRigor has no record of until the answer says how 
       { secret: SECRET, findingsLedger: { account: "acct-own" } });
     expect(result.check_findings!.findings).toEqual(expect.arrayContaining([expect.objectContaining({
       stop: "read_depth", text: expect.stringContaining(`The answer uses a source AskRigor has no record of: ${BLOG}.`) })]));
+  });
+
+  it("keeps distinct unrecorded page fragments separate when one reading has contradictory fields", () => {
+    const entry = { source: BLOG + "#A", reading: "own_read_to_end", quote: READ_TO_END };
+    const answer_draft = draft(STUDY, `A [blog](${entry.source}) (${READ_TO_END}) describes a routine.`);
+    const conflict = { ...entry, answer_quote: SEARCH_ONLY };
+    passes(check({ answer_draft, later_inputs: withEntries(entry, { ...conflict, source: BLOG + "#B" }) }));
+    const step = held(check({ answer_draft, later_inputs: withEntries(entry, conflict) }));
+    expect(step).toContain("quote and answer_quote disagree");
+    expect(step).not.toContain(SEARCH_ONLY);
   });
 
   it("passes the same draft once each has an entry whose quote it shows", () => {
@@ -486,22 +496,22 @@ describe("1c's costs, shown", () => {
   });
 
   it("counts distinct link addresses and identifies a partial reading in the panel", () => {
-    expect(render(check())).toContain("AskRigor read part or all of the source at this answer's only link.");
+    expect(render(check())).toContain("AskRigor read part or all of the source at the checked draft's only link.");
     const unread = check({ key_sources: [], answer_draft: draft(BLOG, SEARCH_ONLY),
       later_inputs: { source_reading: [{ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }] } });
     passes(unread);
-    expect(render(unread)).toContain("AskRigor has no record of reading the source at this answer's only link.");
+    expect(render(unread)).toContain("AskRigor has no record of reading the source at the checked draft's only link.");
     const links = [BLOG, BLOG + "#part"];
     const result = check({ answer_draft: draft(STUDY, ...links, SEARCH_ONLY),
       later_inputs: withEntries(...links.map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
-    expect(render(result)).toContain("AskRigor read part or all of the sources at 1 of this answer's 3 links.");
+    expect(render(result)).toContain("AskRigor read part or all of the sources at 1 of the checked draft's 3 links.");
   });
 
   it("speaks plainly when no linked source was read and gives bracket form even without key studies", () => {
     const result = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG, SHOP, SEARCH_ONLY),
       later_inputs: { source_reading: [BLOG, SHOP].map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY })) } });
     passes(result);
-    expect(render(result)).toContain("AskRigor has no record of reading the sources at this answer's 2 links.");
+    expect(render(result)).toContain("AskRigor has no record of reading the sources at the checked draft's 2 links.");
     const blocked = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG), later_inputs: {} });
     expect(held(blocked).split(BRACKET_FORM)).toHaveLength(2);
   });
@@ -541,7 +551,7 @@ function render(result: FinalizeResearchOutput): string[] {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root.all("p").map(({ textContent }) => textContent);
 }
 
@@ -554,7 +564,7 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
     });
     passes(result);
     const shown = render(result);
-    expect(shown).toContain("AskRigor read part or all of the sources at 1 of this answer's 2 links.");
+    expect(shown).toContain("AskRigor read part or all of the sources at 1 of the checked draft's 2 links.");
     const apart = shown.find((line) => line.startsWith("What the AI says it read"));
     expect(apart).toBe("What the AI says it read: " +
       `${BLOG}, part of it, examined, not audited, unseen by AskRigor.`);
@@ -571,18 +581,21 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
       later_inputs: withEntries({ source: BLOG, reading: "full_text_audited", quote: AUDITED })
     });
     expect(held(result)).toContain(BLOG);
-    expect(advisoryNotes(result)).toContain(`source_reading names ${BLOG}, which key_sources does not list: give each ` +
+    expect(advisoryNotes(result)).toContain(`source_reading names ${BLOG}, an unrecorded link or source marker: use only an own_* reading for this source, with the exact link or marker and the answer's words about its reading.`);
+    expect(advisoryNotes(result)).not.toContain(`source_reading names ${BLOG}, which key_sources does not list: give each ` +
       "key source's id as key_sources gives it, or leave the entry out.");
+    expect(held(result)).toContain("own_search_result");
   });
 
   it("holds a key source claimed audited with no audit receipt, as today", () => {
-    // Pinned from main at 578cc6fd, where this fixture gives these exactly.
+    // Pinned from main at 578cc6fd, with the W149 linked funding correction added.
     const result = check({ receipts: [sign("pubmed_record", { pmid: "31415926", doi: DOI, abs: "1" })] });
     expect(result.status).toBe("not_ready");
     expect(result.next_step_kinds).toEqual(["declaration", "answer_draft"]);
     expect(result.next_steps).toEqual([`Key source ${DOI} cannot support read_depth full_text_audited with these ` +
       "receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching " +
-      `research_receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
+      "research_receipt. If you choose a lower depth for this source, set its funding to not_checked; " +
+      `keep both only by supplying the matching receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
       "call's receipts show: they show abstract_only (abstract only, not audited). Remove the source_reading entry claiming " +
       `full_text_audited for ${DOI}, or change its reading to abstract_only, with the answer's words saying so, in its ` +
       "language, copied into its quote."]);
@@ -757,8 +770,8 @@ describe("round 2 bare addresses", () => {
       ...(key ? ["Other study (" + AUDITED + ")."] : [])),
       later_inputs: withEntries(...entries, ...(key ? [{ source: publisherDOI, reading: "full_text_audited", quote: AUDITED }] : [])),
       ...(key ? { key_sources: [
-        { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: publisherDOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Other study" }
+        { id: DOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: publisherDOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Other study" }
       ] } : {})
     });
   };

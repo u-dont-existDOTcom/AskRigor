@@ -206,7 +206,7 @@ export const NEWS_QUOTE_LABELS: ReadonlySet<string> = new Set([
 
 /** A label, compared as NEWS_QUOTE_LABELS holds it: Unicode's NFKC form, small letters, single spaces, no closing mark. */
 function labelKey(label: string): string {
-  return label.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim().replace(/[\s:：.]+$/u, "");
+  return label.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim().replace(/(?<![\s:：.])[\s:：.]+$/u, "");
 }
 
 /** Whether a news quote's own label is a section's: one full-text admission knows, or one of NEWS_QUOTE_LABELS. */
@@ -305,7 +305,7 @@ const ABBREVIATION_END = /(?:^|[^\p{L}\p{M}.])(?:(?:\p{L}\p{M}*)+\.){2,}$/u;
 // before it: a colon, dash or slash beside an abbreviation ("…the earlier report:i.e. Vitamin D…", round 1), then an
 // underscore of Markdown emphasis ("…report, _i.e. Vitamin D…_", round 2). "www.i.e." has no host name, so it runs on.
 // The one case left that could end a sentence early: an abbreviation written onto the end of an address.
-const ADDRESS_END = /(?:\S*:\/\/\S*|(?:^|\s)www\.\s?[\p{L}\p{N}-]{2,}\.\S+)$/iu;
+const ADDRESS_END = /(?:(?<!\S)\S*:\/\/\S*|(?:^|\s)www\.\s?[\p{L}\p{N}-]{2,}\.\S+)$/iu;
 
 /** Whether a sentence (its end trimmed) ends in an abbreviation, so the next one runs on from it. */
 function endsInAbbreviation(sentence: string, matching: QuoteMatching): boolean {
@@ -505,6 +505,41 @@ function finder(document: Pick<SourceLineDocument, "blocks">, matching: QuoteMat
 /** Looks quotes up in a text's blocks alone, as a line's quotes are by the matching given (news/web-page.ts). */
 export function quoteFinder(blocks: SourceLineDocument["blocks"], matching: QuoteMatching): Finder {
   return finder({ blocks }, matching);
+}
+
+/**
+ * Record citations also match the page reader's complete lines, or a passage from a line start through a sentence end.
+ * Unlike the paper and news check, there is no heading vocabulary here: an archive's year, entry name or arbitrary
+ * heading on the preceding line cannot hide a complete line of text. The reader's line breaks can also be wraps, so
+ * this match establishes only the passage on the page, not that its meaning or surrounding context supports a claim.
+ * An incomplete final line of a cut page is never a complete line. No section name is inferred by this fallback.
+ */
+export function recordPageLineMatch(lines: readonly string[], quote: string, cut: boolean): boolean {
+  const form = (value: string) => quoteForm(bracketedSuperscripts(value), "news");
+  const wanted = form(quote);
+  if (wanted === "") return false;
+  const visible = lines.map((line) => newsForm(bracketedSuperscripts(line)) === "" ? "" : line.trim());
+  for (let start = 0; start < visible.length; start += 1) {
+    if (visible[start] === "") continue;
+    let raw = "";
+    for (let last = start; last < lines.length; last += 1) {
+      const line = visible[last]!;
+      if (line === "") continue;
+      raw = raw === "" ? line : `${raw} ${line}`;
+      const read = form(raw);
+      if (read === "") break;
+      if (read === wanted && !(cut && last === lines.length - 1)) return true;
+      if (read.startsWith(wanted)) {
+        // Only actual sentence starts joined by Unicode's rules (including the existing abbreviation guard). No
+        // heading labels are supplied. The last open-ended piece of a cut page cannot create a sentence end.
+        if (sentenceStarts(raw, [], "news").slice(1).some((end) => form(raw.slice(0, end)) === wanted)) return true;
+      }
+      // Once the given text differs, adding a line cannot make it match, except for dash spacing at a line break.
+      const prefix = read.replace(/ ?-$/u, "");
+      if (!wanted.startsWith(prefix) || newsForm(bracketedSuperscripts(raw)).length > wanted.length + TRAILING_REACH) break;
+    }
+  }
+  return false;
 }
 
 const longEnough = (quote: string): boolean => quoteForm(quote).replace(/[^\p{L}\p{N}]/gu, "").length >= SHORTEST_QUOTE;

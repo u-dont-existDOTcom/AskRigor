@@ -9,6 +9,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { AtlasPersonDisputeInput, AtlasPersonDisputeOutcome } from "@askrigor/evidence-repository";
 
 import type { ShownFinding } from "./page-data.js";
+import { readerSummaryKey, readerSummarySentences } from "./reader-texts.js";
 import { findingPath, html, page, type AtlasPageReader } from "./pages.js";
 import {
   PERSON_DISPUTE_LINK,
@@ -40,26 +41,30 @@ export function disputableSentences(finding: ShownFinding): PersonViewSentence[]
 const optionText = (sentence: PersonViewSentence) => {
   const prefix = sentence.checkedByReviewers === true ? "[Checked by reviewers] " : sentence.verdict === "unverified" ? "[Unverified claim] " : sentence.verdict === "sourced"
     ? "[A source supports it] " : "";
-  const text = `${prefix}${sentence.text}`;
-  return text.length <= 180 ? text : `${text.slice(0, 179).trimEnd()}…`;
+  return `${prefix}${sentence.text}`;
 };
 
 export function renderAtlasPersonDispute(finding: ShownFinding, token: string, reader?: AtlasPageReader): string {
   const sentences = disputableSentences(finding);
+  const summary = finding.reader === undefined ? [] : readerSummarySentences(finding.publicationNumber, finding.reader);
+  // A native radio group can wrap each full sentence, unlike a native select on narrow screens.
+  const firstKey = summary[0]?.key ?? sentences[0]?.key;
+  const choice = (key: string, text: string) => html`<label class="sentence-choice"><input type="radio" name="sentence" value="${key}" required${key === firstKey ? " checked" : ""}><span>${text}</span></label>`;
   const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${findingPath(finding.publicationNumber)}">${finding.publicationNumber}</a></p>
 <h1>${PERSON_DISPUTE_LINK}</h1>
 <p>If a sentence in ${finding.publicationNumber} says something wrong about you or someone else, or names a person and isn’t marked, tell AskRigor here. You don’t need to sign in. Nobody else sees what you write.</p>
 <ul>
 <li>A claim about a named person that no source AskRigor could open supports comes off the pages at once, unless it speaks in the person’s favour, or more than 20 have come off across the Atlas that day; then AskRigor’s operator reads your report first. A claim about a named person that only AskRigor’s reviewers checked comes off in the same way.</li>
 <li>A claim a source supports stays, marked as disputed, while AskRigor rechecks it against what you send.</li>
-<li>AskRigor deletes your message, link and email address after 90 days. It keeps a short record: the date, the sentence and what was done.</li>
+${summary.length === 0 ? "" : html`<li>A report on a sentence of the summary at the top takes the whole summary off, within the same daily ceiling. The research record stays. That summary comes back only if a reviewer restores it or a new summary is published.</li>
+`}<li>AskRigor deletes your message, link and email address after 90 days. It keeps a short record: the date, the sentence and what was done.</li>
 </ul>
 <form method="post" action="${personDisputePath(finding.publicationNumber)}" class="person-dispute-form">
 <input type="hidden" name="token" value="${token}">
-<p><label for="person-sentence">The sentence</label><br>
-<select id="person-sentence" name="sentence" required>
-${sentences.map((sentence) => html`<option value="${sentence.key}">${optionText(sentence)}</option>
-`)}</select></p>
+<fieldset><legend>The sentence</legend><div class="sentence-choices">
+${summary.length === 0 ? "" : html`<p>The summary at the top</p>${summary.map(sentence => choice(sentence.key, sentence.text))}<p>The research record</p>`}
+${sentences.map(sentence => choice(sentence.key, optionText(sentence)))}
+</div></fieldset>
 <p><label for="person-what">What is wrong</label><br>
 <textarea id="person-what" name="what" rows="5" maxlength="${MAX_WHAT}" required></textarea></p>
 <p><label for="person-link">A link to a source, if you have one (optional)</label><br>
@@ -91,7 +96,12 @@ export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, ad
   { ok: true; input: AtlasPersonDisputeInput } | { ok: false; problem: PersonDisputeProblem } {
   const token = form.get("token") ?? "";
   if (!/^[A-Za-z0-9_-]{16,64}$/u.test(token)) return { ok: false, problem: "token" };
-  const sentence = disputableSentences(finding).find(({ key }) => key === form.get("sentence"));
+  const summary = finding.reader === undefined ? undefined :
+    readerSummarySentences(finding.publicationNumber, finding.reader).find(({ key }) => key === form.get("sentence"));
+  const summaryKey = summary === undefined || finding.reader === undefined ? undefined :
+    readerSummaryKey(finding.publicationNumber, finding.reader);
+  const sentence = summary === undefined ? disputableSentences(finding).find(({ key }) => key === form.get("sentence"))
+    : { ...summary, verdict: "plain" as const, label: null, favourable: false, foldedNames: [], disputed: false };
   if (sentence === undefined) return { ok: false, problem: "sentence" };
   const what = clean(form.get("what") ?? "");
   if (what === "" || what.length > MAX_WHAT) return { ok: false, problem: "what" };
@@ -112,16 +122,18 @@ export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, ad
   }
   const isCallerTopic = finding.personClaims?.callerTopicSentences?.some(({ key }) => key === sentence.key) === true &&
     !finding.personClaims.sentences.some(({ key }) => key === sentence.key);
-  const { kind, wanted } = isCallerTopic ? { kind: "wrong", wanted: "queued" } as const : personDisputeWanted(sentence);
+  const { kind, wanted } = summaryKey !== undefined ? { kind: "wrong", wanted: "taken_off" } as const : isCallerTopic ? { kind: "wrong", wanted: "queued" } as const : personDisputeWanted(sentence);
   const day = now.toISOString().slice(0, 10);
   return { ok: true, input: {
-    idempotencyKey: token, publicationNumber: finding.publicationNumber, sentenceKey: sentence.key, kind, wanted,
+    idempotencyKey: token, publicationNumber: finding.publicationNumber, sentenceKey: summaryKey ?? sentence.key, kind, wanted,
     legal: form.get("legal") === "yes" || PERSON_LEGAL_WORDS.test(what),
     // A key for the day's limits only: the address itself is never stored, and days can't be linked.
     addressKey: createHash("sha256").update(`atlas-person-dispute\n${day}\n${addressKey}`).digest("hex"),
     // The context of the finding's own texts: a hidden topic still counts (Codex's check of the last fix round).
-    foldedNames: sentence.foldedNames, contextKeys: finding.personClaims?.contextKeys ?? personContextKeys(finding),
-    contentDigest: finding.personClaims?.contentDigest ?? null, sentence: sentence.text, whatIsWrong: what,
+    foldedNames: sentence.foldedNames, contextKeys: summaryKey !== undefined ? [] : finding.personClaims?.contextKeys ?? personContextKeys(finding),
+    // The summary hold is version-specific; equality of these two domain-separated keys tells reconciliation
+    // that a change of the research record cannot restore the old summary.
+    contentDigest: summaryKey ?? finding.personClaims?.contentDigest ?? null, sentence: sentence.text, whatIsWrong: what,
     sourceLink: link,
     email: rawEmail === "" ? null : rawEmail, at: now.toISOString(),
     readingDigest: finding.personClaims?.readingDigest ?? null,
@@ -132,11 +144,12 @@ const AFTER = " A copy someone fetched earlier may still show it for a while; th
 const PRIVATE_NOTE = " Nobody else sees your message, and AskRigor deletes it, with any email address, after 90 days.";
 
 /** The reply, by what the dispute did; a legal notice or data request also says it goes to the owner. */
-export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: boolean, missed: boolean, checkedCompany = false):
+export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: boolean, missed: boolean, checkedCompany = false, summary = false):
   { status: number; title: string; text: string } {
   const owner = legal ? " Because it reads as a legal notice or a request about personal data, it goes to AskRigor’s owner." : "";
   switch (outcome) {
     case "taken_off":
+      if (summary) return { status: 200, title: "Summary taken off the Atlas", text: "Thank you. The summary is off the Atlas now; the research record stays. That summary comes back only if a reviewer restores it or a new summary is published." + AFTER + owner + PRIVATE_NOTE };
       return { status: 200, title: "Taken off the Atlas", text: `Thank you. That sentence is off the Atlas pages now, and ` +
         `it comes back only if a source supports it.${AFTER}${owner}${PRIVATE_NOTE}` };
     case "marked_disputed":
@@ -144,6 +157,7 @@ export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: bo
         `sentence, so it now shows as disputed while AskRigor rechecks it against what you sent.${owner}${PRIVATE_NOTE}` };
     case "queued":
     case "over_ceiling":
+      if (summary) return { status: 200, title: "Received", text: "Thank you. AskRigor’s operator will read your report and decide what to do with the summary; it stays until then." + owner + PRIVATE_NOTE };
       return { status: 200, title: "Received", text: `Thank you. ${missed
         ? "AskRigor will check that sentence again for claims about people, and read your report."
         : "AskRigor’s operator will read your report and decide what to do with that sentence; " +

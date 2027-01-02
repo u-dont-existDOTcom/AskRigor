@@ -16,7 +16,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 2,
     "receipts_rejected": [],
     "community": {
@@ -109,7 +109,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 2,
     "receipts_rejected": [],
     "community": {
@@ -204,7 +204,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 2,
     "receipts_rejected": [],
     "community": {
@@ -302,7 +302,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 4,
     "receipts_rejected": [],
     "community": {
@@ -412,7 +412,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 2,
     "receipts_rejected": [],
     "community": {
@@ -491,7 +491,7 @@
     "status": "not_ready",
     "notes": [
       "later_inputs.plain_answer_comparison: dropped. plain_answer_comparison is a published top-level input of finalize_research; give \"plain_answer_comparison\" at the top level.",
-      "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+      "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
     ],
     "next_steps": [
       "Give plain_answer_comparison: for each of the 2 claims of the plain answer registered before this research, copied exactly as manage_research_access listed it, whether the research confirmed, corrected or qualified it, or did not check it (outcome); a confirmation, correction or qualification also gives the answer's sentence stating it (answer_quote) and what backs it (sources). The answer then ends with the note comparing the two, which the panel also shows."
@@ -601,7 +601,7 @@
       "I did not search firsthand reports or community discussions for this answer: Synthetic fixture isolates the closing comparison."
     ],
     "must_report": [],
-    "check_line": "Checked with AskRigor's final check, with the limits it found.",
+    "check_line": "AskRigor checked a draft of this answer, with the limits it found.",
     "receipts_verified": 2,
     "receipts_rejected": [],
     "community": {

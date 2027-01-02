@@ -182,7 +182,7 @@ describe("the final check with such a DOI", () => {
     community_evidence: "not_relevant", not_relevant_basis: "emergency_before_triage", not_relevant_reason: REASON,
     commercial_review_applicability: NA, intervention_identity: NA, lab_preparation: NA,
     full_text_search: { status: "not_needed", reason: REASON },
-    key_sources: [{ id: keyId, answer_marker: "Trial", ...keySource }],
+    key_sources: [{ id: keyId, answer_marker: "Trial", funding: "lesser_tie", ...keySource }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [], answer_draft: draft,
     later_inputs: { source_reading: [{ source: keyId, reading: "full_text_audited", quote: AUDITED }] }
@@ -248,7 +248,7 @@ describe("acquire_open_full_text with such a DOI", () => {
       const result = await client.callTool({ name: "acquire_open_full_text", arguments: args });
       expect(result.isError, JSON.stringify(args)).not.toBe(true);
       expect(acquire).toHaveBeenLastCalledWith(expect.objectContaining({ doi: args.doi ?? SICI }), expect.anything(),
-        undefined);
+        { budget: expect.objectContaining({ started: expect.any(Number) }) });
     }
     const both = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: SICI, later_inputs: { doi: SICI } } });
     expect(both.isError).toBe(true);

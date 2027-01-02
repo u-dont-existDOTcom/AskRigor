@@ -1,3 +1,5 @@
+import { checkDelivery } from "./helpers/w140-delivery.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -8,6 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   InMemoryResearchContributorAccessStore,
+  DEFAULT_ANSWER_PREFERENCES,
   InMemoryTermsPageAnswerStore,
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
@@ -19,6 +22,7 @@ import { fetchPubmedRecord, searchOpenAlex, searchPubmed } from "@askrigor/sourc
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CHECK_FIT_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
@@ -34,10 +38,12 @@ import {
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { auditYoutubeCommunity } from "../apps/research-mcp/src/youtube-community-audit.js";
 import { auditYoutubeVideoCommunity } from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { matchTargetedComments, VIDEO_PEOPLE_GUIDANCE, TARGETED_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import { clientViewBytes } from "./helpers/text-payload.js";
 import {
@@ -176,6 +182,96 @@ async function geminiWireResult(base: URL, method: "tools/list" | "tools/call", 
   return wire!;
 }
 
+// The legacy HTTP fixtures below have no key sources and never pass the check. Only the exact, reviewed
+// additions to their guidance differ between current main (17cde875), the funding PR (2df9c07f94b4), and
+// this integration. Assert the two independent parent wire digests without discarding any structured data,
+// provider result, error, or other text. The funding clause is a frozen literal from the funding PR, not an
+// imported mutable runtime constant: an unintended edit to that clause must fail this check.
+const FUNDING_GUIDANCE_631 =
+  "On the first finalize_research call give the key_sources list in " +
+  "later_inputs.key_sources, with each source's read_depth and funding: interested_party, lesser_tie, " +
+  "no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Use paper_doesnt_say or no_stake_found " +
+  "only with a full read, and include funding_quote with the paper's exact words when available. " +
+  "Declare a known interested party or lesser tie even if another funder's stake is unclear. " +
+  "Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines " +
+  "the study's classification. State the unresolved link beside the source in either case.";
+
+const W263_FUNDING_GUIDANCE = FUNDING_GUIDANCE_631.replace("with each source's read_depth and funding:",
+  "with read_depth and each key study's funding:") +
+  " A forum thread already read here needs no funding declaration." +
+  " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
+  "or main conclusion that rests on a key study give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
+  "language, sources: supporting key_sources ids, against_interest: ids from sources whose results go against their " +
+  "backers' stake, independent_search: found, none_found or not_searched, registry_count: not_counted or " +
+  "{registry: ctgov, search_query: exact query, party, found, with_results, ended_without_results, set_aside}}. " +
+  "Count ended_without_results only for trials ended over two years ago with neither posted results nor a paper. " +
+  "Pass the registry search receipt in receipts. Give an empty list if none does. " +
+  "Funding quote notes and evidence limits need no further call.";
+
+function replaceOneWireText(wire: string, before: string, after: string): string {
+  // Operate on the exact raw SSE JSON bytes, including JSON escaping; do not reserialize the envelope.
+  const encoded = (text: string) => JSON.stringify(text).slice(1, -1);
+  const fragment = encoded(before);
+  expect(wire.split(fragment), before).toHaveLength(2);
+  return wire.replace(fragment, () => encoded(after));
+}
+
+// Keep the raw parent digest comparison; the only removed JSON fragment is W140's
+// delivery-only array. Independently require complete directions and valid result field references.
+function canonicalWire(wire: string): string {
+  const result = JSON.parse(wire).result;
+  const added = result.structuredContent?.ai_guidance as string[] | undefined;
+  checkDelivery(result);
+  if (!added) return wire;
+  const fragment = ',"ai_guidance":' + JSON.stringify(added);
+  expect(wire.split(fragment)).toHaveLength(2);
+  return wire.replace(fragment, "");
+}
+// W243 adds exactly one missing-tool direction to this legacy reply when its actual
+// advertised catalog lacks one of the named tools. Reverse that one fragment
+// before the original historical digests, not any other bytes or declarations.
+function rewindW243Notice(wire: string, served: ReadonlySet<string>): string {
+  const known = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
+  const result = JSON.parse(wire).result;
+  const strings = (value: unknown): string[] => typeof value === "string" ? [value]
+    : value !== null && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+  const missing = [...new Set(strings(result).flatMap(value => value.match(/[A-Za-z0-9_]+/gu) ?? [])
+    .filter(name => known.has(name) && !served.has(name)))].sort();
+  if (!missing.length) return wire;
+  const notice = "Missing AskRigor tools in this app: " + missing.join(", ") +
+    ". Steps using them cannot be done here; say in the answer what was not checked.";
+  return replaceOneWireText(wire, "\n" + notice, "");
+}
+
+function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string,
+  served: ReadonlySet<string>, mode?: string): void {
+  wire = rewindW243Notice(canonicalWire(wire), served);
+  // W239 is a wording-only change to the runtime description; both parents
+  // retain their original exact digests after reversing this one fragment.
+  wire = replaceOneWireText(wire,
+    "In apps that show AskRigor's panel, it shows every limit beneath a passing",
+    "The panel shows every limit beneath a passing");
+  wire = replaceOneWireText(wire, W263_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
+  // W263 explicitly scopes the optional source-line instruction; compare the remaining bytes to both parents.
+  wire = replaceOneWireText(wire, "A key claim that rests on a key study can carry a source line:", "A key claim can carry a source line:");
+  let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
+  mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");
+  mainWire = replaceOneWireText(mainWire,
+    "The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.");
+  mainWire = replaceOneWireText(mainWire,
+    `); and key-study funding. ${FUNDING_GUIDANCE_631} All other diagnostics`, "). All other diagnostics");
+  expect(createHash("sha256").update(mainWire).digest("hex"), mode).toBe(mainDigest);
+
+  // The funding parent did not yet have W55's unseen-source clause or W36's check-fit line. No other
+  // wording is removed: the funding guidance stays byte-for-byte as approved in that parent.
+  let fundingWire = replaceOneWireText(wire,
+    'given in later_inputs.source_reading, and, marked "unseen by AskRigor", the same for each link or source marker AskRigor has no record of;',
+    "given in later_inputs.source_reading;");
+  fundingWire = replaceOneWireText(fundingWire, `\n${CHECK_FIT_GUIDANCE}`, "");
+  fundingWire = replaceOneWireText(fundingWire, "); and key-study funding.", "); and each key source declares who paid.");
+  expect(createHash("sha256").update(fundingWire).digest("hex"), mode).toBe(fundingDigest);
+}
+
 describe("Gemini's sign-in on the HTTP server", () => {
   it("keeps a voluntarily supplied note on a signed-in Gemini call", async () => {
     const entries: ResearchRecordEntry[] = [];
@@ -301,7 +397,7 @@ describe("Gemini's sign-in on the HTTP server", () => {
 
       const accepted = await report(await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept")));
       expect(accepted.isError).not.toBe(true);
-      expect(accepted.structuredContent).toEqual(receipt);
+      expect(withoutGuidanceField(accepted.structuredContent as Record<string, unknown>)).toEqual(receipt);
       expect(text(accepted)).toContain("Lesson saved for review");
       expect(submit).toHaveBeenCalledExactlyOnceWith(candidate, { detailedReports: false });
     } finally {
@@ -406,16 +502,18 @@ describe("the full-protocol line on /mcp/gemini", () => {
     for (const [index, request] of successful.entries()) {
       const result = await gemini.callTool(request);
       expect(result.content, request.name).toBeInstanceOf(Array);
-      const blocks = result.content as unknown[];
-      expect(blocks.at(-1)).toEqual({ type: "text", text: FULL_PROTOCOL_GEMINI });
-      expect(JSON.stringify({ ...result, content: blocks.slice(0, -1) })).toBe(JSON.stringify(baseline[index]));
+      const blocks = result.content as { type: string; text?: string }[];
+      expect(blocks.filter(block => block.type === "text" && block.text === FULL_PROTOCOL_GEMINI)).toHaveLength(1);
+      expect((result.structuredContent as { ai_guidance?: string[] }).ai_guidance?.join(" ")).toContain(FULL_PROTOCOL_GEMINI);
+      expect(withoutDeliveryGuidance({ ...result, content: blocks.filter(block => block.text !== FULL_PROTOCOL_GEMINI) }))
+        .toEqual(withoutDeliveryGuidance(baseline[index]));
     }
     for (const [index, [client, request]] of untouched.entries()) {
       expect(JSON.stringify(await client.callTool(request)), request.name).toBe(JSON.stringify(before[index]));
     }
 
     const geminiLine = { type: "text", text: FULL_PROTOCOL_GEMINI };
-    const manifestLast = async () => ((await gemini.callTool(manifest)).content as unknown[]).at(-1);
+    const manifestLast = async () => ((await gemini.callTool(manifest)).content as { type: string; text?: string }[]).find(block => block.text === FULL_PROTOCOL_GEMINI);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     expect(await manifestLast()).toEqual(geminiLine);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
@@ -431,7 +529,9 @@ describe("the full-protocol line on /mcp/gemini", () => {
     expect(await manifestLast()).toEqual(geminiLine);
     expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
     expect(await manifestLast()).not.toEqual(geminiLine);
-  });
+  // Five connections and serial localhost MCP calls run in this one parity check. Hosted
+  // runs measured 3.96–10.05 s, with no fixed wait; leave room for slower shared runners.
+  }, 30_000);
 });
 
 describe("the read-only final check over Gemini's HTTP route", () => {
@@ -453,7 +553,18 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baseline = await list(ordinaryToken);
     const baselineList = JSON.parse(baseline).result;
     expect(baselineList.tools).toHaveLength(23);
-    expect(createHash("sha256").update(JSON.stringify(baselineList)).digest("hex")).toBe(baselineCatalogSha);
+    // W243 publishes exactly the previously missing version value. Restore
+    // only the old description for the historical catalog digest/size proof.
+    const unversioned = (catalog: typeof baselineList) => {
+      const old = structuredClone(catalog);
+      const field = old.tools.find(({ name }: { name: string }) => name === "get_protocol_manifest").inputSchema.properties.tool_list_version;
+      const version = field.description.match(/^([0-9a-f]{16}) \(send this tool-list version\)\.$/u)?.[1];
+      expect(version).toBeDefined();
+      field.description = "The version of AskRigor's tool list this app. Length: ≤100.";
+      expect(version).toBe(digestCanonicalJson(old.tools).slice(0, 16));
+      return old;
+    };
+    expect(createHash("sha256").update(JSON.stringify(unversioned(baselineList))).digest("hex")).toBe(baselineCatalogSha);
     const query = "Synthetic Gemini catalog parity";
     vi.mocked(searchOpenAlex).mockResolvedValue(okEnvelope({
       provider: "openalex", recordType: "openalex_search_result", query: { query },
@@ -471,9 +582,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
     // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
     // in these bytes changed (it was 3f520e14…464777d).
-    expect(createHash("sha256").update(baselineResearch).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineResearch)).digest("hex"))
       .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
-    expect(createHash("sha256").update(baselineWithRun).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineWithRun)).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "dev");
@@ -481,15 +592,16 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
+    // Owner answer 499a and W146: 24,695 bytes with the new video audit input; off catalog is unchanged.
+    expect(Buffer.byteLength(JSON.stringify(unversioned(enabledList)))).toBe(24_695);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBeLessThan(24_700);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
     expect(searchOpenAlex).toHaveBeenCalledWith(expect.objectContaining({ query }));
 
     // The first unauthenticated catalog must not pin the version for the signed-in developer.
-    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(catalog.tools).slice(0, 16);
+    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(unversioned(catalog).tools).slice(0, 16);
     const manifest = (token: string, version: string) => geminiWireResult(base, "tools/call", token, {
       name: "get_protocol_manifest", arguments: { protocol: "hrp", tool_list_version: version },
     });
@@ -609,9 +721,16 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-      expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71");
+      // W38 clarifies that the calling app's AI readings do not imply a card was saved.
+      // Check the new words and reproduce the original SSE bytes with just that wording restored.
+      const previous = "A findings card from this call is saved as any call's is, and each of its findings' Atlas pages says";
+      const current = "The usual rules for saving a findings card still apply. If a finding appears in the Atlas, its page says";
+      expect(wire, mode).toContain(current);
+      expect(wire, mode).not.toContain(previous);
+      // Preserve both parent wire results except for their independently specified guidance additions.
+      const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
+      expectLegacyFundingWire(canonicalWire(wire).replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
+        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", served, mode);
     }
   });
 
@@ -632,9 +751,28 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-    expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5");
+    // Inspect and reverse the new open-only plan before applying the two exact historical hashes.
+    const message = JSON.parse(wire);
+    expect(JSON.stringify(message)).toBe(wire);
+    const reply = message.result;
+    const plan = reply.structuredContent.repair_plan;
+    expect(plan).toMatchObject({
+      required: [{ action: "correct_call_inputs", next_step_indexes: [0] }], advisory: [],
+      after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching",
+      round_token: "last_valid_this_turn_if_any",
+    });
+    const original = JSON.stringify(withoutGuidanceField(reply.structuredContent));
+    delete reply.structuredContent.repair_plan;
+    expect(reply.content[0].text).toContain("\n" + plan.guidance);
+    reply.content[0].text = reply.content[0].text.replace("\n" + plan.guidance, "")
+      .replace("to continue from the actual blocker", 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."');
+    for (const block of reply.content.slice(1)) {
+      if (block.text === original) block.text = JSON.stringify(withoutGuidanceField(reply.structuredContent));
+    }
+    // Preserve both parent wire results except for their independently specified guidance additions.
+    const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
+    expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
+      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2", served);
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },
@@ -655,7 +793,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(result.isError, text(result)).not.toBe(true);
       const bytes = clientViewBytes(result);
       expect(bytes.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-      expect(bytes.textOnly).toBeGreaterThan(37_000);
+      expect(bytes.structured).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const budgetedBytes = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(budgetedBytes).toBeGreaterThan(37_000);
+      expect(budgetedBytes).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       const token = (result.structuredContent as Record<string, string>).gemini_receipt!;
       expect(token).toMatch(/^ar-ge1\./u);
       return verifyGeminiResult(binding, scope, token, Date.now())!;
@@ -670,6 +812,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       return { comment_id: commentId, top_level_comment_id: commentId, video_id: videoId, parent_id: null, is_reply: false,
         text: "Synthetic café comment. ".repeat(10), like_count: 0, published_at: retrievedAt, updated_at: retrievedAt };
     });
+    const words = ["brighter lantern", "worse lantern", "unchanged lantern"];
+    // Last by the actual content-blind rank, so the supplemental hit is outside the delivered blind prefix.
+    const rank = (id: string) => createHash("sha256").update(id).digest("hex");
+    const rare = [...comments].sort((a, b) => rank(b.comment_id).localeCompare(rank(a.comment_id)))[0]!;
+    rare.text += " brighter lantern";
     const sample = { mode: "all" as const, corpus_count: retrieved, sampled_count: retrieved, comments };
     const common = { provider: "youtube" as const, retrieved_at: retrievedAt, access_status: "api_visible_complete" as const, limitations: [] };
     const auditReceipt = { completion_state: "api_visible_complete" as const, synthesis_lock: "pass" as const,
@@ -683,6 +830,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       reply_pages_cumulative: 0, records_returned_for_analysis: retrieved, top_level_records_returned_for_analysis: retrieved,
       reply_records_returned_for_analysis: 0, reply_count_mismatches: [], corpus_rolling_sha256: "a".repeat(64),
       insufficient_depth: false, continuation_recommended: false, sample,
+      targeted_comments: matchTargetedComments(comments, words), comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE,
       receipt: { ...auditReceipt, chain_started_at_first_page: true, top_level_pagination_exhausted: true, replies_reconciled: true },
     });
     const searches = [{ direction: "general" as const, query: "Fixture community" }];
@@ -698,7 +846,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
         unfiltered_retrieval_attempted_for_all: true, replies_requested_for_all: true,
         pagination_exhausted_for_complete_videos: true, replies_reconciled_for_complete_videos: true },
     });
-    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, run } });
+    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, comment_search_words: words, run } });
+    expect(video.structuredContent?.targeted_comments).toMatchObject({
+      matched: 1, shown: 1, words, matches: [{ id: rare.comment_id }], guidance: TARGETED_GUIDANCE,
+    });
+    expect(video.structuredContent?.comment_reading_guidance).toBe(VIDEO_PEOPLE_GUIDANCE);
+    expect(text(video)).toContain(TARGETED_GUIDANCE);
+    expect((video.structuredContent?.sample as { comments: { id: string }[] }).comments.map(({ id }) => id)).not.toContain(rare.comment_id);
     const community = await gemini.callTool({ name: "audit_youtube_community", arguments: {
       research_question: "Fixture question", searches, max_videos: 1, sample_comments_per_video: retrieved, run,
     } });
@@ -926,6 +1080,24 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     for (const field of ["ai_readings", "meaning_judge", "second_reading", "finalization_receipt"]) {
       expect(checked.structuredContent).not.toHaveProperty(field);
     }
+    // Compact Gemini's separate two-check contract has run/receipts and no full-check round_token
+    // or later_inputs. The full finalizer's recovery plan must never bleed into it.
+    const compactBlocked = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [...receipts, paperReceipt], sections: names,
+      key_sources: [{ id: pmid, url, depth: "audited", quote }],
+      answer_draft: quote + " [The record](" + url + ")",
+    } });
+    expect(compactBlocked.structuredContent).toMatchObject({ status: "blocked", problems: expect.arrayContaining([
+      { check: 2, source: 1, code: "reading_depth_unsupported" },
+    ]), instruction: "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line." });
+    expect(compactBlocked.structuredContent).not.toHaveProperty("repair_plan");
+    expect(JSON.stringify(compactBlocked)).not.toMatch(/round_token|later_inputs\.source_reading|manage_research_access/);
+    const compactFixed = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [...receipts, paperReceipt], sections: names,
+      key_sources: [{ id: pmid, url, depth: "abstract", quote }],
+      answer_draft: quote + " [The record](" + url + ")",
+    } });
+    expect(compactFixed.structuredContent).toEqual(checked.structuredContent);
     const refused = await gemini.callTool({ name: "finalize_research", arguments: {
       run: "forged", receipts: [], sections: [], key_sources: [], answer_draft: "Private draft fixture.",
     } });
@@ -937,5 +1109,92 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(callRecord.list).not.toHaveBeenCalled();
     expect(callRecord.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+  });
+});
+
+
+describe("W109 Gemini opening preferences", () => {
+  // Each part opens a new server, account store and clients. The file's afterEach closes
+  // them and restores the environment; no test receives a preceding test's choices or receipts.
+  async function openPreferencesFixture() {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK","off");
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
+    const {base,fixture,service,signAuth0} = await start({gemini:true,notice:true});
+    const key = service.accountKeyForSubject(PERSON);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
+    const token = await geminiToken(fixture,"accept");
+    const gemini = await connect(base,"/mcp/gemini",token);
+    async function connectCatalogs() {
+      const standard=await connect(base,"/mcp",await signAuth0({}));
+      const claude=await connect(base,"/mcp/claude",await signAuth0({aud:claudeResource.href,client_id:"claude-client"}));
+      // Compare the same running server's three tool lists, not stored digests.
+      const lists=async()=>Promise.all([standard,claude,gemini].map(c=>c.listTools()));
+      return {standard,lists};
+    }
+    return {service,key,gemini,connectCatalogs};
+  }
+
+  it("returns preferences in the successful active account index only, without changing its payload", async () => {
+    const {service,key,gemini}=await openPreferencesFixture();
+    const index = () => gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"index"}});
+    const baseline = await index();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    expect(await index()).toEqual(baseline);
+    const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,
+      subjects:{statistics:["median","confidence-interval"]}});
+    expect(saved).not.toBeNull();
+    const result = await index();
+    expect(withoutGuidanceField(result.structuredContent as Record<string, unknown>)).toEqual(withoutGuidanceField(baseline.structuredContent as Record<string, unknown>));
+    const blocks = (result.content as {type:string;text?:string}[]);
+    const pref = blocks.filter(b=>b.text?.startsWith("This person's saved AskRigor answer preferences."));
+    expect(pref).toHaveLength(1);
+    expect((result.structuredContent as Record<string, unknown>).ai_guidance).toContain(pref[0]!.text);
+    expect(pref[0]!.text).toContain("doesn't know odds ratio, hazard ratio, I-squared");
+    expect(blocks.filter(b=>!pref.includes(b))).toEqual(baseline.content);
+    const nonIndex = await gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"core"}});
+    expect(JSON.stringify(nonIndex)).not.toContain("This person's saved AskRigor answer preferences.");
+    await service.clearAnswerPreferences(key,saved!.revision);
+    expect(await index()).toEqual(baseline);
+  });
+
+  it("keeps all three client catalogs identical when preferences are enabled and saved", async () => {
+    const {service,key,connectCatalogs}=await openPreferencesFixture();
+    const {lists}=await connectCatalogs();
+    const listBefore=await lists();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    const saved=await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,
+      subjects:{statistics:["median","confidence-interval"]}});
+    expect(saved).not.toBeNull();
+    expect(await lists()).toEqual(listBefore);
+  });
+
+  it.each([
+    {name:"two statistics terms",choices:{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval"]}}},
+    {name:"all statistics terms",choices:{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval","odds-ratio","hazard-ratio","i-squared"]}}},
+    {name:"concise",choices:{...DEFAULT_ANSWER_PREFERENCES,length:"concise" as const}},
+  ])("keeps the blocked finalizer and all three catalogs unchanged for $name", async ({choices}) => {
+    const {service,key,connectCatalogs}=await openPreferencesFixture();
+    const {standard,lists}=await connectCatalogs();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    // Repeat the unchanged baseline on this fresh server before applying this profile.
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET","synthetic-W109-final-check-signing-key");
+    const check=async()=> (await standard.callTool({name:"finalize_research",arguments:{
+      receipts:["rr1~study_audit~doi=10.1000%2Fforged~1790000000~AAAAAAAAAAAAAAAAAAAAAA"],
+      community_evidence:"researched",treatment_choice:"not_compared",research_target:"Synthetic comparison",
+      answer_draft:"Synthetic answer awaiting receipt verification.",
+      intervention_identity:{status:"not_applicable",reason:"The fixture is not a coded or multi-ingredient product."},
+      key_sources:[{read_depth:"partial_text",answer_marker:"Study",id:"10.1000/forged",status:"validated"}],
+    }})).structuredContent!;
+    const finalLists=await lists();
+    const before=await check(), again=await check();
+    expect(before.status).toBe("not_ready");
+    expect(Array.isArray(before.next_steps) && before.next_steps.length>0).toBe(true);
+    const varying=Object.keys(before).filter(k=>JSON.stringify(before[k])!==JSON.stringify(again[k]));
+    expect(varying.filter(k=>!["round","round_token","carried","carry_forward","finalization_receipt"].includes(k))).toEqual([]);
+    const stable=(r:Record<string,unknown>)=>Object.fromEntries(Object.entries(r).filter(([k])=>!varying.includes(k)));
+    const profile=await service.saveAnswerPreferences(key,null,choices);
+    expect(profile).not.toBeNull();
+    expect(stable(await check())).toEqual(stable(before));
+    expect(await lists()).toEqual(finalLists);
   });
 });

@@ -23,6 +23,10 @@ Not done: arguments, results, IP addresses, user agents or tokens; calls without
 Why: the owner, 6 Nov: "can we make it so that i don't have to keep accepting the askrigor notice every time you update? that's annoying". Each version declares in code, reviewed with it, whether it is material; the record keeps what was accepted, when and how (by the person, carried forward, or by the owner's instruction).\
 Not done: treating dev accounts or any login but the one the owner's review admits as the owner's; enrolling, reactivating or switching a login for the owner; judging materiality from the notice's words; writing over a revoke or a switch to paid made at the same moment (the acceptance saves only onto the row as read). · Decided: 6 Nov 2026 (the owner); built 7 Nov, released 9 Nov.
 
+Decided 30 December 2026 (owner answer 606a): the Privacy page is sufficient for the direct comment reader's ten-minute in-memory replay copy with numbered authors. No one is asked to accept again for that copy. The separate one-hour audit continuation retains no comment text or author names. Nothing changes in the general notice-renewal rule.
+
+Candidate clarification of card deletion: card-system copies tied to the person are removed; accepted Atlas findings may remain, and separately saved research and full call logs follow their own deletion and expiry rules. No new collection or publication. The owner chose to carry v6 forward without a fresh yes (593a, 28 December 2026 at 00:26 UTC). · Built 27 Dec 2026, not released.
+
 <a id="notice-after-sign-in"></a>
 
 **The free-use notice is accepted on AskRigor's own page right after a person's first sign-in, from any app: Accept records the yes as accepting in an AI app does, noted as given on that page; Decline ends the sign-in and keeps nothing.**\
@@ -39,7 +43,9 @@ Not done: the notice on the consent page itself (each page asks one thing, and t
 
 **A question and answer are shared for improvement only when the person says yes and confirms the exact de-identified copy, which is kept encrypted with nothing naming the account, for 90 days, and deleted sooner with its code.**\
 Why: the owner, 30 Oct: "we aren't logging every question/answer but just the ones users send for improvement".\
-Decided: 30 Oct 2026 (owner answer 200a).
+Decided: 30 Oct 2026 (owner answer 200a). The original offer was “Send this de-identified question & answer to AskRigor for improvements? If yes, optionally specify what should be improved.” In the implementation, the AI is instructed to wait for confirmation; the server checks its declaration, not the person's actual confirmation.
+
+Decided, 30 December 2026 (owner answer 605 2a): the shorter offer in `SHARE_OFFER_LINE` with the preview sentence; the confirmation and retention rules are unchanged.
 
 <a id="source-access-limits"></a>
 
@@ -76,3 +82,8 @@ Not done: tests on Gemini's free tier. · Decided: 27 Sep 2026 (names in scout s
 **Sign-up never reveals whether an email already has an account; the message points to "Log in" instead.**\
 Why: for a health research tool, having an account says something about a person.\
 Not done: turning off Auth0's generic sign-up message. · Decided: 27 to 28 Sep 2026 (the owner set it up).
+
+<a id="research-privacy-level"></a>
+
+**One overall research privacy level, with separate, unticked conversation learning.**\
+Why: the owner on 20 December asked for an overall privacy slider determining how much users share for better answers, and separately said the learning box starts unticked (553a). Minimal is the conservative default, including existing accounts; Balanced also permits closed-list rule names and reasons for follow-up gaps, Personalized additionally permits manual passage selection from already saved answers. None enables any other account choice. The old source-first planning continuation is not on the current accepted line; its glossary default is not inferred to change other defaults, including the separate menu-choice Learn Mode. Ask the owner whether he wants any different default before activation. The receipt distinctions from #762 are stored as fixed reason codes, not automatic findings. New general lessons use the separate explicit approval route. · Built for review W124, both switches off; no release. #838 must be live first.

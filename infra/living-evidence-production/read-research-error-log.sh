@@ -3,7 +3,7 @@ set -eu
 export LC_ALL=C TZ=UTC0
 
 usage() {
-  echo 'Usage: read-research-error-log.sh --weekly | FROM_UTC TO_UTC (ISO UTC, end exclusive)' >&2
+  echo 'Usage: read-research-error-log.sh --weekly | --follow-ups | FROM_UTC TO_UTC (ISO UTC, end exclusive)' >&2
   exit 2
 }
 
@@ -49,10 +49,14 @@ if [ "$#" -eq 1 ] && [ "$1" = --weekly ]; then
   exec /usr/bin/cat <&3
 fi
 
-[ "$#" -eq 2 ] || usage
-from=$(utc_timestamp "$1") || usage
-to=$(utc_timestamp "$2") || usage
-[ "$from" \< "$to" ] || usage
+if [ "$#" -eq 1 ]; then
+  [ "$1" = --follow-ups ] || usage
+else
+  [ "$#" -eq 2 ] || usage
+  from=$(utc_timestamp "$1") || usage
+  to=$(utc_timestamp "$2") || usage
+  [ "$from" \< "$to" ] || usage
+fi
 
 # Use only the host's reviewed Compose inputs and local daemon for the privileged call.
 project_dir=/opt/askrigor

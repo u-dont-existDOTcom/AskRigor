@@ -1,5 +1,6 @@
+import { withoutDeliveryGuidance } from "./tool-result.js";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, youtubeFullCallPayload, type ResearchRecordGrouping,
+  capProjectedFullCallPayload, isYoutubeResearchTool, sharedAnswerRecordEvent, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -45,7 +46,10 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 
 /** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
-  call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping }): string {
+  call: { tool: string; outcome?: string; errorCode?: string; grouping?: ResearchRecordGrouping; fingerprint?: ResearchInputFingerprint }): string {
+  const share = sharedAnswerRecordEvent(call.tool, args, result, call.outcome);
+  if (share !== undefined) return JSON.stringify(share);
+  result = withoutDeliveryGuidance(result);
   if (isOwnerReviewTool(call.tool)) {
     // Do not serialize private review inputs or results, even for a refused or failed call.
     // The evidence-gap review has no action input; the contribution review uses its actual action enum.
@@ -56,9 +60,9 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
     return JSON.stringify({ arguments: known?.success ? { action: known.data } : {}, result: null });
   }
   if (isYoutubeResearchTool(call.tool)) {
-    const stored = storedResearchArguments(call.tool, args, value => JSON.parse(scrubResearchJson(value, scrub)));
+    const stored = storedResearchArguments(call.tool, args, value => JSON.parse(scrubResearchJson(value, scrub)), call.fingerprint);
     return youtubeFullCallPayload(call.tool, { result, arguments: stored,
-      grouping: call.grouping ?? {}, cut: false }, call.errorCode);
+      grouping: call.grouping ?? {}, cut: false }, call.errorCode, call.fingerprint);
   }
   const response = result as Partial<CallToolResult> | null | undefined;
   const content = response?.content;
@@ -69,12 +73,9 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
     result = { ...response, content: content.map((block, index) =>
       index === lastTextIndex ? { ...last, text: "[same as structuredContent]" } : block) };
   }
-  const text = scrubResearchJson({ arguments: args ?? null, result: result ?? null }, scrub);
-  const bytes = Buffer.from(text);
-  if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
-  let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(FULL_CALL_LOG_TRUNCATED);
-  while ((bytes[end]! & 0xc0) === 0x80) end--;
-  return bytes.subarray(0, end).toString("utf8") + FULL_CALL_LOG_TRUNCATED;
+  const text = scrubResearchJson({ arguments: storedResearchArguments(call.tool, args, undefined, call.fingerprint) ?? null,
+    result: storedResearchResult(call.tool, result, call.errorCode, call.fingerprint, args) ?? null }, scrub);
+  return capProjectedFullCallPayload(text);
 }
 
 export async function recordFullResearchCall(service: ResearchContributorAccessService, store: ResearchFullCallLogStore,
@@ -84,7 +85,14 @@ export async function recordFullResearchCall(service: ResearchContributorAccessS
   // on the locked consent row to cover a concurrent switch-off or revoke.
   const preference = await fullCallLogPreference(service, entry.account_key);
   if (preference !== true) return;
+  const share = sharedAnswerRecordEvent(entry.tool, args, result, entry.outcome);
+  if (share !== undefined) {
+    const { error_code: _error, ...event } = entry;
+    await store.record({ ...event, payload: JSON.stringify(share) }, fullCallLogByDefault(entry.account_key));
+    return;
+  }
   const payload = fullCallLogPayload(args, result, scrub, { tool: entry.tool, errorCode: entry.error_code,
-    grouping: isYoutubeResearchTool(entry.tool) ? grouping?.() : undefined });
+    grouping: isYoutubeResearchTool(entry.tool) ? grouping?.() : undefined,
+    fingerprint: service.storageFingerprint(entry.account_key) });
   await store.record({ ...entry, payload }, fullCallLogByDefault(entry.account_key));
 }

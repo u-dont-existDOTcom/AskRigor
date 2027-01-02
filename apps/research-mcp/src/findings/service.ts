@@ -1,6 +1,12 @@
+import { withoutNewOfficialWarnings, withoutNewOfficialWarningsInCall } from "./official-warnings-switch.js";
+import { fundingFlagsFromReceipt } from "../study-funding.js";
+import { declaredPlaceKeys, type ClassificationEntry } from "../atlas/classification.js";
+import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import { atlasBasisFromReceipt,
   normalizedFindingsText
 } from "./card.js";
+import { checkRecordCitations } from "./record-citations.js";
+import type { ForumPage } from "@askrigor/sources";
 import { createHash, createHmac } from "node:crypto";
 
 import { researchUseNoticeCovered, type AtlasPublicationView, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
@@ -66,6 +72,8 @@ export interface FindingsSaveContext {
    */
   account?: FindingsSaveAccount;
   /** Only for this final check. Never serialized with a card or its receipt. */
+  classification?: readonly ClassificationEntry[];
+  onClassificationFailure?: (reason?: "different_card") => void;
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
 }
@@ -194,11 +202,14 @@ export interface FindingsSaveServiceOptions {
   now?: () => Date;
   /** The Atlas publisher (decision 171); without it nothing is published at the save. */
   publisher?: FindingsCardPublisher;
+  /** An override for the bounded public-page reread used with a signed record. */
+  readRecordPage?: (url: string) => Promise<ForumPage>;
   /**
    * Where the findings a saved card leaves out are held for the owner's review (owner answer 173): the database,
    * through the research-access role. Without it they are not kept.
    */
   held?: Pick<HeldYouTubeFindingsStore, "hold">;
+  classifications?: Pick<AtlasClassificationStore, "save">;
 }
 
 /**
@@ -238,6 +249,7 @@ export class FindingsSaveService {
    */
   async keepUnsaved(input: UnsavedCardInput): Promise<UnsavedCardResult> {
     try {
+      input = { ...input, card: withoutNewOfficialWarnings(input.card).card };
       if (declaredPersonalOnly(input.card)) return { status: "not_kept", reason: "personal_only" };
       const secret = this.options.receiptSecret();
       const queue = this.options.queue.keepUnsaved?.bind(this.options.queue);
@@ -286,7 +298,7 @@ export class FindingsSaveService {
 
   async save(raw: unknown, context: FindingsSaveContext): Promise<FindingsSaveResult> {
     try {
-      const parsed = findingsSaveInputSchema.safeParse(raw);
+      const parsed = findingsSaveInputSchema.safeParse(withoutNewOfficialWarningsInCall(raw).input);
       if (!parsed.success) return notChecked("invalid_request");
       const input = parsed.data;
 
@@ -375,6 +387,9 @@ export class FindingsSaveService {
         (value) => screenFindingsText(value) ?? (holdsYouTubeReference(value) ? "youtube_reference" : undefined),
         withoutYouTubeLinks);
       const readings = findingReadingFromReceipt(receipt.claims.rd, input.findings_card);
+      const recordCitations = await checkRecordCitations(stored.kept.map((index) => input.findings_card.findings[index]!),
+        secret, now, this.options.readRecordPage);
+      const funding = fundingFlagsFromReceipt(receipt.claims.ff, input.findings_card.findings.length);
       const card: StoredFindingsCard = {
         ...stored.card,
         findings: stored.card.findings.map((finding, index) => {
@@ -382,11 +397,15 @@ export class FindingsSaveService {
           const signed = bases?.[original] ?? [];
           const lines = backing.get(original) ?? [];
           const reading = readings.get(original) ?? [];
+          const records = recordCitations[index]!;
+          const fundingFlag = funding.get(original);
           return {
             ...finding,
             ...(signed.length === 0 ? {} : { verified_bases: signed }),
             ...(lines.length === 0 ? {} : { backing: lines }),
             ...(reading.length === 0 ? {} : { source_reading: reading }),
+            ...(records.length === 0 ? {} : { record_citations: records }),
+            ...(fundingFlag === undefined ? {} : { funding_flag: fundingFlag }),
           };
         }),
       };
@@ -411,6 +430,8 @@ export class FindingsSaveService {
           // An empty list given and none stored differ too (Codex's review of 15 November 2026, finding 3).
           JSON.stringify(finding.named_videos) !== JSON.stringify(card.findings[index]!.named_videos))
           ? ["named_video_links_as_given" as const] : []),
+        ...(card.findings.some(({ record_citations }) => record_citations !== undefined)
+          ? ["record_citations_as_given" as const] : []),
       ];
       const atlasBasis = atlasBasisFromReceipt(receipt.claims.atlas);
       if (atlasBasis.length > 0) card.atlas_basis = atlasBasis;
@@ -433,6 +454,7 @@ export class FindingsSaveService {
       const publisher = this.options.publisher;
       const queued = await this.options.queue.submit({
         record,
+        ...(context.classification?.length ? { checkClassificationIdentity: true as const } : {}),
         fingerprint: findingsCardFingerprint(input.findings_card),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
@@ -441,6 +463,29 @@ export class FindingsSaveService {
         ...(context.account?.mode === "PAID_PRIVATE" ? { paidPrivate: true } : {}),
         ...(context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
       });
+      // Keep each declaration at its original finding's kept ordinal. The strict card/digest never changes.
+      // Do this after the queue confirms the card, before asynchronous publishing. A failed sidecar is advisory.
+      // A card-level misplaced declaration is a diagnostic, not a finding sidecar.
+      const classifiedFindings = context.classification?.filter(
+        (entry): entry is ClassificationEntry & { index: number } => entry.index !== null);
+      if (classifiedFindings?.length && queued.classificationIdentityMismatch) {
+        try { context.onClassificationFailure?.("different_card"); } catch { /* advisory */ }
+      } else if (classifiedFindings?.length) {
+        try {
+          if (!this.options.classifications) throw new Error("classification_store_unavailable");
+          for (const entry of classifiedFindings) {
+            const ordinal = stored.kept.indexOf(entry.index);
+            if (ordinal < 0) continue;
+            const { places, topic_tags } = entry.declaration;
+            await this.options.classifications.save({
+              cardNumber: queued.issueNumber, cardSha256, findingNumber: ordinal + 1, declaredAt: now.toISOString(),
+              ...(places === undefined ? {} : { places, placeKeys: declaredPlaceKeys(places) }),
+              ...(topic_tags === undefined ? {} : { topicTags: topic_tags }),
+              problems: entry.problems,
+            });
+          }
+        } catch { try { context.onClassificationFailure?.(); } catch { /* advisory */ } }
+      }
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
         this.holdLeftOut(queued.issueNumber, cardSha256, now, input.findings_card, stored.kept, bases);

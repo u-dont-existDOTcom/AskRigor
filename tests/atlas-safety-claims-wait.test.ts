@@ -35,6 +35,7 @@ import { withCommunitySkip } from "./helpers/community-skip.js";
 import { FakeGitHub } from "./helpers/fake-github-findings.js";
 import { assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { withSourceReading } from "./helpers/source-reading.js";
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 
 // Owner answer 490a with 2b (10 Dec 2026): while saved findings show on the Atlas at once
 // (ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS), "a finding the AI declares as a safety claim (safe or unsafe, for a use or a
@@ -489,7 +490,10 @@ describe("the final check signs the findings tied to a declared safety claim (ow
       ({ status, next_steps, next_step_kinds, notes, caveats, limits, findings_card });
     expect(seen(tied)).toEqual(seen(untied));
     // No new field: the tie is in the receipt only.
-    expect(JSON.stringify({ ...tied, finalization_receipt: undefined })).not.toMatch(/sfy|safety_claim_findings/u);
+    // Inspect the visible fields and decoded state/round; a random MAC or compressed
+    // token can happen to spell the three-letter receipt claim.
+    const { visible, carried, round } = decodedFinalization({ ...tied, finalization_receipt: undefined }, SECRET);
+    expect(JSON.stringify({ visible, carried, round })).not.toMatch(/sfy|safety_claim_findings/u);
   });
 });
 

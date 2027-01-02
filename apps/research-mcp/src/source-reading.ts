@@ -1,8 +1,12 @@
+import { guidancePart, guidanceField } from "./tool-result.js";
+import { FUNDING_DECLARATION_GUIDANCE, FUNDING_INPUT_GUIDANCE } from "./study-funding.js";
+import { FUNDING_READING_POINTER } from "./key-source.js";
 import { z } from "zod";
 
 import { rule, type CheckRule } from "./check-rules.js";
 import { BRACKET_FORM } from "./full-protocol.js";
 import { verifyResearchReceipt } from "./research-receipts.js";
+import { USER_FILE_READING } from "./user-file-reading.js";
 
 /**
  * How each key study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI
@@ -79,7 +83,7 @@ export const sourceReadingQuoteSchema = z.object({
   })
     .describe("The key source's id, as key_sources gives it, or a link or source marker AskRigor has no record of, " +
       "exactly as answer_draft has it."),
-  reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES])
+  reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES, USER_FILE_READING])
     .describe("The reading the answer gives that source, as finalize_research's result names it; for a source " +
       "AskRigor has no record of, one of the readings named in the research plan and the final-check step."),
   quote: z.string().trim().min(1).max(SOURCE_READING_LIMITS.quoteCharacters)
@@ -376,11 +380,10 @@ export function readingResultNote(when: string, reading: AnswerReading, finalChe
   // W55 point 4: the reading's bracket words (bracketWords), and the bracket's form.
   const say = `${when}, say "${bracketWords(reading)}" beside it in the answer, in the answer's language`;
   // Gemini's catalog has no finalize_research (11 Nov 2026, the review), so its sentence stops at the answer's words.
-  return !finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}, and give ` +
-    "finalize_research, from its first call, an entry in later_inputs.source_reading as {source, reading, quote}: " +
-    `source this study's id as key_sources gives it, reading ${reading}, and quote those words as answer_draft has ` +
-    "them. The final check holds back an answer that cites this study as a key source without saying how it was " +
-    `read. ${BRACKET_FORM}`;
+  return guidancePart(!finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}. First check: later_inputs.source_reading ` +
+    `{source, reading, quote}: key_sources id, ${reading}, exact answer_draft words; required for cited key studies. ` +
+    `${BRACKET_FORM} ${FUNDING_READING_POINTER}` + (when === READING_RESULT_WHEN.fullText || when === READING_RESULT_WHEN.audit
+      ? FUNDING_INPUT_GUIDANCE.slice(FUNDING_DECLARATION_GUIDANCE.length) : ""));
 }
 
 /**
@@ -405,7 +408,7 @@ export const SOURCE_RESULT_WHEN = {
 
 /** The sentence of a result about a source that is not a key source: the words its bracket says, beside it. */
 export function sourceResultNote(when: string, words: string): string {
-  return `${when}, say "${words}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`;
+  return guidancePart(`${when}, say "${words}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
 }
 
 /**
@@ -497,6 +500,15 @@ export const OWN_READING_PLAN = "Before the first final check, give later_inputs
   "choose the reading from " + OWN_READING_LIST +
   ", and copy the answer's words about that reading into quote. " + BRACKET_FORM + " " +
   "Placement is writing guidance. The final check verifies that the quoted words appear in the answer.";
+
+// Compact structured delivery beside the full core; retain the reading and placement rules here
+// because the full StudyReadDepthDisclosure rule itself may be in a further section.
+export const OWN_READING_PLAN_COMPACT = "First check: later_inputs.source_reading {source,reading,quote} for every unrecorded link/marker " +
+  "(exact source, exact answer words), reading: " + OWN_READINGS.join("/") + ". " +
+  "In answer language, bracket right after first evidential citation (table row/spoken phrase): all/which part/which summary or search/unread; " +
+  "name transcript/captions, missing figures/tables, cut-off text, data query; study: full methods/results, partial, abstract/conference abstract, " +
+  "search, secondary or unread; audited or not (examined ≠ audited). Group same readings, repeat changes, no end list. " +
+  "Mark \"unseen by AskRigor\". Placement guidance; check verifies quote.";
 
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 
@@ -743,15 +755,16 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
   const unrecorded = readings.filter(({ reading }) => reading === "not_looked_up");
   const each = unrecorded.length === 1 ? "it" : "each";
   return [
-    ...(read.length === 0 ? [] : [(afterKeySources ? "The answer also links studies that aren't key sources: say " +
+    ...(read.length === 0 ? [] : [guidancePart(afterKeySources ? "The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: "
       : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
-        "sources need no source_reading entry: ") +
+        "sources need no source_reading entry: ",
+      "For each study in `linked_reading` whose reading is recorded (excluding not_looked_up), say beside it how it was read, in the answer's language. These recorded non-key studies need no source_reading entry.") +
       read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
-      `say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
+      guidancePart(`say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
       `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
-      `${OWN_READING_LIST}.`])
+      `${OWN_READING_LIST}.`, `For each study marked not_looked_up in ` + "`linked_reading`" + `, say beside it how you read it, marked "${OWN_ACCOUNT_WORDS}", and give it a later_inputs.source_reading entry {source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ${OWN_READING_LIST}.`)])
   ].join(" ") + ` ${BRACKET_FORM}`;
 }
 
@@ -780,9 +793,9 @@ export const STUDY_LINK_GUIDANCE = "Link each study by its doi.org or PubMed add
  * the reading's name for source_reading, and, for a reading AskRigor's receipts don't show, what they do show.
  */
 export function sourceReadingGuidance(readings: readonly SourceReadingCheck[]): string {
-  return "Say beside each study how it was read, in the answer's language, and give each in " +
+  return guidanceField("Say beside each study how it was read, in the answer's language, and give each in " +
     "later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named " +
-    "here, and quote those words, copied from answer_draft: " +
+    "here, and quote those words, copied from answer_draft: ", "source_reading") +
     readings.map(({ name, reading, shown, receipts, tool_read: toolRead }) =>
       `${name}, "${sourceReadingWords(reading, toolRead)}${shown || reading === "other_tool" ? "" : `, ${OWN_ACCOUNT_WORDS}`}" (${reading})` +
       (shown || reading === "other_tool" ? ""

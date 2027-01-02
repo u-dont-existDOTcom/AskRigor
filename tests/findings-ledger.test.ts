@@ -53,7 +53,7 @@ function fixture(sentence: string | undefined = WARNING, overrides: Partial<Fina
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the findings ledger." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" + (sentence === undefined ? "" : `${sentence}\n\n`) +
@@ -351,7 +351,7 @@ describe("the final check with the ledger on", () => {
   });
 
   it("lists the stops of a check that has not passed as stops", () => {
-    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated",
+    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated", funding: "lesser_tie" as const,
       read_depth: "full_text_audited", answer_marker: "[Texte lu]" }] });
     const result = finalizeResearch(input, options(WARNING));
     expect(result.status).toBe("not_ready");
@@ -594,8 +594,8 @@ describe("the re-review of 17 Nov 2026", () => {
       issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
       issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
     key_sources: [
-      { id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-      { id: "10.1000/other", status: "validated", read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+      { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+      { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
       Partial<FinalizeResearchInput>;
     const first = finalizeResearch(fixture(quoted, { ...twoSources,
       source_lines: [sourceLine("10.1000/depth"), sourceLine("10.1000/other")] } as Partial<FinalizeResearchInput>),
@@ -748,8 +748,8 @@ describe("the third review of 17 Nov 2026", () => {
     issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
     issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
   key_sources: [
-    { id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-    { id: "10.1000/other", status: "validated", read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+    { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+    { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
     Partial<FinalizeResearchInput>;
   const quoted = `[Autre] [Autre étude](https://doi.org/10.1000/other). "${SENTENCE}" "${OTHER}" "${CONCLUSION}"`;
   const linked = "[Autre] [Autre étude](https://doi.org/10.1000/other).";
@@ -1010,15 +1010,16 @@ class Element {
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
+  setAttribute(): void {}
 }
 function render(result: unknown) {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
-const OPENING = "Problems AskRigor's check found that this answer leaves open";
+const OPENING = "Problems AskRigor's check found that the checked draft leaves open";
 
 describe("the panel", () => {
   const findings = [
@@ -1039,6 +1040,7 @@ describe("the panel", () => {
     expect(folds).toHaveLength(1);
     expect(folds[0]!.children[0]!.textContent).toBe(`${OPENING} (2)`);
     expect(folds[0]!.children[1]!.textContent).toBe(FINAL_CHECK_PANEL_FINDINGS_LEAD);
+    expect(folds[0]!.children[1]!.textContent).toContain("the AI that wrote the checked draft. None of them stopped the checked draft from passing;");
     expect(folds[0]!.all("li").map(({ textContent }) => textContent)).toEqual([
       "Not fixed (F-0000000001). A second reading found an undeclared warning.",
       "Disputed by the AI: The paper gives none. (F-0000000002). Give the absolute numbers.",
@@ -1094,12 +1096,12 @@ describe("the panel", () => {
 });
 
 describe("what can stop an answer, said up front", () => {
-  it("names only the six whole-answer stops that exist today, each in its scope", () => {
+  it("names only the seven whole-answer stops that exist today, each in its scope", () => {
     expect(WHAT_STOPS.map(({ rule: name }) => name)).toEqual([...FINAL_CHECK_BLOCKING_RULES]);
-    expect(WHAT_STOPS_TEXT).toContain("six checks stop the whole answer");
+    expect(WHAT_STOPS_TEXT).toContain("seven checks stop the whole answer");
     for (const { scope } of WHAT_STOPS) expect(WHAT_STOPS_TEXT).toContain(scope);
     expect(WHAT_STOPS_TEXT).toContain("Nothing else stops it");
-    // Claim holds wait for the owner's answer on how they fit with the six stops.
+    // Claim holds wait for the owner's answer on how they fit with the whole-answer stops.
     expect(WHAT_STOPS_TEXT).not.toMatch(/\bhold/u);
     expect(whatStops()).toEqual({ text: WHAT_STOPS_TEXT, stops: WHAT_STOPS.map((stop) => ({ ...stop })) });
     expect(WHAT_STOPS_TEXT.length).toBeLessThan(1_600);
@@ -1268,7 +1270,7 @@ describe("before switching on (Fable's check of 17 Nov 2026)", () => {
       not_run: ["the meaning judge"] } }).textContent).not.toContain("did not run");
   });
 
-  it("3: says up front exactly what stops an answer: a call it can't check, and the six checks as the code applies them", () => {
+  it("3: says up front exactly what stops an answer: a call it can't check, and the seven checks as the code applies them", () => {
     const scope = (name: string) => WHAT_STOPS.find(({ rule: stop }) => stop === name)!.scope;
     // A call without a usable draft is not checked, and its answer is not ready.
     const blank = finalizeResearch({ ...fixture(), answer_draft: "   " }, options(WARNING));

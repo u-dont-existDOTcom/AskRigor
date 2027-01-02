@@ -119,15 +119,16 @@ describe("what the count shows", () => {
 
   it("draws the image's two lines, numbers only, and an empty image when nothing shows", () => {
     const svg = renderUserCountsSvg({ state: "shown", accounts: { exact: 1234 }, usedLast7Days: { fewerThan: 10 } });
-    expect(svg).toContain(">AskRigor accounts: </tspan>");
+    expect(svg).toContain(">Research accounts: </tspan>");
     expect(svg).toContain(">1,234</tspan>");
-    expect(svg).toContain(">Used it in the past 7 days: </tspan>");
+    expect(svg).toContain(">Used AskRigor in the past 7 days: </tspan>");
     expect(svg).toContain(">fewer than 10</tspan>");
-    expect(svg).toContain('aria-label="AskRigor accounts: 1,234. Used it in the past 7 days: fewer than 10"');
+    expect(svg).toContain('aria-label="Research accounts: 1,234. Used AskRigor in the past 7 days: fewer than 10"');
     expect(svg).not.toMatch(/<script|<style|href|<image|<foreignObject/iu);
     const width = Number(/ width="(\d+)"/u.exec(svg)?.[1]);
     expect(width).toBeGreaterThan(300);
-    expect(width).toBeLessThan(420);
+    // The longer, owner-requested seven-day label needs 440px at the same font and width estimate.
+    expect(width).toBe(440);
     for (const state of ["off", "unavailable", "not-yet"] as const) {
       expect(renderUserCountsSvg({ state })).toBe(EMPTY_USER_COUNTS_SVG);
     }
@@ -137,8 +138,8 @@ describe("what the count shows", () => {
   it("writes the text page with the same numbers, how they are counted, and nothing the pages refuse", () => {
     const shown = renderUserCountsPage({ state: "shown", accounts: { exact: 15 }, usedLast7Days: { fewerThan: 10 } });
     expect(atlasPageProblems(shown)).toEqual([]);
-    expect(shown).toContain("<dt>AskRigor accounts</dt><dd>15</dd>");
-    expect(shown).toContain("<dt>Used it in the past 7 days</dt><dd>fewer than 10</dd>");
+    expect(shown).toContain("<dt>Research accounts</dt><dd>15</dd>");
+    expect(shown).toContain("<dt>Used AskRigor in the past 7 days</dt><dd>fewer than 10</dd>");
     expect(shown).toContain("own accounts and test accounts are left out");
     expect(shown).toContain("It counts accounts, not");
     expect(shown).toContain("as of the start of the day (UTC)");
@@ -146,7 +147,7 @@ describe("what the count shows", () => {
     expect(shown).toContain('<link rel="canonical" href="https://askrigor.com/atlas/users">');
     const notYet = renderUserCountsPage({ state: "not-yet" });
     expect(atlasPageProblems(notYet)).toEqual([]);
-    expect(notYet).toContain("once there are 10 accounts");
+    expect(notYet).toContain("once there are 10 research accounts");
     expect(notYet).not.toContain("<dd>");
   });
 });
@@ -280,8 +281,8 @@ describe("the count's two addresses", () => {
     expect(page.status).toBe(200);
     expect(page.headers.get("set-cookie")).toBeNull();
     const body = await page.text();
-    expect(body).toContain("<dt>AskRigor accounts</dt><dd>12</dd>");
-    expect(body).toContain("<dt>Used it in the past 7 days</dt><dd>fewer than 10</dd>");
+    expect(body).toContain("<dt>Research accounts</dt><dd>12</dd>");
+    expect(body).toContain("<dt>Used AskRigor in the past 7 days</dt><dd>fewer than 10</dd>");
     expect((await fetch(`${base}${USER_COUNTS_PATH}`, { method: "POST" })).status).toBe(405);
     // One read for all of it: the day's count.
     expect(source.reads).toHaveLength(1);
@@ -314,7 +315,7 @@ describe("the count's two addresses", () => {
     expect(await (await fetch(`${base}${USER_COUNTS_IMAGE_PATH}`)).text()).toBe(EMPTY_USER_COUNTS_SVG);
     const page = await fetch(`${base}${USER_COUNTS_PATH}`);
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain("once there are 10 accounts");
+    expect(await page.text()).toContain("once there are 10 research accounts");
   });
 
   it("answer an empty image, not an error, while the Atlas pages are off, since the home page always shows it", async () => {

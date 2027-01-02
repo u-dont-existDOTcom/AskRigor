@@ -280,9 +280,8 @@ describe("Phase 1b search copies through the real HTTP MCP endpoint", () => {
       kind: "full_text_read", claims: { doi: DOI, retrieval_provider: "client_search_index", host: "www.academia.edu" } });
     expect((result.content as Array<{ text: string }>).map(({ text }) => text).join("\n")).toContain("With this " +
       "study's full text read to its end, say \"full text read from a copy the AI found, not audited\" beside it in the answer, in " +
-      "the answer's language, and give finalize_research, from its first call, an entry in later_inputs.source_reading " +
-      "as {source, reading, quote}: source this study's id as key_sources gives it, reading search_copy_read, and " +
-      "quote those words as answer_draft has them.");
+      "the answer's language. First check: later_inputs.source_reading {source, reading, quote}: key_sources id, " +
+      "search_copy_read, exact answer_draft words; required for cited key studies.");
   });
 
   it.each(["study", "review"])("signs server-derived search provenance on a %s audit receipt and requires its finalization caveat", async (kind) => {
@@ -313,7 +312,7 @@ describe("Phase 1b search copies through the real HTTP MCP endpoint", () => {
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({ ok: true, kind: `${kind}_audit`,
       claims: { doi: DOI, retrieval_provider: "client_search_index", host: "www.academia.edu" } });
     const request = { receipts: [receipt], research_target: "Synthetic fixture target", research_depth: "first_pass", community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
-      not_relevant_reason: "Pure fixture mechanism", treatment_choice: "not_compared", key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      not_relevant_reason: "Pure fixture mechanism", treatment_choice: "not_compared", key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "lesser_tie" as const }],
       answer_draft: "Synthetic fixture answer.", absence_claims: [] };
     const finalResult = await call("finalize_research", request);
     expect(finalResult.isError, JSON.stringify(finalResult.content)).not.toBe(true);

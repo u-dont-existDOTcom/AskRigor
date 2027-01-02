@@ -1,3 +1,4 @@
+import { VIDEO_PEOPLE_GUIDANCE } from "./youtube-targeted-comments.js";
 import { createHash } from "node:crypto";
 
 import { ACCESS_STATUSES, type AccessStatus } from "@askrigor/contracts";
@@ -93,6 +94,7 @@ const completionStateSchema = z.enum([
 ]);
 
 export const youtubeCommunityAuditOutputSchema = z.object({
+  comment_reading_guidance: z.literal(VIDEO_PEOPLE_GUIDANCE).optional(),
   provider: z.literal("youtube"),
   record_type: z.literal("youtube_community_audit"),
   retrieved_at: z.string(),

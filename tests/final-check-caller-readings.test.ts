@@ -17,7 +17,7 @@ import {
   CALLER_READINGS_CHECK_LINE,
   SECOND_READING_LEFT_TO_CALLER,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -58,7 +58,7 @@ const request = (overrides: Partial<FinalizeResearchInput> = {}): Record<string,
     not_relevant_reason: "Synthetic fixture isolates the readings.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the readings." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
     safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,
@@ -97,7 +97,7 @@ function finalizeTool(options: RegisterToolsOptions) {
   } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", findingsLibrary: false, ...options });
   return async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> => await handler!(
     // The runtime input takes a later input at the top level too (later-inputs.ts), as an older app may send it.
-    finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional(),
+    finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional(),
       ai_readings: z.unknown().optional() }).parse(input), {
       authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } },
@@ -164,8 +164,8 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
       "caveats", "must_report", "answer_checked", "sources", "community"]) {
       expect(caller[part], part).toEqual(plain[part]);
     }
-    expect(plain.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
-    expect(caller.check_line).toBe("Checked with AskRigor's final check, with the limits it found. Its rule checks " +
+    expect(plain.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
+    expect(caller.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found. The rule checks " +
       "ran on AskRigor's server; the app that ran this research made the check's AI readings.");
     expect(caller.check_line).toBe(`${plain.check_line as string}${CALLER_READINGS_CHECK_LINE}`);
     // The receipt signs the mark, and no saving-off mark: such a check's card is saved (owner answer 311a).
@@ -259,7 +259,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     expect(top.structuredContent).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" } });
     expect(calls).toEqual({ review: 1, second: 1 });
     expect(notesOf(result).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(true);
-    expect(result.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(result.structuredContent!.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
   });
 });
 
@@ -276,7 +276,7 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       expect(dev.structuredContent).toMatchObject({ status: "ready_with_limits",
         second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } });
       expect(dev.structuredContent).not.toHaveProperty("ai_readings");
-      expect(dev.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found. " +
+      expect(dev.structuredContent!.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found. " +
         "Its rule checks ran on AskRigor's server; no AI readings were recorded for this check.");
       expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
       expect(notesOf(dev)).toContain(CALLER_READINGS_DEV_NOTE);

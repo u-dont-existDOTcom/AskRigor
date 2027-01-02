@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
 import { on, once } from "node:events";
@@ -120,7 +121,9 @@ async function verify() {
       assert.equal(stored.rowCount, 1);
       const storedReply = JSON.parse(stored.rows[0].result_text);
       assert.deepEqual(storedReply.content, reply.content);
-      assert.deepEqual(storedReply.structuredContent, reply.structuredContent);
+      assert.ok(Array.isArray(reply.structuredContent?.ai_guidance));
+      assert.equal(storedReply.structuredContent.ai_guidance, undefined);
+      assert.deepEqual(storedReply.structuredContent, withoutGuidanceField(reply.structuredContent!));
     }
     await keptManifest("Before local backend termination.");
     // Wait for the background diagnostics to return their connections. End every connection in this pool,

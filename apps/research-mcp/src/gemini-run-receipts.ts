@@ -37,6 +37,7 @@ export type FullTextEvidence = {
   range?: ByteRange;
   exhausted?: boolean;
   audited?: boolean;
+  visual?: {vis: string; vref: string; vlim: string};
   external?: boolean;
 };
 export type CommentAuditEvidence = {

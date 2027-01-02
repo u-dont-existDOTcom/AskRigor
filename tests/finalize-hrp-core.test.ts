@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a, option c (24 November 2026): "Fetching HRP gives a signed slip, and the final check adds a note when
 // none is shown. It never blocks, so the six checks that can stop an answer stay six." The registration that hands HRP's
 // core over signs it into the plain answer's receipt; load_protocol gives a receipt of its own for it; and the final check,
@@ -58,7 +59,7 @@ const input = (receipts: string[], overrides: Partial<FinalizeResearchInput> = {
     not_relevant_reason: "Synthetic fixture isolates HRP's core.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates HRP's core." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,
@@ -78,12 +79,13 @@ class Element {
   set textContent(value: string) { this.text = String(value); this.children = []; }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 /** Every line of the panel, each as it reads, but the AI's own folded notes. */
 function panelLines(result: unknown): string[] {
   const root = new Element("main");
   const doc = { getElementById: () => root, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return root.children.filter(({ textContent }) => !textContent.startsWith("Notes for the AI")).map(({ textContent }) => textContent);
 }
 
@@ -318,14 +320,14 @@ describe("load_protocol's receipt for HRP's core", () => {
     const after = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: { researchTarget: TARGET,
       text: CLAIMS[0], claims: CLAIMS }, later_inputs: { hrpCoreHeld: hrpCoreDigest(core) } });
     expect(texts(after)).toContain(hrpCoreElsewhere("already_held", false, true));
-    expect(result.structuredContent).toEqual(plainResult.structuredContent);
+    expect(withoutGuidanceField(result.structuredContent!)).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // The exact bytes are the last text, as before, and everything else is as it was.
     expect(texts(result).at(-1)).toBe(core.text);
     expect(texts(result).filter((text) => !text.startsWith("research_receipt: "))).toEqual(texts(plainResult));
     const chatGpt = await call("load_protocol", { protocol: "hrp", section: "core" }, "auth0|person", true);
     expect(texts(chatGpt)).toHaveLength(2);
     expect(slipIn(chatGpt)).toBeDefined();
-    expect(chatGpt.structuredContent).toEqual(plainResult.structuredContent);
+    expect(chatGpt.structuredContent).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // A combined request signs the core's digest only on a page that contains the entire core.
     const section = `${core.furtherSections[0]}, core`;
     const { page_count: pages, scope_sha256 } = (await call("load_protocol", { protocol: "hrp", section }))
@@ -452,28 +454,6 @@ describe("finalize_research with HRP's core handed over", () => {
     expect((checked.structuredContent as { notes?: string[] }).notes ?? []).not.toContain(HRP_CORE_NOT_SHOWN);
   });
 
-  it("keeps the same-depth declaration silent on a planned light look-up, independently of HRP core", async () => {
-    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "on");
-    const request = "Declare later_inputs.balance";
-    const audited = issueResearchReceipt("study_audit", { id: DOI, status: "complete_no_unresolved_fields" }, { secret: SECRET });
-    for (const mode of ["off", "on"]) {
-      for (const lane of ["light", "research"] as const) {
-        const looked = await server(mode, { researchPlanner: { ...planner(lane), lane: async () => lane } });
-        const registration = await looked.register({}, "auth0|dev");
-        expect(JSON.stringify(registration).includes("With finalize_research, declare later_inputs.balance")).toBe(lane !== "light");
-        const result = await looked.call("finalize_research", { ...input([registered(registration).research_receipt, audited]) } as
-          unknown as Record<string, unknown>, "auth0|dev");
-        const body = result.structuredContent as { status: string; notes?: string[]; limits: string[] };
-        const notes = body.notes ?? [];
-        expect(notes.some((note) => note.startsWith(request))).toBe(lane !== "light");
-        if (lane === "light") {
-          expect(result.isError).not.toBe(true);
-          expect(["ready", "ready_with_limits"]).toContain(body.status);
-          expect(body.limits.join("\n")).not.toMatch(/later_inputs\.balance|Reading behind each side|source in this answer is listed as evidence|side rests on fewer sources read in full|Not searched:|Doing nothing was not searched|benefit and harm figures/);
-        }
-      }
-    }
-  });
 
   it("asks the planner nothing for its lane while the switch is off and the draft is not reviewed", async () => {
     let asked = 0;

@@ -273,7 +273,8 @@ describe("AskRigor public-review packet", () => {
     );
     expect(privacyMap).not.toContain("publisher-matching public notice is live");
     expect(privacyMap).not.toContain("the notice, rather than this internal map, is the public privacy policy");
-    expect(privacySite).toContain("Effective December 28, 2026");
+    // W142 is not #813's release. The joined notice carries its draft date until the actual release.
+    expect(privacySite).toContain("Effective January 2, 2027");
     expect(privacySite).toContain("Designated developer accounts are an exception");
     expect(privacySite).toContain("Unpaywall");
     expect(privacySite).toContain("encrypted single-host checkpoint");
@@ -593,6 +594,12 @@ describe("AskRigor public-review packet", () => {
       "active request only",
       "continuation secret is never returned",
       "MCP client-carried continuation state",
+      "MCP per-video YouTube comment-audit handle",
+      "65,536 token characters per entry",
+      "2 MiB per signed-in account",
+      "1 MiB per signed-out address bucket",
+      "32 MiB overall",
+      "No stored comment text or replay result",
       "Custom GPT Action continuation handle map",
       "Custom GPT transcript Action continuation handle map",
       "Open-full-text Action handle map",
@@ -665,6 +672,7 @@ describe("AskRigor public-review packet", () => {
           : { securitySchemes: [{ type: "oauth2", scopes: ["research:use"] }] };
       expect(tool._meta).toEqual({
         ...security,
+        ...(tool.name === "read_forum_thread" ? { "anthropic/maxResultSizeChars": 250000 } : {}),
         ...(tool.name === "finalize_research" ? {
           ui: { resourceUri: FINAL_CHECK_PANEL_URI },
           "ui/resourceUri": FINAL_CHECK_PANEL_URI,

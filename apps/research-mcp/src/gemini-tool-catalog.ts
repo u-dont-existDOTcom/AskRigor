@@ -1,5 +1,3 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
 import { LATER_INPUTS_DESCRIPTION } from "./later-inputs.js";
@@ -8,6 +6,7 @@ import { isGeminiRunTool } from "./gemini-run-receipts.js";
 import { GEMINI_PUBLISHED_LATER_INPUTS } from "./gemini-published-inputs.js";
 
 import { RESEARCH_OPERATIONS } from "./register-tools.js";
+import { geminiToolListVersionDescription } from "./tool-list-currency.js";
 
 const GEMINI_DESCRIPTION_MAX_CHARACTERS = 170;
 // Leave room below the transport's 25,000-byte limit. With the final check on, owner answer 499a (11 Dec 2026) raised
@@ -89,7 +88,7 @@ const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
   "$defs"
 ]);
 
-export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck: boolean): void {
+export function geminiCompatibleToolCatalog(finalCheck: boolean, version?: string) {
   const operations = RESEARCH_OPERATIONS
     .filter(({ name }) => ![
       "review_evidence_gap_submissions",
@@ -108,6 +107,7 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   const fullTools = operations.map(({ name, description, publishedInputSchema, annotations }) => {
     const inputSchema = withoutInputs(geminiCompatibleInputSchema(name, publishedInputSchema, finalCheck), [
       ...(FINALIZATION_ONLY_INPUTS[name] ?? []), ...(finalCheck ? ["later_inputs"] : []),
+      ...(name === "audit_youtube_video_community" ? ["comment_search_words"] : []),
     ]);
     if (finalCheck && isGeminiRunTool(name)) {
       inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), run: { type: "string" } };
@@ -151,12 +151,25 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
     tools = compactTools(descriptionLimit);
   }
 
-  server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
+  // Compute and fit the canonical unversioned list exactly as before. Replace
+  // only this field after compaction so the loaded value cannot be clipped,
+  // cannot influence its own digest, and cannot lengthen other descriptions.
+  if (version !== undefined) {
+    const manifest = tools.find(({ name }) => name === "get_protocol_manifest");
+    const field = (manifest?.inputSchema.properties as Record<string, Record<string, unknown>> | undefined)?.tool_list_version;
+    if (field === undefined) throw new Error("Gemini tool catalog lacks its manifest version field");
+    field.description = geminiToolListVersionDescription(version);
+    if (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= maxBytes) {
+      throw new Error("Gemini tool catalog exceeds its byte budget with the embedded version");
+    }
+  }
+  return tools;
 
   function compactTools(maximumCharacters: number) {
     return fullTools.map((tool) => ({
       ...tool,
-      description: tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
+      description: finalCheck && tool.name === "audit_youtube_video_community" ? "Audit video comments."
+        : tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
         ? tool.description : compactGeminiDescription(tool.description, maximumCharacters)
     }));
   }
@@ -242,6 +255,8 @@ function geminiCompatibleInputSchema(tool: string, inputSchema: unknown, finalCh
     if (productIdentity && field !== undefined && Object.hasOwn(PRODUCT_IDENTITY_DESCRIPTIONS, field)) {
       return PRODUCT_IDENTITY_DESCRIPTIONS[field]!;
     }
+    // Only this tool's slim catalog wording pays for its new words input; the complete bounds and instructions still run.
+    if (finalCheck && tool === "audit_youtube_video_community" && field === "analysis_limit") return "Blind sample limit.";
     if (finalCheck && isGeminiRunTool(tool) && field !== undefined && Object.hasOwn(RUN_FIELD_DESCRIPTIONS, field)) {
       return RUN_FIELD_DESCRIPTIONS[field]!;
     }

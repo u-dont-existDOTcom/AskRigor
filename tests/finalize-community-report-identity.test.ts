@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch, finalizeResearchInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch, finalizeResearchRuntimeInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
@@ -17,6 +17,7 @@ import {
 } from "../apps/research-mcp/src/research-receipts.js";
 import { forumPageDigest, forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 
 const SECRET = "community-report-identity-test-secret-0123456789";
 const TARGET = "Form A and form B community reports";
@@ -53,7 +54,7 @@ function base(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     commercial_review_applicability: { status: "not_applicable", reason: "Synthetic comparisons do not concern a commercial product." },
     intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study intervention." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "partial_text", answer_marker: "Study" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }],
     principal_communities: searches.map(({ community: name, platform }) => ({ name, platform })),
     community_searches: searches, absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
     mechanism_claims: [], recommendations: [],
@@ -96,6 +97,72 @@ const doseLimit = "The comparison of form A with form B rests on reports whose d
 const missingDose = "Reports comparing two options did not give both doses, so they cannot show which works better at the same dose: form A; form B.";
 
 afterEach(() => vi.unstubAllEnvs());
+
+it("W145: a passing first-pass wire keeps an existing community gap, repair note and unopened source without generating new copies", async () => {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+  const unopened = "10.1000/w145-unopened";
+  const retry = "10.1000/w145-retry";
+  const input = base({ research_depth: "first_pass" });
+  input.community_searches!.push({
+    community: "Unreached Example Forum", platform: "forum", queries: [TARGET], threads_read: [],
+    url: "https://unreached.example/", access_boundary: "blocked"
+  });
+  input.receipts.push(sign("full_text_lead", { doi: unopened, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }),
+    sign("full_text_route_failure", { doi: retry, pmcid: "PMC9990001", routes: ["europe_pmc"],
+      http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1" }));
+  input.key_sources.push({ id: unopened, answer_marker: "Unopened paper", status: "lead_only", funding: "lesser_tie", read_depth: "partial_text" },
+    { id: retry, answer_marker: "Retry paper", status: "lead_only", funding: "lesser_tie", read_depth: "partial_text" });
+  input.answer_draft += `\n\n[Unopened paper](https://doi.org/${unopened}) and [Retry paper](https://doi.org/${retry}) remain leads, not audited evidence.`;
+  const syntheticPrivate = "Invented private name Rowan Example and an invented personal report";
+  const longPrivate = (syntheticPrivate + " " + "private example ".repeat(7)).trim();
+  const leads = [
+    { direction: "community" as const, topic: "Unreached Example Forum", why: "Could alter the account of reports." },
+    { direction: "studies" as const, topic: "Unopened paper", why: "Could overturn the comparison." },
+    { direction: "studies" as const, topic: "Retry paper", why: "Could change confidence." },
+    { direction: "studies" as const, topic: "Trivial detail", why: "Only trivia." },
+    { direction: "studies" as const, topic: longPrivate, why: "A synthetic personal detail, not a finding." },
+    { direction: "studies" as const, topic: "長期の研究", why: "結論が変わる可能性がある。" },
+  ];
+  const checkedInput = { ...input, answer_draft: input.answer_draft + "\n\n" + run(input).caveats.join(" ") };
+  const server = createAskRigorServer("standard");
+  const client = new Client({ name: "w145-gaps", version: "1" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    const call = (fields: Partial<FinalizeResearchInput>) => client.callTool({ name: "finalize_research",
+      arguments: withSourceReading({ ...checkedInput, ...fields }, { check: { secret: SECRET } }) });
+    const ordinary = await call({});
+    const withLeads = await call({ open_leads: leads });
+    for (const response of [ordinary, withLeads]) {
+      const result = response.structuredContent!;
+      expect(result.status, JSON.stringify(result.next_steps)).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      const limits = result.limits as string[];
+      const notes = result.notes as string[];
+      const text = response.content.flatMap(block => block.type === "text" ? [block.text] : [])[0]!;
+      expect(limits).toContain("A community not read here: Unreached Example Forum. Reports there are not included.");
+      expect(limits.some(limit => limit.includes(unopened) && limit.includes("no open copy"))).toBe(true);
+      expect(notes.some(note => note.includes(retry) && note.includes("call acquire_open_full_text again"))).toBe(true);
+      expect(notes.filter(note => note === FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+      expect(text.split("\n").filter(line => line === "- " + FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain("Unreached Example Forum");
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(unopened);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(retry);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(syntheticPrivate);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).toContain("explain each gap only once");
+      expect(JSON.stringify(limits)).not.toContain(syntheticPrivate);
+      expect(JSON.stringify(notes)).not.toContain(syntheticPrivate);
+    }
+    expect(withLeads.structuredContent!.limits).toEqual(ordinary.structuredContent!.limits);
+    expect(withLeads.structuredContent!.notes).toEqual(ordinary.structuredContent!.notes);
+    expect(withLeads.structuredContent!.research_plan).toMatchObject({ open_leads: leads });
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
 
 describe("forum report identity", () => {
   it("asks for the declaration and the connector refresh once", () => {
@@ -230,6 +297,32 @@ describe("comparisons with declared doses", () => {
 });
 
 describe("communities named by the user and the visible check line", () => {
+  // Pins existing behavior that predates this change.
+  it("keeps two general forums from standing in for a declared principal specialist forum", () => {
+    const specialist = { name: "経路研究会", platform: "forum" as const };
+    const address = "https://specialist.example/";
+    const input = base();
+    input.principal_communities!.unshift(specialist);
+    const searchNote = `Search ${specialist.name}, the community listed first, with your web search and record it in ` +
+      "community_searches, or the access boundary that stops you.";
+    const omitted = checked(input);
+    expect(advisoryNotes(omitted)).toContain(searchNote);
+    expect(omitted.next_steps).toEqual([]);
+
+    input.community_searches!.push({ community: specialist.name, platform: specialist.platform,
+      queries: ["投与 経験"], threads_read: [], url: address, access_boundary: "blocked" });
+    const withStopAt = (site: string) => checked({ ...input, receipts: [...input.receipts,
+      sign("forum_page_unread", { u: forumThreadDigest(site), sd: forumSiteDigest(site)!, s: "blocked" })] });
+    const blockedLimit = `A community that blocked access: ${specialist.name}. Reports there are not included.`;
+    const wrongSite = withStopAt("https://unrelated.example/");
+    expect(wrongSite.limits).toContain(`A community not read here: ${specialist.name}. Reports there are not included.`);
+    expect(wrongSite.limits).not.toContain(blockedLimit);
+
+    const rightSite = withStopAt(address);
+    expect(rightSite.limits).toContain(blockedLimit);
+    expect(advisoryNotes(rightSite)).not.toContain(searchNote);
+  });
+
   it("requires each named forum once even when the dominant and independent communities were searched", () => {
     const input = base();
     input.principal_communities!.push({ name: "Named Forum", platform: "forum", named_by_user: true },
@@ -441,8 +534,11 @@ describe("communities named by the user and the visible check line", () => {
       const notRead = `A community not read here: ${community}. Reports there are not included.`;
       const reason = `${start} ${community}. Reports there are not included.`;
       const valid = stop(state);
+      // A fixed suffix can decode to the original signature at a particular second. Change a non-padding character.
+      const tampered = valid.slice(0, -4) + (valid.at(-4) === "x" ? "y" : "x") + "xxx";
+      expect(verifyResearchReceipt(tampered, { secret: SECRET }).ok).toBe(false);
       for (const invalid of [[], [stop(state, "https://unrelated.example/a")], [stop("unsupported")],
-        [stop(state, url, true)], [valid.slice(0, -4) + "xxxx"]]) {
+        [stop(state, url, true)], [tampered]]) {
         const result = checked(input(invalid));
         expect(result.status).toBe("ready_with_limits");
         expect(result.next_steps).toEqual([]);
@@ -519,7 +615,7 @@ describe("communities named by the user and the visible check line", () => {
   it("returns the fixed ready line without requiring it in the draft, caveats or receipt", () => {
     const result = checked(noForum());
     expect(result.status).toBe("ready");
-    expect(result.check_line).toBe("Checked with AskRigor's final check.");
+    expect(result.check_line).toBe("AskRigor checked a draft of this answer.");
     expect(result.caveats).toEqual([]);
     const receipt = verifyResearchReceipt(result.finalization_receipt!, { secret: SECRET });
     expect(receipt.ok).toBe(true);
@@ -529,11 +625,11 @@ describe("communities named by the user and the visible check line", () => {
   it("returns the limited line separately, and omits it for not_ready and unavailable receipts", () => {
     const result = checked(base());
     expect(result.status, advisoryNotes(result).join("\n")).toBe("ready_with_limits");
-    expect(result.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(result.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
     expect(result.caveats).not.toContain(result.check_line);
     const notReady = run(base());
     expect(notReady.status).toBe("ready_with_limits");
-    expect(notReady.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(notReady.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
     expect(finalizeResearch(base(), { secret: undefined })).not.toHaveProperty("check_line");
   });
   it("appends the exact instruction after the caveat and must-report lines in the MCP text result", async () => {
@@ -551,9 +647,9 @@ describe("communities named by the user and the visible check line", () => {
       }) });
       expect(result.isError).not.toBe(true);
       expect(result.structuredContent).toMatchObject({ status: "ready_with_limits",
-        check_line: "Checked with AskRigor's final check, with the limits it found." });
+        check_line: "AskRigor checked a draft of this answer, with the limits it found." });
       const text = (result.content as Array<{ text: string }>)[0]!.text;
-      const ending = "End the answer with this line, as written (in the answer's language when the answer is not in English): Checked with AskRigor's final check, with the limits it found.";
+      const ending = "End the answer with this line, as written (in the answer's language when the answer is not in English): AskRigor checked a draft of this answer, with the limits it found.";
       expect(text).toContain(`\n${ending}`);
       expect(text).toContain("\n[1] ");
       expect(text.indexOf(ending)).toBeGreaterThan(text.lastIndexOf("The answer must report:"));
@@ -577,7 +673,7 @@ describe("strict declaration schemas", () => {
   ])("rejects invalid report identity %j", (overrides) => {
     const input = base();
     Object.assign(input.community_searches![0]!, overrides);
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
   });
   // ChatGPT's app shows report_identity only as "unknown", and lesson #30's 2026-10-16 regression sent one object.
   const single = (value: unknown): FinalizeResearchInput => {
@@ -591,13 +687,13 @@ describe("strict declaration schemas", () => {
     return { ...rest, carried: state };
   };
   it("accepts one report identity object and checks it as a list of one", () => {
-    expect(finalizeResearchInputSchema.parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
+    expect(finalizeResearchRuntimeInputSchema().parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
     expect(withoutReceipt(run(shown(single(identity()))))).toEqual(withoutReceipt(run(shown(base()))));
     expect(advisoryNotes(run(shown(single(identity({ reports_read: 3 })))))).toEqual([sumStep]);
   });
   it.each([{ ...identity(), unexpected: true }, identity({ reports_read: -1 }), identity({ exposure: " " })])(
     "rejects an invalid single report identity %j", (value) => {
-      expect(finalizeResearchInputSchema.safeParse(single(value)).success).toBe(false);
+      expect(finalizeResearchRuntimeInputSchema().safeParse(single(value)).success).toBe(false);
     });
   it("accepts one report identity object at the MCP endpoint, whose published schema allows it", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
@@ -628,13 +724,13 @@ describe("strict declaration schemas", () => {
     { ...claim(), arms: [{ ...claim().arms[0], unit: " " }, claim().arms[1]] },
     { ...claim(), arms: [{ ...claim().arms[0], unexpected: true }, claim().arms[1]] }
   ])("rejects invalid comparison %j", (invalid) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
   });
   it("bounds comparison claims at twelve and trims exposure and unit labels", () => {
-    expect(finalizeResearchInputSchema.safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
     const input = base({ comparison_claims: [claim(1, 1, " mg ", "mg")] });
     input.community_searches![0]!.report_identity![0]!.exposure = " form A ";
-    const parsed = finalizeResearchInputSchema.parse(input);
+    const parsed = finalizeResearchRuntimeInputSchema().parse(input);
     expect(parsed.community_searches![0]!.report_identity![0]!.exposure).toBe("form A");
     expect(parsed.comparison_claims![0]!.arms[0]!.unit).toBe("mg");
   });

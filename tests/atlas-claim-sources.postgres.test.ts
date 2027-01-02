@@ -1,3 +1,5 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { forTextClients } from "../apps/research-mcp/src/tool-result.js";
 import pg from "pg";
 import { describe, expect, it } from "vitest";
 import { PostgresEvidenceRepository, PostgresAtlasPageSource, PostgresAtlasPersonClaimStore } from "@askrigor/evidence-repository";
@@ -9,7 +11,7 @@ import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/at
 import { personDigestOf, personEvidenceKey, personSentencesOf, relevantRemovalNumbers, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { reviewClaimSource } from "../apps/research-mcp/src/atlas/claim-source-review.js";
 import { personDisputeOf, personDisputeReply } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
-import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
+import { atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { renderAtlasFinding,renderAtlasFindings } from "../apps/research-mcp/src/atlas/pages.js";
 
 const URL = process.env.ASKRIGOR_PERSON_PG_URL;
@@ -159,6 +161,12 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
         expect(lookup.findings.find(f=>f.publication_number===person)?.wording).toContain("Left out here: a claim about a named person.");
         expect(lookup.findings.find(f=>f.publication_number===person)?.wording).not.toContain(text);
         expect(lookup.findings.find(f=>f.publication_number===company)?.wording).toContain("Checked against the paper");
+        const lookupResult = await joinedInventory("Atlas lookup with reviewed claim", () =>
+          forTextClients("search_research_frontiers", () => atlasLookupToolResult({topic_key:json.topic!.key,limit:20},{source:pages,now:()=>date}))({}, {}));
+        expect(lookupResult.structuredContent?.findings).toEqual(lookup.findings);
+        expect(JSON.stringify(lookupResult.structuredContent?.ai_guidance ?? [])).not.toContain("Checked against the paper");
+        expect(JSON.stringify(lookupResult.structuredContent?.ai_guidance ?? [])).not.toContain("Left out here: a claim about a named person.");
+
         const listed=await reviewClaimSource(deps,"list_claim_sources",undefined,date);
         expect(listed.claimSources?.filter(r=>r.applies).map(r=>r.publicationNumber)).toEqual([person,company]);
         // A new copy elsewhere invalidates a previously valid note even when the reviewer re-reads it.

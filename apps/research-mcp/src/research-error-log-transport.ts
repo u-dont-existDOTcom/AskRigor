@@ -1,3 +1,7 @@
+import { withoutDeliveryGuidance } from "./tool-result.js";
+import { liveFollowUpRuleNames, withoutFollowUpNotesForLogs } from "./conversation-learning.js";
+import { FULL_TEXT_REPLY_MS, withFullTextRequest } from "@askrigor/sources";
+import { withinDeadline } from "./deadline.js";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
@@ -18,6 +22,7 @@ import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
 import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
 import { researchRecordGrouping, type ResearchRecordCapture } from "./research-record-capture.js";
+import { followUpForLogs } from "./follow-up-log-input.js";
 import { recordFullResearchCall } from "./research-full-call-log.js";
 import { isYoutubeResearchTool } from "@askrigor/evidence-repository";
 import type { SignInState } from "./oauth-resource-server.js";
@@ -84,6 +89,8 @@ class ObservedCall {
   private sdkClosed = false;
   private savingReply = false;
   handedToTransport = false;
+  readonly cancellation = new AbortController();
+  fullTextStarted?: number;
 
   constructor(private readonly project: ProjectReply, trackHandler: boolean) {
     if (trackHandler) this.diagnostics.handlerFinished = (result) => {
@@ -108,6 +115,7 @@ class ObservedCall {
   }
 
   disconnected(sdkClosed: boolean) {
+    this.cancellation.abort();
     this.sdkClosed ||= sdkClosed;
     this.partial ??= this.project({ rpcKind: "internal_error" }, { callId: this.callId, replyState: "disconnected" });
     if (this.sdkClosed && this.reply && !this.savingReply) void this.saveCompleted();
@@ -144,18 +152,33 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
 
   /** Attach after identity verification, before server setup or SDK dispatch can yield. */
   watchResponse(body: unknown, response: ServerResponse): void {
+    const cancelFullText = () => {
+      if (response.writableFinished) return;
+      for (const message of Array.isArray(body) ? body : [body]) {
+        if (isJSONRPCRequest(message) && message.method === "tools/call" && message.params?.name === "acquire_open_full_text") {
+          this.call(message.id, message.params)?.cancellation.abort();
+        }
+      }
+    };
+    response.once("close", cancelFullText);
+    if (response.destroyed) cancelFullText();
     if (!this.researchRecord || !this.identity.accountKey) return;
     this.response = response;
     const disconnected = () => {
       if (response.writableFinished) return;
       for (const message of Array.isArray(body) ? body : [body]) {
         if (isJSONRPCRequest(message) && message.method === "tools/call") {
-          this.call(message.id, message.params)?.disconnected(false);
+          const call = this.call(message.id, message.params);
+          call?.cancellation.abort();
+          if (this.researchRecord && this.identity.accountKey) call?.disconnected(false);
         }
       }
     };
     response.once("finish", () => {
-      for (const call of this.calls.values()) if (!call.handedToTransport) call.disconnected(true);
+      for (const call of this.calls.values()) if (!call.handedToTransport) {
+        call.cancellation.abort();
+        if (this.researchRecord && this.identity.accountKey) call.disconnected(true);
+      }
       this.calls.clear();
     });
     response.once("close", disconnected);
@@ -173,7 +196,11 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           if (args !== message.params.arguments) message = { ...message, params: { ...message.params, arguments: args } };
         }
         if (call !== undefined) {
-          observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra));
+          if (message.params?.name === "acquire_open_full_text") {
+            call.fullTextStarted = this.httpTiming?.started ?? performance.now();
+            withFullTextRequest(call.fullTextStarted, call.cancellation.signal, () =>
+              observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra)));
+          } else observeSearchAttempts(call.diagnostics, () => dispatch?.(message, extra));
           return;
         }
       }
@@ -188,7 +215,10 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const requestId = message.id;
         const call = this.calls.get(requestId);
         if (isJSONRPCResponse(message)) {
-          const warning = await call?.complete({ result: message.result });
+          const recording = call?.complete({ result: message.result });
+          const warning = recording !== undefined && call?.fullTextStarted !== undefined
+            ? await withinDeadline(recording, Math.max(0, FULL_TEXT_REPLY_MS - 250 - (performance.now() - call.fullTextStarted)), undefined)
+            : await recording;
           if (warning !== undefined) message = { ...message, result: researchRecordMessage(message.result, warning) };
         } else {
           const warning = await call?.complete({ rpcKind: message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error",
@@ -263,6 +293,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const errorLog = this.store;
     let saved: Promise<ResearchRecordReply | undefined> | undefined;
     try {
+      const projection = followUpForLogs(params.arguments);
       const response = recordObject(result);
       const structured = recordObject(response.structuredContent);
       const resultCode = recordObject(structured.error).code ?? structured.code ?? recordObject(response._meta)["askrigor/errorCode"];
@@ -276,13 +307,20 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
       const durationMs = performance.now() - started;
       if (fullAccountKey !== undefined && (this.researchRecord !== undefined || (fullLog !== undefined && service !== undefined))) {
+        const refused = signInRefused || rpcKind !== undefined || response.isError === true;
+        const ruleNames = refused && projection.mayEcho
+          ? await withinDeadline(liveFollowUpRuleNames().catch(() => undefined), 250, undefined) : undefined;
+        const projectReply = (reply: unknown) => projection.replyForLog(reply, refused, ruleNames);
+        const savedResult = projectReply(withoutFollowUpNotesForLogs(withoutDeliveryGuidance(result)));
+        const savedRpcError = projectReply(rpcError);
         let err = challenge ?? resultCode ?? recordObject(rpcError).code;
         if (err === undefined && isYoutubeResearchTool(tool)) {
           const failure = diagnostics.textOnlyFailure;
           err = structured.error_code ?? (failure && response.isError === true && summary === failure.text ? failure.code : undefined) ??
             (response.isError === true && sdkValidationFailure(tool, structured, summary) ? ErrorCode.InvalidParams : undefined);
         }
-        const errorCode = typeof err === "number" || typeof err === "string" ? String(err).toLowerCase() : "";
+        const cleanError = projectReply(err);
+        const errorCode = typeof cleanError === "number" || typeof cleanError === "string" ? String(cleanError).toLowerCase() : "";
         const outcome = signInRefused || rpcKind === "validation_error" || response.isError === true
           ? "refused" : rpcKind !== undefined ? "failed" : "answered";
         const fullEntry: Omit<ResearchFullCallLogEntry, "payload"> = {
@@ -298,13 +336,13 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           ...(response.isError === undefined ? {} : { isError: response.isError }),
         });
         if (write.replyState === undefined && fullLog !== undefined && service !== undefined) {
-          const args = withoutResearchRecordInputs(params.arguments);
-          void recordFullResearchCall(service, fullLog, fullEntry, args, payloadResult, this.identity.scrub ?? [],
+          const args = withoutResearchRecordInputs(projection.args);
+          void recordFullResearchCall(service, fullLog, fullEntry, args, projectReply(withoutFollowUpNotesForLogs(withoutDeliveryGuidance(payloadResult))), this.identity.scrub ?? [],
             () => researchRecordGrouping({ tool, accountKey: fullAccountKey, app, receivedAt: fullEntry.received_at,
-              arguments: params.arguments, result }, params._meta)).catch(() => undefined);
+              arguments: projection.args, result: savedResult }, params._meta)).catch(() => undefined);
         }
         saved = this.researchRecord?.finished({ accountKey: fullAccountKey, receivedAt: fullEntry.received_at,
-          app, route: this.route, tool, outcome, arguments: params.arguments, result: rpcError ?? result ?? null },
+          app, route: this.route, tool, outcome, arguments: projection.args, result: savedRpcError ?? savedResult ?? null },
         params._meta, this.identity.scrub ?? [], { ...write, errorCode: fullEntry.error_code });
       }
       if (write.replyState !== undefined) return saved;
@@ -313,7 +351,8 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const geminiDraft = tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH;
       if (errorLog === undefined || !signInRefused && (schema === undefined || geminiDraft)) return saved;
       const entry = buildResearchErrorLogEntry({ receivedAt, durationMs, tool: geminiDraft ? "auth_gate" : tool,
-        input: geminiDraft ? undefined : params.arguments, schema: geminiDraft ? emptyInputSchema : schema ?? emptyInputSchema,
+        input: geminiDraft ? undefined : projection.args, schema: geminiDraft ? emptyInputSchema : schema ?? emptyInputSchema,
+        // The diagnostic builder stores only fixed classes and identifiers verified against the projected ordinary input.
         app, result: geminiDraft ? undefined : result, rpcKind: signInRefused ? "auth_refused" : rpcKind,
         keepWords: accountKey !== undefined && !geminiDraft, ...diagnostics });
       if (entry === undefined) return saved;

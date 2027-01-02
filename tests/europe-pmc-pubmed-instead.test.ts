@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -97,7 +98,7 @@ async function until(happened: () => boolean): Promise<void> {
 function expectAsBefore(result: Awaited<ReturnType<typeof search>>["result"], code = "europe_pmc_unreachable"): void {
   expect(result.isError).toBe(true);
   expect(builtContent(result)).toEqual([{ type: "text", text: TODAY }]);
-  expect(Object.keys(result.structuredContent as object).sort()).toEqual(["access_status", "data", "error", "limitations",
+  expect(Object.keys(withoutGuidanceField(result.structuredContent as Record<string, unknown>)).sort()).toEqual(["access_status", "data", "error", "limitations",
     "pagination", "provider", "query", "record_type", "retrieved_at", "source_identity"]);
   expect(result.structuredContent).toMatchObject({ provider: "europe_pmc", access_status: "error", error: { code }, data: [] });
 }
@@ -298,7 +299,7 @@ describe("a search Europe PMC doesn't answer is answered from PubMed (the owner'
     const { result, structured } = await search({ query: QUERY });
     expect(asked.pubmed).toEqual([]);
     expect(result.isError).not.toBe(true);
-    const { retrieved_at: _at, research_receipt: receipt, ...rest } = structured;
+    const { retrieved_at: _at, research_receipt: receipt, ai_guidance: _delivery, ...rest } = structured;
     expect(rest).toEqual({ provider: "europe_pmc", record_type: "europe_pmc_search_result", query: { query: QUERY },
       source_identity: {}, pagination: { page_size: 20, returned: 1, exhausted: true }, access_status: "complete",
       limitations: [], raw_metadata: { hit_count: 1 },
@@ -324,7 +325,7 @@ describe("what each kind of app reads of a search answered from PubMed (tool-res
     const { result, structured } = await search({ query: QUERY });
     expect(result.isError).not.toBe(true);
     const texts = textOnly(result);
-    expect(JSON.parse(texts.at(-1)!)).toEqual(structured);
+    expect(JSON.parse(texts.at(-1)!)).toEqual(withoutGuidanceField(structured));
     facts(texts.join("\n"), structured.research_receipt as string);
   });
 
@@ -358,10 +359,10 @@ describe("what each kind of app reads of a search answered from PubMed (tool-res
     providers(unreachable, { count: 3 });
     const { structured } = await search({ query: QUERY });
     const operation = RESEARCH_OPERATIONS.find(({ name }) => name === "search_europe_pmc")!;
-    expect(operation.runtimeOutputSchema.safeParse(structured).error?.issues ?? []).toEqual([]);
+    expect(operation.runtimeOutputSchema.safeParse(withoutGuidanceField(structured)).error?.issues ?? []).toEqual([]);
     // Nothing else is let in beside it.
-    expect(operation.runtimeOutputSchema.safeParse({ ...structured, pubmed_search_elsewhere: {} }).success).toBe(false);
-    expect(operation.runtimeOutputSchema.safeParse({ ...structured, pubmed_search_instead: {
+    expect(operation.runtimeOutputSchema.safeParse({ ...withoutGuidanceField(structured), pubmed_search_elsewhere: {} }).success).toBe(false);
+    expect(operation.runtimeOutputSchema.safeParse({ ...withoutGuidanceField(structured), pubmed_search_instead: {
       ...structured.pubmed_search_instead, provider: "europe_pmc" } }).success).toBe(false);
   });
 });

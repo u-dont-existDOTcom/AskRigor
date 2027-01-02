@@ -59,7 +59,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: TRIAL, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: TRIAL, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: draft(STUDY),
@@ -440,12 +440,13 @@ class Element {
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 function render(result: unknown): Element {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
 
@@ -456,7 +457,7 @@ describe("the panel", () => {
     const sentence = "AskRigor read 1 study in full and checked its methods, and 1 more only as an abstract.";
     expect(passed.reading_summary?.sentence).toBe(sentence);
     expect(render(passed).children.slice(0, 2).map(({ tagName, textContent }) => [tagName, textContent]))
-      .toEqual([["p", expect.stringContaining("Checked by AskRigor's final check")], ["p", sentence]]);
+      .toEqual([["p", expect.stringContaining("AskRigor checked a draft of this answer")], ["p", sentence]]);
     const blocked = check({ receipts: [AUDIT, COHORT_RECORD], later_inputs: {} });
     expect(blocked.status).toBe("not_ready");
     expect(render(blocked).children[1]?.textContent).toBe(sentence);
@@ -474,7 +475,7 @@ describe("the panel", () => {
   it("says AskRigor read no studies when a key study's only receipt is a lead that gave the AI none of its text", () => {
     const lead = (state: string, depth: "abstract_only" | "partial_text") => check({
       receipts: [sign("full_text_lead", { doi: TRIAL, state })],
-      key_sources: [{ id: TRIAL, status: "lead_only", read_depth: depth, answer_marker: "Trial" }],
+      key_sources: [{ id: TRIAL, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${TRIAL}) (${ANSWER_READING_LABELS[depth]}) compared two routines.`),
       later_inputs: { source_reading: [{ source: TRIAL, reading: depth, quote: ANSWER_READING_LABELS[depth] }] } });
     for (const result of [lead("ABSTRACT_ONLY", "abstract_only"), lead("PARTIAL_TEXT_READABLE", "partial_text")]) {
@@ -495,12 +496,12 @@ describe("the panel", () => {
         { source: "https://doi.org/10.2000/unlooked", reading: "own_search_result", quote: own }] } });
     const checked = render(passed).children.find(({ tagName, children }) => tagName === "details" &&
       children[0]?.textContent.startsWith("What AskRigor checked"));
-    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the answer links, as " +
+    expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the checked draft links, as " +
       `AskRigor's receipts show them: "A cohort" (${COHORT_PMID}), abstract only, not audited; "another" (10.2000/unlooked), not ` +
       "looked up by AskRigor.");
     // Only the panel's own words: an entry it does not know is left out.
     expect(render({ ...passed, linked_reading: [{ source: "x", name: "x", reading: "figures_read" }] }).textContent)
-      .not.toContain("Other studies the answer links");
+      .not.toContain("Other studies the checked draft links");
   });
 });
 

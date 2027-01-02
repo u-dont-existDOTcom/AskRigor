@@ -14,6 +14,7 @@ import {
   machineFinding,
   parsePersonReply,
   personBundleOf,
+  PERSON_MAX_SENTENCES,
   personDigestOf,
   personDisputeWanted,
   personSentenceKey,
@@ -22,7 +23,9 @@ import {
   relevantRemovalNumbers,
 } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { atlasSearchFold } from "../apps/research-mcp/src/atlas/search.js";
-import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { disputableSentences, personDisputeOf, renderAtlasPersonDispute } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { renderAtlasFinding, renderOfficialWarningsSection } from "../apps/research-mcp/src/atlas/pages.js";
+import { shownOfficialWarnings } from "../apps/research-mcp/src/atlas/official-warning-display.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import {
   forumSignal,
@@ -172,6 +175,41 @@ describe("the sentences a reading labels, and the digest it is bound to", () => 
     expect(personDigestOf({ ...finding, research: [{ ...finding.research[0]!, retraction: "retracted" }] })).not.toBe(digest);
     expect(personDigestOf({ ...finding, research: [researchSource("The Velmor trial", [quoteLine("Funded by Zentara Ltd.")])] }))
       .not.toBe(digest);
+  });
+});
+
+describe("record citations do not bypass the person-claim reading", () => {
+  it("reads all record fields and never treats a textual match as support for a named-person claim", () => {
+    const record = {
+      kind: "official_report" as const, identifier: "Invented report", edition_or_version: "First edition",
+      issuer: "Imaginary registry", locator: "Appendix Cedar", passage: COI, claim: "An invented conflict is claimed.",
+      evidence: { passage: "found" as const, edition_as_stated_on_page: true, locator_matches_section: false,
+        receipt: { receipt_sha256: "a".repeat(64), page_digest: "b".repeat(16), text_digest: "c".repeat(32) } },
+    };
+    const raw = personFinding({ recordCitations: [record] });
+    const sentences = personSentencesOf(raw);
+    expect(personBundleOf(raw, []).sources).toEqual([]);
+    expect(personBundleOf(raw, []).cited).toEqual([]);
+    for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"]) {
+      expect(sentences.some(s => s.paths.includes(`recordCitations.0.${field}`)), field).toBe(true);
+    }
+    expect(personDigestOf(raw)).not.toBe(personDigestOf(personFinding()));
+    expect(personDigestOf({ ...raw, recordCitations: [{ ...record, evidence: { passage: "unread" } }] }))
+      .not.toBe(personDigestOf(raw));
+    const shown = view(raw, readingFor(raw, zentaro))!;
+    expect(shown.recordCitationsMarked).toEqual([0]);
+    expect(shown.recordCitations![0]!.passage).toContain("Unverified claim of a conflict of interest");
+    expect(machineFinding(shown).recordCitations![0]!.passage).not.toContain(COI);
+    expect(raw.recordCitations![0]!.passage).toBe(COI);
+    const rendered = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+    expect(rendered).toContain("The match refers to the original passage.");
+    expect(rendered).not.toContain(`<blockquote>${COI}</blockquote>`);
+    const removed = view(raw, readingFor(raw, zentaro), { removals: [{
+      removalNumber: 1, publicationNumber: raw.publicationNumber, sentenceKey: personSentenceKey(COI),
+      state: "taken_off", foldedNames: ["dr invented zentaro"], changedAt: NOW.toISOString(),
+    }] })!;
+    expect(renderAtlasFinding({ finding: removed, siblings: [], participation: null })).not.toContain(COI);
+    expect(disputableSentences(removed).some(s => s.text === COI)).toBe(false);
   });
 });
 
@@ -406,4 +444,99 @@ describe("disputes (design 4.6; Fable's changes 3 and 7, and its point 2.3)", ()
     expect((await store.listQueue(50))[0]).toMatchObject({ legal: true, whatIsWrong: null, email: null,
       sentence: "Sentence 27." });
   });
+});
+
+describe("W57 list verdict is separate from sentence labels", () => {
+  it("binds the verdict to exactly the grouped list and keeps valid sentences when verdict is absent or malformed", () => {
+    const finding=personFinding({claim:Array.from({length:137},(_,i)=>`Invented test claim ${i+1}.`).join(" ")});
+    const tags=Array.from({length:5},(_,i)=>({name:`Fixture tag ${i}`,other_names:Array.from({length:10},(_,j)=>`Alias ${i} ${j}`)}));
+    const bundle=personBundleOf(finding,[],null,tags);
+    expect(bundle.topic_tags).toEqual(tags);
+    expect(bundle.sentences.length).toBeLessThanOrEqual(150);
+    const r=bundle.sentences.map(({n})=>`${n}|none`);
+    expect(parsePersonReply({r,tag_verdict:"person"},finding,bundle)).toMatchObject({ok:true,tagReading:{tags,label:"person"}});
+    for(const tag_verdict of [undefined,"not a label",{}]) {
+      expect(parsePersonReply({r,tag_verdict},finding,bundle)).toMatchObject({ok:true,tagReading:null});
+    }
+    expect(personBundleOf(finding,[])).not.toHaveProperty("topic_tags");
+  });
+});
+describe("W72 official warning declaration through the person guard", () => {
+  const company = "Invented Medicines Company hid reports.";
+  const warning = { lines: ["An AI read the Example label.", company, COI, "The label lists more."],
+    link: "https://example.org/label", linkText: "Read the label", readLabel: true };
+  it("adds warning sentences without treating their label as a checked source; disputes and marks use the same keys", () => {
+    const base = personFinding();
+    const finding = personFinding({ officialWarnings: [warning] });
+    expect(personSentencesOf(finding).slice(0, personSentencesOf(base).length)).toEqual(personSentencesOf(base));
+    expect(personBundleOf(finding, []).sources).toEqual(personBundleOf(base, []).sources);
+    expect(personDigestOf(finding)).not.toBe(personDigestOf(base));
+    expect(personDigestOf({...finding, officialWarnings:[{...warning, link:"https://example.org/new"}]})).not.toBe(personDigestOf(finding));
+    const shown = view(finding, readingFor(finding, text => text === company ?
+      "organization|coi|-|-|-|n|n|n|-|Invented Medicines Company" : zentaro(text, personBundleOf(finding, []))))!;
+    const html = (renderOfficialWarningsSection(shown) || {value:""}).value;
+    expect(html).toContain("Unverified claim");
+    expect(html).toContain(company);
+    expect(html).not.toContain("https://example.org/label");
+    const sentences = shown.personClaims!.sentences;
+    expect(personDisputeWanted(sentences.find(s=>s.text===company)!)).toMatchObject({wanted:"queued"});
+    expect(personDisputeWanted(sentences.find(s=>s.text===COI)!)).toMatchObject({wanted:"taken_off"});
+    expect(JSON.stringify(machineFinding(shown).officialWarnings)).not.toContain(COI);
+    const form = renderAtlasPersonDispute(shown, "fixture-token");
+    expect(form).toContain(company);
+    expect(form).toContain(COI);
+    const taken = view(finding, readingFor(finding, zentaro), {removals:[{removalNumber:1,publicationNumber:"P-1001",
+      sentenceKey:personSentenceKey(COI),state:"taken_off",foldedNames:["dr invented zentaro"],changedAt:NOW.toISOString()}]})!;
+    const after = (renderOfficialWarningsSection(taken) || {value:""}).value;
+    expect(after).toContain("not shown");
+    for (const readerLayout of [false, true]) {
+      const body = renderAtlasFinding({ finding: taken, readerLayout, siblings: [], participation: null });
+      expect(body).toContain("Official warnings");
+      expect(body).toContain("not shown");
+      expect(body.match(/id="official-warnings"/gu)).toHaveLength(1);
+      for (const hidden of [company, COI, warning.link]) expect(body).not.toContain(hidden);
+    }
+    for (const hidden of [company, COI, warning.link]) {
+      expect(after).not.toContain(hidden);
+      expect(renderAtlasPersonDispute(taken,"fixture-token")).not.toContain(hidden);
+    }
+    const stale = view({...finding,officialWarnings:[{...warning, lines:[...warning.lines,"New claim waiting."]}]}, readingFor(finding, zentaro))!;
+    expect((renderOfficialWarningsSection(stale)||{value:""}).value).not.toContain("New claim waiting.");
+  });
+  it("does not exceed the person sentence limit or displace a single original sentence", () => {
+    const base = personFinding({topic:null, claim:Array.from({length:150}, (_,i)=>`Sentence number ${i}. `).join("")});
+    const finding = {...base, officialWarnings:[warning]};
+    expect(personSentencesOf(base)).toHaveLength(150);
+    expect(personSentencesOf(finding)).toEqual(personSentencesOf(base));
+    const shown = view(finding, readingFor(finding, ()=>undefined))!;
+    expect(JSON.stringify(shown.officialWarnings ?? [])).not.toContain(company);
+    expect((renderOfficialWarningsSection(shown) || {value:""}).value).toContain("not shown");
+  });
+});
+
+it("W72 measures a full three-source, nine-warning declaration and retains the exact original bundle at the ceiling", () => {
+  const words = (word: string, n: number) => (word + " ").repeat(Math.ceil(n/(word.length+1))).slice(0,n).trim();
+  const entries = Array.from({length:3},(_,i)=>({
+    status:"read" as const, agency:`Office ${i}. `+words("Office", 170), country:`Country ${i}. `+words("Exampleland", 95), product:`Product ${i}. `+words("Product", 260),
+    form:words("Tablet", 105), route:words("Oral", 105), use:words("Population", 275), source_type:"label" as const,
+    printed_date:"2026", opened_on:"2026-11-04", url:`https://example.org/label-${i}/`+"revision/".repeat(60),
+    warnings:Array.from({length:3},(_,j)=>({warning:`Warning ${i}-${j}. `+words("description",260),
+      evidence:words("qualification",230),basis:"reports_unknown_rate" as const})),
+    withdrawal:{year:2019,reason:words("Reason",275),after:words("Afterwards",275)}
+  }));
+  const declaration={entries};
+  const blocks=shownOfficialWarnings(declaration);
+  expect(blocks).toHaveLength(3);
+  expect(Buffer.byteLength(JSON.stringify(declaration))).toBeGreaterThan(12_000);
+  const base=personFinding();
+  const full={...base,officialWarnings:blocks!};
+  const original=personBundleOf(base,[]), added=personBundleOf(full,[]);
+  expect(added.sentences.length).toBeGreaterThan(original.sentences.length);
+  const crowded=personFinding({topic:null,claim:Array.from({length:PERSON_MAX_SENTENCES},(_,i)=>`Sentence number ${i}. `).join("")});
+  const crowdedFull={...crowded,officialWarnings:blocks!};
+  expect(personBundleOf(crowdedFull,[])).toEqual(personBundleOf(crowded,[]));
+  const size=(x:unknown)=>Buffer.byteLength(JSON.stringify(x),"utf8");
+  console.log("W72_MEASURE",JSON.stringify({declaration:size(declaration),baseSentences:original.sentences.length,baseBytes:size(original),
+    fullSentences:added.sentences.length,fullBytes:size(added),ceilingSentences:personBundleOf(crowdedFull,[]).sentences.length,
+    ceilingBytes:size(personBundleOf(crowdedFull,[]))}));
 });
