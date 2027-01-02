@@ -1,0 +1,18 @@
+{
+  "DESIGN.md": "89333bc8875ac3f4636ddc46c8d59d5c812cc66921f05182e86c1d7f26985575",
+  "RESULT.md": "3050447fcbdef9a3d73c953c8de6a8fa0667644485566534b4c107d84de7a45c",
+  "aggregate-raw.json": "29af14c86bb8e867bad5900b2ed61d699e878b2147634df05444a601abfe43be",
+  "aggregate.txt": "4070d89ed6a810dbb1048d4763e52ca30a25cb1fd160d90749b140e334d118d0",
+  "reader-receipts.json": "71ef56f9a2770704cc7765ef12a654f68a96ef037014e5246b8da60f3eaa6f94",
+  "private/frozen.json": "08b983a49677f43d8aaec4d8d4dc52b11b0f49966fdcb320252101f4e26dfe15",
+  "private/screen.md": "d19ba7acb1bb72928ba851ccce9f2c113ee7bd47235a897afabfa29a824d1225",
+  "sources/provenance.json": "603fe2773d38bb9b49c7ef6acb71967636c6cbb04fd917baf79ad80a903034c9",
+  "blind/B-1/scores.json": "f8920409510ac86e25554468688c35f82a31d16e0cb201ceccdb3d19f4401859",
+  "blind/B-2/scores.json": "b6b2a07228c325e517d9cf5de7cfd49d06fb7f4bd19b94ef78e96dc498267e96",
+  "blind/D-1/scores.json": "9be56349050ddf3bd183fe577aab90680e3131c6bcddf611c2fb1f0d24c1d197",
+  "blind/D-2/scores.json": "6838154a72bf4bd03a98b3c3efe7ceb2ff210a705aef218b5c539ec1baeacff6",
+  "blind/G-1/scores.json": "7717f32619f116ea5dd6baa694cc97dd678d45e946a05499ea7f457dcbff972b",
+  "blind/G-2/scores.json": "95078729de4642c6cac73dc5539629673c7bdf0d26496cd084733cbf068d5843",
+  "blind/H-1/scores.json": "5981b065ce03d37510627c61098b315f00f13528ad3f94bc7595c77bbd6a8d62",
+  "blind/H-2/scores.json": "0278203c9772fc11edeb7265605e520329158004105743c7551fb6dc04d6edb6"
+}
