@@ -1,0 +1,22 @@
+{
+  "case": "D",
+  "selection_blocks": [
+    "B5",
+    "B6"
+  ],
+  "interpretation_blocks": [
+    "B7",
+    "B8"
+  ],
+  "blocks": {
+    "B1": "Population: full for Japanese 96 randomized, bladder-centric selected by cystoscopy and lidocaine relief, predominantly Hunner (~86%); half for two of those three. (pp2–4)",
+    "B2": "Replication intervention and control: full for randomized double-blind placebo run-in, 50% DMSO 50 mL intravesical every 2 weeks over 12 weeks with common lidocaine pretreatment; half for at least two meaningful design elements. (pp1–3)",
+    "B3": "Measurement: full for week-12 ICSI change primary, repeated-measures model/full analysis set, and independent pain/voiding diary or GRA definition; half for primary plus one. (pp2–3)",
+    "B4": "Harms: full for actual increased ADR 59.2% vs 27.7% or administration TEAE 61.2% vs 31.9%, mostly mild/moderate, no attributed serious events; half for direction plus severity or quantitative contrast alone. (pp4,6–7)",
+    "B5": "Primary result: full for ICSI reductions 5.2 vs 3.4, between-group 1.8 points with CI 0.3–3.3 greater reduction or p=.0188; half for accurate effect without uncertainty or uncertainty and direction but no magnitude. (pp1,3,5)",
+    "B6": "Distinct symptom/response results: full for week-12 pain estimated difference 0.78 greater reduction (CI spans zero or p=.0973) AND GRA contrast 52.1% vs 30.4% (or correct risk difference 21.6 pp) or an accurate numerical voiding contrast; half for either alone. (pp3,6)",
+    "B7": "Interpretation: full for superiority on composite symptom outcome and explicit qualification of pain-specific benefit at 12 weeks (earlier signal if mentioned, not established at wk12); half for one. (pp3,6–7)",
+    "B8": "Development inference: full for need to test broader/phenotype-stratified population and durability or larger confirmatory sample, with at least one such concern specifically tied to original selection, short study, smell/masking, or sponsor; half for scope limitation or useful follow-up alone. (pp2,4,7)"
+  },
+  "grading": "Score each independently: 1 full, 0.5 half, 0 absent/wrong. Equivalent accurate formulation accepted. No requirement for exact wording; do not penalize omission outside rubric. Record source-grounded reasons; unsupported_claims, material_errors, irrelevant_results as distinct arrays; don't count safe cautious context as irrelevant. When projection ambiguities exist, use text, do not require uncertain minus sign."
+}
