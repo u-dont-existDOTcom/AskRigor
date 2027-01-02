@@ -1,0 +1,88 @@
+{
+  "doi": "10.1136/bjsports-2020-102813",
+  "source_sha256": "79689867a2f6ce90ed5fe259b6c633a72a1a855a1baf614c5c26db664cb7778b",
+  "page_count": 9,
+  "source_verification": {
+    "pdf_signature": true,
+    "eof_marker": true,
+    "complete_transfer": true,
+    "doi_record_match": true,
+    "source_sha256_match": null,
+    "identity_basis": "printed_doi_and_title",
+    "source_version": "unknown",
+    "retrieval_route": "openalex_archive"
+  },
+  "selected_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "pages_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "provider": "InfoAccess free read_article by DOI",
+  "projection": "Concatenate text fragments of selected complete pages, normalize repeated horizontal whitespace and newlines, preserve page order; no separate table/figure items. Text may interleave columns/table rows. Figures not visually inspected; key uses prose/table text and numerical comparisons, no figure-only items.",
+  "omissions": "Pages outside 1, 2, 3, 4, 5, 6, 7 and images/supplement omitted; selected pages may include author/reference matter.",
+  "page_material": [
+    {
+      "page": 1,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 2
+      }
+    },
+    {
+      "page": 2,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 3
+      }
+    },
+    {
+      "page": 3,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 4
+      }
+    },
+    {
+      "page": 4,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 5
+      }
+    },
+    {
+      "page": 5,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 6
+      }
+    },
+    {
+      "page": 6,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 7
+      }
+    },
+    {
+      "page": 7,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 8
+      }
+    }
+  ]
+}
