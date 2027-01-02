@@ -75,6 +75,8 @@ jobs:
             'infra/living-evidence-production/init-reader.sh'
             'infra/living-evidence-production/export-research-record.sh'
             'infra/living-evidence-production/restore-research-record.sh'
+            'infra/living-evidence-production/offsite-backup.sh'
+            'infra/living-evidence-production/restore-offsite-backup.sh'
             'scripts/run-postgres-test-files.sh'
             'scripts/*notice-v7-rollback-acceptance*'
             'infra/living-evidence-production/research-use-notice-v7-*.sql'
@@ -156,6 +158,49 @@ jobs:
         run: |
           node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
           npm run dossier-publications:postgres-acceptance
+
+      # tests/offsite-backup.postgres.test.ts runs the real backup and restore scripts against the test server. They
+      # need age and a pg_dump and pg_restore of the server's version, PostgreSQL 17. A client the runner
+      # already has is used as it is. Otherwise both come from signed package archives: age from Ubuntu's own, the
+      # client from PostgreSQL's apt repository, whose key is accepted only with its known fingerprint. No action,
+      # no script from the web, no secret.
+      - name: Install age and the PostgreSQL 17 client for the backup round trip
+        run: |
+          set -Eeuo pipefail
+          client=/usr/lib/postgresql/17/bin
+          have_client() { [[ -x $client/pg_dump && -x $client/pg_restore ]]; }
+          have_age() { command -v age >/dev/null && command -v age-keygen >/dev/null; }
+          if ! have_client || ! have_age; then
+            sudo apt-get update --quiet
+            if ! have_client && ! apt-cache show postgresql-client-17 >/dev/null 2>&1; then
+              key=/usr/share/keyrings/postgresql-apt-repository.asc
+              sudo curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+                --output "$key" https://www.postgresql.org/media/keys/ACCC4CF8.asc
+              fingerprint="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" { print $10; exit }')"
+              if [[ $fingerprint != B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ]]; then
+                echo "The PostgreSQL apt repository key has fingerprint ${fingerprint:-none}, not the expected one." >&2
+                exit 1
+              fi
+              codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+              echo "deb [signed-by=$key] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" |
+                sudo tee /etc/apt/sources.list.d/askrigor-postgresql.list >/dev/null
+              sudo apt-get update --quiet
+            fi
+            packages=()
+            have_age || packages+=(age)
+            have_client || packages+=(postgresql-client-17)
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends "${packages[@]}"
+          fi
+          have_age || { echo "age or age-keygen is still missing after the install." >&2; exit 1; }
+          have_client || { echo "The PostgreSQL 17 client is still missing after the install." >&2; exit 1; }
+          age --version
+          "$client/pg_dump" --version
+          major="$("$client/pg_dump" --version | sed -E 's/^[^0-9]*([0-9]+).*/\1/')"
+          if [[ ! $major =~ ^[0-9]+$ ]] || (( major < 17 )); then
+            echo "pg_dump is version ${major:-unknown}, older than the PostgreSQL 17 test server: the backup round trip cannot run." >&2
+            exit 1
+          fi
+          echo "$client" >> "$GITHUB_PATH"
 
       - name: Run every PostgreSQL test file without skips
         env:
