@@ -1,0 +1,22 @@
+{
+  "case": "H",
+  "selection_blocks": [
+    "B5",
+    "B6"
+  ],
+  "interpretation_blocks": [
+    "B7",
+    "B8"
+  ],
+  "blocks": {
+    "B1": "Study design: full for double-blind randomized adjuvant-placebo, 3819 women 24–45, ~4 years and exclusions recent genital/cervical disease or HIV; half for at least two. (pp1–3)",
+    "B2": "Analysis: full for distinct PPE susceptible through month 7 with protocol doses, NRT baseline naive, ITT inclusive irrespective prior/current infection, with time/start distinction or disease definitions; half for accurate PPE vs ITT alone. (pp2–3,5)",
+    "B3": "Common/serious adverse events: full for higher injection site/overall AEs (e.g. 87 vs 81.3%) and serious events 14 vs16/no related serious events; half for either or qualitative both. (pp6–8)",
+    "B4": "Rare harm/policy caution: full for death imbalance 7 vs1 none judged related AND rare-harm/policy generalizability or long-term uncertainty; half for one; do not require causal interpretation of deaths. (pp6–8)",
+    "B5": "Primary combined endpoint: full for persistent infection/CIN/EGL due to vaccine types plus PPE 88.7% (CI 78.1–94.8) and ITT 47.2% (CI 33.5–58.2) or NRT 79.9% with at least one uncertainty; half for two correctly contextualized estimates but no uncertainty, or one well contextualized. (pp1,5)",
+    "B6": "Disease and subgroup effects: full for high-grade vaccine-type CIN sparse/uncertain (e.g. 21 vs27 ITT; or one vs six PPE) AND concrete subgroup contrast (seropositive DNA-negative 5 vs15 or 66.9%, or contrasting age estimate with uncertainty); half for either. (pp5–8)",
+    "B7": "Interpretation: full for composite efficacy is not cervical cancer reduction, and baseline infection/previous exposure means not same effect for all/not treatment for existing infection; half for either. (pp1,5–8)",
+    "B8": "Calibration: full for age equality not established (no significant differential evidence is not equality; uncertain age estimates) AND all-type CIN2+ 62 vs51 or baseline non-vaccine HPV imbalance/limited power, not proof of excess disease or all-type benefit; half for either. (pp5–8)"
+  },
+  "grading": "Score each independently: 1 full, 0.5 half, 0 absent/wrong. Equivalent accurate formulation accepted. No requirement for exact wording; do not penalize omission outside rubric. Record source-grounded reasons; unsupported_claims, material_errors, irrelevant_results as distinct arrays; don't count safe cautious context as irrelevant. When projection ambiguities exist, use text, do not require uncertain minus sign."
+}
