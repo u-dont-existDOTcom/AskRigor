@@ -196,6 +196,27 @@ export function checkPublicCopySearch(identity: FrozenArticleIdentity, search?: 
   return { status: missing.length === 0 ? "declared" : "missing_exact_identifiers",
     ...(missing.length === 0 ? {} : { missing }), query_count: search.queries.length };
 }
+/** The legacy bare-DOI check deliberately excludes slashes. A resolver URL is
+ * different: recognize only an explicit doi.org URL in PDF front matter and
+ * require the known article title. Permit one line wrap immediately after the
+ * registrant slash (common in publisher citation blocks), never arbitrary
+ * whitespace inside the suffix or DOI mentions in the body/references. */
+function ownPdfResolverDoi(identity: FrozenArticleIdentity, front: string): boolean {
+  if (!identity.doi) return false;
+  const lines = front.split(/\r?\n/u);
+  const boundary = lines.findIndex(line => IDENTITY_BODY_BOUNDARIES.includes(normalizedHeading(line)) ||
+    sectionKind(line) === "references" || sectionKind(line) === "methods");
+  const ownFront = boundary < 0 ? front : lines.slice(0, boundary).join("\n");
+  const ownCompact = compactIdentityText(ownFront);
+  const titleVerified = titleVariants(identity.title, ...(identity.title_variants ?? [])).some(title => {
+    const compact = compactIdentityText(title);
+    return compact.length >= 24 && ownCompact.includes(compact);
+  });
+  if (!titleVerified) return false;
+  const candidates = ownFront.matchAll(/(?:^|[\s(<])https?:\/\/(?:dx\.)?doi\.org\/(10\.\d{4,9}\/(?:[ \t]*\r?\n[ \t]*)?[!#$%&'*+\-._;()/:<>a-z0-9]+)(?=$|[\s,])/giu);
+  const values = new Set(Array.from(candidates, match => doiFromInput(match[1]!.replace(/[ \t]*\r?\n[ \t]*/u, ""))));
+  return values.size === 1 && values.has(identity.doi.toLowerCase());
+}
 export function verifyArticleIdentity(
   identity: FrozenArticleIdentity,
   text: string,
@@ -212,7 +233,8 @@ export function verifyArticleIdentity(
   const front = articleIdentityFront(text, options.pdf);
   if (identity.doi !== undefined) {
     const escaped = identity.doi.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-    if (new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase())) return "doi_exact";
+    if (new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()) ||
+        options.pdf === true && ownPdfResolverDoi(identity, front)) return "doi_exact";
   }
   const compact = compactIdentityText(front);
   const pii = compactIdentityText(identity.pii ?? "");
@@ -245,7 +267,8 @@ export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text:
   const escaped = doi?.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   const doiMatch = doi !== undefined && (options.citation_doi !== undefined
     ? declared === doi.toLowerCase()
-    : new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()));
+    : new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()) ||
+      options.pdf === true && ownPdfResolverDoi(identity, front));
   note("doi", doi !== undefined, doiMatch, declared !== undefined);
   const pii = compactIdentityText(identity.pii ?? "");
   note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^[^\S\r\n\u2028\u2029]*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));

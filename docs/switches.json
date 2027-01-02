@@ -1079,6 +1079,25 @@
       ]
     },
     {
+      "id": "infoaccess-account-link",
+      "setting": "ASKRIGOR_INFOACCESS_ACCOUNT_LINK",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "A current verified Atlas account session and explicit consent are required before the issuer signs a short-lived grant bound to the original InfoAccess OAuth request, client and retention.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Complete real browser sign-in, coordinated InfoAccess migration and end-to-end acceptance before enabling.",
+      "next_step_due": null,
+      "note": "Owner-requested integration; this draft makes no production account or payment changes.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_INFOACCESS_ACCOUNT_LINK"
+      ]
+    },
+    {
       "id": "atlas-research-requests",
       "setting": "ASKRIGOR_ATLAS_RESEARCH_REQUESTS",
       "modes": [
@@ -1940,6 +1959,20 @@
       ]
     },
     {
+      "setting": "ASKRIGOR_INFOACCESS_ACCOUNT_LINK_HANDOFF_KEY",
+      "what": "dedicated 32-byte authenticated encryption key used for the InfoAccess browser handoff",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_INFOACCESS_ACCOUNT_LINK_HANDOFF_KEY"
+      ]
+    },
+    {
+      "setting": "ASKRIGOR_INFOACCESS_ACCOUNT_LINK_ISSUER_PKCS8",
+      "what": "dedicated Ed25519 private issuer key for InfoAccess account-link grants",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_INFOACCESS_ACCOUNT_LINK_ISSUER_PKCS8"
+      ]
+    },
+    {
       "setting": "ASKRIGOR_INFOACCESS_TOKEN",
       "what": "key of the owner's library",
       "code": [
@@ -2145,6 +2178,13 @@
       "code": [
         "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_OAUTH_RESOURCE_URL",
         "apps/research-mcp/src/final-check-panel.ts#ASKRIGOR_OAUTH_RESOURCE_URL"
+      ]
+    },
+    {
+      "setting": "ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH",
+      "what": "read-only file path for the sanitized OpenAlex provider credit snapshot in the owner monitor",
+      "code": [
+        "apps/research-mcp/src/atlas/credit-monitor.ts#ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH"
       ]
     },
     {

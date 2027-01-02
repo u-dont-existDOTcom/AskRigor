@@ -10,6 +10,8 @@ const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const archiveScript = resolve(root, "scripts/create-public-site-archive.sh");
 const installerScript = resolve(root, "ops/public-site/install-public-site.sh");
 const bootstrapScript = resolve(root, "ops/public-site/bootstrap-apex-tls.sh");
+const accountCompletion = "https://mcp.askrigor.com/infoaccess/oauth/link/account-complete";
+const consentOrigin = "https://askrigor.com";
 
 const bash = (script: string) => spawnSync("bash", ["-c", script], {
   cwd: root,
@@ -74,10 +76,9 @@ describe("public-site deployment packet", () => {
     expect(installer).toContain("https://askrigor.com/how-well-it-works");
     expect(caddy).toContain("path /assets/*");
     expect(caddy).toContain("respond 404");
-    // The packet adds no site of its own beside the apex, and never names mcp.askrigor.com: the Atlas pages go straight
-    // to the research server's container.
+    // The only reference to the MCP host is the fixed form destination, never a site or a proxy target.
     expect(caddy.match(/^\S.*\{$/gmu)).toEqual(["askrigor.com {"]);
-    expect(caddy).not.toContain("mcp.askrigor.com");
+    expect(caddy.replace(accountCompletion, "")).not.toContain("mcp.askrigor.com");
     expect(caddy).not.toContain("includeSubDomains");
     expect(caddy).not.toContain("preload");
   });
@@ -126,7 +127,7 @@ describe("public-site deployment packet", () => {
     expect(atlas).toContain("header_up CF-Connecting-IP {remote_host}");
     // The shared secret proves the forwarded address came through this block (review 171 follow-up, item 7).
     expect(atlas).toContain("header_up X-AskRigor-Proxy-Secret {$ASKRIGOR_ATLAS_PROXY_SECRET}");
-    expect(atlas).not.toMatch(/header_up Host|https:\/\//u);
+    expect(atlas.replace(consentOrigin, "").replace(accountCompletion, "")).not.toMatch(/header_up Host|https:\/\//u);
     // The pages' policy, in place of the site's: forms post to this origin, and still no script.
     expect(atlas).toContain(`Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; ` +
       `form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"`);
@@ -148,6 +149,32 @@ describe("public-site deployment packet", () => {
     expect(caddy.indexOf("handle @atlas {")).toBeGreaterThan(caddy.indexOf("handle @assets {"));
     expect(caddy.indexOf("handle @atlas {")).toBeLessThan(caddy.lastIndexOf("handle {"));
     expect(caddy.slice(caddy.lastIndexOf("handle {"))).toMatch(/^handle \{\s+respond 404\s+\}\s+\}\s*$/u);
+  });
+
+  it("permits the exact InfoAccess return form only on successful same-origin consent POSTs", () => {
+    const atlas = atlasHandle(caddy);
+    // Raw URI equality excludes /start, query strings, encoded aliases and path suffixes.
+    expect(atlas).toContain([
+      "\t\t@accountCompletion {",
+      "\t\t\tmethod POST",
+      `\t\t\theader Origin ${consentOrigin}`,
+      '\t\t\texpression `{http.request.orig_uri} == "/atlas/account/infoaccess"`',
+      "\t\t}",
+    ].join("\n"));
+    // Both response handlers defer. The first wraps the second and replaces its policy only on 200.
+    expect(atlas).toContain([
+      "\t\troute {",
+      "\t\t\theader @accountCompletion {",
+      "\t\t\t\tmatch status 200",
+      `\t\t\t\tContent-Security-Policy "default-src 'none'; form-action ${accountCompletion}; frame-ancestors 'none'; base-uri 'none'"`,
+      "\t\t\t}",
+      "\t\t\theader {",
+      "\t\t\t\tdefer",
+      `\t\t\t\tContent-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"`,
+      "\t\t\t}",
+      "\t\t}",
+    ].join("\n"));
+    expect(atlas.match(/Content-Security-Policy/gu)).toHaveLength(2);
   });
 
   it("puts in the Atlas upstream and proxy secret only after checking them", async () => {

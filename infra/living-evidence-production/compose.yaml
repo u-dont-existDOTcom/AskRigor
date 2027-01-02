@@ -6,6 +6,9 @@ services:
       - /opt/askrigor/state/private-comment-maps:/var/lib/askrigor-private-comment-maps:ro
       - /opt/askrigor/state/claude-api:/run/askrigor-claude-api:ro
       - /opt/askrigor/state/research-planner:/run/askrigor-research-planner
+      - /opt/annas/credit-monitor:/run/infoaccess-credits:ro
+    environment:
+      ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH: /run/infoaccess-credits/openalex.json
     depends_on:
       living-evidence-postgres:
         condition: service_healthy

@@ -1451,6 +1451,17 @@ logs `key_file_unreadable`; nothing else changes. The API workspace ID is a
 line of `runtime.env` (`ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`) and is
 recorded nowhere in this repository.
 
+The owner account page reads the OpenAlex provider allowance through
+`/opt/annas/credit-monitor:/run/infoaccess-credits:ro`. The production overlay
+sets `ASKRIGOR_OPENALEX_CREDIT_SNAPSHOT_PATH=/run/infoaccess-credits/openalex.json`.
+Keep only the sanitized meter in this directory. Before installing, verify
+that UID 1000 can read it and that the provider writer replaces it atomically.
+The page reports unknown for missing or stale data. If the prepaid amount is
+unknown, the daily allowance remains visible. This mount conveys no credentials
+and enables neither account linking nor purchases. After installation check
+the owner page and confirm an ordinary account cannot read the provider row.
+Restore the previous overlay and image together on rollback.
+
 The planning call's shared spend across a restart: the overlay also gives
 `research-mcp` one folder it may write,
 `/opt/askrigor/state/research-planner:/run/askrigor-research-planner`, for the

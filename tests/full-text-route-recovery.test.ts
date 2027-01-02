@@ -3,7 +3,7 @@ import { errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import { describe, expect, it, vi } from "vitest";
 
 import { createOpenFullTextExecutor } from "../apps/research-mcp/src/actions/open-full-text-route.js";
-import { acquireOpenFullText, acquireUnpaywallFullText, type AcquisitionState, type FrozenArticleIdentity, type AcquireOpenFullTextRuntime } from "../packages/sources/src/index.js";
+import { acquireOpenFullText, acquireUnpaywallFullText, extractAuditablePdf, type AcquisitionState, type FrozenArticleIdentity, type AcquireOpenFullTextRuntime } from "../packages/sources/src/index.js";
 import { admitFullText, classifySource, publicCopySearchSchema, sourceClassification, verifyArticleIdentity } from "../packages/sources/src/full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError } from "../packages/sources/src/http.js";
 import { extractHtmlText } from "../packages/sources/src/candidate-full-text.js";
@@ -932,4 +932,40 @@ describe("W144 baseline: paper identity and structural refusals", () => {
         expect(fetchRegistry).toHaveBeenCalledOnce();
       } finally { vi.unstubAllGlobals(); }
     });
+});
+
+describe("explicit resolver DOI in PDF front matter", () => {
+  const identity = { doi: "10.1234/synthetic.target", title: "A synthetic review of resilient agricultural methods" };
+  const opts = { pdf: true };
+  it("accepts an own-title resolver DOI and a publisher line wrap at the registrant slash", () => {
+    for (const url of ["https://doi.org/10.1234/synthetic.target", "https://doi.org/10.1234/\nsynthetic.target"]) {
+      expect(verifyArticleIdentity(identity, identity.title + "\n" + url, undefined, opts)).toBe("doi_exact");
+    }
+  });
+  it("does not admit a cited, lookalike, unrelated, or ambiguous resolver DOI", () => {
+    for (const text of [
+      identity.title + "\nhttps://doi.org/10.1234/synthetic.target-other",
+      identity.title + "\nhttps://example.org/10.1234/synthetic.target",
+      "Different title\nhttps://doi.org/10.1234/synthetic.target",
+      identity.title + "\nReferences\nhttps://doi.org/10.1234/synthetic.target",
+      identity.title + "\nIntroduction\nhttps://doi.org/10.1234/synthetic.target",
+      identity.title + "\nhttps://doi.org/10.1234/\n\nsynthetic.target",
+      identity.title + "\nhttps://doi.org/10.1234/synthetic.target\nhttps://doi.org/10.1234/other.paper"
+    ]) {
+      expect(verifyArticleIdentity(identity, text, undefined, opts)).toBeUndefined();
+    }
+  });
+  it("admits the complete verified PDF body without inventing methods or results", async () => {
+    const index = await extractAuditablePdf({
+      doi: identity.doi, title: identity.title, identity,
+      canonicalUrl: "https://publisher.example.test/synthetic.pdf",
+      allowVerifiedPdfBody: true,
+      bytes: syntheticPdf(identity.title + "\nhttps://doi.org/10.1234/\nsynthetic.target\n" +
+        "Abstract\nSynthetic review abstract.\nKeywords: synthetic\nIntroduction\n" +
+        syntheticBody("review body") + "\nReferences\nSynthetic bibliography.")
+    });
+    expect(index?.source.identity_verification).toBe("doi_exact");
+    expect(index?.pdf_body_review).toBe(true);
+    expect(index?.blocks.some(block => block.section_path.includes("References"))).toBe(true);
+  });
 });
