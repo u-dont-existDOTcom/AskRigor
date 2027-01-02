@@ -1,0 +1,25 @@
+{
+  "doi": "10.1136/bjsports-2019-100780",
+  "source_sha256": "642c08a4a51269680205557e3e83dc576b4218a7c1d30f4ae55c4b7b480eed4f",
+  "page_count": 9,
+  "pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "projection": "InfoAccess direct text and tabular cells/layout, whitespace runs collapsed, selected pages, figures not read",
+  "source_version": "unknown",
+  "source_verification": {
+    "pdf_signature": true,
+    "eof_marker": true,
+    "complete_transfer": true,
+    "doi_record_match": true,
+    "source_sha256_match": null,
+    "identity_basis": "printed_doi_and_title",
+    "source_version": "unknown"
+  }
+}
