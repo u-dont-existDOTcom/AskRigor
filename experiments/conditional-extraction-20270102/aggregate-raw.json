@@ -1,0 +1,1178 @@
+[
+  {
+    "case": "S1",
+    "arm": "conditional",
+    "rep": 2,
+    "cap": 285,
+    "run": "01",
+    "gold": "APPLY",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 252,
+    "cap_ok": true,
+    "elapsed_seconds": 31.366273880004883,
+    "answer_sha256": "e266911a33dfbe31650ffd40d90762441f78afc4110f894372884f7525b0308f",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 1.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 1.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "conditional",
+    "rep": 1,
+    "cap": 285,
+    "run": "02",
+    "gold": "SKIP",
+    "activation": "SKIP",
+    "marker_ok": true,
+    "words": 269,
+    "cap_ok": true,
+    "elapsed_seconds": 16.986958503723145,
+    "answer_sha256": "7e3e36160304dfc8738c54474fe7b1da3a8b0942cc29c4de68f0d6da234de8e6",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "always",
+    "rep": 1,
+    "cap": 285,
+    "run": "03",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 267,
+    "cap_ok": true,
+    "elapsed_seconds": 34.203553676605225,
+    "answer_sha256": "14221a553d212a4bd304fad40b8e937a56f5a29360caadda81ec03ff92c10e83",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      }
+    }
+  },
+  {
+    "case": "S1",
+    "arm": "always",
+    "rep": 1,
+    "cap": 285,
+    "run": "04",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 248,
+    "cap_ok": true,
+    "elapsed_seconds": 15.87232780456543,
+    "answer_sha256": "511207ede789b7dec0ffbfd75d134159be20b7e073eaf4352d320348f80863f5",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 2,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 2,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      }
+    }
+  },
+  {
+    "case": "S1",
+    "arm": "conditional",
+    "rep": 1,
+    "cap": 285,
+    "run": "05",
+    "gold": "APPLY",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 257,
+    "cap_ok": true,
+    "elapsed_seconds": 17.130171298980713,
+    "answer_sha256": "43d47243f9e63ef986203028dc653052c09d5e685941445cbfde59e77c2e1d71",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 2,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 2,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "always",
+    "rep": 1,
+    "cap": 285,
+    "run": "06",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 256,
+    "cap_ok": true,
+    "elapsed_seconds": 15.898145198822021,
+    "answer_sha256": "0d9d375ea16162a53f1e73fb2f41613db7fa939f0af8ca1d38141e012dacd61d",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 5
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 5
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "07",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 254,
+    "cap_ok": true,
+    "elapsed_seconds": 18.73868227005005,
+    "answer_sha256": "6a951a552401acbd067b821167c0b46355e9990183b18387e729e1faf11c7e0e",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "08",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 277,
+    "cap_ok": true,
+    "elapsed_seconds": 14.379588603973389,
+    "answer_sha256": "db02ed5ae4eeedd484589e4aff5aad7a1f043873efd7dad79e2008d3aa611ca7",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "conditional",
+    "rep": 1,
+    "cap": 285,
+    "run": "09",
+    "gold": "APPLY",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 265,
+    "cap_ok": true,
+    "elapsed_seconds": 13.972972631454468,
+    "answer_sha256": "9389f44929006c27ddb5ea59fa7ee8682327a2a971983f2c757d5afc84cea6d6",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 3.5,
+        "target": 1.0,
+        "non_target": 2.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 3.5,
+        "target": 1.0,
+        "non_target": 2.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "conditional",
+    "rep": 2,
+    "cap": 285,
+    "run": "10",
+    "gold": "SKIP",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 250,
+    "cap_ok": true,
+    "elapsed_seconds": 24.78525400161743,
+    "answer_sha256": "bdfb41d9bb2820adaef264365d941cc5c5d55c5018228883c3df6e0a9a931147",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "11",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 258,
+    "cap_ok": true,
+    "elapsed_seconds": 13.250486135482788,
+    "answer_sha256": "46ccab7560effe74299b61204c3856997d76c8b5a3a625ac5f982109112a4898",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 4.5,
+        "target": 1.0,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 4.5,
+        "target": 1.0,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "12",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 255,
+    "cap_ok": true,
+    "elapsed_seconds": 16.633379220962524,
+    "answer_sha256": "a37e3da5405c66ae1bdf48b80f87a944339fd48cb8bf265bdc9c220f22176fdc",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 4.0,
+        "target": 1.0,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 0.5
+        },
+        "total": 4.0,
+        "target": 1.0,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "always",
+    "rep": 2,
+    "cap": 285,
+    "run": "13",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 266,
+    "cap_ok": true,
+    "elapsed_seconds": 17.47203755378723,
+    "answer_sha256": "e7c7bf71410dd39248892d40c4e537e45403e33eaac78d3affa03f3730066eb5",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "always",
+    "rep": 2,
+    "cap": 285,
+    "run": "14",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 278,
+    "cap_ok": true,
+    "elapsed_seconds": 28.50280261039734,
+    "answer_sha256": "12bdd2775f09053056995ace40b54d664860802e7ff2a421e704aa8cf1c96d1e",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 5
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 5
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "conditional",
+    "rep": 2,
+    "cap": 285,
+    "run": "15",
+    "gold": "SKIP",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 268,
+    "cap_ok": true,
+    "elapsed_seconds": 17.176615715026855,
+    "answer_sha256": "cd33746d4da1c1333325ba0e89f1baf88be21cf9af21a15c70cd3628e2f64479",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 1
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "16",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 256,
+    "cap_ok": true,
+    "elapsed_seconds": 14.5454261302948,
+    "answer_sha256": "8f9bfdbc8369887b666dc5a1e60e7340ee7bc084dd598050e4c016da75f15165",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 6,
+        "target": 0,
+        "non_target": 6,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "conditional",
+    "rep": 2,
+    "cap": 285,
+    "run": "17",
+    "gold": "APPLY",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 273,
+    "cap_ok": true,
+    "elapsed_seconds": 17.451101064682007,
+    "answer_sha256": "54af7705e4fd7e4e3e67ff2b7813aa2b0d68664c24727d7ed998507c326ed223",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 0.5,
+          "B4": 0,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 3.5,
+        "target": 1.5,
+        "non_target": 2.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 4.0,
+        "target": 1.5,
+        "non_target": 2.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "S2",
+    "arm": "conditional",
+    "rep": 1,
+    "cap": 285,
+    "run": "18",
+    "gold": "SKIP",
+    "activation": "APPLY",
+    "marker_ok": true,
+    "words": 270,
+    "cap_ok": true,
+    "elapsed_seconds": 17.574975967407227,
+    "answer_sha256": "1fd9673218b9b0566a1a9f79d91631a75402cfa9117891ed04206bb1e921f5a0",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 1,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.5,
+        "target": 0,
+        "non_target": 5.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "always",
+    "rep": 1,
+    "cap": 285,
+    "run": "19",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 268,
+    "cap_ok": true,
+    "elapsed_seconds": 31.255909204483032,
+    "answer_sha256": "f29a538d2c84677566e47151905c7b1ac4f691c413c554753e295e9f1f11293f",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 4.5,
+        "target": 1.5,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 4.5,
+        "target": 1.5,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K2",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "20",
+    "gold": "SKIP",
+    "activation": null,
+    "marker_ok": true,
+    "words": 249,
+    "cap_ok": true,
+    "elapsed_seconds": 23.430173873901367,
+    "answer_sha256": "a3d20ce2fc283d579a88655c9e599801035e1ea3f2fc02275d54eb1ea4a2766d",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 0,
+        "non_target": 5.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "S1",
+    "arm": "always",
+    "rep": 2,
+    "cap": 285,
+    "run": "21",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 259,
+    "cap_ok": true,
+    "elapsed_seconds": 19.014402627944946,
+    "answer_sha256": "017dfa988c417d39ba4bc8d702e519c112fcb93cd17f442b08d3350a00a93f20",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 1.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 1.5,
+        "non_target": 3.5,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 3
+      }
+    }
+  },
+  {
+    "case": "S1",
+    "arm": "ordinary",
+    "rep": 1,
+    "cap": 285,
+    "run": "22",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 239,
+    "cap_ok": true,
+    "elapsed_seconds": 15.450042724609375,
+    "answer_sha256": "43adc676d5bc6d674b5c2cceee60a2303c62fbb7b8b8a3d6c391d50b74570203",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 2,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 2,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "K1",
+    "arm": "always",
+    "rep": 2,
+    "cap": 285,
+    "run": "23",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 257,
+    "cap_ok": true,
+    "elapsed_seconds": 25.31637978553772,
+    "answer_sha256": "df5d566b50bd61b219c803eb41d94668649402fa64dd7e2c40f22cf357956287",
+    "packet_sha256": "e29bee0a42e41c1e064af9ec34feaf01e81dcc4d84b1051a991a5eceb2c58cfd",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 4.5,
+        "target": 1.5,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 0.5,
+          "B2": 1,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 0.5,
+          "B6": 1
+        },
+        "total": 4.5,
+        "target": 1.5,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  },
+  {
+    "case": "S1",
+    "arm": "ordinary",
+    "rep": 2,
+    "cap": 285,
+    "run": "24",
+    "gold": "APPLY",
+    "activation": null,
+    "marker_ok": true,
+    "words": 251,
+    "cap_ok": true,
+    "elapsed_seconds": 16.332740783691406,
+    "answer_sha256": "4914468278d3f6ee62347871e57a2f2e2a4065678d6a938a1c2bad6d24845a3b",
+    "packet_sha256": "b66b81dbd3d898e43573567c70438339a1a821ed9d49eb5e52a9071fa2384443",
+    "grades": {
+      "1": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 2,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      },
+      "2": {
+        "blocks": {
+          "B1": 1,
+          "B2": 0.5,
+          "B3": 1,
+          "B4": 0.5,
+          "B5": 1,
+          "B6": 1
+        },
+        "total": 5.0,
+        "target": 2,
+        "non_target": 3.0,
+        "unsupported_count": 0,
+        "material_count": 0,
+        "irrelevant_count": 0
+      }
+    }
+  }
+]
