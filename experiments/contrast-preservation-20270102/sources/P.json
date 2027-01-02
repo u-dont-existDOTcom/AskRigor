@@ -1,0 +1,82 @@
+{
+  "doi": "10.1001/jamasurg.2024.0718",
+  "source_sha256": "5a78a8956828da0827f9eb14e95ae1c25eee9b1e5e14fb480896649576c8c4e2",
+  "page_count": 15,
+  "source_verification": {
+    "pdf_signature": true,
+    "eof_marker": true,
+    "complete_transfer": true,
+    "source_sha256_match": true,
+    "doi_record_match": true
+  },
+  "selected_pages": [
+    1,
+    2,
+    3,
+    4,
+    10,
+    11
+  ],
+  "pages_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "provider": "InfoAccess free read_article by DOI",
+  "projection": "Concatenate text fragments of selected complete pages, normalize repeated horizontal whitespace and newlines, preserve page order; no separate table/figure items. Text may interleave columns/table rows. Figures not visually inspected; key uses prose/table text and numerical comparisons, no figure-only items.",
+  "omissions": "Pages 5–9 were rotated study characteristics table (page 9 partly received before paging limit); 12+ references/author matter; omitted images and supplemental material. Pages 10 and 11 independently fetched.",
+  "page_material": [
+    {
+      "page": 1,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 2
+      }
+    },
+    {
+      "page": 2,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 3
+      }
+    },
+    {
+      "page": 3,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 4
+      }
+    },
+    {
+      "page": 4,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 5
+      }
+    },
+    {
+      "page": 10,
+      "fragments": 2,
+      "last_next": {
+        "start_page": 11
+      }
+    },
+    {
+      "page": 11,
+      "fragments": 1,
+      "last_next": {
+        "start_page": 12
+      }
+    }
+  ]
+}
