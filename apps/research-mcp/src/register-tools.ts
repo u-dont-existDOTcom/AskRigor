@@ -1,4 +1,5 @@
 import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
+import { warningSignLookHolds, warningSignLookModeFromEnv, type WarningSignLookMode } from "./warning-sign-look.js";
 import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUIDANCE, userFileReadingWords } from "./user-file-reading.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, seriousCardNotice, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
@@ -1298,6 +1299,11 @@ export interface RegisterToolsOptions {
   dossierPrivacyReading?: boolean;
   /** Promise P69: finalize_research reads later_inputs.safety_limits (ASKRIGOR_SAFETY_LIMITS=on when not given). */
   safetyLimits?: boolean;
+  /**
+   * The last look at the answer's own warning signs (warning-sign-look.ts; the owner, chat, 31 Dec 2026): off, dev or
+   * on; ASKRIGOR_WARNING_SIGN_LOOK when not given.
+   */
+  warningSignLook?: WarningSignLookMode;
   /** Whether the findings library is open; defaults to ASKRIGOR_FINDINGS_LIBRARY. */
   findingsLibrary?: boolean;
   /**
@@ -3600,6 +3606,12 @@ function defineResearchOperations(
         ...(callerReadsByDefault ? { undeclaredDevReadings: true as const } : {}),
         ...(readsOnMobile(extra._meta) ? { mobileClient: true } : {}),
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
+        // The last look at the answer's own warning signs, where its switch holds for the call: on for every call,
+        // dev for a development account's. Gemini's slim final check takes no later inputs, and the Custom GPT Action
+        // adapter carries no declaration, so neither is asked.
+        // switch: warning-sign-look
+        ...(warningSignLookHolds(options.warningSignLook ?? warningSignLookModeFromEnv(), devResearcher) &&
+            options.mcpSurface !== GEMINI_RUN_ROUTE && !isActionCall(extra) ? { warningSignLook: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
         ...(plainGuidance ? { plainGuidance: true } : {}),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),

@@ -334,6 +334,8 @@ describe("later_inputs (owner answer 189a)", () => {
           "claim_coverage", "documentary_evidence", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
           "safety_limits",
+          // The owner's yes of 31 Dec 2026: the last look at the answer's own warning signs, declared.
+          "warning_sign_look",
           // Owner answer 301a: the person's words, for AskRigor's own review of a dev account's draft.
           "asked",
           // Owner answer 310a: the app that sends the call makes the check's AI readings itself.

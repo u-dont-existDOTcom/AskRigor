@@ -682,6 +682,30 @@
       ]
     },
     {
+      "id": "warning-sign-look",
+      "setting": "ASKRIGOR_WARNING_SIGN_LOOK",
+      "modes": [
+        "off",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "A turn's final check asks once for a last look at the warning signs the answer names: the person's own AI opens the official page for each sign and corrects signs tied together that count alone, a degree the page doesn't have, and a time later than the page's.",
+      "owner_answer": "The owner, chat, 31 Dec 2026: build it, release it and switch it on for everyone (docs/design-decisions/final-check.md#warning-sign-look)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no: AskRigor makes no call for it; the person's own AI opens the pages. It adds one final-check call to a turn, so if AskRigor's own paid review of drafts were on (it is off), that would be one more such review",
+      "next_step": "Release it at dev, real questions on the owner's development accounts for a few hours, then on for every account, and tell the owner the measured extra time (docs/design-decisions/final-check.md#warning-sign-look).",
+      "next_step_due": null,
+      "note": "Built behind the switch, off, not released (docs/design-decisions/final-check.md#warning-sign-look).",
+      "code": [
+        "apps/research-mcp/src/warning-sign-look.ts#ASKRIGOR_WARNING_SIGN_LOOK",
+        "apps/research-mcp/src/warning-sign-look.ts#warningSignLookHolds",
+        "apps/research-mcp/src/register-tools.ts#warningSignLookHolds",
+        "apps/research-mcp/src/research-finalization-gate.ts#askWarningSignLook"
+      ]
+    },
+    {
       "id": "table-facts",
       "setting": "ASKRIGOR_TABLE_FACTS",
       "modes": [

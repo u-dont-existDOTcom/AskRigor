@@ -14,6 +14,7 @@ import {
   roundBinding,
   STOPPED_CHECK_REPORT_OFFER,
   stoppedCheckBugReport,
+  warningSignLookSettledBefore,
   type CheckStep
 } from "../apps/research-mcp/src/check-rounds.js";
 import {
@@ -25,6 +26,7 @@ import {
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { fullResearchAuthorized } from "../apps/research-mcp/src/full-research.js";
+import { WARNING_SIGN_LOOK_STEP } from "../apps/research-mcp/src/warning-sign-look.js";
 import { registerTools, uncheckedAnswerInstructions } from "../apps/research-mcp/src/register-tools.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -122,6 +124,54 @@ describe("approved full research after a limited passing check", () => {
 
   it("accepts a whole Chinese sentence in a message with no spaces", () => {
     expect(fullResearchAuthorized("先看这个问题。请做完整研究。", "请做完整研究。")).toBe(true);
+  });
+
+  it("gives the last look at the warning signs at the turn's first check, also while authorized research is pending", () => {
+    // The owner, chat, 31 Dec 2026 (warning-sign-look.ts). The interim check lets the checked draft go out "without
+    // another check" if it still holds after the research, so a look kept for a later check might never come.
+    const withLook = (call: unknown) => finalizeResearch(call, {
+      secret: SECRET, now: at(0), plainAnswer: { note: false, account }, warningSignLook: true
+    });
+    const settled = (result: FinalizeResearchOutput) => warningSignLookSettledBefore(readCheckRound(result.round_token, {
+      secret: SECRET, bind: roundBinding(target), now: at(0)()
+    }));
+    const looked = [{ sign: "an invented sign", page_says: "An invented page gives it as a reason for same-day help." }];
+
+    const first = withLook(input());
+    expect(first.status).toBe("not_ready");
+    expect(first.next_steps).toEqual([WARNING_SIGN_LOOK_STEP]);
+    expect(first.full_research_next).toBeUndefined();
+    expect(settled(first)).toBe(true);
+
+    // With the look declared, the interim check is what it is without the switch: passed, research still to do.
+    const interim = withLook({
+      ...input(undefined, { round_token: first.round_token }),
+      later_inputs: { full_research_pending: work, warning_sign_look: looked }
+    });
+    expect(interim.status).toBe("ready_with_limits");
+    expect(interim.next_steps).toEqual([]);
+    expect(interim.full_research_next?.work).toEqual(work);
+    expect(interim.finalization_receipt).toBeUndefined();
+
+    // The research done and the draft revised: the turn's last check passes, and the look is not asked for again.
+    const paperRead = receipt("full_text_read", { doi: "10.1000/depth", pmid: "31415926", t: 600 });
+    const pageRead = receipt("forum_thread_read", { u: "d".repeat(16), w: "e".repeat(16), v: "page", e: "1", t: 700 });
+    const revised = withLook({
+      ...input([registration(), paper, forum, paperRead, pageRead], {
+        round_token: interim.round_token, carried_state: interim.carry_forward,
+        answer_draft: fixture().answer_draft + "\n\nThe new reading and the next page leave material uncertainty."
+      }),
+      later_inputs: {}
+    });
+    expect(revised.next_steps).toEqual([]);
+    expect(revised.full_research_next).toBeUndefined();
+    expect(revised.finalization_receipt).toMatch(/^rr1~finalization~/u);
+
+    // A fixed word at the first check settles the look there, research pending or not.
+    const word = withLook({ ...input(), later_inputs: { full_research_pending: work, warning_sign_look: "none_named" } });
+    expect(word.next_steps).toEqual([]);
+    expect(word.full_research_next?.work).toEqual(work);
+    expect(settled(word)).toBe(true);
   });
 
   it("follows a signed Reddit cursor until the matching page is read", () => {
