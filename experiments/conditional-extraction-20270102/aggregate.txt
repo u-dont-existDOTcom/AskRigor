@@ -1,0 +1,65 @@
+S1 ordinary words 245 elapsed 15.89 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 4, 'non_target': 6.0, 'total': 10.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('22', 2, 5.0), ('24', 2, 5.0)]
+ grader 2 sums {'target': 4, 'non_target': 6.0, 'total': 10.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('22', 2, 5.0), ('24', 2, 5.0)]
+S1 always words 253.5 elapsed 17.44 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 3.5, 'non_target': 7.0, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 6} target/total by run [('04', 2, 5.5), ('21', 1.5, 5.0)]
+ grader 2 sums {'target': 3.5, 'non_target': 7.0, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 6} target/total by run [('04', 2, 5.5), ('21', 1.5, 5.0)]
+S1 conditional words 254.5 elapsed 24.25 marker ['APPLY', 'APPLY'] cap-ok 2 / 2
+ grader 1 sums {'target': 3.5, 'non_target': 7.0, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('01', 1.5, 5.0), ('05', 2, 5.5)]
+ grader 2 sums {'target': 3.5, 'non_target': 7.0, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('01', 1.5, 5.0), ('05', 2, 5.5)]
+S2 ordinary words 255 elapsed 16.64 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 12, 'total': 12, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('16', 0, 6)]
+ grader 2 sums {'target': 0, 'non_target': 12, 'total': 12, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('16', 0, 6)]
+S2 always words 266.5 elapsed 25.84 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 12, 'total': 12, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 2} target/total by run [('03', 0, 6), ('13', 0, 6)]
+ grader 2 sums {'target': 0, 'non_target': 12, 'total': 12, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 2} target/total by run [('03', 0, 6), ('13', 0, 6)]
+S2 conditional words 269 elapsed 17.38 marker ['APPLY', 'APPLY'] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 11.0, 'total': 11.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 1} target/total by run [('15', 0, 5.5), ('18', 0, 5.5)]
+ grader 2 sums {'target': 0, 'non_target': 11.0, 'total': 11.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 1} target/total by run [('15', 0, 5.5), ('18', 0, 5.5)]
+K1 ordinary words 256.5 elapsed 14.94 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 2.0, 'non_target': 6.5, 'total': 8.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('11', 1.0, 4.5), ('12', 1.0, 4.0)]
+ grader 2 sums {'target': 2.0, 'non_target': 6.5, 'total': 8.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('11', 1.0, 4.5), ('12', 1.0, 4.0)]
+K1 always words 262.5 elapsed 28.29 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 3.0, 'non_target': 6.0, 'total': 9.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('19', 1.5, 4.5), ('23', 1.5, 4.5)]
+ grader 2 sums {'target': 3.0, 'non_target': 6.0, 'total': 9.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('19', 1.5, 4.5), ('23', 1.5, 4.5)]
+K1 conditional words 269 elapsed 15.71 marker ['APPLY', 'APPLY'] cap-ok 2 / 2
+ grader 1 sums {'target': 2.5, 'non_target': 4.5, 'total': 7.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('09', 1.0, 3.5), ('17', 1.5, 3.5)]
+ grader 2 sums {'target': 2.5, 'non_target': 5.0, 'total': 7.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('09', 1.0, 3.5), ('17', 1.5, 4.0)]
+K2 ordinary words 263 elapsed 18.9 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 10.0, 'total': 10.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('08', 0, 5.0), ('20', 0, 5.0)]
+ grader 2 sums {'target': 0, 'non_target': 10.0, 'total': 10.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('08', 0, 5.0), ('20', 0, 5.0)]
+K2 always words 267 elapsed 22.2 marker [None, None] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 10.5, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 10} target/total by run [('06', 0, 5.0), ('14', 0, 5.5)]
+ grader 2 sums {'target': 0, 'non_target': 10.5, 'total': 10.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 10} target/total by run [('06', 0, 5.0), ('14', 0, 5.5)]
+K2 conditional words 259.5 elapsed 20.89 marker ['SKIP', 'APPLY'] cap-ok 2 / 2
+ grader 1 sums {'target': 0, 'non_target': 11.0, 'total': 11.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('02', 0, 5.5), ('10', 0, 5.5)]
+ grader 2 sums {'target': 0, 'non_target': 11.0, 'total': 11.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('02', 0, 5.5), ('10', 0, 5.5)]
+APPLY ordinary words 250.75 elapsed 15.42 marker [None, None, None, None] cap-ok 4 / 4
+ grader 1 sums {'target': 6.0, 'non_target': 12.5, 'total': 18.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('11', 1.0, 4.5), ('12', 1.0, 4.0), ('22', 2, 5.0), ('24', 2, 5.0)]
+ grader 2 sums {'target': 6.0, 'non_target': 12.5, 'total': 18.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('11', 1.0, 4.5), ('12', 1.0, 4.0), ('22', 2, 5.0), ('24', 2, 5.0)]
+APPLY always words 258 elapsed 22.86 marker [None, None, None, None] cap-ok 4 / 4
+ grader 1 sums {'target': 6.5, 'non_target': 13.0, 'total': 19.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 6} target/total by run [('04', 2, 5.5), ('19', 1.5, 4.5), ('21', 1.5, 5.0), ('23', 1.5, 4.5)]
+ grader 2 sums {'target': 6.5, 'non_target': 13.0, 'total': 19.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 6} target/total by run [('04', 2, 5.5), ('19', 1.5, 4.5), ('21', 1.5, 5.0), ('23', 1.5, 4.5)]
+APPLY conditional words 261.75 elapsed 19.98 marker ['APPLY', 'APPLY', 'APPLY', 'APPLY'] cap-ok 4 / 4
+ grader 1 sums {'target': 6.0, 'non_target': 11.5, 'total': 17.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('01', 1.5, 5.0), ('05', 2, 5.5), ('09', 1.0, 3.5), ('17', 1.5, 3.5)]
+ grader 2 sums {'target': 6.0, 'non_target': 12.0, 'total': 18.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 3} target/total by run [('01', 1.5, 5.0), ('05', 2, 5.5), ('09', 1.0, 3.5), ('17', 1.5, 4.0)]
+SKIP ordinary words 259 elapsed 17.77 marker [None, None, None, None] cap-ok 4 / 4
+ grader 1 sums {'target': 0, 'non_target': 22.0, 'total': 22.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('08', 0, 5.0), ('16', 0, 6), ('20', 0, 5.0)]
+ grader 2 sums {'target': 0, 'non_target': 22.0, 'total': 22.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('08', 0, 5.0), ('16', 0, 6), ('20', 0, 5.0)]
+SKIP always words 266.75 elapsed 24.02 marker [None, None, None, None] cap-ok 4 / 4
+ grader 1 sums {'target': 0, 'non_target': 22.5, 'total': 22.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 12} target/total by run [('03', 0, 6), ('06', 0, 5.0), ('13', 0, 6), ('14', 0, 5.5)]
+ grader 2 sums {'target': 0, 'non_target': 22.5, 'total': 22.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 12} target/total by run [('03', 0, 6), ('06', 0, 5.0), ('13', 0, 6), ('14', 0, 5.5)]
+SKIP conditional words 264.25 elapsed 19.13 marker ['SKIP', 'APPLY', 'APPLY', 'APPLY'] cap-ok 4 / 4
+ grader 1 sums {'target': 0, 'non_target': 22.0, 'total': 22.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 4} target/total by run [('02', 0, 5.5), ('10', 0, 5.5), ('15', 0, 5.5), ('18', 0, 5.5)]
+ grader 2 sums {'target': 0, 'non_target': 22.0, 'total': 22.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 4} target/total by run [('02', 0, 5.5), ('10', 0, 5.5), ('15', 0, 5.5), ('18', 0, 5.5)]
+ALL ordinary words 254.88 elapsed 16.6 marker [None, None, None, None, None, None, None, None] cap-ok 8 / 8
+ grader 1 sums {'target': 6.0, 'non_target': 34.5, 'total': 40.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('08', 0, 5.0), ('11', 1.0, 4.5), ('12', 1.0, 4.0), ('16', 0, 6), ('20', 0, 5.0), ('22', 2, 5.0), ('24', 2, 5.0)]
+ grader 2 sums {'target': 6.0, 'non_target': 34.5, 'total': 40.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 0} target/total by run [('07', 0, 6), ('08', 0, 5.0), ('11', 1.0, 4.5), ('12', 1.0, 4.0), ('16', 0, 6), ('20', 0, 5.0), ('22', 2, 5.0), ('24', 2, 5.0)]
+ALL always words 262.38 elapsed 23.44 marker [None, None, None, None, None, None, None, None] cap-ok 8 / 8
+ grader 1 sums {'target': 6.5, 'non_target': 35.5, 'total': 42.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 18} target/total by run [('03', 0, 6), ('04', 2, 5.5), ('06', 0, 5.0), ('13', 0, 6), ('14', 0, 5.5), ('19', 1.5, 4.5), ('21', 1.5, 5.0), ('23', 1.5, 4.5)]
+ grader 2 sums {'target': 6.5, 'non_target': 35.5, 'total': 42.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 18} target/total by run [('03', 0, 6), ('04', 2, 5.5), ('06', 0, 5.0), ('13', 0, 6), ('14', 0, 5.5), ('19', 1.5, 4.5), ('21', 1.5, 5.0), ('23', 1.5, 4.5)]
+ALL conditional words 263 elapsed 19.56 marker ['APPLY', 'SKIP', 'APPLY', 'APPLY', 'APPLY', 'APPLY', 'APPLY', 'APPLY'] cap-ok 8 / 8
+ grader 1 sums {'target': 6.0, 'non_target': 33.5, 'total': 39.5, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 7} target/total by run [('01', 1.5, 5.0), ('02', 0, 5.5), ('05', 2, 5.5), ('09', 1.0, 3.5), ('10', 0, 5.5), ('15', 0, 5.5), ('17', 1.5, 3.5), ('18', 0, 5.5)]
+ grader 2 sums {'target': 6.0, 'non_target': 34.0, 'total': 40.0, 'unsupported_count': 0, 'material_count': 0, 'irrelevant_count': 7} target/total by run [('01', 1.5, 5.0), ('02', 0, 5.5), ('05', 2, 5.5), ('09', 1.0, 3.5), ('10', 0, 5.5), ('15', 0, 5.5), ('17', 1.5, 4.0), ('18', 0, 5.5)]
+Exact block agreement 143 / 144
+Need target agreement 24 / 24
